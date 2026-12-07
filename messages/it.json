@@ -402,6 +402,14 @@
       "needsLive": "Questa parte segue dove ti trovi nel tuo brain landscape, e il servizio live non è attivo per questa sessione. La saltiamo.",
       "baselineFailedMap": "Il tuo landscape non è arrivato abbastanza chiaro per iniziare questa parte. Andiamo avanti.",
       "soundOn": "Attiva il suono"
+    },
+    "exercise": {
+      "loading": "Sto preparando l'esercizio…",
+      "unavailable": "Questo esercizio non si può ancora aprire qui.",
+      "incompatible": "Questo esercizio richiede una versione più recente dell'app.",
+      "failed": "Non è stato possibile caricare l'esercizio.",
+      "skip": "Continua",
+      "frame": "Esercizio"
     }
   },
   "builder": {
@@ -651,6 +659,10 @@
       "neurofeedback": {
         "label": "Neurofeedback",
         "hint": "Un video che si illumina quando il ritmo cerebrale scelto è nella sua zona bersaglio."
+      },
+      "exercise": {
+        "label": "Esercizio",
+        "hint": "Un esercizio pubblicato, fissato alla sua versione; ognuno parte dal proprio livello."
       }
     },
     "palette": {
@@ -709,6 +721,9 @@
       "neurofeedback": {
         "label": "Neurofeedback",
         "hint": "Scegli il video nelle impostazioni. Prima c'è una baseline che fissa la soglia."
+      },
+      "exercise": {
+        "label": "Esercizio"
       }
     },
     "fields": {
@@ -1333,6 +1348,20 @@
             "blend": "Andarci, poi restarci"
           }
         }
+      },
+      "exercise": {
+        "exercise": {
+          "label": "Esercizio",
+          "help": "Un esercizio pubblicato e la sua versione (slug@1.2.0). La versione resta fissa: una più nuova non cambia questo protocollo."
+        },
+        "round_s": {
+          "label": "Durata del round (s)",
+          "help": "Quanto dura un round; se non coincidono valgono i limiti dell'esercizio."
+        },
+        "level": {
+          "label": "Livello fisso",
+          "help": "Lascialo vuoto per partire dal livello della persona. Impostalo solo quando tutti devono giocare lo stesso passo, come in uno studio."
+        }
       }
     }
   },
@@ -1826,7 +1855,8 @@
       "coding": "Codifica di simboli",
       "heartbeat": "Conteggio dei battiti",
       "image-sequence": "Immagini",
-      "group": "Gruppo"
+      "group": "Gruppo",
+      "exercise": "Esercizio"
     },
     "detail": {
       "notFound": "Questo protocollo non è nel tuo catalogo.",

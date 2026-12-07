@@ -120,6 +120,90 @@ export interface paths {
         patch: operations["update_cohort_admin_cohorts__cohort_id__patch"];
         trace?: never;
     };
+    "/admin/exercises": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Versions
+         * @description Every version in every state, by slug, newest version first.
+         */
+        get: operations["list_versions_admin_exercises_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/exercises/tokens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Tokens
+         * @description This environment's publish tokens, newest first, revoked ones included.
+         */
+        get: operations["list_tokens_admin_exercises_tokens_get"];
+        put?: never;
+        /**
+         * Make Token
+         * @description A new publish token for the exercises repository's CI in this environment.
+         */
+        post: operations["make_token_admin_exercises_tokens_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/exercises/tokens/{token_id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revoke Token
+         * @description Revoke a token at once; the versions it published stay as they are.
+         */
+        post: operations["revoke_token_admin_exercises_tokens__token_id__revoke_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/exercises/{slug}/{version}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Withdraw Version
+         * @description Withdraw a published version: new sessions stop using it, pinned ones keep it.
+         */
+        post: operations["withdraw_version_admin_exercises__slug___version__withdraw_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/fair": {
         parameters: {
             query?: never;
@@ -862,6 +946,131 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/exercises": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Exercises
+         * @description Every exercise with a published version, by slug: the latest one of each.
+         */
+        get: operations["list_exercises_exercises_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exercises/manifest-schema": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Manifest Schema
+         * @description The manifest's JSON Schema: the contract the exercises repository builds against.
+         */
+        get: operations["manifest_schema_exercises_manifest_schema_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exercises/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Publication
+         * @description First half: check the manifest and files, record a pending version, hand out uploads.
+         *
+         *     422 `invalid_manifest` lists every problem at once; 409 `version_exists` when the
+         *     version was already published (a fix is a new version).
+         */
+        post: operations["start_publication_exercises_versions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exercises/versions/{slug}/{version}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Complete Publication
+         * @description Second half: every upload is hashed against the announcement, then published.
+         *
+         *     422 `upload_mismatch` names the files missing or different; nothing is published.
+         */
+        post: operations["complete_publication_exercises_versions__slug___version__complete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exercises/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Exercise
+         * @description The latest published version of one exercise; 404 when it has none.
+         */
+        get: operations["get_exercise_exercises__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exercises/{slug}/{version}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Exercise Version
+         * @description A pinned version: published, or withdrawn (pins keep it); 404 while pending.
+         */
+        get: operations["get_exercise_version_exercises__slug___version__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/fair": {
         parameters: {
             query?: never;
@@ -949,6 +1158,55 @@ export interface paths {
          *     404 `not_found` for a token no invitation was issued with.
          */
         post: operations["lookup_invitation_invitations_lookup_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invitations/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Invitations
+         * @description The open seat invitations sent to the caller's address, newest first.
+         *
+         *     The address is the proof, as with the link (`accept_invitation`): an account sees
+         *     what was sent to its own mailbox, so a speaker or colleague who already has an
+         *     account can take the seat from the app without finding the email. A subject's
+         *     invitation (`client`) is not listed: it is opened from its link.
+         */
+        get: operations["my_invitations_invitations_mine_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invitations/mine/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept Mine
+         * @description Take the seat of one of `GET /invitations/mine`; the rules are `accept`'s.
+         *
+         *     404 `not_found` for an id that is not an invitation to a seat; 403 `wrong_account`
+         *     when it was sent to another address: the check is the address, as for a link, so an
+         *     id alone opens nothing.
+         */
+        post: operations["accept_mine_invitations_mine_accept_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1143,6 +1401,46 @@ export interface paths {
          */
         get: operations["my_assigned_protocol_me_assignments__assignment_id__protocol_get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/exercise-levels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Levels
+         * @description Every exercise the caller has a stored level on.
+         */
+        get: operations["my_levels_me_exercise_levels_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/exercise-levels/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set My Level
+         * @description Keep the caller's level on `slug`, clamped to its latest version's range.
+         */
+        put: operations["set_my_level_me_exercise_levels__slug__put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1968,6 +2266,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/recordings/{recording_id}/rounds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Rounds
+         * @description The session's rounds of game and map (V4-0013), computed from its block rows.
+         *
+         *     Per round, the game's share in target, the following map's transfer and the hands'
+         *     level; then the first map against the last: did the session move the person, with
+         *     no help, toward what they trained. Empty `rounds` for a session without a game.
+         *     409 `not_ready` without an analysis.
+         */
+        get: operations["get_rounds_recordings__recording_id__rounds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/recordings/{recording_id}/selection": {
         parameters: {
             query?: never;
@@ -2054,7 +2377,14 @@ export interface paths {
          */
         get: operations["my_enrolment_schools_me_get"];
         put?: never;
-        post?: never;
+        /**
+         * Join School
+         * @description Join a school later, from the account page: an adult who signed up without a code.
+         *
+         *     Rate-limited like the public lookup, so the code cannot be guessed from an account
+         *     either. 422 `consent_required` without the tick; the rest is `join_later`'s.
+         */
+        post: operations["join_school_schools_me_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2154,14 +2484,21 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Game State
+         * @description Whether the school's game is open, and its plan; nothing else of the room.
+         *
+         *     Declared after `/me/game`, which it would otherwise swallow (`me` as an id).
+         */
+        get: operations["game_state_schools__workspace_id__game_get"];
         put?: never;
         /**
          * Open Game
          * @description Open the school's game (or keep the one already open) and hand back a host ticket.
          *
          *     Opening again while a game runs is how a teacher's screen reconnects: the question,
-         *     the votes and the phase stay as they were.
+         *     the votes and the phase stay as they were, and so does the plan unless a new one is
+         *     given.
          */
         post: operations["open_game_schools__workspace_id__game_post"];
         /**
@@ -2288,7 +2625,8 @@ export interface paths {
          *
          *     A version with a `neurofeedback` block starts only where the flag is on for the
          *     workspace's kind (403 `feature_disabled`, V4-0009): never in a clinic in production
-         *     until the regulatory question is answered.
+         *     until the regulatory question is answered. A game block (V4-0013) also needs
+         *     `nf_games`, never in a school, and never for a person under 18.
          */
         post: operations["start_session_sessions_post"];
         delete?: never;
@@ -3578,7 +3916,7 @@ export interface components {
              * @default {}
              */
             conditions: {
-                [key: string]: components["schemas"]["LevelOut"];
+                [key: string]: components["schemas"]["app__routers__recordings__LevelOut"];
             };
             /** Correct Rejection Rate */
             correct_rejection_rate: number | null;
@@ -3589,7 +3927,7 @@ export interface components {
              * @default {}
              */
             cues: {
-                [key: string]: components["schemas"]["LevelOut"];
+                [key: string]: components["schemas"]["app__routers__recordings__LevelOut"];
             };
             /** D Prime */
             d_prime: number | null;
@@ -3664,8 +4002,9 @@ export interface components {
          *     `prestimulus`, its windows' trial `labels` (one per window whose start falls in the
          *     block, null where no trial onset falls in the window) and the average person's
          *     `norm`; any block may carry `cardiac` and `dynamics`, and a heartbeat-counting block
-         *     `interoception`, and a neurofeedback block `neurofeedback`. All are null where they
-         *     do not apply and on older analyses.
+         *     `interoception`, and a neurofeedback block `neurofeedback` (with `game` for a game,
+         *     V4-0013); a map block of a session in rounds carries `transfer`. All are null where
+         *     they do not apply and on older analyses.
          */
         BlockMetricsOut: {
             /** Artefact */
@@ -3718,6 +4057,7 @@ export interface components {
             t_end_s: number;
             /** T Start S */
             t_start_s: number;
+            transfer?: components["schemas"]["NfTransferOut"] | null;
         };
         /**
          * BlockNormOut
@@ -4275,6 +4615,8 @@ export interface components {
                 console_remote: boolean;
                 /** @description Context variables asked before every run, personal per account. */
                 context_questionnaire: boolean;
+                /** @description Exercises as packages: CI publication, catalogue, levels (V5-0003, B1). */
+                exercises: boolean;
                 /** @description BIDS exports (S25). */
                 exports: boolean;
                 /** @description Workspace, public and official circles; review queue (S17). */
@@ -4287,6 +4629,8 @@ export interface components {
                 mfa_required: boolean;
                 /** @description Live neurofeedback block: band power drives a video (V4-0009, T5b). */
                 neurofeedback: boolean;
+                /** @description Neurofeedback games in rounds with a mapping between them (V4-0013, T5c). */
+                nf_games: boolean;
                 /** @description Protocol model, runtime, official templates, protocol from media (S18). */
                 protocols: boolean;
                 /** @description Recording review with annotations (S20). */
@@ -4725,6 +5069,81 @@ export interface components {
             tau_ms: number | null;
         };
         /**
+         * ExerciseCard
+         * @description One exercise as a list shows it: its latest published version and what it trains.
+         *
+         *     `base_url` is None where this environment serves no exercise files yet
+         *     (`EXERCISES_PUBLIC_URL` empty); `entry` is the page under it the host mounts.
+         */
+        ExerciseCard: {
+            /** Base Url */
+            base_url: string | null;
+            /** Domains */
+            domains: string[];
+            /** Eeg Ready */
+            eeg_ready: boolean;
+            /** Entry */
+            entry: string;
+            /** Paradigm */
+            paradigm: string;
+            /** Sensory */
+            sensory: {
+                [key: string]: unknown;
+            };
+            /** Slug */
+            slug: string;
+            /** Summary */
+            summary: {
+                [key: string]: string;
+            };
+            /** Title */
+            title: {
+                [key: string]: string;
+            };
+            /** Version */
+            version: string;
+        };
+        /**
+         * ExerciseDetail
+         * @description One version with its whole manifest and the level the caller starts it at.
+         */
+        ExerciseDetail: {
+            /** Base Url */
+            base_url: string | null;
+            /** Domains */
+            domains: string[];
+            /** Eeg Ready */
+            eeg_ready: boolean;
+            /** Entry */
+            entry: string;
+            /** Level */
+            level: number;
+            /** Manifest */
+            manifest: {
+                [key: string]: unknown;
+            };
+            /** Paradigm */
+            paradigm: string;
+            /** Sensory */
+            sensory: {
+                [key: string]: unknown;
+            };
+            /** Slug */
+            slug: string;
+            /** State */
+            state: string;
+            /** Summary */
+            summary: {
+                [key: string]: string;
+            };
+            /** Title */
+            title: {
+                [key: string]: string;
+            };
+            /** Version */
+            version: string;
+        };
+        /**
          * ExportOut
          * @description A one-time link to the caller's recordings, valid until `expires_at`.
          */
@@ -4888,6 +5307,32 @@ export interface components {
             summary?: {
                 [key: string]: unknown;
             };
+        };
+        /**
+         * FirstVsLastOut
+         * @description The first map block with a transfer (the pre-test) against the last.
+         */
+        FirstVsLastOut: {
+            first: components["schemas"]["RoundEndOut"];
+            last: components["schemas"]["RoundEndOut"];
+        };
+        /**
+         * GameOpenIn
+         * @description What the class is doing, as the teacher's screen names it (opaque to the server).
+         */
+        GameOpenIn: {
+            /** Plan */
+            plan?: string | null;
+        };
+        /**
+         * GameStateOut
+         * @description The teacher's view of their school's game: is one open, and on what.
+         */
+        GameStateOut: {
+            /** Open */
+            open: boolean;
+            /** Plan */
+            plan?: string | null;
         };
         /**
          * GameTicketOut
@@ -5085,6 +5530,16 @@ export interface components {
             status: string;
         };
         /**
+         * JoinIn
+         * @description A class code typed from the account page, with the student's own consent.
+         */
+        JoinIn: {
+            /** Code */
+            code: string;
+            /** Consent */
+            consent: boolean;
+        };
+        /**
          * LandscapeOut
          * @description Just enough of a landscape projector's state to draw its terrain.
          *
@@ -5108,20 +5563,12 @@ export interface components {
             stress: number | null;
         };
         /**
-         * LevelOut
-         * @description One level of a task's design: `congruent`, `match`, a cue type.
-         *
-         *     How many trials, how right, how fast; `median_rt_ms` is over correct presses only.
+         * LevelIn
+         * @description The level the exercise ended a round on, as the host reports it.
          */
-        LevelOut: {
-            /** Accuracy */
-            accuracy: number | null;
-            /** Error Rate */
-            error_rate: number | null;
-            /** Median Rt Ms */
-            median_rt_ms: number | null;
-            /** N */
-            n: number;
+        LevelIn: {
+            /** Level */
+            level: number;
         };
         /**
          * LocaleIn
@@ -5405,6 +5852,17 @@ export interface components {
             status: string;
         };
         /**
+         * MineIn
+         * @description One of `GET /invitations/mine`, by its id.
+         */
+        MineIn: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+        };
+        /**
          * MyAssignment
          * @description One card of the client shell: what to run, for whom, by when.
          *
@@ -5487,6 +5945,28 @@ export interface components {
             /** School Name */
             school_name?: string | null;
             ticket?: components["schemas"]["GameTicketOut"] | null;
+        };
+        /**
+         * MyInvitation
+         * @description An open seat offered to the caller's own address, as their account page lists it.
+         */
+        MyInvitation: {
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Relation */
+            relation: string;
+            /** Workspace Kind */
+            workspace_kind: string;
+            /** Workspace Name */
+            workspace_name: string;
         };
         /**
          * MySession
@@ -5587,6 +6067,7 @@ export interface components {
             epoch?: number | null;
             /** Feedback */
             feedback?: string | null;
+            game?: components["schemas"]["NfGameOut"] | null;
             /** Gated */
             gated: {
                 [key: string]: number;
@@ -5615,6 +6096,35 @@ export interface components {
             value: components["schemas"]["NfQuantilesOut"];
         };
         /**
+         * NfGameOut
+         * @description What the hands did in a game block (V4-0013), from its scored forks only.
+         *
+         *     `accuracy` is `correct / (correct + wrong + missed)`; strays are presses with no fork
+         *     open; `moving_share` the share of the training the head moved. Not a measure of
+         *     attention: a score of the game, read beside the signal, never instead of it.
+         */
+        NfGameOut: {
+            /** Accuracy */
+            accuracy: number | null;
+            /** Correct */
+            correct: number;
+            /** Game */
+            game: string;
+            level: components["schemas"]["NfLevelOut"];
+            /** Missed */
+            missed: number;
+            /** Moving Share */
+            moving_share: number | null;
+            /** Prompts */
+            prompts: number;
+            rt_ms: components["schemas"]["NfRtOut"];
+            score: components["schemas"]["NfScoreOut"];
+            /** Stray */
+            stray: number;
+            /** Wrong */
+            wrong: number;
+        };
+        /**
          * NfLatencyOut
          * @description Measured `age_ms` of the updates: packet arrival to the frame that showed it.
          */
@@ -5623,6 +6133,16 @@ export interface components {
             median: number | null;
             /** P95 */
             p95: number | null;
+        };
+        /**
+         * NfLevelOut
+         * @description The hands' level a game block started at and the one the next starts at (1-10).
+         */
+        NfLevelOut: {
+            /** End */
+            end: number | null;
+            /** Start */
+            start: number | null;
         };
         /**
          * NfQuantilesOut
@@ -5656,6 +6176,28 @@ export interface components {
             value_agreement: number | null;
         };
         /**
+         * NfRtOut
+         * @description Median and 90th percentile of a game's scored response times, in ms.
+         */
+        NfRtOut: {
+            /** Median */
+            median: number | null;
+            /** P90 */
+            p90: number | null;
+        };
+        /**
+         * NfScoreOut
+         * @description The round's card: the light's share of clean training, the choices right of all.
+         */
+        NfScoreOut: {
+            /** Correct */
+            correct: number;
+            /** Light */
+            light: number | null;
+            /** Total */
+            total: number;
+        };
+        /**
          * NfThresholdOut
          * @description The threshold over the block: first and last value, range, changes and nudges.
          */
@@ -5672,6 +6214,36 @@ export interface components {
             nudges: number;
             /** Start */
             start: number | null;
+        };
+        /**
+         * NfTransferOut
+         * @description A map block's share in target without feedback, at its game's threshold (V4-0013).
+         *
+         *     `status`: `ok`; `pending` (a landscape game, until the person's map placed this
+         *     block's windows); `no_map` (the map was redrawn since the targets were chosen);
+         *     `no_threshold` (the game never set one); `no_signal` (no EEG for the electrodes).
+         *     `paired_with` is the game block's `key`; `pretest` the map before the first game.
+         *     The shares and the median are null unless `ok`.
+         */
+        NfTransferOut: {
+            /** Clean Windows */
+            clean_windows: number | null;
+            /** Gated Share */
+            gated_share: number | null;
+            /** In Target Share */
+            in_target_share: number | null;
+            /** Paired With */
+            paired_with: string;
+            /** Pretest */
+            pretest: boolean;
+            /** Signal */
+            signal: string | null;
+            /** Status */
+            status: string;
+            /** Threshold */
+            threshold: number | null;
+            /** Value Median */
+            value_median: number | null;
         };
         /**
          * NogoTypeOut
@@ -5706,6 +6278,18 @@ export interface components {
         OwnConsentIn: {
             /** Consent */
             consent: boolean;
+        };
+        /**
+         * PackageFileIn
+         * @description One file of the build, as the CI hashed it.
+         */
+        PackageFileIn: {
+            /** Path */
+            path: string;
+            /** Sha256 */
+            sha256: string;
+            /** Size */
+            size: number;
         };
         /**
          * PeersOut
@@ -6092,18 +6676,20 @@ export interface components {
             title?: string | null;
         };
         /**
-         * PublishIn
-         * @description A request to show an item to the community (V3-0003).
-         *
-         *     For a file kind the author states they may redistribute it: a public video is a
-         *     redistribution, and the liability is ours.
+         * PublishStarted
+         * @description A pending version and where to upload each of its files (valid 30 minutes).
          */
-        PublishIn: {
-            /**
-             * Rights Attested
-             * @default false
-             */
-            rights_attested: boolean;
+        PublishStarted: {
+            /** Checksum */
+            checksum: string;
+            /** Slug */
+            slug: string;
+            /** State */
+            state: string;
+            /** Uploads */
+            uploads: components["schemas"]["UploadForm"][];
+            /** Version */
+            version: string;
         };
         /**
          * ReactionTimeOut
@@ -6311,6 +6897,41 @@ export interface components {
          * @enum {string}
          */
         ReviewState: "none" | "pending" | "approved" | "refused";
+        /**
+         * RoundEndOut
+         * @description A map block's key and its transfer share.
+         */
+        RoundEndOut: {
+            /** Key */
+            key: string | null;
+            /** Share */
+            share: number | null;
+        };
+        /**
+         * RoundOut
+         * @description One round: the game's share in target, the following map's transfer, the level.
+         */
+        RoundOut: {
+            /** Game */
+            game: string;
+            /** In Target Share */
+            in_target_share: number | null;
+            /** Level */
+            level: number | null;
+            /** Next Level */
+            next_level: number | null;
+            /** Transfer */
+            transfer: number | null;
+        };
+        /**
+         * RoundsOut
+         * @description A session in rounds (V4-0013), read off its block rows; empty without a game.
+         */
+        RoundsOut: {
+            first_vs_last: components["schemas"]["FirstVsLastOut"] | null;
+            /** Rounds */
+            rounds: components["schemas"]["RoundOut"][];
+        };
         /**
          * SchoolDeclaration
          * @description What a teacher declared with a school request (V4-0012), for the admin to judge.
@@ -7216,10 +7837,33 @@ export interface components {
             verdict: string | null;
         };
         /**
-         * TokenIn
-         * @description The token from an invitation link.
+         * TokenMade
+         * @description A new token and its secret: shown this once, stored nowhere but its hash.
          */
-        TokenIn: {
+        TokenMade: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Used At */
+            last_used_at: string | null;
+            /** Name */
+            name: string;
+            /** Revoked At */
+            revoked_at: string | null;
+            /** Scope */
+            scope: string;
             /** Token */
             token: string;
         };
@@ -7235,6 +7879,35 @@ export interface components {
              * @default bearer
              */
             token_type: string;
+        };
+        /**
+         * TokenRow
+         * @description A publish token without its secret.
+         */
+        TokenRow: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Used At */
+            last_used_at: string | null;
+            /** Name */
+            name: string;
+            /** Revoked At */
+            revoked_at: string | null;
+            /** Scope */
+            scope: string;
         };
         /**
          * TrialRatesOut
@@ -7253,6 +7926,20 @@ export interface components {
             n_go: number;
             /** N Nogo */
             n_nogo: number;
+        };
+        /**
+         * UploadForm
+         * @description A presigned POST for one file: send `fields` plus the file to `url`.
+         */
+        UploadForm: {
+            /** Fields */
+            fields: {
+                [key: string]: string;
+            };
+            /** Path */
+            path: string;
+            /** Url */
+            url: string;
         };
         /**
          * UploadOut
@@ -7401,6 +8088,33 @@ export interface components {
             guardian_agreed: boolean;
         };
         /**
+         * VersionOut
+         * @description A version's publication state, as the CI and the admin page read it.
+         */
+        VersionOut: {
+            /** Checksum */
+            checksum: string;
+            /** Commit */
+            commit: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Paradigm */
+            paradigm: string;
+            /** Published At */
+            published_at: string | null;
+            /** Slug */
+            slug: string;
+            /** State */
+            state: string;
+            /** Version */
+            version: string;
+            /** Withdrawn At */
+            withdrawn_at: string | null;
+        };
+        /**
          * WaitingRoomOut
          * @description An assignment's waiting room as its patient sees it: open or not, and a ticket.
          */
@@ -7469,6 +8183,51 @@ export interface components {
             school?: components["schemas"]["SchoolRequestIn"] | null;
         };
         /**
+         * TokenIn
+         * @description A token to make: what it is for (`exercises CI, prod`) and how long it lives.
+         */
+        app__routers__admin_exercises__TokenIn: {
+            /**
+             * Days
+             * @default 90
+             */
+            days: number;
+            /** Name */
+            name: string;
+        };
+        /**
+         * LevelOut
+         * @description The caller's level on one exercise.
+         */
+        app__routers__exercises__LevelOut: {
+            /** Level */
+            level: number;
+            /** Slug */
+            slug: string;
+        };
+        /**
+         * PublishIn
+         * @description The first half of a publication: what the CI built, from which commit.
+         */
+        app__routers__exercises__PublishIn: {
+            /** Commit */
+            commit: string;
+            /** Files */
+            files: components["schemas"]["PackageFileIn"][];
+            /** Manifest */
+            manifest: {
+                [key: string]: unknown;
+            };
+        };
+        /**
+         * TokenIn
+         * @description The token from an invitation link.
+         */
+        app__routers__invitations__TokenIn: {
+            /** Token */
+            token: string;
+        };
+        /**
          * PresignForm
          * @description A presigned POST: where to send the file and the fields that must ride along.
          */
@@ -7483,12 +8242,42 @@ export interface components {
             url: string;
         };
         /**
+         * PublishIn
+         * @description A request to show an item to the community (V3-0003).
+         *
+         *     For a file kind the author states they may redistribute it: a public video is a
+         *     redistribution, and the liability is ours.
+         */
+        app__routers__media__PublishIn: {
+            /**
+             * Rights Attested
+             * @default false
+             */
+            rights_attested: boolean;
+        };
+        /**
          * ShareIn
          * @description A request to show a protocol to the community.
          */
         app__routers__protocols__ShareIn: {
             /** Note */
             note?: string | null;
+        };
+        /**
+         * LevelOut
+         * @description One level of a task's design: `congruent`, `match`, a cue type.
+         *
+         *     How many trials, how right, how fast; `median_rt_ms` is over correct presses only.
+         */
+        app__routers__recordings__LevelOut: {
+            /** Accuracy */
+            accuracy: number | null;
+            /** Error Rate */
+            error_rate: number | null;
+            /** Median Rt Ms */
+            median_rt_ms: number | null;
+            /** N */
+            n: number;
         };
         /**
          * PresignForm
@@ -7733,6 +8522,142 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CohortOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_versions_admin_exercises_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionOut"][];
+                };
+            };
+        };
+    };
+    list_tokens_admin_exercises_tokens_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenRow"][];
+                };
+            };
+        };
+    };
+    make_token_admin_exercises_tokens_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__routers__admin_exercises__TokenIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenMade"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revoke_token_admin_exercises_tokens__token_id__revoke_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenRow"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    withdraw_version_admin_exercises__slug___version__withdraw_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionOut"];
                 };
             };
             /** @description Validation Error */
@@ -8838,6 +9763,176 @@ export interface operations {
             };
         };
     };
+    list_exercises_exercises_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseCard"][];
+                };
+            };
+        };
+    };
+    manifest_schema_exercises_manifest_schema_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    start_publication_exercises_versions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__routers__exercises__PublishIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublishStarted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    complete_publication_exercises_versions__slug___version__complete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_exercise_exercises__slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_exercise_version_exercises__slug___version__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     fair_fair_get: {
         parameters: {
             query?: never;
@@ -8889,7 +9984,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["TokenIn"];
+                "application/json": components["schemas"]["app__routers__invitations__TokenIn"];
             };
         };
         responses: {
@@ -8922,7 +10017,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["TokenIn"];
+                "application/json": components["schemas"]["app__routers__invitations__TokenIn"];
             };
         };
         responses: {
@@ -8933,6 +10028,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InvitationPreview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_invitations_invitations_mine_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyInvitation"][];
+                };
+            };
+        };
+    };
+    accept_mine_invitations_mine_accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MineIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceOut"];
                 };
             };
             /** @description Validation Error */
@@ -9128,6 +10276,61 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProtocolDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_levels_me_exercise_levels_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__routers__exercises__LevelOut"][];
+                };
+            };
+        };
+    };
+    set_my_level_me_exercise_levels__slug__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LevelIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__routers__exercises__LevelOut"];
                 };
             };
             /** @description Validation Error */
@@ -9417,7 +10620,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PublishIn"];
+                "application/json": components["schemas"]["app__routers__media__PublishIn"];
             };
         };
         responses: {
@@ -10486,6 +11689,37 @@ export interface operations {
             };
         };
     };
+    get_rounds_recordings__recording_id__rounds_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recording_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoundsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_selection_recordings__recording_id__selection_get: {
         parameters: {
             query: {
@@ -10611,6 +11845,39 @@ export interface operations {
             };
         };
     };
+    join_school_schools_me_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoinIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyEnrolment"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     my_own_consent_schools_me_consent_post: {
         parameters: {
             query?: never;
@@ -10704,7 +11971,7 @@ export interface operations {
             };
         };
     };
-    open_game_schools__workspace_id__game_post: {
+    game_state_schools__workspace_id__game_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -10719,7 +11986,40 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/json": components["schemas"]["GameStateOut"];
+                };
+            };
+        };
+    };
+    open_game_schools__workspace_id__game_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GameOpenIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
                     "application/json": components["schemas"]["GameTicketOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
