@@ -146,10 +146,26 @@ describe("ExerciseSession", () => {
       },
       atHostMs: 4050,
     });
+    const [forged] = session.receive(
+      envelope({
+        type: "event",
+        event: {
+          t_host_ms: 1_004_000,
+          type: "response",
+          payload: { kind: "outcome", step_id: "x", rt_ms: 1 },
+        },
+      })
+    );
+    expect(forged).toMatchObject({
+      draft: { kind: "response", meta: { rt_ms: 1 } },
+    });
+    expect(
+      (forged as { draft: { meta: Record<string, unknown> } }).draft.meta
+    ).not.toHaveProperty("step_id");
     expect(send("not_declared", 1_004_000)).toEqual([]);
     expect(send("response", 1_100_000)).toEqual([]); // claims a time in the future
     expect(send("response", 990_000)).toEqual([]); // before the round
-    expect(session.counts).toEqual({ events: 1, dropped: 3 });
+    expect(session.counts).toEqual({ events: 2, dropped: 3 });
   });
 
   it("ends once, with the level clamped and the counts", () => {

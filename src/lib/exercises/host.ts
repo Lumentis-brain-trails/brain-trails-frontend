@@ -41,6 +41,26 @@ export const browserClock: HostClock = {
   toPerformanceMs: (epochMs) => epochMs - performance.timeOrigin,
 };
 
+/**
+ * Payload keys the runner owns: an exercise cannot set them, so it cannot relabel its
+ * events' family (`kind`), move them on the clock or claim another step's provenance.
+ */
+const RESERVED = new Set([
+  "kind",
+  "t_monotonic_ms",
+  "t_run_ms",
+  "t_session_estimated",
+  "step_id",
+  "task_kind",
+  "phase",
+  "protocol_id",
+  "protocol_version",
+  "block_id",
+  "block_kind",
+  "exercise",
+  "timing_source",
+]);
+
 /** How far outside the round an event may claim to be before it is dropped. */
 const SLACK_MS = 2000;
 
@@ -152,7 +172,11 @@ export class ExerciseSession {
               label: event.type,
               kind: markerKind(event.type),
               meta: {
-                ...event.payload,
+                ...Object.fromEntries(
+                  Object.entries(event.payload).filter(
+                    ([key]) => !RESERVED.has(key)
+                  )
+                ),
                 exercise: `${this.detail.slug}@${this.detail.version}`,
                 timing_source: "ui",
               },
