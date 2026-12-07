@@ -367,6 +367,14 @@
       "key": "Quale cifra corrisponde a quale simbolo",
       "left": "{seconds} s rimasti"
     },
+    "exercise": {
+      "loading": "Sto preparando l'esercizio…",
+      "unavailable": "Questo esercizio non si può ancora aprire qui.",
+      "incompatible": "Questo esercizio richiede una versione più recente dell'app.",
+      "failed": "Non è stato possibile caricare l'esercizio.",
+      "skip": "Continua",
+      "frame": "Esercizio"
+    },
     "heartbeat": {
       "ready": "Al segnale acustico, inizia a contare in silenzio i battiti del tuo cuore. Non toccarti il polso. Conta solo i battiti che senti davvero.",
       "counting": "Conta i battiti del tuo cuore fino al prossimo segnale acustico.",
@@ -402,14 +410,6 @@
       "needsLive": "Questa parte segue dove ti trovi nel tuo brain landscape, e il servizio live non è attivo per questa sessione. La saltiamo.",
       "baselineFailedMap": "Il tuo landscape non è arrivato abbastanza chiaro per iniziare questa parte. Andiamo avanti.",
       "soundOn": "Attiva il suono"
-    },
-    "exercise": {
-      "loading": "Sto preparando l'esercizio…",
-      "unavailable": "Questo esercizio non si può ancora aprire qui.",
-      "incompatible": "Questo esercizio richiede una versione più recente dell'app.",
-      "failed": "Non è stato possibile caricare l'esercizio.",
-      "skip": "Continua",
-      "frame": "Esercizio"
     }
   },
   "builder": {
@@ -624,6 +624,10 @@
         "label": "Codifica di simboli",
         "hint": "Abbina simboli e cifre contro il tempo: quanti in novanta secondi."
       },
+      "exercise": {
+        "label": "Esercizio",
+        "hint": "Un esercizio pubblicato, fissato alla sua versione; ognuno parte dal proprio livello."
+      },
       "heartbeat": {
         "label": "Conteggio dei battiti",
         "hint": "Conta i battiti del tuo cuore tra due segnali acustici, senza toccarti il polso."
@@ -659,10 +663,6 @@
       "neurofeedback": {
         "label": "Neurofeedback",
         "hint": "Un video che si illumina quando il ritmo cerebrale scelto è nella sua zona bersaglio."
-      },
-      "exercise": {
-        "label": "Esercizio",
-        "hint": "Un esercizio pubblicato, fissato alla sua versione; ognuno parte dal proprio livello."
       }
     },
     "palette": {
@@ -715,15 +715,15 @@
       "coding": {
         "label": "Codifica di simboli"
       },
+      "exercise": {
+        "label": "Esercizio"
+      },
       "heartbeat": {
         "label": "Conteggio dei battiti"
       },
       "neurofeedback": {
         "label": "Neurofeedback",
         "hint": "Scegli il video nelle impostazioni. Prima c'è una baseline che fissa la soglia."
-      },
-      "exercise": {
-        "label": "Esercizio"
       }
     },
     "fields": {
@@ -1004,6 +1004,20 @@
         "itiMs": {
           "label": "Pausa tra i simboli (ms)",
           "help": "Un breve vuoto dopo ogni risposta, così due momenti dall'aspetto identico non vengono scambiati per uno."
+        }
+      },
+      "exercise": {
+        "exercise": {
+          "label": "Esercizio",
+          "help": "Un esercizio pubblicato e la sua versione (slug@1.2.0). La versione resta fissa: una più nuova non cambia questo protocollo."
+        },
+        "round_s": {
+          "label": "Durata del round (s)",
+          "help": "Quanto dura un round; se non coincidono valgono i limiti dell'esercizio."
+        },
+        "level": {
+          "label": "Livello fisso",
+          "help": "Lascialo vuoto per partire dal livello della persona. Impostalo solo quando tutti devono giocare lo stesso passo, come in uno studio."
         }
       },
       "heartbeat": {
@@ -1347,20 +1361,6 @@
             "direction": "Andare verso il bersaglio",
             "blend": "Andarci, poi restarci"
           }
-        }
-      },
-      "exercise": {
-        "exercise": {
-          "label": "Esercizio",
-          "help": "Un esercizio pubblicato e la sua versione (slug@1.2.0). La versione resta fissa: una più nuova non cambia questo protocollo."
-        },
-        "round_s": {
-          "label": "Durata del round (s)",
-          "help": "Quanto dura un round; se non coincidono valgono i limiti dell'esercizio."
-        },
-        "level": {
-          "label": "Livello fisso",
-          "help": "Lascialo vuoto per partire dal livello della persona. Impostalo solo quando tutti devono giocare lo stesso passo, come in uno studio."
         }
       }
     }
@@ -1853,10 +1853,10 @@
       "flanker": "Gioco delle frecce",
       "n-back": "Gioco di memoria con le lettere",
       "coding": "Codifica di simboli",
+      "exercise": "Esercizio",
       "heartbeat": "Conteggio dei battiti",
       "image-sequence": "Immagini",
-      "group": "Gruppo",
-      "exercise": "Esercizio"
+      "group": "Gruppo"
     },
     "detail": {
       "notFound": "Questo protocollo non è nel tuo catalogo.",

@@ -367,6 +367,14 @@
       "key": "Which digit goes with which symbol",
       "left": "{seconds} s left"
     },
+    "exercise": {
+      "loading": "Getting the exercise ready…",
+      "unavailable": "This exercise cannot be opened here yet.",
+      "incompatible": "This exercise needs a newer version of the app.",
+      "failed": "The exercise could not be loaded.",
+      "skip": "Continue",
+      "frame": "Exercise"
+    },
     "heartbeat": {
       "ready": "At the tone, start counting your heartbeats silently. Do not touch your pulse. Count only the beats you really feel.",
       "counting": "Count your heartbeats until the next tone.",
@@ -402,14 +410,6 @@
       "needsLive": "This part follows where you are on your brain landscape, and the live service is not on for this session. It will be skipped.",
       "baselineFailedMap": "Your landscape did not come through clearly enough to start this part. Let's move on.",
       "soundOn": "Turn the sound on"
-    },
-    "exercise": {
-      "loading": "Getting the exercise ready…",
-      "unavailable": "This exercise cannot be opened here yet.",
-      "incompatible": "This exercise needs a newer version of the app.",
-      "failed": "The exercise could not be loaded.",
-      "skip": "Continue",
-      "frame": "Exercise"
     }
   },
   "builder": {
@@ -624,6 +624,10 @@
         "label": "Symbol coding",
         "hint": "Match symbols to digits against the clock: how many in ninety seconds."
       },
+      "exercise": {
+        "label": "Exercise",
+        "hint": "A published exercise, pinned to its version; each person starts at their own level."
+      },
       "heartbeat": {
         "label": "Heartbeat counting",
         "hint": "Count your own heartbeats between two tones, without touching your pulse."
@@ -659,10 +663,6 @@
       "neurofeedback": {
         "label": "Neurofeedback",
         "hint": "A video that brightens while the chosen brain rhythm is in its target zone."
-      },
-      "exercise": {
-        "label": "Exercise",
-        "hint": "A published exercise, pinned to its version; each person starts at their own level."
       }
     },
     "palette": {
@@ -715,15 +715,15 @@
       "coding": {
         "label": "Symbol coding"
       },
+      "exercise": {
+        "label": "Exercise"
+      },
       "heartbeat": {
         "label": "Heartbeat counting"
       },
       "neurofeedback": {
         "label": "Neurofeedback",
         "hint": "Pick its video in the settings. A baseline comes first and sets the threshold."
-      },
-      "exercise": {
-        "label": "Exercise"
       }
     },
     "fields": {
@@ -1004,6 +1004,20 @@
         "itiMs": {
           "label": "Pause between symbols (ms)",
           "help": "A brief blank after each answer, so two identical-looking moments are not mistaken for one."
+        }
+      },
+      "exercise": {
+        "exercise": {
+          "label": "Exercise",
+          "help": "A published exercise and its version (slug@1.2.0). The version is pinned: a newer one does not change this protocol."
+        },
+        "round_s": {
+          "label": "Round length (s)",
+          "help": "How long one round lasts; the exercise's own limits win when they disagree."
+        },
+        "level": {
+          "label": "Fixed level",
+          "help": "Leave empty to start at the person's own level. Set it only when everyone must play the same step, as in a study."
         }
       },
       "heartbeat": {
@@ -1347,20 +1361,6 @@
             "direction": "Heading towards the target",
             "blend": "Heading there, then being there"
           }
-        }
-      },
-      "exercise": {
-        "exercise": {
-          "label": "Exercise",
-          "help": "A published exercise and its version (slug@1.2.0). The version is pinned: a newer one does not change this protocol."
-        },
-        "round_s": {
-          "label": "Round length (s)",
-          "help": "How long one round lasts; the exercise's own limits win when they disagree."
-        },
-        "level": {
-          "label": "Fixed level",
-          "help": "Leave empty to start at the person's own level. Set it only when everyone must play the same step, as in a study."
         }
       }
     }
@@ -1853,10 +1853,10 @@
       "flanker": "Arrows game",
       "n-back": "Letter memory game",
       "coding": "Symbol coding",
+      "exercise": "Exercise",
       "heartbeat": "Heartbeat counting",
       "image-sequence": "Images",
-      "group": "Group",
-      "exercise": "Exercise"
+      "group": "Group"
     },
     "detail": {
       "notFound": "This protocol is not in your catalog.",
