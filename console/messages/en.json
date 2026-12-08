@@ -59,7 +59,8 @@
       "signals_unavailable": "This console cannot read this environment's bucket yet.",
       "object_too_large": "This object is larger than the archive reads.",
       "unreadable": "The stored object could not be read.",
-      "out_of_range": "That span starts after the end of the recording."
+      "out_of_range": "That span starts after the end of the recording.",
+      "too_many_recordings": "More recordings than one CSV holds: narrow the filters."
     },
     "age": {
       "now": "just now",
@@ -968,6 +969,51 @@
         "months": "Months",
         "recordings": "Recordings",
         "day": "Day {day}"
+      },
+      "facts": {
+        "title": "Fact sheet",
+        "intro": {
+          "recording": "Every number of this recording with its unit and meaning: per block band power, behaviour, dynamics and heart, its quality and what is stored. Opening it is audited.",
+          "person": "This person's recordings in time and how each measure moved across sessions, block by block. Opening it is audited."
+        },
+        "show": "Show fact sheet",
+        "hide": "Hide",
+        "copy": "Copy Markdown",
+        "copied": "Copied",
+        "copyFailed": "The browser did not allow copying; download the Markdown instead.",
+        "markdown": "Download Markdown",
+        "json": "Download JSON",
+        "session": "Session {session}, day {day} since this person's first recording.",
+        "sessionUnknown": "Session not known.",
+        "superseded": "{n, plural, one {# repeated attempt} other {# repeated attempts}} left out.",
+        "noBlocks": "No analysed block yet: the sheet holds the recording's metadata only.",
+        "block": "{index}. {label}",
+        "measure": "Measure",
+        "value": "Value",
+        "unit": "Unit",
+        "group": {
+          "block": "Block",
+          "power": "Band power",
+          "reve": "REVE",
+          "behaviour": "Behaviour",
+          "dynamics": "Dynamics (this recording only)",
+          "heart": "Heart"
+        },
+        "glossary": "What the measures mean",
+        "notes": "How to read it",
+        "span": "{n, plural, one {# recording} other {# recordings}} over {days, plural, one {# day} other {# days}}.",
+        "noTrend": "No measure was recorded in two sessions yet: no trend.",
+        "sessions": "Sessions",
+        "first": "First",
+        "last": "Last",
+        "change": "Change",
+        "perWeek": "Per week"
+      },
+      "csv": {
+        "download": "Download CSV",
+        "preparing": "Preparing…",
+        "dictionary": "Data dictionary",
+        "hint": "One row per recording and block of the recordings these filters select; the download is audited."
       }
     }
   },

@@ -8,11 +8,13 @@ import { useErrorText } from "@console/components/useErrorText";
 import type { ArchivePerson } from "@console/lib/client";
 import type { Open } from "../EegArchiveApp";
 import { clock } from "../lib/archive";
+import { FactSheet } from "./FactSheet";
 import { DerivativeMarks, ProtocolName, QualityBadge } from "./RecordingList";
 
 /**
  * One person under their key: who they are in categories, and their recordings oldest
- * first, each on its day counted from their first (the spacing of sessions, no date).
+ * first, each on its day counted from their first (the spacing of sessions, no date),
+ * and their fact sheet with each measure's trend across sessions.
  */
 export function PersonView({
   personKey,
@@ -66,6 +68,7 @@ export function PersonView({
           <KeyValue label={t("recordings")} value={p.recordings.length} />
         </div>
       </Card>
+      <FactSheet of="person" subjectKey={p.person_key} />
       <Card inset>
         <ol>
           {p.recordings.map((r) => (

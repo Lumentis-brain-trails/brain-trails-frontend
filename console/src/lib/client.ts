@@ -59,6 +59,17 @@ export type ArchiveSignal = Schemas["EegSignalOut"];
 export type ArchiveTrail = Schemas["EegTrailOut"];
 export type ArchivePerson = Schemas["EegPersonOut"];
 export type ArchiveBlock = Schemas["EegBlockOut"];
+/** A recording's fact sheet as data and as Markdown (backend OPS-0008, plan V5 A3). */
+export type ArchiveRecordingFacts = Schemas["EegRecordingFactsOut"];
+export type ArchiveRecordingSheet = Schemas["EegRecordingSheetOut"];
+/** A person's fact sheet: their recordings and each measure's trend across sessions. */
+export type ArchivePersonFacts = Schemas["EegPersonFactsOut"];
+export type ArchivePersonSheet = Schemas["EegPersonSheetOut"];
+export type ArchiveFactBlock = Schemas["EegFactBlockOut"];
+export type ArchiveGlossary = Schemas["EegGlossaryOut"];
+export type ArchiveTrend = Schemas["EegTrendOut"];
+/** The columns of the archive's CSV of recordings x blocks. */
+export type ArchiveCsvDictionary = Schemas["EegCsvDictionaryOut"];
 
 /** A refusal from the BFF or bt-ops, with the backend's error code. */
 export class OpsRequestError extends Error {
@@ -145,6 +156,17 @@ export interface Page<T> {
   next: string | null;
 }
 
+/** A file bt-ops answers (CSV, Markdown): its text and the name it suggests. */
+export interface OpsFile {
+  text: string;
+  filename: string | null;
+}
+
+/** The name in a `Content-Disposition: attachment; filename="..."` header, if any. */
+export function filenameOf(disposition: string | null): string | null {
+  return /filename="([^"/\\]+)"/.exec(disposition ?? "")?.[1] ?? null;
+}
+
 /** The client's calls, as one value. */
 export interface OpsClient {
   get: <T>(path: string) => Promise<T>;
@@ -153,6 +175,8 @@ export interface OpsClient {
   delete: <T>(path: string) => Promise<T>;
   /** A list with its paging header. */
   page: <T>(path: string) => Promise<Page<T>>;
+  /** A file's text, read with the environment's header (a plain link cannot send it). */
+  file: (path: string) => Promise<OpsFile>;
 }
 
 /**
@@ -173,6 +197,16 @@ export function opsIn(env: EnvId | null): OpsClient {
       });
       const items = await parse<T[]>(res);
       return { items, next: res.headers.get("x-next-cursor") };
+    },
+    async file(path: string): Promise<OpsFile> {
+      const res = await fetch(`/api/ops/${path}`, {
+        headers: headersFor(env, false),
+      });
+      if (!res.ok) await parse<never>(res);
+      return {
+        text: await res.text(),
+        filename: filenameOf(res.headers.get("content-disposition")),
+      };
     },
   };
 }

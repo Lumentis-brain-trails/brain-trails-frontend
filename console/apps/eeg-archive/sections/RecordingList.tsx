@@ -15,7 +15,11 @@ import {
 } from "@/components/ui";
 import { useOps, useOpsEnv } from "@console/components/env";
 import { useErrorText } from "@console/components/useErrorText";
-import type { ArchiveOptions, ArchiveRecording } from "@console/lib/client";
+import type {
+  ArchiveCsvDictionary,
+  ArchiveOptions,
+  ArchiveRecording,
+} from "@console/lib/client";
 import type { Open } from "../EegArchiveApp";
 import {
   type ArchiveFilters,
@@ -24,6 +28,7 @@ import {
   listPath,
   noFilters,
 } from "../lib/archive";
+import { csvPath, dictionaryMarkdown, saveFile } from "../lib/facts";
 
 const QUALITY_TONE: Record<string, string> = {
   good: "bg-ok-soft text-ok",
@@ -161,6 +166,70 @@ function Filters({
 }
 
 /**
+ * The list's selection as a CSV of recordings x blocks (backend OPS-0008), and the
+ * CSV's data dictionary as Markdown. Both are read with the environment's header, so
+ * they go through the client rather than a plain link.
+ */
+function Downloads({ filters }: { filters: ArchiveFilters }) {
+  const t = useTranslations("console.eegArchive.csv");
+  const errorText = useErrorText();
+  const envOps = useOps();
+  const { env } = useOpsEnv();
+  const [busy, setBusy] = useState<"csv" | "dictionary" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const run = async (what: "csv" | "dictionary") => {
+    setBusy(what);
+    setError(null);
+    try {
+      if (what === "csv") {
+        const file = await envOps.file(csvPath(filters));
+        saveFile(
+          file.filename ?? `eeg-archive-${env ?? "home"}-blocks.csv`,
+          "text/csv;charset=utf-8",
+          file.text
+        );
+      } else {
+        const dictionary =
+          await envOps.get<ArchiveCsvDictionary>("archive/dictionary");
+        saveFile(
+          "eeg-archive-blocks-dictionary.md",
+          "text/markdown;charset=utf-8",
+          dictionaryMarkdown(dictionary)
+        );
+      }
+    } catch (e) {
+      setError(errorText(e));
+    } finally {
+      setBusy(null);
+    }
+  };
+  return (
+    <div className="grid gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() => run("csv")}
+          disabled={busy !== null}
+        >
+          {busy === "csv" ? t("preparing") : t("download")}
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => run("dictionary")}
+          disabled={busy !== null}
+        >
+          {t("dictionary")}
+        </Button>
+        <span className="text-[13px] text-ink-3">{t("hint")}</span>
+      </div>
+      {error && <ErrorBanner message={error} />}
+    </div>
+  );
+}
+
+/**
  * The research-consented recordings of the environment being read, newest first, 50
  * at a time ("more" follows bt-ops's cursor). A row opens the recording; its person
  * key opens the person.
@@ -199,6 +268,7 @@ export function RecordingList({ open }: { open: Open }) {
       )}
       {options.isError && <ErrorBanner message={errorText(options.error)} />}
       <Filters options={options.data} value={filters} onChange={setFilters} />
+      <Downloads filters={filters} />
       {rows.isPending ? (
         <Skeleton className="h-64" />
       ) : rows.isError ? (
