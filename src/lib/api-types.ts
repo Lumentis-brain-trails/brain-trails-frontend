@@ -4293,6 +4293,8 @@ export interface components {
                 mfa_required: boolean;
                 /** @description Live neurofeedback block: band power drives a video (V4-0009, T5b). */
                 neurofeedback: boolean;
+                /** @description Programs of exercise sessions, enrolment, targets, adherence (V5-0006, C2). */
+                programs: boolean;
                 /** @description Protocol model, runtime, official templates, protocol from media (S18). */
                 protocols: boolean;
                 /** @description Recording review with annotations (S20). */
