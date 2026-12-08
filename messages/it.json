@@ -60,7 +60,8 @@
     "under_age": "Brain Trails è per chi ha almeno 18 anni.",
     "school_details_required": "Una scuola ha bisogno di città, paese, del tuo ruolo e della tua qualifica.",
     "already_enrolled": "Questo account è già in una scuola.",
-    "profile_required": "Prima aggiungi nome e anno di nascita nel tuo profilo."
+    "profile_required": "Prima aggiungi nome e anno di nascita nel tuo profilo.",
+    "tier_required": "Questa parte è inclusa in un piano superiore. Vedi Piano nella pagina del tuo account."
   },
   "application": {
     "step": "Candidatura",
@@ -5388,5 +5389,70 @@
       }
     },
     "revealTitle": "Che cosa abbiamo scoperto"
+  },
+  "plan": {
+    "title": "Piano",
+    "tier": {
+      "free": "Free",
+      "pro": "Pro",
+      "premium": "Premium"
+    },
+    "about": {
+      "free": "Gli esercizi sono aperti. Le tue sessioni vengono salvate e Pro te le mostra.",
+      "pro": "Programmi, le tue sessioni e le loro analisi.",
+      "premium": "Tutto quello di Pro, più il tuo paesaggio cerebrale."
+    },
+    "source": {
+      "self_trial": "Prova {tier}",
+      "admin": "{tier}, concesso dal team",
+      "beta": "{tier} per i beta tester",
+      "licence": "{tier} dalla tua clinica"
+    },
+    "until": "fino al {date}",
+    "noEnd": "senza scadenza",
+    "trialTitle": "Prova Pro per 30 giorni",
+    "trialHint": "Una volta per account, niente da pagare. Poi torni a Free da solo.",
+    "startTrial": "Inizia la prova",
+    "trialStarted": "Pro è attivo per 30 giorni."
+  },
+  "frank": {
+    "title": "I messaggi di Frank",
+    "days": "Giorni di allenamento",
+    "daysHint": "Frank ti ricorda l'allenamento in questi giorni, al massimo un messaggio al giorno.",
+    "weekday": {
+      "1": "Lun",
+      "2": "Mar",
+      "3": "Mer",
+      "4": "Gio",
+      "5": "Ven",
+      "6": "Sab",
+      "7": "Dom"
+    },
+    "at": "Ora del promemoria",
+    "quiet": "Ore di silenzio",
+    "quietStart": "Silenzio dalle",
+    "quietEnd": "Silenzio fino alle",
+    "timezone": "In queste ore non arriva nulla. Gli orari sono nel fuso {zone}.",
+    "channels": "Dove",
+    "email": "Email",
+    "push": {
+      "label": "Notifiche su questo dispositivo",
+      "hint": "Frank scrive anche qui, oltre all'email.",
+      "refused": "Le notifiche sono bloccate in questo browser. Consentile nelle impostazioni del sito e riprova.",
+      "ios": "Su iPhone e iPad aggiungi prima Brain Trails alla schermata Home (Condividi, poi Aggiungi a Home), aprila da lì e attiva questa opzione."
+    },
+    "kindsTitle": "Di cosa scrive Frank",
+    "kind": {
+      "frank_welcome": "Benvenuto",
+      "first_ready": "La tua prima traccia è pronta",
+      "first_nudge": "Un invito a provare il primo esercizio",
+      "first_week": "La tua prima settimana",
+      "lapse": "Quando sei stato via",
+      "lapse_again": "Un secondo messaggio quando sei via",
+      "trial_ending": "La prova sta per finire",
+      "weekly_recap": "Riepilogo settimanale",
+      "new_exercise": "Nuovi esercizi",
+      "reminder": "Promemoria di allenamento"
+    }
   }
 }
