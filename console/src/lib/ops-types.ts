@@ -1167,6 +1167,29 @@ export interface components {
             status: string;
         };
         /**
+         * BlandAltmanOut
+         * @description One measure's agreement plot (Bland-Altman).
+         *
+         *     Per person the mean of the two sessions and their difference (second minus first),
+         *     the bias and the 95 % limits of agreement.
+         */
+        BlandAltmanOut: {
+            /** Bias */
+            bias: number | null;
+            /** Diff */
+            diff: number[];
+            /** Label */
+            label: string;
+            /** Loa High */
+            loa_high: number | null;
+            /** Loa Low */
+            loa_low: number | null;
+            /** Mean */
+            mean: number[];
+            /** Measure */
+            measure: string;
+        };
+        /**
          * CapsOut
          * @description What one run may read and draw.
          */
@@ -1191,12 +1214,21 @@ export interface components {
          *     Folds leave whole people out (`StratifiedGroupKFold`: grouped by person, A and B
          *     balanced across folds).
          *
+         *     Three encodings of the same windows, scored on the same folds (plan V5, A5a):
+         *     `embeddings` (REVE), `band_power` (log power of every band on every channel, the
+         *     product's per-window table) and `alpha` (log alpha power alone, the textbook marker
+         *     of closed eyes); `reve_minus_band_power` is their paired difference. A window with
+         *     no band-power row is left out of all three (`n_windows_without_bands`); with no band
+         *     power at all the run scores REVE alone and warns `no_band_power`.
+         *
          *     `status`: `done`; `too_few_people` (fewer than three people with labelled windows);
          *     `one_class` (no window of A or none of B); `unscorable` (no test fold held both, or
          *     the sample kept one person). `warnings` are codes: `few_people` below ten people,
          *     `sample_one_person` when the windows' sample held one person only (no AUC).
          */
         ClassifierOut: {
+            alpha?: components["schemas"]["ScoreOut"] | null;
+            band_power?: components["schemas"]["ScoreOut"] | null;
             embeddings?: components["schemas"]["ScoreOut"] | null;
             /** N People */
             n_people: number;
@@ -1208,7 +1240,13 @@ export interface components {
             n_splits: number;
             /** N Windows */
             n_windows: number;
+            /**
+             * N Windows Without Bands
+             * @default 0
+             */
+            n_windows_without_bands: number;
             reduction?: components["schemas"]["ScoreOut"] | null;
+            reve_minus_band_power?: components["schemas"]["PairedDiffOut"] | null;
             /**
              * Status
              * @enum {string}
@@ -1659,6 +1697,32 @@ export interface components {
             started_local: string | null;
         };
         /**
+         * IdentificationOut
+         * @description Is a person's second session nearest to their own first one, among everyone's?
+         *
+         *     On the block's mean window in the run's reduced REVE space, by cosine. `accuracy`
+         *     is the share of people whose own first session ranks first, against `chance`
+         *     (1 / pairs); `mean_rank` is where it ranks on average (1 best). `within` and
+         *     `between` are the mean cosine distances to one's own first session and to the
+         *     others'.
+         */
+        IdentificationOut: {
+            /** Accuracy */
+            accuracy: number | null;
+            /** Between */
+            between: number | null;
+            /** Chance */
+            chance: number | null;
+            /** Label */
+            label: string;
+            /** Mean Rank */
+            mean_rank: number | null;
+            /** Pairs */
+            pairs: number;
+            /** Within */
+            within: number | null;
+        };
+        /**
          * ItemOut
          * @description A bar of the Gantt: a sprint or a piece of work with its dates and status.
          */
@@ -1780,6 +1844,7 @@ export interface components {
             /** Metrics */
             metrics: components["schemas"]["Metric"][];
             points: components["schemas"]["PointsOut"];
+            retest?: components["schemas"]["RetestOut"] | null;
             summary: components["schemas"]["SummaryOut"];
             /** Table */
             table: components["schemas"]["MetricsRowOut"][];
@@ -2073,6 +2138,25 @@ export interface components {
             value: string;
         };
         /**
+         * PairedDiffOut
+         * @description REVE minus band power, fold by fold: the two saw the same windows and folds.
+         *
+         *     `folds` are the per-fold differences of AUC; the interval is Student's t over them.
+         *     A difference whose interval holds 0 says REVE did no better than the bands.
+         */
+        PairedDiffOut: {
+            /** Ci High */
+            ci_high: number | null;
+            /** Ci Low */
+            ci_low: number | null;
+            /** Folds */
+            folds: number[];
+            /** Mean */
+            mean: number | null;
+            /** Sd */
+            sd: number | null;
+        };
+        /**
          * PinIn
          * @description One app on the side rail; `semver` null follows the current version.
          */
@@ -2142,11 +2226,16 @@ export interface components {
         };
         /**
          * QuestionIn
-         * @description What the run asks: explore the map (optionally coloured), or A against B.
+         * @description What the run asks: explore the map, A against B, or how stable a person is.
          *
          *     `label` colours an exploration and is required for `ab`, where `a` and `b` are the
          *     two values compared. `context_item` names the questionnaire item when the label
          *     source is `context`.
+         *
+         *     `retest` (plan V5, A5a) pairs each person's first two recordings of one protocol
+         *     made `min_days` to `max_days` apart and measures, per block (`label`: the block's
+         *     label, the default, or its kind), how much each measure agrees between the two
+         *     sessions. `min_days` and `max_days` mean nothing to the other kinds.
          */
         QuestionIn: {
             /** A */
@@ -2160,8 +2249,18 @@ export interface components {
              * @default explore
              * @enum {string}
              */
-            kind: "explore" | "ab";
+            kind: "explore" | "ab" | "retest";
             label?: components["schemas"]["LabelSource"] | null;
+            /**
+             * Max Days
+             * @default 30
+             */
+            max_days: number;
+            /**
+             * Min Days
+             * @default 5
+             */
+            min_days: number;
         };
         /**
          * ReductionIn
@@ -2189,6 +2288,72 @@ export interface components {
             params?: {
                 [key: string]: unknown;
             };
+        };
+        /**
+         * RetestMeasureOut
+         * @description How well one measure of one block agrees between a person's two sessions.
+         *
+         *     `family`: `band` (log power of one band on one channel), `dynamics` (NeuroMetrics in
+         *     the run's shared cover), `behaviour` (the task's d' or median reaction time).
+         *     `icc` is ICC(2,1), two-way random effects, absolute agreement, single measure, with
+         *     a 95 % interval from a bootstrap over people. `sem` is the standard error of
+         *     measurement and `sdc` the smallest detectable change (1.96 x sqrt(2) x SEM), in the
+         *     measure's own unit. `rating`: poor < 0.5 <= moderate < 0.75 <= good < 0.9 <= excellent.
+         */
+        RetestMeasureOut: {
+            /** Ci High */
+            ci_high: number | null;
+            /** Ci Low */
+            ci_low: number | null;
+            /**
+             * Family
+             * @enum {string}
+             */
+            family: "band" | "dynamics" | "behaviour";
+            /** Icc */
+            icc: number | null;
+            /** Label */
+            label: string;
+            /** Mean First */
+            mean_first: number | null;
+            /** Mean Second */
+            mean_second: number | null;
+            /** Measure */
+            measure: string;
+            /** Pairs */
+            pairs: number;
+            /** Rating */
+            rating: ("poor" | "moderate" | "good" | "excellent") | null;
+            /** Sdc */
+            sdc: number | null;
+            /** Sem */
+            sem: number | null;
+        };
+        /**
+         * RetestOut
+         * @description A test-retest question's answer (plan V5, A5a, question 4 of the evidence report).
+         *
+         *     `pairs` is how many people had two recordings of one protocol `min_days` to
+         *     `max_days` apart; `unpaired` how many people the filters found without such a pair.
+         *     `bland_altman` holds the three best and the three worst measures by ICC.
+         */
+        RetestOut: {
+            /** Bland Altman */
+            bland_altman: components["schemas"]["BlandAltmanOut"][];
+            /** Identification */
+            identification: components["schemas"]["IdentificationOut"][];
+            /** Interval Days Median */
+            interval_days_median: number | null;
+            /** Max Days */
+            max_days: number;
+            /** Measures */
+            measures: components["schemas"]["RetestMeasureOut"][];
+            /** Min Days */
+            min_days: number;
+            /** Pairs */
+            pairs: number;
+            /** Unpaired */
+            unpaired: number;
         };
         /**
          * RevisionOut
@@ -2299,14 +2464,19 @@ export interface components {
          * ScoreOut
          * @description Cross-validated AUC of one classifier; `folds` lists the scored folds' AUCs.
          *
-         *     `transductive` is true for the t-SNE map, fitted on every window including the test
-         *     people's: its AUC describes the picture, it does not predict.
+         *     `ci_low` / `ci_high`: the 95 % interval of the mean over folds (Student's t), None
+         *     below two folds. `transductive` is true for the t-SNE map, fitted on every window
+         *     including the test people's: its AUC describes the picture, it does not predict.
          */
         ScoreOut: {
             /** Auc Mean */
             auc_mean: number | null;
             /** Auc Sd */
             auc_sd: number | null;
+            /** Ci High */
+            ci_high?: number | null;
+            /** Ci Low */
+            ci_low?: number | null;
             /** Folds */
             folds: number[];
             /**
@@ -2464,7 +2634,8 @@ export interface components {
          *     `data_fingerprint` is a salted hash of the analyses read, so two runs can tell
          *     whether they saw the same data without naming it. `skipped` counts recordings left
          *     out by reason (`no_windows`, `other_embedder`, `unreadable`, `window_cap`,
-         *     `person_cap`, `no_labelled_windows`).
+         *     `person_cap`, `no_labelled_windows`); `no_band_power` counts recordings kept but read
+         *     without their band-power table (A/B and test-retest runs).
          */
         SummaryOut: {
             /** Data Fingerprint */

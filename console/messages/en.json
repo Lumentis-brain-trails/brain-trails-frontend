@@ -674,7 +674,11 @@
           "trial": "Trial",
           "task_label": "Task of the recording",
           "context": "Questionnaire answer"
-        }
+        },
+        "retest": "Test-retest",
+        "retestHint": "Each person's first two recordings of one protocol, this many days apart: how well every measure of every block agrees between the two.",
+        "minDays": "At least (days)",
+        "maxDays": "At most (days)"
       },
       "data": {
         "title": "Data",
@@ -745,7 +749,9 @@
         "eps": "The radius is a positive number.",
         "perplexity": "Perplexity is between 5 and 100.",
         "maxRecordings": "Between 1 and {max} recordings.",
-        "metrics": "Choose at least one metric."
+        "metrics": "Choose at least one metric.",
+        "retestLabel": "A test-retest measures by block or block kind.",
+        "days": "Days: at least 0 to 365, at most 1 to 730, and the first not after the second."
       },
       "status": {
         "queued": "Queued",
@@ -778,7 +784,8 @@
           "eps_too_small": "This radius makes too many balls. Choose a larger one, or leave it empty.",
           "time_limit": "The run took longer than its time limit. Narrow the data.",
           "interrupted": "bt-ops restarted while the run was running. Run it again.",
-          "failed": "The run failed. The service's log has the details."
+          "failed": "The run failed. The service's log has the details.",
+          "too_few_pairs": "Fewer than 5 people have two recordings of one protocol in this span. Widen the days or the filters."
         }
       },
       "summary": {
@@ -798,7 +805,8 @@
           "no_labelled_windows": "no windows with A or B",
           "window_cap": "over the window cap",
           "person_cap": "over the per-person cap",
-          "unreadable": "unreadable embeddings"
+          "unreadable": "unreadable embeddings",
+          "no_band_power": "no band-power table"
         },
         "skipLine": "{reason}: {n}",
         "labels": "Labels",
@@ -816,7 +824,13 @@
         "too_few_people": "Too few people to cross-validate by person (at least 3 are needed).",
         "one_class": "Only one of A and B is in the data.",
         "unscorable": "No fold could be scored: each test fold held only one of A and B.",
-        "sampleOnePerson": "No score: the sample of windows kept one person, so no fold could leave someone out."
+        "sampleOnePerson": "No score: the sample of windows kept one person, so no fold could leave someone out.",
+        "onBandPower": "On band power",
+        "onAlpha": "On alpha alone",
+        "ci": "95% CI {low} to {high}",
+        "difference": "REVE minus band power, fold by fold: {mean} (95% CI {low} to {high}).",
+        "differenceHolds0": "The interval holds 0: REVE did no better than the bands here.",
+        "withoutBands": "{n, plural, one {# window} other {# windows}} without a band-power row left out of all three."
       },
       "map": {
         "title": "Map ({method})",
@@ -845,6 +859,33 @@
         "title": "By label",
         "meanSd": "{mean} ± {sd}",
         "people": "People"
+      },
+      "retest": {
+        "title": "Test-retest",
+        "pairs": "{pairs, plural, one {# person} other {# people}} with a pair ({unpaired} without), {min} to {max} days apart, median {median} days.",
+        "block": "Block: {label}",
+        "measure": "Measure",
+        "family": {
+          "band": "Band",
+          "dynamics": "Dynamics",
+          "behaviour": "Behaviour"
+        },
+        "icc": "ICC",
+        "ci": "95% CI",
+        "sem": "SEM",
+        "sdc": "SDC",
+        "rating": {
+          "poor": "poor",
+          "moderate": "moderate",
+          "good": "good",
+          "excellent": "excellent"
+        },
+        "means": "First / second",
+        "iccHint": "ICC(2,1), absolute agreement; SDC is the smallest change one person's score must show to be more than noise, in the measure's unit.",
+        "identification": "Who is it? (REVE)",
+        "identificationLine": "{label}: {accuracy} of second sessions find their own first one (chance {chance}), mean rank {rank}.",
+        "blandAltman": "Bland-Altman",
+        "baLine": "{label} · {measure}: bias {bias}, limits {low} to {high}"
       }
     }
   },
