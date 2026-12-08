@@ -19,6 +19,8 @@ import { useOps, useOpsEnv } from "@console/components/env";
 import { useErrorText } from "@console/components/useErrorText";
 import { ops } from "@console/lib/client";
 import type { AppPageProps } from "@console/lib/manifest";
+import { Block } from "./Block";
+import { ByTier } from "./ByTier";
 import {
   type AcquisitionPayload,
   type ConsentPayload,
@@ -26,6 +28,8 @@ import {
   type Definitions,
   type EngagementPayload,
   REPORTS,
+  FOLLOW_HOURS,
+  RETENTION_DAYS,
   count,
   funnelRows,
   maxOf,
@@ -69,21 +73,6 @@ function BarRow({
       {note !== undefined && (
         <span className="w-24 text-right text-[12px] text-ink-3">{note}</span>
       )}
-    </div>
-  );
-}
-
-function Block({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="border-t border-hairline px-5 py-4 first:border-t-0">
-      <h3 className="mb-3 text-[13px] font-semibold text-ink-2">{title}</h3>
-      {children}
     </div>
   );
 }
@@ -222,7 +211,13 @@ function Acquisition({ params }: { params: Params }) {
   );
 }
 
-function Engagement({ params }: { params: Params }) {
+function Engagement({
+  params,
+  retentionDays,
+}: {
+  params: Params;
+  retentionDays: number[];
+}) {
   const t = useTranslations("console.statistics.engagement");
   return (
     <SnapshotPanel<EngagementPayload>
@@ -338,6 +333,7 @@ function Engagement({ params }: { params: Params }) {
                 ))}
               </div>
             </Block>
+            <ByTier payload={p} retentionDays={retentionDays} />
           </>
         );
       }}
@@ -404,6 +400,14 @@ function DefinitionsSection({ defs }: { defs: Definitions | undefined }) {
     t("active"),
     t("retained", { last: defs.retention_weeks - 1 }),
     t("weeks"),
+    t("tier"),
+    t("sessionsPerWeek"),
+    t("weeksActive"),
+    t("retainedDays", {
+      days: (defs.retention_days ?? RETENTION_DAYS).join(", "),
+    }),
+    t("message", { hours: defs.follow_hours ?? FOLLOW_HOURS }),
+    t("followed", { hours: defs.follow_hours ?? FOLLOW_HOURS }),
     t("accepted"),
     t("verified"),
     t("sessionsSteps"),
@@ -516,7 +520,12 @@ export function StatisticsApp({ semver }: AppPageProps) {
           {
             id: "engagement",
             label: t("engagement.title"),
-            render: () => <Engagement params={params} />,
+            render: () => (
+              <Engagement
+                params={params}
+                retentionDays={defs.data?.retention_days ?? RETENTION_DAYS}
+              />
+            ),
           },
           {
             id: "consent",
