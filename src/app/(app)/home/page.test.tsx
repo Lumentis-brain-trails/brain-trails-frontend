@@ -155,7 +155,7 @@ function backend(
   tier: "free" | "pro" | "premium",
   program: unknown,
   features: Record<string, boolean> = ON,
-  recordings: unknown = []
+  sessions: unknown = []
 ) {
   get.mockImplementation(async (path: string) => {
     if (path === "config") return { features };
@@ -172,9 +172,9 @@ function backend(
     }
     if (path === "exercises") return CARDS;
     if (path === "me/exercise-levels") return [];
-    if (path.startsWith("recordings")) {
-      if (recordings instanceof Error) throw recordings;
-      return recordings;
+    if (path.startsWith("sessions?mine=true")) {
+      if (sessions instanceof Error) throw sessions;
+      return sessions;
     }
     return [];
   });
@@ -205,6 +205,10 @@ test("Free: today's suggestion, the exercises and what Pro adds; no history aske
   expect(screen.queryByText(messages.home.recent.title)).toBeNull();
   expect(screen.queryByText(messages.home.start.title)).toBeNull();
   expect(get).not.toHaveBeenCalledWith("recordings?workspace=w0");
+  expect(screen.queryByText(messages.home.sessions.title)).toBeNull();
+  expect(get).not.toHaveBeenCalledWith(
+    "sessions?mine=true&limit=10&workspace=w0"
+  );
 });
 
 test("Pro: the path with today's session, the week's rhythm, then their history", async () => {
@@ -227,17 +231,17 @@ test("Pro: the path with today's session, the week's rhythm, then their history"
   expect(screen.getByText("2 weeks trained")).toBeTruthy();
   // no number of a level in the person's view
   expect(screen.queryByText(/level/i)).toBeNull();
-  expect(
-    await screen.findByText(messages.home.recent.sessionsTitle)
-  ).toBeTruthy();
-  expect(get).toHaveBeenCalledWith("recordings?workspace=w0");
+  expect(await screen.findByText(messages.home.sessions.title)).toBeTruthy();
+  // history is the sessions; recordings are Premium's and never asked for
+  expect(get).toHaveBeenCalledWith("sessions?mine=true&limit=10&workspace=w0");
+  expect(get).not.toHaveBeenCalledWith("recordings?workspace=w0");
   // the headband's card is Premium's, and so is every way to it (2026-12-09)
   expect(screen.queryByText(messages.home.start.title)).toBeNull();
   expect(screen.queryByText(messages.home.recent.title)).toBeNull();
   expect(screen.queryByText(messages.training.pro.title)).toBeNull();
   expect(
     screen
-      .getByRole("link", { name: messages.home.recent.sessionsEmptyAction })
+      .getByRole("link", { name: messages.home.sessions.emptyAction })
       .getAttribute("href")
   ).toBe("/exercises");
   expect(headbandLinks()).toEqual([]);
@@ -255,36 +259,76 @@ function headbandLinks(): string[] {
     );
 }
 
-const RECORDING = {
-  id: "r1",
+const SESSION = {
+  id: "s1",
   status: "done",
-  created_at: "2026-12-08T10:00:00Z",
-  duration_s: 300,
-  title: "Garden gate",
+  capture: "none",
+  title: "Today's session",
+  recording_id: null,
+  subject_id: "u1",
+  protocol_id: null,
+  protocol_version: null,
+  seed: 1,
+  n_events: 40,
+  summary: {},
+  started_at: "2026-12-08T10:00:00Z",
+  ended_at: "2026-12-08T10:20:00Z",
+  params: {
+    program: { program: "calm-path", week: 2, index: 1, extra: false },
+  },
+  block_scores: [
+    {
+      kind: "exercise",
+      exercise: "garden-gate@1.0.0",
+      domains: ["inhibition"],
+      measure: { name: "d_prime", higher_is_better: true, value: 1.84 },
+      level_start: 3,
+      level_end: 4,
+    },
+    {
+      kind: "exercise",
+      exercise: "recipe@1.0.0",
+      domains: ["memory"],
+      measure: { name: "span", higher_is_better: true, value: null },
+      level_start: 2,
+      level_end: 2,
+    },
+  ],
 };
 
-test("Pro's sessions are listed, not opened: a recording's page is Premium's", async () => {
+test("Pro's history: each session's date, week, exercises, measure and level", async () => {
   state.workspace = { id: "w0", kind: "personal" };
   state.config = { isPending: false, data: { features: {} } };
-  backend("pro", PROGRAM, ON, [RECORDING]);
+  backend("pro", PROGRAM, ON, [
+    SESSION,
+    // a session still running is not history yet
+    { ...SESSION, id: "s2", status: "running", title: "Running" },
+  ]);
   renderHome();
-  expect(
-    await screen.findByText(messages.home.recent.sessionsTitle)
-  ).toBeTruthy();
-  expect(await screen.findByText("Garden gate")).toBeTruthy();
+  expect(await screen.findByText(messages.home.sessions.title)).toBeTruthy();
+  const history = (await screen.findByText(/Week 2/)).closest("li")!;
+  expect(history.textContent).toContain("Dec 8, 2026 · Week 2");
+  // the catalogue's name, then the measure and where the level went
+  await vi.waitFor(() =>
+    expect(history.textContent).toContain("The garden gate")
+  );
+  expect(history.textContent).toContain("Accuracy 1.8 · a level up");
+  // an exercise no longer in the catalogue falls back to its slug; no value, no score
+  expect(history.textContent).toContain("recipe");
+  expect(history.textContent).toContain("same level");
+  expect(history.textContent).not.toContain("Score");
+  expect(screen.queryByText("Running")).toBeNull();
   expect(headbandLinks()).toEqual([]);
 });
 
-test("Pro's home drops the list when the backend keeps recordings for Premium", async () => {
+test("Pro's history says so when the sessions cannot be loaded", async () => {
   state.workspace = { id: "w0", kind: "personal" };
   state.config = { isPending: false, data: { features: {} } };
-  backend("pro", PROGRAM, ON, await tierRequired());
+  backend("pro", PROGRAM, ON, new Error("boom"));
   renderHome();
-  expect(await screen.findByText(messages.training.program.today)).toBeTruthy();
-  await act(() => new Promise((r) => setTimeout(r, 0)));
-  expect(get).toHaveBeenCalledWith("recordings?workspace=w0");
-  expect(screen.queryByText(messages.home.recent.sessionsTitle)).toBeNull();
-  expect(screen.queryByText(messages.home.recent.loadFailed)).toBeNull();
+  expect(
+    await screen.findByText(messages.home.sessions.loadFailed)
+  ).toBeTruthy();
 });
 
 test("Premium keeps the headband's card beside the path", async () => {

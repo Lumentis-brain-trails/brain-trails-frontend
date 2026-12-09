@@ -2360,16 +2360,30 @@
     },
     "recent": {
       "title": "Sentieri recenti",
-      "sessionsTitle": "Le tue sessioni",
       "all": "Tutte le registrazioni",
       "loadFailed": "Non è stato possibile caricare le registrazioni.",
       "emptyTitle": "Ancora nessun sentiero.",
       "emptyText": "Avvia un protocollo o carica un file Muse: il suo sentiero appare qui.",
       "emptyAction": "Registra la tua prima sessione",
-      "sessionsEmptyTitle": "Ancora nessuna sessione.",
-      "sessionsEmptyText": "Gioca un esercizio: le tue sessioni appaiono qui.",
-      "sessionsEmptyAction": "Gioca un esercizio",
       "meta": "{date} · {duration}"
+    },
+    "sessions": {
+      "title": "Le tue sessioni",
+      "loadFailed": "Non è stato possibile caricare le tue sessioni.",
+      "emptyTitle": "Ancora nessuna sessione.",
+      "emptyText": "Gioca un esercizio: le tue sessioni appaiono qui.",
+      "emptyAction": "Gioca un esercizio",
+      "week": "Settimana {week}",
+      "extra": "una sessione in più",
+      "measure": {
+        "d_prime": "Precisione {value}",
+        "other": "Punteggio {value}"
+      },
+      "level": {
+        "up": "un livello su",
+        "down": "un livello giù",
+        "same": "stesso livello"
+      }
     }
   },
   "recordings": {

@@ -2360,16 +2360,30 @@
     },
     "recent": {
       "title": "Recent trails",
-      "sessionsTitle": "Your sessions",
       "all": "All recordings",
       "loadFailed": "Could not load recordings.",
       "emptyTitle": "No trails yet.",
       "emptyText": "Play a protocol or upload a Muse file: its trail appears here.",
       "emptyAction": "Record your first session",
-      "sessionsEmptyTitle": "No sessions yet.",
-      "sessionsEmptyText": "Play an exercise: your sessions appear here.",
-      "sessionsEmptyAction": "Play an exercise",
       "meta": "{date} · {duration}"
+    },
+    "sessions": {
+      "title": "Your sessions",
+      "loadFailed": "Could not load your sessions.",
+      "emptyTitle": "No sessions yet.",
+      "emptyText": "Play an exercise: your sessions appear here.",
+      "emptyAction": "Play an exercise",
+      "week": "Week {week}",
+      "extra": "an extra session",
+      "measure": {
+        "d_prime": "Accuracy {value}",
+        "other": "Score {value}"
+      },
+      "level": {
+        "up": "a level up",
+        "down": "a level down",
+        "same": "same level"
+      }
     }
   },
   "recordings": {

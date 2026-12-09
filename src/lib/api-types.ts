@@ -6562,6 +6562,16 @@ export interface components {
         SessionOut: {
             /** Assignment Id */
             assignment_id?: string | null;
+            /** Block Scores */
+            block_scores?: {
+                [key: string]: unknown;
+            }[] | null;
+            /**
+             * Capture
+             * @default upload
+             * @enum {string}
+             */
+            capture: "upload" | "stream" | "none";
             /** Ended At */
             ended_at: string | null;
             /** Events Url */
@@ -10856,7 +10866,9 @@ export interface operations {
     list_sessions_sessions_get: {
         parameters: {
             query?: {
+                mine?: boolean;
                 limit?: number;
+                cursor?: string | null;
                 workspace?: string | null;
             };
             header?: never;

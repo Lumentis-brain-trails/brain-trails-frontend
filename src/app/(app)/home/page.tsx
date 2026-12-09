@@ -19,7 +19,8 @@ import { TrailThumb } from "@/components/TrailThumb";
 import { UploadDialog } from "@/components/UploadDialog";
 import { FreeHome } from "@/components/training/FreeHome";
 import { ProgramCard } from "@/components/training/ProgramCard";
-import { isTierRequired, useOwnTier } from "@/lib/entitlements";
+import { SessionHistory } from "@/components/training/SessionHistory";
+import { useOwnTier } from "@/lib/entitlements";
 import { useErrorMessage } from "@/lib/errorMessage";
 import { useTrainingScreens, useTrainingView } from "@/lib/programs";
 import {
@@ -48,7 +49,8 @@ const RECENT = 4;
  *
  * Below Premium the personal home carries no way to the headband (decision of
  * 2026-12-09): no card to start a trail, no link to protocols or recordings. Pro's
- * sessions are listed, not opened: a recording's page is Premium's.
+ * history is its sessions (`GET /sessions?mine=true`, `SessionHistory`), listed and
+ * never opened: recordings, and a recording's page, are Premium's.
  */
 export default function HomePage() {
   const t = useTranslations("home");
@@ -82,11 +84,10 @@ export default function HomePage() {
     !trainingOn ||
     ((training.kind === "program" || training.kind === "waiting") &&
       training.history);
-  const headband = premium;
   const recordings = useQuery({
     queryKey: ["recordings", workspace?.id],
     queryFn: () => api.get<Recording[]>(inWorkspace("recordings", workspace)),
-    enabled: !deciding && !clinic && history,
+    enabled: !deciding && !clinic && history && premium,
     refetchInterval: (query) =>
       query.state.data?.some(
         (r) => r.status === "uploaded" || r.status === "processing"
@@ -95,8 +96,6 @@ export default function HomePage() {
         : false,
   });
   const list = recordings.data ?? [];
-  // the backend may keep a list of recordings for Premium: then Pro's home has none
-  const refused = isTierRequired(recordings.error);
   const recent = [...list]
     .sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at))
     .slice(0, RECENT);
@@ -138,7 +137,7 @@ export default function HomePage() {
               <ProgramCard program={training.program} base="/exercises" />
             </section>
           )}
-          {headband && (
+          {premium && (
             <div className="stagger grid gap-5 lg:grid-cols-3">
               <Card className="relative isolate flex min-h-[250px] flex-col justify-between gap-8 overflow-hidden p-8 lg:col-span-2">
                 <div
@@ -190,13 +189,15 @@ export default function HomePage() {
             </div>
           )}
 
-          {history && !refused && (
-            <section className={headband ? "mt-12" : undefined}>
+          {history && !premium && <SessionHistory workspace={workspace} />}
+
+          {history && premium && (
+            <section className="mt-12">
               <div className="mb-5 flex items-end justify-between gap-4">
                 <h2 className="type-heading text-[22px]">
-                  {premium ? t("recent.title") : t("recent.sessionsTitle")}
+                  {t("recent.title")}
                 </h2>
-                {premium && list.length > RECENT && (
+                {list.length > RECENT && (
                   <Link
                     href="/recordings"
                     className="text-[14px] font-medium text-ink-2 hover:text-ink"
@@ -220,34 +221,25 @@ export default function HomePage() {
               )}
               {recordings.isSuccess && list.length === 0 && (
                 <Card inset>
-                  {premium ? (
-                    <EmptyState
-                      title={t("recent.emptyTitle")}
-                      text={t("recent.emptyText")}
-                      action={
-                        <Link href="/protocols" className={buttonClass()}>
-                          {t("recent.emptyAction")}
-                        </Link>
-                      }
-                    />
-                  ) : (
-                    <EmptyState
-                      title={t("recent.sessionsEmptyTitle")}
-                      text={t("recent.sessionsEmptyText")}
-                      action={
-                        <Link href="/exercises" className={buttonClass()}>
-                          {t("recent.sessionsEmptyAction")}
-                        </Link>
-                      }
-                    />
-                  )}
+                  <EmptyState
+                    title={t("recent.emptyTitle")}
+                    text={t("recent.emptyText")}
+                    action={
+                      <Link href="/protocols" className={buttonClass()}>
+                        {t("recent.emptyAction")}
+                      </Link>
+                    }
+                  />
                 </Card>
               )}
               {recent.length > 0 && (
                 <ul className="stagger grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                  {recent.map((r) => {
-                    const body = (
-                      <>
+                  {recent.map((r) => (
+                    <li key={r.id}>
+                      <Link
+                        href={`/recordings/${r.id}`}
+                        className="pressable group block"
+                      >
                         <TrailThumb recording={{ ...r, title: titleOf(r) }} />
                         <p className="mt-3 truncate font-semibold group-hover:underline">
                           {titleOf(r)}
@@ -258,23 +250,9 @@ export default function HomePage() {
                             duration: formatDuration(r.duration_s),
                           })}
                         </p>
-                      </>
-                    );
-                    return (
-                      <li key={r.id}>
-                        {premium ? (
-                          <Link
-                            href={`/recordings/${r.id}`}
-                            className="pressable group block"
-                          >
-                            {body}
-                          </Link>
-                        ) : (
-                          <div className="block">{body}</div>
-                        )}
-                      </li>
-                    );
-                  })}
+                      </Link>
+                    </li>
+                  ))}
                 </ul>
               )}
             </section>
