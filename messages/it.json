@@ -1685,8 +1685,15 @@
     },
     "about": {
       "free": "Gli esercizi sono aperti. Le tue sessioni vengono salvate e Pro te le mostra.",
-      "pro": "Programmi, le tue sessioni e le loro analisi.",
-      "premium": "Tutto quello di Pro, più il tuo paesaggio cerebrale."
+      "pro": "Un programma da seguire e le tue sessioni, mostrate a te.",
+      "premium": "Tutto quello di Pro, più le sessioni con la fascia: protocolli, i tuoi media, registrazioni e il tuo paesaggio cerebrale."
+    },
+    "premiumOnly": {
+      "eyebrow": "Premium",
+      "title": "Questa parte è di Premium, con la fascia",
+      "text": "Protocolli, i tuoi media, le registrazioni e il paesaggio cerebrale vanno con le sessioni registrate con una fascia EEG. I tuoi esercizi sono nella pagina iniziale.",
+      "home": "Torna all'inizio",
+      "plan": "Vedi il tuo piano"
     },
     "source": {
       "self_trial": "Prova {tier}",
@@ -2353,11 +2360,15 @@
     },
     "recent": {
       "title": "Sentieri recenti",
+      "sessionsTitle": "Le tue sessioni",
       "all": "Tutte le registrazioni",
       "loadFailed": "Non è stato possibile caricare le registrazioni.",
       "emptyTitle": "Ancora nessun sentiero.",
       "emptyText": "Avvia un protocollo o carica un file Muse: il suo sentiero appare qui.",
       "emptyAction": "Registra la tua prima sessione",
+      "sessionsEmptyTitle": "Ancora nessuna sessione.",
+      "sessionsEmptyText": "Gioca un esercizio: le tue sessioni appaiono qui.",
+      "sessionsEmptyAction": "Gioca un esercizio",
       "meta": "{date} · {duration}"
     }
   },

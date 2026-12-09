@@ -19,7 +19,7 @@ import { TrailThumb } from "@/components/TrailThumb";
 import { UploadDialog } from "@/components/UploadDialog";
 import { FreeHome } from "@/components/training/FreeHome";
 import { ProgramCard } from "@/components/training/ProgramCard";
-import { atLeast } from "@/lib/entitlements";
+import { isTierRequired, useOwnTier } from "@/lib/entitlements";
 import { useErrorMessage } from "@/lib/errorMessage";
 import { useTrainingScreens, useTrainingView } from "@/lib/programs";
 import {
@@ -45,6 +45,10 @@ const RECENT = 4;
  * exercises, today's suggestion and what Pro adds, and never their history; Pro and a
  * clinic's patient get the path, then their sessions; Premium keeps the headband's
  * card too. With any of the flags off the page is exactly as before.
+ *
+ * Below Premium the personal home carries no way to the headband (decision of
+ * 2026-12-09): no card to start a trail, no link to protocols or recordings. Pro's
+ * sessions are listed, not opened: a recording's page is Premium's.
  */
 export default function HomePage() {
   const t = useTranslations("home");
@@ -57,26 +61,28 @@ export default function HomePage() {
   // for its flags before choosing, so a carer never sees the personal home flash by
   const workspaceConfig = useWorkspaceConfig();
   const practice = workspace?.kind === "practice";
+  const personal = workspace?.kind === "personal";
+  // the headband's surfaces are Premium's in one's own workspace (2026-12-09)
+  const ownTier = useOwnTier();
+  const premium = !personal || ownTier === "premium";
   // a personal home also waits for the flags of the Free and Pro screens (plan V5
   // C3), so a Free person's history is never asked for, nor flashes by
   const trainingFlags = useTrainingScreens();
   const deciding =
     workspace === undefined ||
     (practice && workspaceConfig.isPending) ||
-    (!practice && trainingFlags === null);
+    (!practice && trainingFlags === null) ||
+    (personal && ownTier === null);
   const clinic = practice && workspaceConfig.data?.features?.therapy === true;
   const errorMessage = useErrorMessage();
-  const trainingOn = trainingFlags === true && workspace?.kind === "personal";
+  const trainingOn = trainingFlags === true && personal;
   const training = useTrainingView(trainingOn);
   // Free never sees their history: the list is not even asked for
   const history =
     !trainingOn ||
     ((training.kind === "program" || training.kind === "waiting") &&
       training.history);
-  const headband =
-    !trainingOn ||
-    ((training.kind === "program" || training.kind === "waiting") &&
-      atLeast(training.entitlements.tier, "premium"));
+  const headband = premium;
   const recordings = useQuery({
     queryKey: ["recordings", workspace?.id],
     queryFn: () => api.get<Recording[]>(inWorkspace("recordings", workspace)),
@@ -89,6 +95,8 @@ export default function HomePage() {
         : false,
   });
   const list = recordings.data ?? [];
+  // the backend may keep a list of recordings for Premium: then Pro's home has none
+  const refused = isTierRequired(recordings.error);
   const recent = [...list]
     .sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at))
     .slice(0, RECENT);
@@ -182,13 +190,13 @@ export default function HomePage() {
             </div>
           )}
 
-          {history && (
+          {history && !refused && (
             <section className={headband ? "mt-12" : undefined}>
               <div className="mb-5 flex items-end justify-between gap-4">
                 <h2 className="type-heading text-[22px]">
-                  {t("recent.title")}
+                  {premium ? t("recent.title") : t("recent.sessionsTitle")}
                 </h2>
-                {list.length > RECENT && (
+                {premium && list.length > RECENT && (
                   <Link
                     href="/recordings"
                     className="text-[14px] font-medium text-ink-2 hover:text-ink"
@@ -212,25 +220,34 @@ export default function HomePage() {
               )}
               {recordings.isSuccess && list.length === 0 && (
                 <Card inset>
-                  <EmptyState
-                    title={t("recent.emptyTitle")}
-                    text={t("recent.emptyText")}
-                    action={
-                      <Link href="/protocols" className={buttonClass()}>
-                        {t("recent.emptyAction")}
-                      </Link>
-                    }
-                  />
+                  {premium ? (
+                    <EmptyState
+                      title={t("recent.emptyTitle")}
+                      text={t("recent.emptyText")}
+                      action={
+                        <Link href="/protocols" className={buttonClass()}>
+                          {t("recent.emptyAction")}
+                        </Link>
+                      }
+                    />
+                  ) : (
+                    <EmptyState
+                      title={t("recent.sessionsEmptyTitle")}
+                      text={t("recent.sessionsEmptyText")}
+                      action={
+                        <Link href="/exercises" className={buttonClass()}>
+                          {t("recent.sessionsEmptyAction")}
+                        </Link>
+                      }
+                    />
+                  )}
                 </Card>
               )}
               {recent.length > 0 && (
                 <ul className="stagger grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                  {recent.map((r) => (
-                    <li key={r.id}>
-                      <Link
-                        href={`/recordings/${r.id}`}
-                        className="pressable group block"
-                      >
+                  {recent.map((r) => {
+                    const body = (
+                      <>
                         <TrailThumb recording={{ ...r, title: titleOf(r) }} />
                         <p className="mt-3 truncate font-semibold group-hover:underline">
                           {titleOf(r)}
@@ -241,9 +258,23 @@ export default function HomePage() {
                             duration: formatDuration(r.duration_s),
                           })}
                         </p>
-                      </Link>
-                    </li>
-                  ))}
+                      </>
+                    );
+                    return (
+                      <li key={r.id}>
+                        {premium ? (
+                          <Link
+                            href={`/recordings/${r.id}`}
+                            className="pressable group block"
+                          >
+                            {body}
+                          </Link>
+                        ) : (
+                          <div className="block">{body}</div>
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </section>

@@ -9,6 +9,7 @@
  */
 import { useQuery } from "@tanstack/react-query";
 import { ApiRequestError, api } from "@/lib/api";
+import { useAppConfig } from "@/lib/features";
 
 export type Tier = "free" | "pro" | "premium";
 
@@ -44,6 +45,43 @@ export function useEntitlements(enabled = true) {
     staleTime: 60_000,
     enabled,
   });
+}
+
+/**
+ * The caller's tier for their own surfaces: `premium` while the `entitlements` flag is
+ * off (everyone is), the tier once `GET /me/entitlements` answers, null while either is
+ * being asked. A failed answer counts as Premium: the shell fails open and the backend,
+ * which refuses with 403 `tier_required`, stays the guard.
+ */
+export function useOwnTier(): Tier | null {
+  const config = useAppConfig();
+  const on = config.data?.features?.entitlements === true;
+  const entitlements = useEntitlements(on);
+  if (config.isPending) return null;
+  if (!on) return "premium";
+  if (entitlements.data) return entitlements.data.tier;
+  return entitlements.isError ? "premium" : null;
+}
+
+/**
+ * The personal workspace's sections that need Premium (decision of 2026-12-09): the
+ * headband's, from the protocols it runs to the brain landscape it draws. Free and Pro
+ * train without a headband: exercises, and for Pro their program and history.
+ */
+export const PREMIUM_SECTIONS = [
+  "/protocols",
+  "/media",
+  "/recordings",
+  "/landscape",
+  "/neurofeedback",
+  "/neurometrics",
+] as const;
+
+/** Whether `pathname` is one of the Premium sections or below one. */
+export function isPremiumPath(pathname: string): boolean {
+  return PREMIUM_SECTIONS.some(
+    (href) => pathname === href || pathname.startsWith(`${href}/`)
+  );
 }
 
 /**

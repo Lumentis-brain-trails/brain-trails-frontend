@@ -1685,8 +1685,15 @@
     },
     "about": {
       "free": "Exercises are open to you. Your sessions are saved, and Pro shows them.",
-      "pro": "Programs, your sessions and their analyses.",
-      "premium": "Everything in Pro, plus your brain landscape."
+      "pro": "A program to follow and your sessions, shown back to you.",
+      "premium": "Everything in Pro, plus sessions with the headband: protocols, your media, recordings and your brain landscape."
+    },
+    "premiumOnly": {
+      "eyebrow": "Premium",
+      "title": "This is part of Premium, with the headband",
+      "text": "Protocols, your media, recordings and the brain landscape come with sessions recorded on an EEG headband. Your exercises are on your home page.",
+      "home": "Back home",
+      "plan": "See your plan"
     },
     "source": {
       "self_trial": "{tier} trial",
@@ -2353,11 +2360,15 @@
     },
     "recent": {
       "title": "Recent trails",
+      "sessionsTitle": "Your sessions",
       "all": "All recordings",
       "loadFailed": "Could not load recordings.",
       "emptyTitle": "No trails yet.",
       "emptyText": "Play a protocol or upload a Muse file: its trail appears here.",
       "emptyAction": "Record your first session",
+      "sessionsEmptyTitle": "No sessions yet.",
+      "sessionsEmptyText": "Play an exercise: your sessions appear here.",
+      "sessionsEmptyAction": "Play an exercise",
       "meta": "{date} · {duration}"
     }
   },

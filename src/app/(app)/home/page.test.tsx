@@ -154,7 +154,8 @@ async function tierRequired() {
 function backend(
   tier: "free" | "pro" | "premium",
   program: unknown,
-  features: Record<string, boolean> = ON
+  features: Record<string, boolean> = ON,
+  recordings: unknown = []
 ) {
   get.mockImplementation(async (path: string) => {
     if (path === "config") return { features };
@@ -171,6 +172,10 @@ function backend(
     }
     if (path === "exercises") return CARDS;
     if (path === "me/exercise-levels") return [];
+    if (path.startsWith("recordings")) {
+      if (recordings instanceof Error) throw recordings;
+      return recordings;
+    }
     return [];
   });
 }
@@ -222,11 +227,64 @@ test("Pro: the path with today's session, the week's rhythm, then their history"
   expect(screen.getByText("2 weeks trained")).toBeTruthy();
   // no number of a level in the person's view
   expect(screen.queryByText(/level/i)).toBeNull();
-  expect(await screen.findByText(messages.home.recent.title)).toBeTruthy();
+  expect(
+    await screen.findByText(messages.home.recent.sessionsTitle)
+  ).toBeTruthy();
   expect(get).toHaveBeenCalledWith("recordings?workspace=w0");
-  // the headband's card is Premium's
+  // the headband's card is Premium's, and so is every way to it (2026-12-09)
   expect(screen.queryByText(messages.home.start.title)).toBeNull();
+  expect(screen.queryByText(messages.home.recent.title)).toBeNull();
   expect(screen.queryByText(messages.training.pro.title)).toBeNull();
+  expect(
+    screen
+      .getByRole("link", { name: messages.home.recent.sessionsEmptyAction })
+      .getAttribute("href")
+  ).toBe("/exercises");
+  expect(headbandLinks()).toEqual([]);
+});
+
+/** Every link on the page that leads to a Premium section. */
+function headbandLinks(): string[] {
+  return screen
+    .queryAllByRole("link")
+    .map((a) => a.getAttribute("href") ?? "")
+    .filter((href) =>
+      ["/protocols", "/media", "/recordings", "/landscape", "/library"].some(
+        (p) => href === p || href.startsWith(`${p}/`)
+      )
+    );
+}
+
+const RECORDING = {
+  id: "r1",
+  status: "done",
+  created_at: "2026-12-08T10:00:00Z",
+  duration_s: 300,
+  title: "Garden gate",
+};
+
+test("Pro's sessions are listed, not opened: a recording's page is Premium's", async () => {
+  state.workspace = { id: "w0", kind: "personal" };
+  state.config = { isPending: false, data: { features: {} } };
+  backend("pro", PROGRAM, ON, [RECORDING]);
+  renderHome();
+  expect(
+    await screen.findByText(messages.home.recent.sessionsTitle)
+  ).toBeTruthy();
+  expect(await screen.findByText("Garden gate")).toBeTruthy();
+  expect(headbandLinks()).toEqual([]);
+});
+
+test("Pro's home drops the list when the backend keeps recordings for Premium", async () => {
+  state.workspace = { id: "w0", kind: "personal" };
+  state.config = { isPending: false, data: { features: {} } };
+  backend("pro", PROGRAM, ON, await tierRequired());
+  renderHome();
+  expect(await screen.findByText(messages.training.program.today)).toBeTruthy();
+  await act(() => new Promise((r) => setTimeout(r, 0)));
+  expect(get).toHaveBeenCalledWith("recordings?workspace=w0");
+  expect(screen.queryByText(messages.home.recent.sessionsTitle)).toBeNull();
+  expect(screen.queryByText(messages.home.recent.loadFailed)).toBeNull();
 });
 
 test("Premium keeps the headband's card beside the path", async () => {
@@ -239,14 +297,15 @@ test("Premium keeps the headband's card beside the path", async () => {
   ).toBeTruthy();
   expect(screen.getByText(messages.home.start.title)).toBeTruthy();
   expect(screen.getByText(messages.home.recent.title)).toBeTruthy();
+  expect(headbandLinks()).toContain("/protocols");
 });
 
-test("with any of the three flags off the home is as before, and asks no tier", async () => {
+test("with the entitlements flag off the home is as before, and asks no tier", async () => {
   state.workspace = { id: "w0", kind: "personal" };
   state.config = { isPending: false, data: { features: {} } };
   backend("free", await tierRequired(), {
     exercises: true,
-    entitlements: true,
+    programs: true,
   });
   renderHome();
   expect(await screen.findByText(messages.home.start.title)).toBeTruthy();
