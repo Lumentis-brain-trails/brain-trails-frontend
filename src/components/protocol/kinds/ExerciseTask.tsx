@@ -271,7 +271,7 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
             title={t("paused")}
             text={t("pausedText")}
             resume={t("resume")}
-            leave={t("leave")}
+            leave={ctx.leaveLabel ?? t("leave")}
             onResume={() => setHeld(false)}
             onLeave={() => {
               over.current = true;
