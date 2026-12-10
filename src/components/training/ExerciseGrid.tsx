@@ -17,6 +17,7 @@ import {
 import { useErrorMessage } from "@/lib/errorMessage";
 import {
   type ExerciseCard,
+  coverUrl,
   exerciseHref,
   localized,
   useExercises,
@@ -34,8 +35,8 @@ export function ExerciseGrid({
   if (exercises.isPending)
     return (
       <div className="grid gap-5 sm:grid-cols-2">
-        <Skeleton className="h-44" />
-        <Skeleton className="h-44" />
+        <Skeleton className="h-96" />
+        <Skeleton className="h-96" />
       </div>
     );
   if (exercises.isError)
@@ -68,8 +69,23 @@ function ExerciseTile({
   const locale = useLocale();
   const title = localized(card.title, locale) || card.slug;
   const summary = localized(card.summary, locale);
+  const cover = coverUrl(card);
   return (
     <Card className="flex h-full flex-col gap-5 p-7">
+      {cover && (
+        // The game's own cover, drawn for a paper ground: it stands on paper in both
+        // appearances. Decorative: the title beside it names the exercise.
+        // eslint-disable-next-line @next/next/no-img-element -- a file of the exercise's package, on its own origin
+        <img
+          src={cover}
+          alt=""
+          width={1200}
+          height={800}
+          loading="lazy"
+          decoding="async"
+          className="aspect-[3/2] w-full rounded-2xl bg-[#F4EEE3] object-contain"
+        />
+      )}
       <div className="flex-1">
         <h3 className="type-heading text-[22px]">{title}</h3>
         {summary && <p className="mt-2 text-[18px] text-ink-2">{summary}</p>}

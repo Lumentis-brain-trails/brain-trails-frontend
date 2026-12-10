@@ -22,6 +22,20 @@ export interface ExerciseCard {
   /** Null where this environment serves no exercise files yet. */
   base_url: string | null;
   entry: string;
+  /** The exercise's own picture, a path under `base_url`; none for an older package. */
+  cover?: string | null;
+}
+
+/** Where a card's cover is, or null when it has none or cannot be served here. */
+export function coverUrl(
+  card: Pick<ExerciseCard, "base_url" | "cover">
+): string | null {
+  if (!card.base_url || !card.cover) return null;
+  try {
+    return new URL(card.cover, card.base_url).toString();
+  } catch {
+    return null;
+  }
 }
 
 /** The caller's stored level on one exercise (set at the end of every round). */
