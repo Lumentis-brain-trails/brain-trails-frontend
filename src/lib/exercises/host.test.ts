@@ -123,9 +123,11 @@ describe("ExerciseSession", () => {
       { ...round, appearance: "light", sound: false },
       fakeClock()
     );
-    expect(light.receive(envelope({ type: "ready", sdk: 1 }))[0]).toMatchObject({
-      message: { type: "init", appearance: "light", sound: false },
-    });
+    expect(light.receive(envelope({ type: "ready", sdk: 1 }))[0]).toMatchObject(
+      {
+        message: { type: "init", appearance: "light", sound: false },
+      }
+    );
   });
 
   it("tells the task when the scored round starts, after the teaching", () => {
