@@ -50,6 +50,27 @@ export const browserClock: HostClock = {
  * Payload keys the runner owns: an exercise cannot set them, so it cannot relabel its
  * events' family (`kind`), move them on the clock or claim another step's provenance.
  */
+/**
+ * Keys of a step's summary that are the host's to write: which exercise ran, the level
+ * it ended on, and how the step ended. An exercise's own summary never carries them.
+ */
+const HOST_SUMMARY = new Set([
+  "exercise",
+  "level",
+  "left",
+  "timed_out",
+  "unavailable",
+  "events",
+  "dropped",
+]);
+
+/** An exercise's summary without the keys only the host may write. */
+function ownSummary<V>(summary: Record<string, V>): Record<string, V> {
+  return Object.fromEntries(
+    Object.entries(summary).filter(([key]) => !HOST_SUMMARY.has(key))
+  );
+}
+
 const RESERVED = new Set([
   "kind",
   "t_monotonic_ms",
@@ -207,7 +228,7 @@ export class ExerciseSession {
         return [
           {
             kind: "end",
-            summary: { ...message.summary, ...this.counts },
+            summary: { ...ownSummary(message.summary), ...this.counts },
             level: ExerciseSession.clampLevel(this.detail, message.next_level),
           },
         ];

@@ -82,6 +82,8 @@ export default function AdminExercisesPage() {
   const [name, setName] = useState("");
   const [made, setMade] = useState<TokenMade | null>(null);
   const [copied, setCopied] = useState(false);
+  // the tokens section's last failure, whichever of its two actions it came from
+  const [tokenError, setTokenError] = useState<unknown>(null);
 
   const versions = useQuery({
     queryKey: VERSIONS_KEY,
@@ -104,6 +106,8 @@ export default function AdminExercisesPage() {
         name: name.trim(),
         days: DEFAULT_DAYS,
       }),
+    onMutate: () => setTokenError(null),
+    onError: setTokenError,
     onSuccess: (token) => {
       setMade(token);
       setCopied(false);
@@ -114,10 +118,10 @@ export default function AdminExercisesPage() {
   const revoke = useMutation({
     mutationFn: (id: string) =>
       api.post<Token>(`admin/exercises/tokens/${id}/revoke`, {}),
+    onMutate: () => setTokenError(null),
+    onError: setTokenError,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: TOKENS_KEY }),
   });
-
-  const failed = withdraw.error ?? make.error ?? revoke.error;
 
   return (
     <main className="mx-auto max-w-4xl px-6 py-10">
@@ -127,12 +131,14 @@ export default function AdminExercisesPage() {
       </header>
 
       {!enabled && <EmptyState title={t("unavailable")} />}
-      {failed && <ErrorBanner message={errorMessage(failed)} />}
 
       {enabled && (
         <>
           <section aria-label={t("versions.title")} className="mb-12">
             <SectionTitle>{t("versions.title")}</SectionTitle>
+            {withdraw.isError && (
+              <ErrorBanner message={errorMessage(withdraw.error)} />
+            )}
             {versions.isLoading && <Skeleton className="h-32" />}
             {versions.isError && (
               <ErrorBanner message={errorMessage(versions.error)} />
@@ -208,6 +214,9 @@ export default function AdminExercisesPage() {
             <p className="mb-4 text-[14px] text-ink-2">
               {t("tokens.intro", { days: DEFAULT_DAYS })}
             </p>
+            {tokenError !== null && (
+              <ErrorBanner message={errorMessage(tokenError)} />
+            )}
 
             {made && (
               <Card className="mb-6 border-accent">
@@ -238,7 +247,11 @@ export default function AdminExercisesPage() {
                   <Button
                     size="sm"
                     variant="secondary"
-                    onClick={() => setMade(null)}
+                    onClick={() => {
+                      setMade(null);
+                      // the answer that carried the secret goes with the card
+                      make.reset();
+                    }}
                   >
                     {t("tokens.close")}
                   </Button>
@@ -261,7 +274,11 @@ export default function AdminExercisesPage() {
                   placeholder={t("tokens.namePlaceholder")}
                 />
               </Field>
-              <Button type="submit" disabled={!name.trim() || make.isPending}>
+              {/* one secret on screen at a time: a second token would replace it unseen */}
+              <Button
+                type="submit"
+                disabled={!name.trim() || make.isPending || made !== null}
+              >
                 {t("tokens.make")}
               </Button>
             </form>

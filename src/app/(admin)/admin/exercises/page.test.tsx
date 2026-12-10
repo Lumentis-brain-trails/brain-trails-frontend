@@ -179,6 +179,49 @@ test("an active token can be revoked; a revoked or expired one cannot", async ()
   );
 });
 
+test("each section shows its own failure, and a later success clears it", async () => {
+  const { ApiRequestError } = await import("@/lib/api");
+  const refuse = (code: string) =>
+    Promise.reject(
+      new ApiRequestError(409, { code, message: `refused: ${code}` })
+    );
+  post.mockImplementation((path: string) =>
+    path.endsWith("/withdraw")
+      ? refuse("version_pinned")
+      : path.endsWith("/revoke")
+        ? refuse("token_gone")
+        : Promise.resolve({ ...TOKEN, id: "t9", token: "btx_new" })
+  );
+  renderPage();
+  fireEvent.click(await screen.findByRole("button", { name: "Withdraw" }));
+  const versions = screen.getByRole("region", { name: "Published versions" });
+  const tokens = screen.getByRole("region", { name: "Publish tokens" });
+  await waitFor(() =>
+    expect(versions.querySelector("[role=alert]")).toBeTruthy()
+  );
+  // the failed withdrawal does not hide a failed revocation
+  fireEvent.click(await screen.findByRole("button", { name: "Revoke" }));
+  await waitFor(() =>
+    expect(tokens.querySelector("[role=alert]")).toBeTruthy()
+  );
+  // making a token then succeeds: the tokens' failure goes, the versions' stays
+  fireEvent.change(screen.getByLabelText("What the token is for"), {
+    target: { value: "second" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Make a token" }));
+  await screen.findByTestId("token-secret");
+  expect(tokens.querySelector("[role=alert]")).toBeNull();
+  expect(versions.querySelector("[role=alert]")).toBeTruthy();
+  // one secret at a time: no second token while this one is on screen
+  fireEvent.change(screen.getByLabelText("What the token is for"), {
+    target: { value: "third" },
+  });
+  expect(
+    (screen.getByRole("button", { name: "Make a token" }) as HTMLButtonElement)
+      .disabled
+  ).toBe(true);
+});
+
 test("with the flag off the page says so and asks the API nothing", () => {
   exercisesOn = false;
   renderPage();
