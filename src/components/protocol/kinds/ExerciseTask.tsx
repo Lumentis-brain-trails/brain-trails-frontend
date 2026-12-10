@@ -16,14 +16,20 @@
  * exercise's when its `source` is the frame's own window and its origin is the
  * sandbox's; and what the host sends (the round's settings, pause, resume) holds
  * nothing another page could not be told.
+ *
+ * Where the person plays on their own (`pausable`, the training app) the block gives
+ * them a way to stop: a pause control in the corner the exercise keeps empty for Frank
+ * (the manifest's `frank_area`), a pause of its own when the page is hidden, and from
+ * the pause a way out. While held, the exercise is told to pause (it hides the task and
+ * marks the trial under way invalid) and the host's own deadlines stand still.
  */
 
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui";
 import { api } from "@/lib/api";
 import { type ExerciseDetail, ExerciseSession } from "@/lib/exercises/host";
-import { envelope } from "@/lib/exercises/protocol";
+import { type HostToExercise, envelope } from "@/lib/exercises/protocol";
 import {
   type ExerciseConfig,
   exerciseConfigSchema,
@@ -45,6 +51,25 @@ const TEACH_S = 600;
 
 type Phase = "loading" | "running" | "unavailable" | "incompatible" | "failed";
 
+/**
+ * Where the host's pause control stands: in the corner of the frame that Frank's area
+ * touches, which the exercise keeps clear of its own scene and words. Without an area
+ * (an exercise that reserves none) it is the top right corner.
+ */
+export function controlCorner(
+  area: ExerciseDetail["manifest"]["frank_area"]
+): CSSProperties {
+  const a = area ?? { x: 1, y: 0, w: 0, h: 0 };
+  const edge = (fraction: number) =>
+    `max(12px, ${Math.round(Math.min(1, Math.max(0, fraction)) * 1000) / 10}%)`;
+  const onRight = a.x + a.w / 2 >= 0.5;
+  const below = a.y + a.h / 2 >= 0.5;
+  return {
+    ...(onRight ? { right: edge(1 - (a.x + a.w)) } : { left: edge(a.x) }),
+    ...(below ? { bottom: edge(1 - (a.y + a.h)) } : { top: edge(a.y) }),
+  };
+}
+
 function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
   const t = useTranslations("kinds.exercise");
   const locale = useLocale();
@@ -55,6 +80,14 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [detail, setDetail] = useState<ExerciseDetail | null>(null);
   const [phase, setPhase] = useState<Phase>("loading");
+  // the person's pause (only where `pausable`): what the frame is told, and its counts
+  const [held, setHeld] = useState(false);
+  const hold = useRef<((on: boolean) => void) | null>(null);
+  const counts = useRef<() => { events: number; dropped: number }>(() => ({
+    events: 0,
+    dropped: 0,
+  }));
+  const heldNow = useLatest(held);
 
   useEffect(() => {
     let cancelled = false;
@@ -85,13 +118,36 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
       reducedMotion: ctx.reducedMotion,
       appearance: ctx.appearance ?? "dark",
     });
+    counts.current = () => session.counts;
+    // "*": the only address an opaque origin answers to (see the header)
+    const send = (message: HostToExercise) =>
+      frame.current?.contentWindow?.postMessage(envelope(message), "*");
+    // The deadline the host is waiting on, which stands still while the person pauses.
     let deadline = 0;
-    const waitFor = (s: number, why: string) => {
+    let waiting = { why: "", untilMs: 0, leftMs: 0 };
+    let ready = false; // `init` sent: the exercise can be told to pause
+    let paused = false;
+    const arm = (ms: number, why: string) => {
       window.clearTimeout(deadline);
+      waiting = { why, untilMs: performance.now() + ms, leftMs: ms };
+      if (paused) return;
       deadline = window.setTimeout(
         () => finish({ exercise, timed_out: why, ...session.counts }),
-        s * 1000
+        ms
       );
+    };
+    const waitFor = (s: number, why: string) => arm(s * 1000, why);
+    hold.current = (on) => {
+      if (on === paused) return;
+      if (on) {
+        waiting.leftMs = Math.max(0, waiting.untilMs - performance.now());
+        window.clearTimeout(deadline);
+        paused = true;
+      } else {
+        paused = false;
+        arm(waiting.leftMs, waiting.why);
+      }
+      if (ready) send({ type: on ? "pause" : "resume" });
     };
     const onMessage = (event: MessageEvent) => {
       if (
@@ -101,11 +157,12 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
         return;
       for (const effect of session.receive(event.data)) {
         if (effect.kind === "send") {
-          // "*": the only address an opaque origin answers to (see the header)
-          frame.current?.contentWindow?.postMessage(
-            envelope(effect.message),
-            "*"
-          );
+          send(effect.message);
+          if (effect.message.type === "init") {
+            ready = true;
+            // paused before it was ready (the page was hidden while it loaded)
+            if (paused) send({ type: "pause" });
+          }
         } else if (effect.kind === "marker") {
           emit.current(effect.draft, effect.atHostMs);
         } else if (effect.kind === "round_start") {
@@ -124,9 +181,11 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
     };
     window.addEventListener("message", onMessage);
     waitFor(TEACH_S + seconds + GRACE_S, "teaching");
+    if (heldNow.current) hold.current(true);
     return () => {
       window.removeEventListener("message", onMessage);
       window.clearTimeout(deadline);
+      hold.current = null;
     };
   }, [
     phase,
@@ -141,21 +200,67 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
     finish,
     exercise,
     slug,
+    heldNow,
   ]);
 
-  if (phase === "running" && detail?.base_url) {
+  const running = phase === "running" && Boolean(detail?.base_url);
+  const pausable = ctx.pausable === true;
+
+  // Tell the frame, and give it the keyboard whenever the person is playing: the app's
+  // own button that opened or resumed the game would otherwise keep the keys.
+  useEffect(() => {
+    if (!running) return;
+    hold.current?.(held);
+    if (!held) frame.current?.focus({ preventScroll: true });
+  }, [held, running]);
+
+  // A page nobody is looking at pauses itself; the person resumes it when they are back.
+  useEffect(() => {
+    if (!running || !pausable) return;
+    const onVisibility = () => {
+      if (document.hidden) setHeld(true);
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, [running, pausable]);
+
+  if (running && detail?.base_url) {
+    const light = (ctx.appearance ?? "dark") === "light";
     return (
-      <iframe
-        ref={frame}
-        title={t("frame")}
-        src={new URL(detail.entry, detail.base_url).toString()}
-        sandbox="allow-scripts"
-        allow="autoplay"
-        referrerPolicy="no-referrer"
-        className={`h-full w-full border-0 ${
-          (ctx.appearance ?? "dark") === "light" ? "bg-[#F4EEE3]" : "bg-black"
-        }`}
-      />
+      <div className="relative h-full w-full">
+        <iframe
+          ref={frame}
+          title={t("frame")}
+          src={new URL(detail.entry, detail.base_url).toString()}
+          sandbox="allow-scripts"
+          allow="autoplay"
+          referrerPolicy="no-referrer"
+          // while paused the frame is out of reach of the keyboard and of a reader
+          inert={held}
+          className={`h-full w-full border-0 ${light ? "bg-[#F4EEE3]" : "bg-black"}`}
+        />
+        {pausable && !held && (
+          <PauseControl
+            label={t("pause")}
+            light={light}
+            style={controlCorner(detail.manifest.frank_area)}
+            onPause={() => setHeld(true)}
+          />
+        )}
+        {pausable && held && (
+          <PausedPanel
+            light={light}
+            title={t("paused")}
+            text={t("pausedText")}
+            resume={t("resume")}
+            leave={t("leave")}
+            onResume={() => setHeld(false)}
+            onLeave={() =>
+              finish({ exercise, left: true, ...counts.current() })
+            }
+          />
+        )}
+      </div>
     );
   }
   return (
@@ -169,6 +274,121 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
         )}
       </div>
     </Stage>
+  );
+}
+
+/**
+ * The exercises' own colours (their kit's tokens), so the host's two controls read as
+ * part of the game they stand on: ink line, paper or black ground, the amber primary.
+ */
+const INK = { light: "#241614", dark: "#F4EEE3" };
+const LINE = { light: "#241614", dark: "#CFC6B8" };
+const SURFACE = { light: "#FFFCF6", dark: "#17140F" };
+
+/** The pause button: two bars, drawn, 48 px to the touch. */
+function PauseControl({
+  label,
+  light,
+  style,
+  onPause,
+}: {
+  label: string;
+  light: boolean;
+  style: CSSProperties;
+  onPause: () => void;
+}) {
+  const tone = light ? "light" : "dark";
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={onPause}
+      style={{
+        ...style,
+        color: INK[tone],
+        background: SURFACE[tone],
+        borderColor: LINE[tone],
+      }}
+      className="absolute grid h-12 w-12 place-items-center rounded-full border-[2.5px] opacity-80 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#B4652A]"
+    >
+      <svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true">
+        <rect x="1" y="1" width="5.5" height="18" rx="2" fill="currentColor" />
+        <rect
+          x="11.5"
+          y="1"
+          width="5.5"
+          height="18"
+          rx="2"
+          fill="currentColor"
+        />
+      </svg>
+    </button>
+  );
+}
+
+/**
+ * The pause itself, over the whole frame and opaque (nothing of the task reads through
+ * a pause): one large button to carry on, at the bottom of the group, and a way out.
+ */
+function PausedPanel({
+  light,
+  title,
+  text,
+  resume,
+  leave,
+  onResume,
+  onLeave,
+}: {
+  light: boolean;
+  title: string;
+  text: string;
+  resume: string;
+  leave: string;
+  onResume: () => void;
+  onLeave: () => void;
+}) {
+  const tone = light ? "light" : "dark";
+  const resumeButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    resumeButton.current?.focus({ preventScroll: true });
+  }, []);
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      style={{ background: light ? "#F4EEE3" : "#000000", color: INK[tone] }}
+      className="absolute inset-0 flex flex-col items-center justify-center gap-8 px-6 text-center"
+    >
+      <div className="flex flex-col gap-3">
+        <p className="text-[34px] font-bold leading-tight">{title}</p>
+        <p className="text-[22px] opacity-80">{text}</p>
+      </div>
+      <div className="flex w-full max-w-[420px] flex-col gap-4">
+        <button
+          ref={resumeButton}
+          type="button"
+          onClick={onResume}
+          style={{ borderColor: LINE[tone] }}
+          className="min-h-[68px] rounded-2xl border-[2.5px] bg-[#F2A93B] px-7 pb-[18px] pt-3 text-[24px] font-bold text-[#241614] shadow-[inset_0_-6px_0_#D98A2B] focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#B4652A]"
+        >
+          {resume}
+        </button>
+        <button
+          type="button"
+          onClick={onLeave}
+          style={{
+            color: INK[tone],
+            background: SURFACE[tone],
+            borderColor: LINE[tone],
+          }}
+          className="min-h-[60px] rounded-2xl border-[2.5px] px-7 py-3 text-[22px] font-bold focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#B4652A]"
+        >
+          {leave}
+        </button>
+      </div>
+    </div>
   );
 }
 
