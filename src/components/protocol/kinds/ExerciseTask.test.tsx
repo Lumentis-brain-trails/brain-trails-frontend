@@ -40,7 +40,11 @@ afterEach(() => {
 async function mount(
   detail: ExerciseDetail,
   config: Record<string, unknown> = {},
-  context: { pausable?: boolean; appearance?: "light" | "dark" } = {}
+  context: {
+    pausable?: boolean;
+    appearance?: "light" | "dark";
+    leaveLabel?: string;
+  } = {}
 ) {
   vi.spyOn(api, "get").mockResolvedValue(detail);
   const put = vi.spyOn(api, "put").mockResolvedValue({});
@@ -313,6 +317,18 @@ test("after the person leaves, a late end keeps no level", async () => {
   fromExercise(frame, { type: "end", summary: {}, next_level: 7 });
   expect(put).not.toHaveBeenCalled();
   expect(results).toHaveLength(1);
+  expect(results[0].summary).toMatchObject({ left: true });
+});
+
+test("a host that ends more than the game names the way out itself", async () => {
+  const { results } = await mount(
+    DETAIL,
+    {},
+    { pausable: true, leaveLabel: "Stop for today" }
+  );
+  act(() => screen.getByRole("button", { name: "Pause" }).click());
+  expect(screen.queryByRole("button", { name: "Leave the game" })).toBeNull();
+  act(() => screen.getByRole("button", { name: "Stop for today" }).click());
   expect(results[0].summary).toMatchObject({ left: true });
 });
 
