@@ -169,13 +169,17 @@ test("a clinic's patient on Free gets their carer's program and no history", asy
   renderPage();
   expect(await screen.findByText("From Clinica Sole")).toBeTruthy();
   expect(screen.getByText("See you on Thursday.")).toBeTruthy();
-  // the carer's target starts the exercise; said in words, carried in the link
+  // the carer's target is said in words; the session's plan carries it (V5-0007)
   expect(screen.getByText(/starts where your carer chose/)).toBeTruthy();
+  // one tap starts today's session, in the client's own shell
+  const links = screen.getAllByRole("link").map((a) => a.getAttribute("href"));
   expect(
     screen
-      .getByRole("link", { name: "Start with The flock" })
+      .getByRole("link", { name: messages.training.program.start })
       .getAttribute("href")
-  ).toBe("/my/exercises/flock?v=2.0.0&level=5");
+  ).toBe("/my/today");
+  // no exercise of the session opens on its own any more
+  expect(links.filter((href) => href?.startsWith("/my/exercises"))).toEqual([]);
   expect(screen.queryByText(messages.my.past)).toBeNull();
   expect(get).not.toHaveBeenCalledWith("me/sessions?limit=50");
 });

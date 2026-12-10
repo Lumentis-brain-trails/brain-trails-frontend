@@ -4,40 +4,58 @@
  * The path, for Pro and for a clinic's patient (plan V5 C3, backend V5-0006): today's
  * session, this week's rhythm as circles, the weeks trained, a carer's latest message.
  *
- * Starting today's session in one tap needs M1/M2 (a session without a headband, built
- * from the slots). Until then the card says what to play, in order, and each exercise
- * opens on its own page at the program's pinned version, starting where the carer
- * chose when they set a target. Levels are said in words, never as numbers (ux.md
- * rule 6); a week with fewer sessions than asked is simply not full, never "missed".
+ * Today's session starts in one tap (plan V5 M1, backend V5-0007): the card says what
+ * it holds, in order, and its one large button opens `TodaySession`, which starts it
+ * without a headband. Once the week's rhythm is done one more session is offered, never
+ * asked for. Levels are said in words, never as numbers (ux.md rule 6); a week with
+ * fewer sessions than asked is simply not full, never "missed".
  */
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useFormatLocale } from "@/i18n/formatLocale";
 import { Card, buttonClass, cn } from "@/components/ui";
-import { exerciseHref, localized } from "@/lib/exercises/catalogue";
+import { localized } from "@/lib/exercises/catalogue";
 import { formatDate } from "@/lib/format";
 import {
   type MyProgram,
   type ProgramSlot,
   rhythmCircles,
+  sessionOffer,
 } from "@/lib/programs";
 import { BIG_BUTTON } from "./calm";
 
 /** The last weeks drawn on the path; older ones are counted, not drawn. */
 const PATH_SHOWN = 12;
 
+type Base = "/exercises" | "/my/exercises";
+
+/** Where today's session runs, in the shell the card is shown in. */
+function todayHref(base: Base): "/today" | "/my/today" {
+  return base === "/my/exercises" ? "/my/today" : "/today";
+}
+
 export function ProgramCard({
   program,
   base,
 }: {
   program: MyProgram;
-  base: "/exercises" | "/my/exercises";
+  /** Where exercises are played on their own in this shell: the app's, or a client's. */
+  base: Base;
 }) {
   const t = useTranslations("training.program");
   const locale = useLocale();
   const formatLocale = useFormatLocale();
   const message = program.messages[0];
   const title = localized(program.program_title, locale);
+  // more is never refused, only not asked for: a quieter button than the day's own
+  const oneMore = (
+    <Link
+      href={todayHref(base)}
+      className={buttonClass("secondary", "lg", "h-14 w-full text-[18px]")}
+    >
+      {t("extra")}
+    </Link>
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -70,11 +88,12 @@ export function ProgramCard({
         ) : (
           <>
             <p className="text-[20px] text-ink-2">{t("weekDone")}</p>
+            {program.week_complete && oneMore}
             {base === "/exercises" && (
               <Link
                 href="/exercises"
                 className={buttonClass(
-                  "secondary",
+                  program.week_complete ? "ghost" : "secondary",
                   "lg",
                   "h-14 w-full text-[18px]"
                 )}
@@ -99,22 +118,18 @@ function Today({
   base,
 }: {
   today: NonNullable<MyProgram["today"]>;
-  base: "/exercises" | "/my/exercises";
+  base: Base;
 }) {
   const t = useTranslations("training.program");
   const locale = useLocale();
-  const first = today.slots.find((s) => s.available);
-  const href = (s: ProgramSlot) =>
-    exerciseHref(base, s.exercise, {
-      version: s.version,
-      level: s.level_source === "target" ? s.level : null,
-    });
+  // a session plays the exercises that are published, and its time is theirs, as its
+  // own first screen says it; with none published there is none to start
+  const offer = sessionOffer({ today, week_complete: false });
+  const minutes = offer.kind === "session" ? offer.minutes : today.minutes;
   const name = (s: ProgramSlot) => localized(s.title, locale) || s.exercise;
   return (
     <>
-      <p className="text-[20px] text-ink-2">
-        {t("about", { minutes: today.minutes })}
-      </p>
+      <p className="text-[20px] text-ink-2">{t("about", { minutes })}</p>
       <ol className="flex flex-col gap-3">
         {today.slots.map((s, i) => (
           <li
@@ -136,23 +151,15 @@ function Today({
                   .join(" · ")}
               </span>
             </span>
-            {s.available ? (
-              <Link
-                href={href(s)}
-                className="pressable inline-flex h-14 items-center rounded-full px-6 text-[18px] font-medium text-accent hover:bg-accent-soft"
-                aria-label={t("openNamed", { title: name(s) })}
-              >
-                {t("open")}
-              </Link>
-            ) : (
+            {!s.available && (
               <span className="text-[16px] text-ink-3">{t("notYet")}</span>
             )}
           </li>
         ))}
       </ol>
-      {first && (
-        <Link href={href(first)} className={BIG_BUTTON}>
-          {t("start", { title: name(first) })}
+      {offer.kind === "session" && (
+        <Link href={todayHref(base)} className={BIG_BUTTON}>
+          {t("start")}
         </Link>
       )}
     </>

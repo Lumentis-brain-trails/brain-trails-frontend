@@ -163,6 +163,37 @@ export function trainingView(
 }
 
 /**
+ * What the program has to start right now, read from `GET /me/program` so that nothing
+ * is started just to find out:
+ * - `session`: today's session, with the slots that will be played (the published ones)
+ *   and about how long their rounds take;
+ * - `extra`: the week's rhythm is complete, so one more may be played, never asked for
+ *   (which session of the rotation it is, only its start says);
+ * - `not_ready`: today has a session but none of its exercises is published yet;
+ * - `none`: nothing to play now (before the first day, between boosters, after the last).
+ *
+ * The start is the server's to refuse all the same (`startRefusal` in
+ * `programSession.ts`): this only decides what the card and the first screen say.
+ */
+export type SessionOffer =
+  | { kind: "session"; slots: ProgramSlot[]; minutes: number }
+  | { kind: "extra" }
+  | { kind: "not_ready" }
+  | { kind: "none" };
+
+/** The offer of a program as it stands. */
+export function sessionOffer(
+  program: Pick<MyProgram, "today" | "week_complete">
+): SessionOffer {
+  if (program.today === null)
+    return { kind: program.week_complete ? "extra" : "none" };
+  const slots = program.today.slots.filter((slot) => slot.available);
+  if (slots.length === 0) return { kind: "not_ready" };
+  const minutes = slots.reduce((total, slot) => total + slot.minutes, 0);
+  return { kind: "session", slots, minutes: Math.max(1, minutes) };
+}
+
+/**
  * This week's rhythm as circles: `true` for a session done, `false` for one still asked.
  * Sessions beyond the rhythm are extra circles, done: more is never refused.
  */

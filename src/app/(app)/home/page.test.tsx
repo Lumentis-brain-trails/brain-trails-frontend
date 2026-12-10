@@ -208,12 +208,19 @@ test("Pro: the path with today's session, the week's rhythm, then their history"
   backend("pro", PROGRAM);
   renderHome();
   expect(await screen.findByText(messages.training.program.today)).toBeTruthy();
-  expect(screen.getByText("About 20 minutes.")).toBeTruthy();
+  // the time of what will be played: the slot not published yet is not counted
+  expect(screen.getByText("About 5 minutes.")).toBeTruthy();
+  // one tap starts today's session (plan V5 M1): the card's one main button
   expect(
     screen
-      .getByRole("link", { name: "Start with The garden gate" })
+      .getByRole("link", { name: messages.training.program.start })
       .getAttribute("href")
-  ).toBe("/exercises/garden-gate?v=1.0.0");
+  ).toBe("/today");
+  expect(
+    screen
+      .getAllByRole("link")
+      .filter((a) => a.getAttribute("href")?.startsWith("/exercises/"))
+  ).toEqual([]);
   // a slot not published yet is said, not offered
   expect(screen.getByText(messages.training.program.notYet)).toBeTruthy();
   expect(
@@ -237,6 +244,17 @@ test("Premium keeps the headband's card beside the path", async () => {
   expect(
     await screen.findByText(messages.training.program.weekDone)
   ).toBeTruthy();
+  // more is never refused, only not asked for: one more session, a quieter button
+  expect(
+    screen
+      .getByRole("link", { name: messages.training.program.extra })
+      .getAttribute("href")
+  ).toBe("/today");
+  expect(
+    screen
+      .getByRole("link", { name: messages.training.program.playMore })
+      .getAttribute("href")
+  ).toBe("/exercises");
   expect(screen.getByText(messages.home.start.title)).toBeTruthy();
   expect(screen.getByText(messages.home.recent.title)).toBeTruthy();
 });
@@ -255,4 +273,43 @@ test("with any of the three flags off the home is as before, and asks no tier", 
   expect(get).not.toHaveBeenCalledWith("me/entitlements");
   expect(get).not.toHaveBeenCalledWith("me/program");
   expect(screen.queryByText(messages.training.suggestion.eyebrow)).toBeNull();
+});
+
+test("a week that asks for nothing offers no session, and no slot published offers no start", async () => {
+  state.workspace = { id: "w0", kind: "personal" };
+  state.config = { isPending: false, data: { features: {} } };
+  // between boosters: nothing due, so nothing to start, not even one more
+  backend("pro", {
+    ...PROGRAM,
+    stage: "between",
+    today: null,
+    week_complete: false,
+    rhythm: { due: 0, done: 0, days: [] },
+  });
+  const view = renderHome();
+  expect(
+    await screen.findByRole("link", {
+      name: messages.training.program.playMore,
+    })
+  ).toBeTruthy();
+  expect(
+    screen.queryByRole("link", { name: messages.training.program.extra })
+  ).toBeNull();
+  expect(
+    screen.queryByRole("link", { name: messages.training.program.start })
+  ).toBeNull();
+  view.unmount();
+
+  backend("pro", {
+    ...PROGRAM,
+    today: {
+      ...PROGRAM.today,
+      slots: PROGRAM.today.slots.filter((slot) => !slot.available),
+    },
+  });
+  renderHome();
+  expect(await screen.findByText("About 20 minutes.")).toBeTruthy();
+  expect(
+    screen.queryByRole("link", { name: messages.training.program.start })
+  ).toBeNull();
 });
