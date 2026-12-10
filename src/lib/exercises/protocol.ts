@@ -30,6 +30,16 @@ export type HostToExercise =
       reduced_motion: boolean;
       /** The host's clock when it sent this, for a first offset before any ping. */
       host_ms: number;
+      /**
+       * The ground the exercise draws on: `light` (warm paper) in the training app,
+       * `dark` (flat black) in a session with a headband, as every EEG task. Optional:
+       * an exercise built before it defaults to light.
+       */
+      appearance?: "light" | "dark";
+      /** False mutes the exercise's own sounds. Optional, default true. */
+      sound?: boolean;
+      /** The person's text size: 1, 1.15 or 1.3. Optional, default 1. */
+      text_scale?: number;
     }
   | { type: "clock_pong"; id: number; exercise_ms: number; host_ms: number }
   | { type: "pause" }
@@ -50,6 +60,12 @@ export type ExerciseToHost =
   | { type: "clock_ping"; id: number; exercise_ms: number }
   | { type: "event"; event: TrialEvent }
   | { type: "need_help" }
+  /**
+   * The scored round begins: the title, instruction, demonstration and practice that
+   * come before it are over. The host's deadline counts from here (`round_s` plus a
+   * grace); before it, the person takes the teaching at their own pace.
+   */
+  | { type: "round_start"; round: number }
   | { type: "round_end"; round: number }
   | {
       type: "end";
@@ -72,6 +88,7 @@ const EXERCISE_TYPES = new Set([
   "clock_ping",
   "event",
   "need_help",
+  "round_start",
   "round_end",
   "end",
 ]);
@@ -125,6 +142,8 @@ export function parseExerciseMessage(data: unknown): ExerciseToHost | null {
     }
     case "need_help":
       return { type: "need_help" };
+    case "round_start":
+      return finite(m.round) ? { type: "round_start", round: m.round } : null;
     case "round_end":
       return finite(m.round) ? { type: "round_end", round: m.round } : null;
     case "end":

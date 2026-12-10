@@ -113,6 +113,32 @@ describe("ExerciseSession", () => {
     });
   });
 
+  it("sends the ground and sound: black unless the app asks for light", () => {
+    const dark = new ExerciseSession(DETAIL, round, fakeClock());
+    expect(dark.receive(envelope({ type: "ready", sdk: 1 }))[0]).toMatchObject({
+      message: { type: "init", appearance: "dark", sound: true },
+    });
+    const light = new ExerciseSession(
+      DETAIL,
+      { ...round, appearance: "light", sound: false },
+      fakeClock()
+    );
+    expect(light.receive(envelope({ type: "ready", sdk: 1 }))[0]).toMatchObject({
+      message: { type: "init", appearance: "light", sound: false },
+    });
+  });
+
+  it("tells the task when the scored round starts, after the teaching", () => {
+    const session = new ExerciseSession(DETAIL, round, fakeClock());
+    session.receive(envelope({ type: "ready", sdk: 1 }));
+    expect(
+      session.receive(envelope({ type: "round_start", round: 1 }))
+    ).toEqual([{ kind: "round_start" }]);
+    expect(
+      session.receive(envelope({ type: "round_start", round: Number.NaN }))
+    ).toEqual([]);
+  });
+
   it("refuses an SDK it does not speak", () => {
     const session = new ExerciseSession(DETAIL, round, fakeClock());
     expect(session.receive(envelope({ type: "ready", sdk: 2 }))).toEqual([
