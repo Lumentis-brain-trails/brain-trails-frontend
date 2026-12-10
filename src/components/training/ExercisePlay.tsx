@@ -30,6 +30,7 @@ import {
 import { api } from "@/lib/api";
 import { useErrorMessage } from "@/lib/errorMessage";
 import { type ExerciseCard, localized } from "@/lib/exercises/catalogue";
+import type { TaskResult } from "@/lib/protocol/types";
 import { useFocusMode } from "@/lib/focus";
 import { useTheme } from "@/lib/theme";
 import { BIG_BUTTON } from "./calm";
@@ -81,7 +82,12 @@ export function ExercisePlay({
     staleTime: 5 * 60_000,
     retry: false,
   });
-  const onComplete = useCallback(() => setPhase("done"), []);
+  // a round that ended is a "well done"; one the person left goes back to the start
+  const onComplete = useCallback(
+    (result: TaskResult) =>
+      setPhase(result.summary.left === true ? "ready" : "done"),
+    []
+  );
   const noEmit = useCallback(() => undefined, []);
 
   if (detail.isPending)
@@ -124,6 +130,7 @@ export function ExercisePlay({
           onComplete={onComplete}
           reducedMotion={prefersReducedMotion()}
           appearance={appearance}
+          pausable
         />
       </div>
     );

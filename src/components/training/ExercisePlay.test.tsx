@@ -11,15 +11,31 @@ vi.mock("@/lib/api", async (orig) => ({
   api: { get: (p: string) => get(p) },
 }));
 
-const seen: { config?: unknown } = {};
+const seen: { config?: unknown; pausable?: boolean } = {};
 vi.mock("@/components/protocol/kinds/ExerciseTask", () => ({
   exerciseTaskKind: {
-    Renderer: (ctx: { config: unknown; onComplete: () => void }) => {
+    Renderer: (ctx: {
+      config: unknown;
+      pausable?: boolean;
+      onComplete: (result: {
+        stepId: string;
+        taskKind: string;
+        summary: Record<string, unknown>;
+      }) => void;
+    }) => {
       seen.config = ctx.config;
+      seen.pausable = ctx.pausable;
+      const end = (summary: Record<string, unknown>) =>
+        ctx.onComplete({ stepId: "practice", taskKind: "exercise", summary });
       return (
-        <button type="button" onClick={() => ctx.onComplete()}>
-          end of round
-        </button>
+        <>
+          <button type="button" onClick={() => end({ d_prime: 2 })}>
+            end of round
+          </button>
+          <button type="button" onClick={() => end({ left: true })}>
+            leave the game
+          </button>
+        </>
       );
     },
   },
@@ -38,6 +54,7 @@ afterEach(() => {
   cleanup();
   get.mockReset();
   seen.config = undefined;
+  seen.pausable = undefined;
 });
 
 function renderPlay(props: Partial<Parameters<typeof ExercisePlay>[0]> = {}) {
@@ -80,6 +97,21 @@ test("one button starts the round; the end says well done and leads home", async
     screen.getByRole("button", { name: messages.training.play.again })
   );
   expect(screen.getByRole("button", { name: "end of round" })).toBeTruthy();
+});
+
+test("the person may pause; leaving the game leads back to its start, not to a well done", async () => {
+  get.mockResolvedValue(DETAIL);
+  renderPlay();
+  await screen.findByText("The garden gate");
+  fireEvent.click(
+    screen.getByRole("button", { name: messages.training.play.start })
+  );
+  expect(seen.pausable).toBe(true);
+  fireEvent.click(screen.getByRole("button", { name: "leave the game" }));
+  expect(screen.queryByText(messages.training.play.doneTitle)).toBeNull();
+  expect(
+    screen.getByRole("button", { name: messages.training.play.start })
+  ).toBeTruthy();
 });
 
 test("without a version the latest is played, at the person's own level", async () => {
