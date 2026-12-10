@@ -374,7 +374,12 @@
       "incompatible": "This exercise needs a newer version of the app.",
       "failed": "The exercise could not be loaded.",
       "skip": "Continue",
-      "frame": "Exercise"
+      "frame": "Exercise",
+      "pause": "Pause",
+      "paused": "Paused",
+      "pausedText": "Take the time you need.",
+      "resume": "Carry on",
+      "leave": "Leave the game"
     },
     "heartbeat": {
       "ready": "At the tone, start counting your heartbeats silently. Do not touch your pulse. Count only the beats you really feel.",

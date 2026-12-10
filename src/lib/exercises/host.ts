@@ -26,6 +26,11 @@ export interface ExerciseDetail {
     difficulty: { min: number; max: number };
     trial_events: { type: string }[];
     round: { min_s: number; max_s: number };
+    /**
+     * The part of its frame the exercise keeps empty for Frank, as fractions of the
+     * frame; null or absent when it reserves none. The host's own control stands there.
+     */
+    frank_area?: { x: number; y: number; w: number; h: number } | null;
   };
 }
 

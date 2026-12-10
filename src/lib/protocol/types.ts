@@ -84,6 +84,12 @@ export interface TaskContext<C = unknown> {
    */
   appearance?: "light" | "dark";
   /**
+   * True where the person plays on their own and may pause the task and leave it (the
+   * training app). Absent in a protocol run, which the runner or an operator holds. Only
+   * `exercise` reads it: it shows a pause control and pauses when the page is hidden.
+   */
+  pausable?: boolean;
+  /**
    * The live EEG; absent when no headband streams. Only `neurofeedback` reads it: no
    * other kind may show anything derived from the signal during a run (V3-0007).
    */

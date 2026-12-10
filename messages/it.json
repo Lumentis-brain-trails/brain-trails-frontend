@@ -374,7 +374,12 @@
       "incompatible": "Questo esercizio richiede una versione più recente dell'app.",
       "failed": "Non è stato possibile caricare l'esercizio.",
       "skip": "Continua",
-      "frame": "Esercizio"
+      "frame": "Esercizio",
+      "pause": "Pausa",
+      "paused": "In pausa",
+      "pausedText": "Prenditi il tempo che ti serve.",
+      "resume": "Riprendi",
+      "leave": "Esci dal gioco"
     },
     "heartbeat": {
       "ready": "Al segnale acustico, inizia a contare in silenzio i battiti del tuo cuore. Non toccarti il polso. Conta solo i battiti che senti davvero.",
