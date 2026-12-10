@@ -90,6 +90,12 @@ export interface TaskContext<C = unknown> {
    */
   pausable?: boolean;
   /**
+   * What the pause's way out is called, when leaving the task ends more than the task
+   * (a session of several exercises: "Stop for today"). The exercise's own words
+   * ("Leave the game") when absent.
+   */
+  leaveLabel?: string;
+  /**
    * The live EEG; absent when no headband streams. Only `neurofeedback` reads it: no
    * other kind may show anything derived from the signal during a run (V3-0007).
    */
