@@ -1746,6 +1746,7 @@
       "extra": "Play one more session",
       "notYet": "Not ready yet",
       "upcoming": "Your path starts on {date}.",
+      "doneToday": "Today's session is done. Well done.",
       "weekDone": "This week's sessions are done. Well done.",
       "playMore": "Play any exercise",
       "week": "This week",

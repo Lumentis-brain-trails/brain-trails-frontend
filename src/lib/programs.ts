@@ -194,6 +194,24 @@ export function sessionOffer(
 }
 
 /**
+ * Whether the person already finished a session today, on their own calendar: the
+ * program's days are local days (`last_session_on`, `YYYY-MM-DD`). The backend names the
+ * week's next session as "today" whatever was done today (the rotation never refuses
+ * more); the path reads this to say that today is done instead of asking again.
+ */
+export function trainedToday(
+  program: Pick<MyProgram, "last_session_on">,
+  now: Date
+): boolean {
+  const day = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, "0"),
+    String(now.getDate()).padStart(2, "0"),
+  ].join("-");
+  return program.last_session_on === day;
+}
+
+/**
  * This week's rhythm as circles: `true` for a session done, `false` for one still asked.
  * Sessions beyond the rhythm are extra circles, done: more is never refused.
  */

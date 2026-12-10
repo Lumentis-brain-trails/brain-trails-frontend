@@ -6,9 +6,10 @@
  *
  * Today's session starts in one tap (plan V5 M1, backend V5-0007): the card says what
  * it holds, in order, and its one large button opens `TodaySession`, which starts it
- * without a headband. Once the week's rhythm is done one more session is offered, never
- * asked for. Levels are said in words, never as numbers (ux.md rule 6); a week with
- * fewer sessions than asked is simply not full, never "missed".
+ * without a headband. After a session today the card says today is done: the week's next
+ * session, which the backend already names, is offered and not asked for, as one more
+ * is once the week's rhythm is done. Levels are said in words, never as numbers (ux.md
+ * rule 6); a week with fewer sessions than asked is simply not full, never "missed".
  */
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
@@ -21,6 +22,7 @@ import {
   type ProgramSlot,
   rhythmCircles,
   sessionOffer,
+  trainedToday,
 } from "@/lib/programs";
 import { BIG_BUTTON } from "./calm";
 
@@ -47,6 +49,7 @@ export function ProgramCard({
   const formatLocale = useFormatLocale();
   const message = program.messages[0];
   const title = localized(program.program_title, locale);
+  const doneToday = trainedToday(program, new Date());
   // more is never refused, only not asked for: a quieter button than the day's own
   const oneMore = (
     <Link
@@ -77,8 +80,13 @@ export function ProgramCard({
           </p>
           <h2 className="type-title mt-2 text-[28px]">{t("today")}</h2>
         </div>
-        {program.today ? (
+        {program.today && !doneToday ? (
           <Today today={program.today} base={base} />
+        ) : program.today ? (
+          <>
+            <p className="text-[20px] text-ink-2">{t("doneToday")}</p>
+            {sessionOffer(program).kind === "session" && oneMore}
+          </>
         ) : program.stage === "upcoming" ? (
           <p className="text-[20px] text-ink-2">
             {t("upcoming", {

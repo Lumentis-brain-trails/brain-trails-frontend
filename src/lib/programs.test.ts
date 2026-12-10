@@ -6,6 +6,7 @@ import {
   type ProgramSlot,
   rhythmCircles,
   sessionOffer,
+  trainedToday,
   trainingView,
 } from "./programs";
 
@@ -56,6 +57,17 @@ test("the week's rhythm as circles: done first, extra sessions add circles", () 
   expect(rhythmCircles({ due: 3, done: 2 })).toEqual([true, true, false]);
   expect(rhythmCircles({ due: 3, done: 4 })).toEqual([true, true, true, true]);
   expect(rhythmCircles({ due: 0, done: 0 })).toEqual([]);
+});
+
+test("trained today: the last session's day is the reader's own calendar day", () => {
+  // local getters on purpose: the day is the person's, not UTC's
+  const evening = new Date(2026, 11, 10, 23, 30);
+  expect(trainedToday({ last_session_on: "2026-12-10" }, evening)).toBe(true);
+  expect(trainedToday({ last_session_on: "2026-12-09" }, evening)).toBe(false);
+  expect(trainedToday({ last_session_on: null }, evening)).toBe(false);
+  expect(
+    trainedToday({ last_session_on: "2027-01-05" }, new Date(2027, 0, 5, 0, 1))
+  ).toBe(true);
 });
 
 test("what the first screen offers is read from the program, without starting anything", () => {

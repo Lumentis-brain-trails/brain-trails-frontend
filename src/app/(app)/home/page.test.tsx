@@ -275,6 +275,36 @@ test("with any of the three flags off the home is as before, and asks no tier", 
   expect(screen.queryByText(messages.training.suggestion.eyebrow)).toBeNull();
 });
 
+test("after a session today the path says today is done, and only offers the next", async () => {
+  state.workspace = { id: "w0", kind: "personal" };
+  state.config = { isPending: false, data: { features: {} } };
+  const now = new Date();
+  const today = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, "0"),
+    String(now.getDate()).padStart(2, "0"),
+  ].join("-");
+  // the backend already names the week's next session as "today"
+  backend("pro", { ...PROGRAM, last_session_on: today });
+  renderHome();
+  expect(
+    await screen.findByText(messages.training.program.doneToday)
+  ).toBeTruthy();
+  expect(
+    screen
+      .getByRole("link", { name: messages.training.program.extra })
+      .getAttribute("href")
+  ).toBe("/today");
+  // not asked again: no main button, and the next session is not laid out
+  expect(
+    screen.queryByRole("link", { name: messages.training.program.start })
+  ).toBeNull();
+  expect(screen.queryByText("The garden gate")).toBeNull();
+  expect(
+    screen.getByRole("img", { name: "1 of 3 sessions this week" })
+  ).toBeTruthy();
+});
+
 test("a week that asks for nothing offers no session, and no slot published offers no start", async () => {
   state.workspace = { id: "w0", kind: "personal" };
   state.config = { isPending: false, data: { features: {} } };
