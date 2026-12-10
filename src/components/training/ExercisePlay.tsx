@@ -31,6 +31,7 @@ import { api } from "@/lib/api";
 import { useErrorMessage } from "@/lib/errorMessage";
 import { type ExerciseCard, localized } from "@/lib/exercises/catalogue";
 import { useFocusMode } from "@/lib/focus";
+import { useTheme } from "@/lib/theme";
 import { BIG_BUTTON } from "./calm";
 
 type Phase = "ready" | "playing" | "done";
@@ -66,6 +67,9 @@ export function ExercisePlay({
   const [phase, setPhase] = useState<Phase>("ready");
   const [round, setRound] = useState(0);
   const [seed] = useState(() => Math.floor(Math.random() * 2 ** 31));
+  // Training without a headband plays on the app's own ground: paper in light, black in
+  // dark. The exercise draws its scene to match (DESIGN.md, "The stage").
+  const appearance = useTheme();
   useFocusMode(phase === "playing");
 
   const detail = useQuery({
@@ -102,7 +106,7 @@ export function ExercisePlay({
   if (phase === "playing")
     return (
       <div
-        className="fixed inset-0 z-50 bg-black"
+        className={`fixed inset-0 z-50 ${appearance === "light" ? "bg-[#F4EEE3]" : "bg-black"}`}
         role="region"
         aria-label={title}
       >
@@ -119,6 +123,7 @@ export function ExercisePlay({
           emit={noEmit}
           onComplete={onComplete}
           reducedMotion={prefersReducedMotion()}
+          appearance={appearance}
         />
       </div>
     );
