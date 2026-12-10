@@ -14,6 +14,7 @@ import {
 } from "@/lib/landscapeStatus";
 import { type Tier, useEntitlements } from "@/lib/entitlements";
 import { useFeature } from "@/lib/features";
+import { useFocusModeOn } from "@/lib/focus";
 import { useTrainingScreens } from "@/lib/programs";
 import { heldRedirect, taughtSchools } from "@/lib/schools";
 import { ClassGameCall } from "@/components/classgame/ClassGameCall";
@@ -194,6 +195,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // Following a link inside the drawer closes it: the state resets when the path
   // it was opened on is no longer the current one.
   if (open && openedAt !== pathname) setOpen(false);
+  // In focus mode the chrome is off screen (globals.css); `inert` also takes it away
+  // from the keyboard and from a screen reader, which sliding alone does not.
+  const focused = useFocusModeOn();
 
   useEffect(() => {
     if (!open) return;
@@ -207,7 +211,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <header className="app-topbar material-glass fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between border-b border-hairline px-4 md:hidden">
+      <header
+        inert={focused}
+        className="app-topbar material-glass fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between border-b border-hairline px-4 md:hidden"
+      >
         <button
           type="button"
           aria-label={t("openNavigation")}
@@ -238,7 +245,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         />
       )}
 
-      <Sidebar pathname={pathname} open={open} />
+      <Sidebar pathname={pathname} open={open} inert={focused} />
 
       <div className="app-main flex min-h-screen flex-col pt-14 md:pt-0 md:pl-16">
         {children}
@@ -279,7 +286,16 @@ function useLandscapeRedrawn(): boolean {
   return isRedrawn(status.data, seen);
 }
 
-function Sidebar({ pathname, open }: { pathname: string; open: boolean }) {
+function Sidebar({
+  pathname,
+  open,
+  inert,
+}: {
+  pathname: string;
+  open: boolean;
+  /** Focus mode: out of reach of the keyboard and of a reader, not only of the eye. */
+  inert: boolean;
+}) {
   const signOut = useSignOut();
   const theme = useTheme();
   const t = useTranslations("shell");
@@ -320,6 +336,7 @@ function Sidebar({ pathname, open }: { pathname: string; open: boolean }) {
     <aside
       aria-label={t("sections")}
       data-open={open}
+      inert={inert}
       className={cn(
         "app-sidebar fixed inset-y-0 left-0 z-50 isolate flex w-16 flex-col items-center gap-1 py-3",
         open ? "translate-x-0" : "-translate-x-full md:translate-x-0"

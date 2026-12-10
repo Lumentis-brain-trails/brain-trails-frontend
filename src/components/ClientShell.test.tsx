@@ -1,9 +1,10 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, expect, test, vi } from "vitest";
 import messages from "../../messages/en.json";
 import { ClientShell } from "./ClientShell";
+import { useFocusMode } from "@/lib/focus";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/my",
@@ -61,4 +62,33 @@ test("an agreed consent shows /my as it is", async () => {
   renderShell();
   expect(await screen.findByText("my sessions")).toBeTruthy();
   expect(screen.queryByText(messages.shell.policyUpdate.title)).toBeNull();
+});
+
+test("in focus mode the bar is out of reach of the keyboard and of a reader, and comes back after", async () => {
+  consent.mockResolvedValue(agreed("2026-10-20", "2026-10-20"));
+  function Playing({ on }: { on: boolean }) {
+    useFocusMode(on);
+    return <p>a session, full screen</p>;
+  }
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  const shell = (on: boolean) => (
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <QueryClientProvider client={client}>
+        <ClientShell>
+          <Playing on={on} />
+        </ClientShell>
+      </QueryClientProvider>
+    </NextIntlClientProvider>
+  );
+  const view = render(shell(false));
+  const bar = (await screen.findByRole("banner")) as HTMLElement;
+  expect(bar.hasAttribute("inert")).toBe(false);
+  view.rerender(shell(true));
+  await act(() => Promise.resolve());
+  expect(bar.hasAttribute("inert")).toBe(true);
+  view.rerender(shell(false));
+  await act(() => Promise.resolve());
+  expect(bar.hasAttribute("inert")).toBe(false);
 });

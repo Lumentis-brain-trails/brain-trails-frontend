@@ -12,6 +12,7 @@ import messages from "../../messages/en.json";
 import { AppShell, isCurrentSection, sectionsFor } from "./AppShell";
 import { SELECTED_WORKSPACE_KEY, resetPinnedWorkspace } from "@/lib/workspace";
 import { LANDSCAPE_SEEN_KEY } from "@/lib/landscapeStatus";
+import { useFocusMode } from "@/lib/focus";
 
 const pathname = vi.fn(() => "/");
 const replace = vi.fn();
@@ -261,4 +262,38 @@ test("with the Free and Pro screens on, the personal rail follows the tier (V5 C
   expect(keys("pro")).not.toContain("landscape");
   // an organisation's rail is about other people's data: tiers never gate it
   expect(keys("free", "therapy")).toEqual(keys(null, "therapy"));
+});
+
+test("in focus mode the chrome is out of reach of the keyboard and of a reader, and comes back after", async () => {
+  function Playing({ on }: { on: boolean }) {
+    useFocusMode(on);
+    return <p>a session, full screen</p>;
+  }
+  const shell = (on: boolean) => (
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <QueryClientProvider client={new QueryClient()}>
+        <AppShell>
+          <Playing on={on} />
+        </AppShell>
+      </QueryClientProvider>
+    </NextIntlClientProvider>
+  );
+  pathname.mockReturnValue("/today");
+  const view = render(shell(false));
+  const rail = screen.getByRole("complementary", { name: "Sections" });
+  const bar = screen
+    .getByRole("button", { name: "Open navigation" })
+    .closest("header")!;
+  expect(rail.hasAttribute("inert")).toBe(false);
+  expect(bar.hasAttribute("inert")).toBe(false);
+
+  view.rerender(shell(true));
+  await act(() => Promise.resolve());
+  expect(rail.hasAttribute("inert")).toBe(true);
+  expect(bar.hasAttribute("inert")).toBe(true);
+
+  view.rerender(shell(false));
+  await act(() => Promise.resolve());
+  expect(rail.hasAttribute("inert")).toBe(false);
+  expect(bar.hasAttribute("inert")).toBe(false);
 });
