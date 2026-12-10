@@ -38,6 +38,11 @@ export type HostToExercise =
       appearance?: "light" | "dark";
       /** False mutes the exercise's own sounds. Optional, default true. */
       sound?: boolean;
+      /**
+       * False silences the spoken instructions (captions stay, "Hear it again" is not
+       * offered). Optional, default true.
+       */
+      voice?: boolean;
       /** The person's text size: 1, 1.15 or 1.3. Optional, default 1. */
       text_scale?: number;
     }
