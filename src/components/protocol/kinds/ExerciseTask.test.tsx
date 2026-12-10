@@ -61,17 +61,19 @@ async function mount(
   return { emitted, results, put };
 }
 
+/** A message as the browser delivers it from the sandboxed frame: opaque origin. */
 function fromExercise(
   frame: HTMLIFrameElement,
   message: unknown,
-  origin = ORIGIN
+  origin = "null",
+  source: MessageEventSource | null = frame.contentWindow
 ) {
   act(() => {
     window.dispatchEvent(
       new MessageEvent("message", {
         data: envelope(message),
         origin,
-        source: frame.contentWindow,
+        source,
       })
     );
   });
@@ -89,19 +91,23 @@ test("the exercise runs sandboxed, on its own origin, and its level is kept", as
     expect.objectContaining({
       message: expect.objectContaining({ type: "init", level: 3 }),
     }),
-    ORIGIN
+    // an opaque origin is reached only through "*"
+    "*"
   );
   const now = performance.timeOrigin + performance.now();
   fromExercise(frame, {
     type: "event",
     event: { t_host_ms: now, type: "response", payload: { rt_ms: 410 } },
   });
-  // the same message from anywhere else is ignored
-  fromExercise(
-    frame,
-    { type: "event", event: { t_host_ms: now, type: "response", payload: {} } },
-    "https://evil.example"
-  );
+  // the same message with a real origin (the frame is no longer the sandboxed
+  // exercise), or from another window, is ignored
+  const stray = {
+    type: "event",
+    event: { t_host_ms: now, type: "response", payload: {} },
+  };
+  fromExercise(frame, stray, "https://evil.example");
+  fromExercise(frame, stray, ORIGIN);
+  fromExercise(frame, stray, "null", window);
   expect(emitted.map((d) => d.label)).toEqual(["response"]);
 
   fromExercise(frame, {

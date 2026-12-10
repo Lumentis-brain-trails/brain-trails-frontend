@@ -6,10 +6,16 @@
  *
  * The iframe gets `sandbox="allow-scripts"` and nothing else: no same-origin, so it
  * cannot read the app's cookie or storage, no forms, no popups, no top navigation. It
- * talks to the host only by `postMessage`, checked by origin and source, through
- * `ExerciseSession`, which stamps its events on the runner's clock. The level the round
- * ends on is kept for the person (`PUT /me/exercise-levels/{slug}`) unless the block
- * fixes one.
+ * talks to the host only by `postMessage`, through `ExerciseSession`, which stamps its
+ * events on the runner's clock. The level the round ends on is kept for the person
+ * (`PUT /me/exercise-levels/{slug}`) unless the block fixes one.
+ *
+ * Without `allow-same-origin` the browser gives the frame's document an opaque origin,
+ * whatever URL it was loaded from: its messages arrive with `origin === "null"`, and a
+ * message for it is delivered only when addressed to `"*"`. So a message is the
+ * exercise's when its `source` is the frame's own window and its origin is the
+ * sandbox's; and what the host sends (the round's settings, pause, resume) holds
+ * nothing another page could not be told.
  */
 
 import { useLocale, useTranslations } from "next-intl";
@@ -25,6 +31,9 @@ import {
 } from "@/lib/protocol/blocks";
 import type { TaskContext, TaskKind } from "@/lib/protocol/types";
 import { Stage, useFinish, useLatest } from "./shared";
+
+/** The origin every message of a frame sandboxed without `allow-same-origin` carries. */
+const SANDBOX_ORIGIN = "null";
 
 /** Past the round's end by this much with no `end`, the host stops waiting. */
 const GRACE_S = 30;
@@ -64,7 +73,6 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
 
   useEffect(() => {
     if (phase !== "running" || !detail?.base_url) return;
-    const origin = new URL(detail.base_url).origin;
     const seconds = Math.min(
       detail.manifest.round.max_s,
       Math.max(detail.manifest.round.min_s, round_s)
@@ -87,15 +95,16 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
     };
     const onMessage = (event: MessageEvent) => {
       if (
-        event.origin !== origin ||
-        event.source !== frame.current?.contentWindow
+        event.source !== frame.current?.contentWindow ||
+        event.origin !== SANDBOX_ORIGIN
       )
         return;
       for (const effect of session.receive(event.data)) {
         if (effect.kind === "send") {
+          // "*": the only address an opaque origin answers to (see the header)
           frame.current?.contentWindow?.postMessage(
             envelope(effect.message),
-            origin
+            "*"
           );
         } else if (effect.kind === "marker") {
           emit.current(effect.draft, effect.atHostMs);
