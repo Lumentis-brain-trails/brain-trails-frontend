@@ -68,6 +68,7 @@ export type Effect =
   | { kind: "send"; message: HostToExercise }
   | { kind: "marker"; draft: MarkerDraft; atHostMs: number }
   | { kind: "help" }
+  | { kind: "round_start" }
   | { kind: "end"; summary: Record<string, unknown>; level: number }
   | { kind: "incompatible"; sdk: number };
 
@@ -94,6 +95,9 @@ export class ExerciseSession {
       seed: number;
       locale: string;
       reducedMotion: boolean;
+      /** The ground: light in the training app, dark (black) in a session with a headband. */
+      appearance?: "light" | "dark";
+      sound?: boolean;
     },
     private readonly clock: HostClock = browserClock
   ) {
@@ -136,6 +140,8 @@ export class ExerciseSession {
               round_s: this.round.seconds,
               reduced_motion: this.round.reducedMotion,
               host_ms: this.startedEpochMs,
+              appearance: this.round.appearance ?? "dark",
+              sound: this.round.sound ?? true,
             },
           },
         ];
@@ -187,6 +193,8 @@ export class ExerciseSession {
       }
       case "need_help":
         return [{ kind: "help" }];
+      case "round_start":
+        return [{ kind: "round_start" }];
       case "round_end":
         return [];
       case "end":

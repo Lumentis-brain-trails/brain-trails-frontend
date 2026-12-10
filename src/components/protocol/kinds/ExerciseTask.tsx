@@ -28,6 +28,11 @@ import { Stage, useFinish, useLatest } from "./shared";
 
 /** Past the round's end by this much with no `end`, the host stops waiting. */
 const GRACE_S = 30;
+/**
+ * Before the round starts the person is taught (instruction, demonstration, practice)
+ * at their own pace; the host waits this long for `round_start` before it gives up.
+ */
+const TEACH_S = 600;
 
 type Phase = "loading" | "running" | "unavailable" | "incompatible" | "failed";
 
@@ -70,7 +75,16 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
       seed: ctx.seed,
       locale,
       reducedMotion: ctx.reducedMotion,
+      appearance: ctx.appearance ?? "dark",
     });
+    let deadline = 0;
+    const waitFor = (s: number, why: string) => {
+      window.clearTimeout(deadline);
+      deadline = window.setTimeout(
+        () => finish({ exercise, timed_out: why, ...session.counts }),
+        s * 1000
+      );
+    };
     const onMessage = (event: MessageEvent) => {
       if (
         event.origin !== origin ||
@@ -85,6 +99,8 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
           );
         } else if (effect.kind === "marker") {
           emit.current(effect.draft, effect.atHostMs);
+        } else if (effect.kind === "round_start") {
+          waitFor(seconds + GRACE_S, "round");
         } else if (effect.kind === "incompatible") {
           setPhase("incompatible");
         } else if (effect.kind === "end") {
@@ -98,10 +114,7 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
       }
     };
     window.addEventListener("message", onMessage);
-    const deadline = window.setTimeout(
-      () => finish({ exercise, timed_out: true, ...session.counts }),
-      (seconds + GRACE_S) * 1000
-    );
+    waitFor(TEACH_S + seconds + GRACE_S, "teaching");
     return () => {
       window.removeEventListener("message", onMessage);
       window.clearTimeout(deadline);
@@ -113,6 +126,7 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
     fixedLevel,
     ctx.seed,
     ctx.reducedMotion,
+    ctx.appearance,
     locale,
     emit,
     finish,
@@ -129,7 +143,9 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
         sandbox="allow-scripts"
         allow="autoplay"
         referrerPolicy="no-referrer"
-        className="h-full w-full border-0 bg-black"
+        className={`h-full w-full border-0 ${
+          (ctx.appearance ?? "dark") === "light" ? "bg-[#F4EEE3]" : "bg-black"
+        }`}
       />
     );
   }
