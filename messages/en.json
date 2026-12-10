@@ -3011,10 +3011,9 @@
       },
       "tokens": {
         "title": "Publish tokens",
-        "intro": "A token lets the exercises repository publish to this environment, and nothing else. Its secret is shown once, when it is made.",
+        "intro": "A token lets the exercises repository publish to this environment, and nothing else. Its secret is shown once, when it is made, and it lasts {days} days.",
         "name": "What the token is for",
         "namePlaceholder": "exercises CI, dev",
-        "nameHint": "It lasts {days} days.",
         "make": "Make a token",
         "madeTitle": "The token \"{name}\" is made",
         "madeText": "Copy the secret now: it is not kept and cannot be shown again. Put it in the exercises repository's settings for this environment.",

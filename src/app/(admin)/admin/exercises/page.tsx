@@ -205,7 +205,9 @@ export default function AdminExercisesPage() {
 
           <section aria-label={t("tokens.title")}>
             <SectionTitle>{t("tokens.title")}</SectionTitle>
-            <p className="mb-4 text-[14px] text-ink-2">{t("tokens.intro")}</p>
+            <p className="mb-4 text-[14px] text-ink-2">
+              {t("tokens.intro", { days: DEFAULT_DAYS })}
+            </p>
 
             {made && (
               <Card className="mb-6 border-accent">
@@ -251,11 +253,7 @@ export default function AdminExercisesPage() {
                 if (name.trim()) make.mutate();
               }}
             >
-              <Field
-                label={t("tokens.name")}
-                hint={t("tokens.nameHint", { days: DEFAULT_DAYS })}
-                className="min-w-[260px] flex-1"
-              >
+              <Field label={t("tokens.name")} className="min-w-[260px] flex-1">
                 <Input
                   value={name}
                   maxLength={80}

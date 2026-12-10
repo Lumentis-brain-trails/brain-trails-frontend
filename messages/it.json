@@ -3011,10 +3011,9 @@
       },
       "tokens": {
         "title": "Chiavi di pubblicazione",
-        "intro": "Una chiave permette al repository degli esercizi di pubblicare in questo ambiente, e nient'altro. Il suo segreto si vede una volta sola, quando viene creata.",
+        "intro": "Una chiave permette al repository degli esercizi di pubblicare in questo ambiente, e nient'altro. Il suo segreto si vede una volta sola, quando viene creata, e dura {days} giorni.",
         "name": "A cosa serve la chiave",
         "namePlaceholder": "CI degli esercizi, dev",
-        "nameHint": "Dura {days} giorni.",
         "make": "Crea una chiave",
         "madeTitle": "La chiave «{name}» è pronta",
         "madeText": "Copia il segreto adesso: non viene conservato e non si può mostrare di nuovo. Mettilo nelle impostazioni del repository degli esercizi per questo ambiente.",

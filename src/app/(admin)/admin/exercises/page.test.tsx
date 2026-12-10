@@ -126,7 +126,7 @@ test("a new token's secret is shown once, until the admin has saved it", async (
   const make = screen.getByRole("button", { name: "Make a token" });
   // a token needs to say what it is for
   expect((make as HTMLButtonElement).disabled).toBe(true);
-  fireEvent.change(screen.getByLabelText(/What the token is for/), {
+  fireEvent.change(screen.getByLabelText("What the token is for"), {
     target: { value: "  exercises CI, dev  " },
   });
   fireEvent.click(make);
