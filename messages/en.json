@@ -2805,7 +2805,8 @@
         "protocols": "Catalog locks",
         "review": "Publication review",
         "applications": "Review applications",
-        "organisations": "Organisations"
+        "organisations": "Organisations",
+        "exercises": "Exercises"
       },
       "loadFailed": "Could not load statistics.",
       "stats": {
@@ -2989,6 +2990,48 @@
       "approve": "Approve",
       "reject": "Reject",
       "school": "{city}, {country} · {role} · {qualification} · declaration {version}"
+    },
+    "exercises": {
+      "title": "Exercises",
+      "intro": "The versions the exercises repository published here, and the tokens it publishes with.",
+      "unavailable": "Exercises are off in this environment.",
+      "versions": {
+        "title": "Published versions",
+        "empty": "Nothing published here yet.",
+        "emptyText": "Make a publish token below, give it to the exercises repository, and its next publication appears here.",
+        "line": "{paradigm} · commit {commit} · {date}",
+        "states": {
+          "published": "Published",
+          "withdrawn": "Withdrawn",
+          "pending": "Being published",
+          "other": "{state}"
+        },
+        "withdraw": "Withdraw",
+        "confirm": "Withdraw {slug} {version}? New sessions stop using it; sessions that pinned it keep it. A fix is a new version."
+      },
+      "tokens": {
+        "title": "Publish tokens",
+        "intro": "A token lets the exercises repository publish to this environment, and nothing else. Its secret is shown once, when it is made.",
+        "name": "What the token is for",
+        "namePlaceholder": "exercises CI, dev",
+        "nameHint": "It lasts {days} days.",
+        "make": "Make a token",
+        "madeTitle": "The token \"{name}\" is made",
+        "madeText": "Copy the secret now: it is not kept and cannot be shown again. Put it in the exercises repository's settings for this environment.",
+        "copy": "Copy the secret",
+        "copied": "Copied",
+        "close": "I have saved it",
+        "empty": "No tokens yet.",
+        "line": "expires {expires} · last used {used}",
+        "never": "never",
+        "states": {
+          "active": "Active",
+          "expired": "Expired",
+          "revoked": "Revoked"
+        },
+        "revoke": "Revoke",
+        "confirm": "Revoke \"{name}\"? Publishing with it stops at once; the versions it published stay."
+      }
     }
   },
   "official": {
