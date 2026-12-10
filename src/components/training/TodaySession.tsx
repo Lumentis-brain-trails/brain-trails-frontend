@@ -26,6 +26,13 @@
  * as one of the week's sessions, and the levels of the exercises played to their end
  * are kept) and leads home without a well done. So does walking away from this screen.
  * Picking a stopped session up again is not built yet (V5-0007, "Left for later").
+ *
+ * A session is never lost without a word. Its ending is written on this device before
+ * it is sent (`sessionOutbox`): a save that fails says so and can be tried again; one
+ * that could not be sent (no connection, a sign-in that ran out, the page closed or
+ * put away by the tablet) is delivered the next time the program is read. While a
+ * session is played no call of the page sends the person to sign in under their feet
+ * (`stayOnLostSignIn`), and none of the session's own waits for ever.
  */
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
@@ -33,7 +40,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { exerciseTaskKind } from "@/components/protocol/kinds/ExerciseTask";
-import { Button, Card, Skeleton, buttonClass } from "@/components/ui";
+import { Button, Card, Skeleton } from "@/components/ui";
+import { api, isSignInLost, stayOnLostSignIn } from "@/lib/api";
 import { atLeast, useEntitlements } from "@/lib/entitlements";
 import { useErrorMessage } from "@/lib/errorMessage";
 import {
@@ -58,22 +66,51 @@ import {
   type ProgramSlot,
   type SessionOffer,
   sessionOffer,
+  trainedToday,
   useMyProgram,
 } from "@/lib/programs";
-import { type Marker, toWireEvent } from "@/lib/protocol/marker";
 import { hash32 } from "@/lib/protocol/rng";
 import { type RunLog, createRunLog } from "@/lib/protocol/runLog";
 import { type FinishProgress, finishSession } from "@/lib/protocol/session";
-import { type MarkerSink, createSessionSink } from "@/lib/protocol/sink";
+import {
+  type MarkerSink,
+  createSessionSink,
+  toSafeWireEvent,
+} from "@/lib/protocol/sink";
 import type { ProtocolDefinition, TaskResult } from "@/lib/protocol/types";
+import {
+  type HeldEnding,
+  SAVE_TIMEOUT_MS,
+  type SessionLock,
+  deadline,
+  deliverOutbox,
+  heldEndings,
+  holdEnding,
+  holdSessionLock,
+  releaseEnding,
+  sendAsPageGoes,
+  settleBefore,
+  within,
+} from "@/lib/sessionOutbox";
 import { useTheme } from "@/lib/theme";
 import { BIG_BUTTON } from "./calm";
 import { WhatProAdds } from "./WhatProAdds";
 
 const Renderer = exerciseTaskKind.Renderer;
 
-/** The quieter second choice of a screen: a text button, as large to the touch. */
-const QUIET_BUTTON = buttonClass("ghost", "lg", "h-14 w-full text-[18px]");
+/**
+ * The quieter second choice of a screen: a text button, as large to the touch, in the
+ * page's full ink. On the exercises' paper the softer ink of the app's ghost button
+ * falls under the contrast a reader needs (4.4:1).
+ */
+const QUIET_BUTTON =
+  "pressable inline-flex h-14 w-full shrink-0 items-center justify-center rounded-full text-[18px] font-semibold whitespace-nowrap text-ink select-none hover:bg-accent-soft";
+
+/**
+ * Markers buffered before a batch goes: few, so that what a page still holds when it
+ * goes away fits in the one request allowed to outlive it (`sendAsPageGoes`).
+ */
+const BATCH_AT = 50;
 
 type Phase =
   // before the session: what today holds, or why there is none (read from the program)
@@ -85,9 +122,16 @@ type Phase =
   | { at: "playing"; index: number }
   | { at: "between"; next: number }
   | { at: "saving" }
-  | { at: "unsaved" }
+  // not saved yet; `signedOut` when the sign-in ran out and only signing in saves it
+  | { at: "unsaved"; signedOut: boolean }
   | { at: "done" }
   | { at: "unplayed" };
+
+/**
+ * Which session this is to the person: the day's own, one more on a day already
+ * trained, or one beyond the week's rhythm (the server's `extra`). Each has its words.
+ */
+type Kind = "today" | "another" | "extra";
 
 /** A started session, as the run holds it. */
 interface Run {
@@ -95,8 +139,15 @@ interface Run {
   seed: number;
   plan: ProtocolDefinition;
   slots: ProgramSlot[];
-  extra: boolean;
+  kind: Kind;
   sink: MarkerSink;
+  /** This page's hold on the session, which says to other pages that it still runs. */
+  lock: SessionLock;
+  /**
+   * Lets the page be left again on a lost sign-in. Held while the session is played:
+   * a sign-in that runs out must not take the person to the sign-in page mid-game.
+   */
+  mayLeave: () => void;
 }
 
 /** What a session that ended or was stopped hands to `finish`, kept for a retry. */
@@ -115,6 +166,56 @@ function beginRun(run: Run, reducedMotion: boolean): RunLog {
   log.startStep(0);
   return log;
 }
+
+/**
+ * After a batch failed, how long the sink is answered "not now" without asking the
+ * server again. The sink tries on every marker once it holds enough of them: with no
+ * connection, or a sign-in that ran out, that would be a request per marker for the
+ * rest of the session.
+ */
+const BATCH_RETRY_MS = 10_000;
+
+/**
+ * How a session's batches of events are sent. A sign-in that ran out mid-session must
+ * not take the page (and the game) away: the batch fails like any other, stays in the
+ * sink, and the save says what happened. Nor does a batch wait for ever on a connection
+ * gone quiet, or go again at once after failing. What the sink still holds at the end
+ * is sent by the save itself, which does not come through here.
+ */
+function eventPoster(): (path: string, body: unknown) => Promise<unknown> {
+  let failedAt = Number.NEGATIVE_INFINITY;
+  return (path, body) => {
+    if (performance.now() - failedAt < BATCH_RETRY_MS)
+      return Promise.reject(new Error("a batch just failed: not yet"));
+    const limit = deadline(SAVE_TIMEOUT_MS);
+    return api
+      .post(path, body, { lostSignIn: "throw", signal: limit.signal })
+      .catch((error: unknown) => {
+        failedAt = performance.now();
+        throw error;
+      })
+      .finally(limit.cancel);
+  };
+}
+
+/** An ending as the outbox keeps it, with the events no batch has delivered yet. */
+function heldOf(
+  run: Run,
+  end: Pick<Ending, "summary" | "aborted" | "progress">
+): Omit<HeldEnding, "heldAt"> {
+  return {
+    sessionId: run.id,
+    summary: end.summary,
+    aborted: end.aborted,
+    progress: end.progress,
+    events: end.progress.finishSent
+      ? []
+      : run.sink.unacknowledged().map(toSafeWireEvent),
+  };
+}
+
+const isHeld = (sessionId: string) =>
+  heldEndings().some((e) => e.sessionId === sessionId);
 
 function prefersReducedMotion(): boolean {
   return (
@@ -142,16 +243,30 @@ export function TodaySession({
   const [reducedMotion] = useState(prefersReducedMotion);
   const [phase, setPhase] = useState<Phase>({ at: "ready" });
   const [run, setRun] = useState<Run | null>(null);
-  // the home read it a moment ago: the first screen is there at once
+  // the home read it a moment ago: the first screen is there at once. An ending still
+  // held on this device is sent before it is read (`useMyProgram`).
   const program = useMyProgram();
 
   const log = useRef<RunLog | null>(null);
   const results = useRef<TaskResult[]>([]);
   const ending = useRef<Ending | null>(null);
-  // The session while it is open and nobody is closing it: what walking away abandons.
-  const openRun = useRef<Run | null>(null);
+  // The session from its start until its ending has reached the server (or was handed
+  // to the outbox as this screen went): what a page going away must not drop.
+  const live = useRef<Run | null>(null);
   const where = useRef<{ stepIndex: number; between: boolean } | null>(null);
   const mounted = useRef(false);
+  const starting = useRef(false);
+  // a save under way, for the outbox to wait for rather than send over
+  const saving = useRef<Promise<void> | null>(null);
+  // the page was let go mid-session and the session closed with it
+  const gone = useRef(false);
+  // What the handlers below need of the latest render. They are set up once, for the
+  // life of the screen: tied to a value that changes, their teardown would run in the
+  // middle of a session and take it for the person walking away.
+  const latest = useRef({ router, backHref, queryClient });
+  useEffect(() => {
+    latest.current = { router, backHref, queryClient };
+  });
 
   // from "Let's go" to Done the session has the whole screen: nothing slides in or out
   // around the pause between two exercises
@@ -159,37 +274,97 @@ export function TodaySession({
     phase.at !== "ready" && phase.at !== "starting" && phase.at !== "refused"
   );
 
-  // A hidden page and its return are on the timeline, as in any run (the exercise
-  // pauses itself meanwhile); a page closed mid-run sends what it still holds.
   useEffect(() => {
-    const onVisibility = () => log.current?.visibility(document.hidden);
-    const onHide = () => openRun.current?.sink.flushBeacon();
-    document.addEventListener("visibilitychange", onVisibility);
-    window.addEventListener("pagehide", onHide);
-    return () => {
-      document.removeEventListener("visibilitychange", onVisibility);
-      window.removeEventListener("pagehide", onHide);
-    };
-  }, []);
-
-  // Walking away (Back, another page) is stopping: the session is closed with what was
-  // done rather than left running until the server gives up on it.
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-      const left = openRun.current;
-      if (!left) return;
-      openRun.current = null;
+    /** Walking away is stopping: the step on screen ends as the person's choice. */
+    const stopHere = (): Ending => {
       const at = where.current;
       if (at && !at.between)
         log.current?.endStep(at.stepIndex, { ended_by: "user" });
       if (at) log.current?.abort(at);
-      void finishSession(left.id, {
+      return {
         summary: sessionSummary(results.current),
         aborted: true,
-        events: left.sink.unacknowledged().map(toWireEvent),
-      }).catch(() => undefined);
+        left: true,
+        progress: {},
+      };
+    };
+
+    const onVisibility = () => {
+      // a hidden page and its return are on the timeline, as in any run (the exercise
+      // pauses itself meanwhile)
+      log.current?.visibility(document.hidden);
+      const session = live.current;
+      if (!session || ending.current) return;
+      if (document.hidden) {
+        // A tablet may end the page from here without another word. What the sink
+        // holds goes now; and where the browser can tell a dead page from a hidden one
+        // (the session's lock), the ending as it stands is kept for the next opening.
+        void session.sink.flush().catch(() => undefined);
+        if (session.lock.held())
+          holdEnding({
+            ...heldOf(session, {
+              summary: sessionSummary(results.current),
+              aborted: true,
+              progress: {},
+            }),
+            live: true,
+          });
+      } else releaseEnding(session.id); // the page lives: the session goes on
+    };
+
+    // The page is going (closed, or taken elsewhere by a full load): the session ends
+    // here. One request that may outlive the page carries the ending, levels included,
+    // and the outbox keeps it in case that request never arrives.
+    const onHide = () => {
+      const session = live.current;
+      if (!session) return;
+      if (!ending.current) {
+        ending.current = stopHere();
+        gone.current = true;
+      }
+      const held = heldOf(session, ending.current);
+      holdEnding(held);
+      sendAsPageGoes(held);
+    };
+
+    // brought back from the browser's page cache after it closed its session: home
+    const onShow = (event: PageTransitionEvent) => {
+      if (event.persisted && gone.current)
+        latest.current.router.replace(latest.current.backHref);
+    };
+
+    mounted.current = true;
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", onHide);
+    window.addEventListener("pageshow", onShow);
+    return () => {
+      mounted.current = false;
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", onHide);
+      window.removeEventListener("pageshow", onShow);
+      // Walking away (Back, another page of the app) with a session not yet saved: it
+      // is handed to the outbox, which sends it now and again at the next opening.
+      const session = live.current;
+      if (!session) return;
+      live.current = null;
+      const end = ending.current ?? stopHere();
+      holdEnding(heldOf(session, end));
+      // never over a batch in flight or a save under way: the outbox waits for them,
+      // then sends the ending as it stands (fewer events owed, or none left to send)
+      settleBefore(
+        session.id,
+        (saving.current ?? session.sink.flush().catch(() => undefined)).then(
+          () => {
+            if (isHeld(session.id)) holdEnding(heldOf(session, end));
+          }
+        )
+      );
+      session.lock.release();
+      session.mayLeave();
+      const { queryClient: queries } = latest.current;
+      void deliverOutbox().then((delivered) => {
+        if (delivered > 0) void queries.invalidateQueries({ queryKey: ["me"] });
+      });
     };
   }, []);
 
@@ -198,38 +373,64 @@ export function TodaySession({
     [locale, run]
   );
 
-  const save = async () => {
+  const trySave = async () => {
+    const session = live.current;
     const end = ending.current;
-    if (!run || !end) return;
-    // from here the close is this function's, not the unmount's
-    openRun.current = null;
+    if (!session || !end) return;
     setPhase({ at: "saving" });
+    // on this device before anything is tried: whatever happens next, it is not lost
+    holdEnding(heldOf(session, end));
+    const limit = deadline(SAVE_TIMEOUT_MS);
     try {
       // what the batches already delivered is not sent again: only what is still owed,
       // and nothing once finish was sent (a retry after a lost answer, see finishSession)
-      let owed: readonly Marker[] = [];
       if (!end.progress.finishSent) {
-        await run.sink.flush().catch(() => undefined);
-        owed = run.sink.unacknowledged();
+        await within(
+          session.sink.flush().catch(() => undefined),
+          limit.signal
+        );
+        holdEnding(heldOf(session, end));
       }
-      await finishSession(
-        run.id,
-        {
-          summary: end.summary,
-          aborted: end.aborted,
-          events: owed.map(toWireEvent),
-        },
-        end.progress
+      await within(
+        finishSession(
+          session.id,
+          {
+            summary: end.summary,
+            aborted: end.aborted,
+            events: heldOf(session, end).events,
+            write: { lostSignIn: "throw", signal: limit.signal },
+          },
+          end.progress
+        ),
+        limit.signal
       );
-    } catch {
-      // said, with what was done still held here for another try (ux.md, rule 7)
-      setPhase({ at: "unsaved" });
+    } catch (error) {
+      // Not saved yet (no answer in time, no connection, the sign-in ran out): said,
+      // and still held here with how far it got, for another try or the next opening.
+      if (isHeld(session.id)) holdEnding(heldOf(session, end));
+      if (mounted.current)
+        setPhase({ at: "unsaved", signedOut: isSignInLost(error) });
       return;
+    } finally {
+      limit.cancel();
     }
+    releaseEnding(session.id);
+    session.lock.release();
+    session.mayLeave();
+    if (live.current === session) live.current = null;
     // the week's circles, the levels and the list of sessions have all moved
     void queryClient.invalidateQueries({ queryKey: ["me"] });
+    if (!mounted.current) return;
     if (end.left) router.replace(backHref);
     else setPhase({ at: end.aborted ? "unplayed" : "done" });
+  };
+
+  const save = () => {
+    const work = trySave();
+    saving.current = work;
+    void work.finally(() => {
+      if (saving.current === work) saving.current = null;
+    });
   };
 
   const close = (left: boolean) => {
@@ -240,46 +441,61 @@ export function TodaySession({
       left,
       progress: {},
     };
-    void save();
+    save();
   };
 
   const start = async () => {
-    if (phase.at === "starting") return;
+    if (starting.current) return;
+    starting.current = true;
     setPhase({ at: "starting" });
-    const closeUnplayed = (id: string) =>
-      void finishSession(id, { summary: {}, aborted: true }).catch(
-        () => undefined
-      );
-    let started;
-    try {
-      started = await startTodaySession();
-    } catch (error) {
-      if (mounted.current) setPhase({ at: "refused", error });
-      return;
-    }
-    const plan = sessionPlan(started);
-    if (!plan || !mounted.current) {
-      // nothing here can run it, or the person left while it was starting: closed
-      // rather than left open
-      closeUnplayed(started.id);
-      if (mounted.current)
-        setPhase({ at: "refused", error: new UnplayableSessionError() });
-      return;
-    }
-    const next: Run = {
-      id: started.id,
-      seed: started.seed,
-      plan,
-      slots: started.today.slots,
-      extra: started.extra,
-      sink: createSessionSink(started.id),
+    // a session opened and never played is closed rather than left open
+    const closeUnplayed = (sessionId: string) => {
+      holdEnding({
+        sessionId,
+        summary: {},
+        aborted: true,
+        progress: {},
+        events: [],
+      });
+      void deliverOutbox();
     };
-    openRun.current = next;
-    // the person said go: the run begins with the first exercise on screen
-    log.current = beginRun(next, reducedMotion);
-    where.current = { stepIndex: 0, between: false };
-    setRun(next);
-    setPhase({ at: "playing", index: 0 });
+    let opened: string | null = null;
+    try {
+      // one more on a day already trained is not "today's session" to the person
+      const another = program.data
+        ? trainedToday(program.data, new Date())
+        : false;
+      const started = await startTodaySession();
+      opened = started.id;
+      const plan = sessionPlan(started);
+      if (!plan) throw new UnplayableSessionError();
+      if (!mounted.current) return closeUnplayed(started.id);
+      const next: Run = {
+        id: started.id,
+        seed: started.seed,
+        plan,
+        slots: started.today.slots,
+        kind: started.extra ? "extra" : another ? "another" : "today",
+        sink: createSessionSink(started.id, {
+          highWater: BATCH_AT,
+          post: eventPoster(),
+        }),
+        lock: holdSessionLock(started.id),
+        mayLeave: stayOnLostSignIn(),
+      };
+      // the person said go: the run begins with the first exercise on screen
+      log.current = beginRun(next, reducedMotion);
+      where.current = { stepIndex: 0, between: false };
+      live.current = next;
+      setRun(next);
+      setPhase({ at: "playing", index: 0 });
+    } catch (error) {
+      // whatever went wrong after the tap, "starting" never stays on screen
+      if (opened) closeUnplayed(opened);
+      if (mounted.current) setPhase({ at: "refused", error });
+    } finally {
+      starting.current = false;
+    }
   };
 
   const carryOn = (index: number) => {
@@ -312,183 +528,233 @@ export function TodaySession({
     close(true);
   };
 
-  if (phase.at === "refused")
-    return (
-      <Refused
-        refusal={startRefusal(phase.error)}
-        error={phase.error}
-        backHref={backHref}
-        base={base}
-        onRetry={() => void start()}
-      />
-    );
+  // the program is being read: the first time, or again after "Try again" (asking
+  // again puts a failed read back to waiting, so the screen shows it is trying)
+  const reading =
+    (phase.at === "ready" || phase.at === "starting") &&
+    !program.data &&
+    !program.isError;
 
-  if (phase.at === "ready" || phase.at === "starting") {
-    // a program read before stays the one shown, even if asking again just failed
-    if (!program.data && program.isError)
+  const view = () => {
+    if (phase.at === "refused")
       return (
         <Refused
-          refusal={startRefusal(program.error)}
-          error={program.error}
+          refusal={startRefusal(phase.error)}
+          error={phase.error}
           backHref={backHref}
           base={base}
-          onRetry={() => void program.refetch()}
+          onRetry={() => void start()}
         />
       );
-    if (!program.data)
+
+    if (phase.at === "ready" || phase.at === "starting") {
+      // a program read before stays the one shown, even if asking again just failed
+      if (!program.data && program.isError)
+        return (
+          <Refused
+            refusal={startRefusal(program.error)}
+            error={program.error}
+            backHref={backHref}
+            base={base}
+            onRetry={() => void program.refetch()}
+          />
+        );
+      if (!program.data)
+        return (
+          <Shell>
+            <Skeleton className="h-64" />
+            <Skeleton className="h-14 rounded-full" />
+            <Waiting>{t("starting")}</Waiting>
+          </Shell>
+        );
+      const offer = sessionOffer(program.data);
+      if (offer.kind === "none" || offer.kind === "not_ready")
+        return (
+          <Refused
+            refusal={offer.kind === "none" ? "no_session" : "not_ready"}
+            backHref={backHref}
+            base={base}
+            onRetry={() => void program.refetch()}
+          />
+        );
       return (
-        <Shell>
-          <p role="status" className="sr-only">
-            {t("starting")}
-          </p>
-          <Skeleton className="h-64" />
-          <Skeleton className="h-14 rounded-full" />
-        </Shell>
-      );
-    const offer = sessionOffer(program.data);
-    if (offer.kind === "none" || offer.kind === "not_ready")
-      return (
-        <Refused
-          refusal={offer.kind === "none" ? "no_session" : "not_ready"}
+        <Intro
+          offer={offer}
+          another={trainedToday(program.data, new Date())}
           backHref={backHref}
-          base={base}
-          onRetry={() => void program.refetch()}
+          starting={phase.at === "starting"}
+          onGo={() => void start()}
         />
       );
-    return (
-      <Intro
-        offer={offer}
-        backHref={backHref}
-        starting={phase.at === "starting"}
-        onGo={() => void start()}
-      />
-    );
-  }
+    }
 
-  // every screen below belongs to a started session
-  if (!run) return null;
+    // every screen below belongs to a started session
+    if (!run) return null;
 
-  if (phase.at === "playing") {
-    const { index } = phase;
-    const step = run.plan.steps[index];
-    return (
-      <div
-        className={`fixed inset-0 z-50 ${ground(appearance)}`}
-        role="region"
-        aria-label={names[index]}
-      >
-        <Renderer
-          key={step.id}
-          // as the server wrote it: the level it names is where the round starts, and
-          // what tells the block to keep none itself
-          config={step.config as never}
-          stepId={step.id}
-          phase={step.phase ?? step.id}
-          seed={hash32(run.seed, step.id)}
-          emit={(draft, atHostMs) => log.current?.emit(index, draft, atHostMs)}
-          onComplete={(result) => completeStep(index, result)}
-          reducedMotion={reducedMotion}
-          appearance={appearance}
-          pausable
-        />
-      </div>
-    );
-  }
-
-  if (phase.at === "between") {
-    const { next } = phase;
-    return (
-      <Stage key={`between-${next}`} appearance={appearance}>
-        <Card className="p-8">
-          <Title>{t("pauseTitle")}</Title>
-          <Text>{t("pauseText", { title: names[next] })}</Text>
-        </Card>
-        <Button className={BIG_BUTTON} onClick={() => carryOn(next)}>
-          {t("next")}
-        </Button>
-        <Button
-          variant="ghost"
-          size="lg"
-          className="h-14 w-full text-[18px]"
-          onClick={() => stopForToday(next)}
+    if (phase.at === "playing") {
+      const { index } = phase;
+      const step = run.plan.steps[index];
+      return (
+        <div
+          className={`fixed inset-0 z-50 ${ground(appearance)}`}
+          role="region"
+          aria-label={names[index]}
         >
-          {t("stop")}
-        </Button>
-      </Stage>
-    );
-  }
+          <Renderer
+            key={step.id}
+            // as the server wrote it: the level it names is where the round starts,
+            // and what tells the block to keep none itself
+            config={step.config as never}
+            stepId={step.id}
+            phase={step.phase ?? step.id}
+            seed={hash32(run.seed, step.id)}
+            emit={(draft, atHostMs) =>
+              log.current?.emit(index, draft, atHostMs)
+            }
+            onComplete={(result) => completeStep(index, result)}
+            reducedMotion={reducedMotion}
+            appearance={appearance}
+            pausable
+            // leaving the game from its pause ends the session: called what it is
+            leaveLabel={t("stop")}
+          />
+        </div>
+      );
+    }
 
-  if (phase.at === "saving")
-    return (
-      <Stage key="saving" appearance={appearance}>
-        <p role="status" className="text-center text-[20px]">
-          {t("saving")}
-        </p>
-      </Stage>
-    );
+    if (phase.at === "between") {
+      const { next } = phase;
+      return (
+        <Stage key={`between-${next}`} appearance={appearance}>
+          <Card className="p-8">
+            <Title>{t("pauseTitle")}</Title>
+            <Text>{t("pauseText", { title: names[next] })}</Text>
+          </Card>
+          <Button className={BIG_BUTTON} onClick={() => carryOn(next)}>
+            {t("next")}
+          </Button>
+          <button
+            type="button"
+            className={QUIET_BUTTON}
+            onClick={() => stopForToday(next)}
+          >
+            {t("stop")}
+          </button>
+        </Stage>
+      );
+    }
 
-  if (phase.at === "unsaved")
-    return (
-      <Stage key="unsaved" appearance={appearance}>
-        <Card className="p-8">
-          <Title>{t("unsavedTitle")}</Title>
-          <Text>{t("unsavedText")}</Text>
-        </Card>
-        <Button className={BIG_BUTTON} onClick={() => void save()}>
-          {t("retry")}
-        </Button>
-        <Link href={backHref} replace className={QUIET_BUTTON}>
-          {t("home")}
-        </Link>
-      </Stage>
-    );
+    if (phase.at === "saving")
+      return (
+        <Stage key="saving" appearance={appearance}>
+          <p className="text-center text-[20px]">{t("saving")}</p>
+        </Stage>
+      );
 
-  if (phase.at === "unplayed")
+    if (phase.at === "unsaved")
+      return (
+        <Stage key="unsaved" appearance={appearance}>
+          <Card className="p-8">
+            <Title>{t("unsavedTitle")}</Title>
+            <Text>
+              {t(phase.signedOut ? "unsavedSignedOut" : "unsavedText")}
+            </Text>
+          </Card>
+          {phase.signedOut ? (
+            // trying again would only be refused again: signing in is what saves it
+            <Link
+              href={`/login?from=${encodeURIComponent(backHref)}`}
+              className={BIG_BUTTON}
+            >
+              {t("signIn")}
+            </Link>
+          ) : (
+            <>
+              <Button className={BIG_BUTTON} onClick={save}>
+                {t("retry")}
+              </Button>
+              <Link href={backHref} replace className={QUIET_BUTTON}>
+                {t("home")}
+              </Link>
+            </>
+          )}
+        </Stage>
+      );
+
+    if (phase.at === "unplayed")
+      return (
+        <Stage key="unplayed" appearance={appearance}>
+          <Card className="p-8">
+            <Title>{t("unplayedTitle")}</Title>
+            <Text>{t("unplayedText")}</Text>
+          </Card>
+          <Link href={backHref} replace className={BIG_BUTTON}>
+            {t("home")}
+          </Link>
+        </Stage>
+      );
+
     return (
-      <Stage key="unplayed" appearance={appearance}>
-        <Card className="p-8">
-          <Title>{t("unplayedTitle")}</Title>
-          <Text>{t("unplayedText")}</Text>
+      <Stage key="done" appearance={appearance}>
+        <Card className="px-8 py-14 text-center">
+          <Title>{t("doneTitle")}</Title>
+          <Text>
+            {t(
+              run.kind === "extra"
+                ? "doneExtraText"
+                : run.kind === "another"
+                  ? "doneAnotherText"
+                  : "doneText"
+            )}
+          </Text>
         </Card>
         <Link href={backHref} replace className={BIG_BUTTON}>
-          {t("home")}
+          {t("done")}
         </Link>
       </Stage>
     );
+  };
 
   return (
-    <Stage key="done" appearance={appearance}>
-      <Card className="px-8 py-14 text-center">
-        <Title>{t("doneTitle")}</Title>
-        <Text>{run.extra ? t("doneExtraText") : t("doneText")}</Text>
-      </Card>
-      <Link href={backHref} replace className={BIG_BUTTON}>
-        {t("done")}
-      </Link>
-    </Stage>
+    <>
+      <Announcer
+        text={
+          reading || phase.at === "starting"
+            ? t("starting")
+            : phase.at === "saving"
+              ? t("saving")
+              : ""
+        }
+      />
+      {view()}
+    </>
   );
 }
 
 /**
- * The session's first screen: what today holds, by name, and about how long; one more
- * than the week asked for is said to be so. Its button starts the session and stays
- * where it is, quiet, while the server answers.
+ * The session's first screen: what it holds, by name, and about how long. One more on a
+ * day already trained, or beyond the week's rhythm, is said to be so, in its own words.
+ * Its button starts the session and stays where it is, quiet, while the server answers.
  */
 function Intro({
   offer,
+  another,
   backHref,
   starting,
   onGo,
 }: {
   offer: Extract<SessionOffer, { kind: "session" | "extra" }>;
+  /** A session was already finished today: this one is not "today's session". */
+  another: boolean;
   backHref: string;
   starting: boolean;
   onGo: () => void;
 }) {
   const t = useTranslations("training.session");
   const locale = useLocale();
+  const more = offer.kind === "extra" || another;
   return (
-    <Shell key="intro">
+    <Shell>
       <Link
         href={backHref}
         replace
@@ -497,14 +763,12 @@ function Intro({
         {t("back")}
       </Link>
       <Card className="p-8">
-        {offer.kind === "extra" ? (
+        <Title>{t(more ? "extraTitle" : "title")}</Title>
+        {more && (
+          <Text>{t(offer.kind === "extra" ? "extraText" : "anotherText")}</Text>
+        )}
+        {offer.kind === "session" && (
           <>
-            <Title>{t("extraTitle")}</Title>
-            <Text>{t("extraText")}</Text>
-          </>
-        ) : (
-          <>
-            <Title>{t("title")}</Title>
             <ol className="mt-6 flex flex-col gap-3">
               {offer.slots.map((slot, i) => (
                 <li
@@ -524,11 +788,7 @@ function Intro({
       <Button className={BIG_BUTTON} onClick={onGo} disabled={starting}>
         {t("go")}
       </Button>
-      {starting && (
-        <p role="status" className="sr-only">
-          {t("starting")}
-        </p>
-      )}
+      {starting && <Waiting>{t("starting")}</Waiting>}
     </Shell>
   );
 }
@@ -569,6 +829,19 @@ function Refused({
         <Link href={backHref} replace className={QUIET_BUTTON}>
           {t("home")}
         </Link>
+      </Shell>
+    );
+
+  // the server opened a session this app cannot play: asking again would open another
+  // one just like it, so there is no "Try again" here
+  if (refusal === "unplayable")
+    return (
+      <Shell key="unplayable">
+        <Card className="p-8">
+          <Title>{t("failedTitle")}</Title>
+          <Text>{t("unplayableText")}</Text>
+        </Card>
+        <FreePlay base={base} backHref={backHref} />
       </Shell>
     );
 
@@ -733,6 +1006,24 @@ function Title({ children }: { children: React.ReactNode }) {
 
 function Text({ children }: { children: React.ReactNode }) {
   return <p className="mt-3 text-[20px] text-ink-2">{children}</p>;
+}
+
+/** The line that says the app is at work, for the eye; `Announcer` says it to a reader. */
+function Waiting({ children }: { children: React.ReactNode }) {
+  return <p className="text-center text-[18px] text-ink-2">{children}</p>;
+}
+
+/**
+ * What the app is doing, said to a screen reader. One node for the whole screen, there
+ * and empty from the first render, its words set afterwards: a status that arrives
+ * already filled is passed over in silence by some readers.
+ */
+function Announcer({ text }: { text: string }) {
+  const node = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (node.current) node.current.textContent = text;
+  }, [text]);
+  return <p ref={node} role="status" className="sr-only" />;
 }
 
 /** What went wrong, in a sentence and in the page's own ink: said, never alarming. */

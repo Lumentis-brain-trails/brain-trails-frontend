@@ -52,10 +52,13 @@ export function startTodaySession(): Promise<ProgramSessionStart> {
  * - `not_ready`: none of the day's exercises is published yet (409 `nothing_to_play`);
  * - `waiting`: the carer's side is not complete (404 `no_program`, 409
  *   `consent_not_attested`): nothing the person can do but ask;
+ * - `unplayable`: the server opened a session this app cannot run (its plan is missing
+ *   or not exercises only). Asking again would open another just like it, so there is
+ *   nothing to retry: only the way home, and an exercise to play freely;
  * - `failed`: anything else (no connection, a server error): worth trying again.
  */
 export type StartRefusal =
-  "tier" | "no_session" | "not_ready" | "waiting" | "failed";
+  "tier" | "no_session" | "not_ready" | "waiting" | "unplayable" | "failed";
 
 const REFUSALS: Record<string, StartRefusal> = {
   no_session_today: "no_session",
@@ -66,6 +69,7 @@ const REFUSALS: Record<string, StartRefusal> = {
 
 /** Which refusal an error of the start is. */
 export function startRefusal(error: unknown): StartRefusal {
+  if (error instanceof UnplayableSessionError) return "unplayable";
   if (isTierRequired(error)) return "tier";
   if (error instanceof ApiRequestError)
     return REFUSALS[error.error.code] ?? "failed";

@@ -70,6 +70,24 @@ test("trained today: the last session's day is the reader's own calendar day", (
   ).toBe(true);
 });
 
+test("trained today: the server's verdict wins over this browser's calendar", () => {
+  const evening = new Date(2026, 11, 10, 23, 30);
+  // the browser already reads tomorrow where the person's day is still today, or the
+  // other way round: the server counted the days, so it is the one to say
+  expect(
+    trainedToday(
+      { last_session_on: "2026-12-09", trained_today: true },
+      evening
+    )
+  ).toBe(true);
+  expect(
+    trainedToday(
+      { last_session_on: "2026-12-10", trained_today: false },
+      evening
+    )
+  ).toBe(false);
+});
+
 test("what the first screen offers is read from the program, without starting anything", () => {
   const slot = (over: Partial<ProgramSlot>): ProgramSlot => ({
     exercise: "garden-gate",

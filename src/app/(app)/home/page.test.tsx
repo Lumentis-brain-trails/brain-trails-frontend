@@ -3,12 +3,17 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import messages from "../../../../messages/en.json";
+import { OUTBOX_KEY } from "@/lib/sessionOutbox";
 import HomePage from "./page";
 
 const get = vi.fn();
+const post = vi.fn();
 vi.mock("@/lib/api", async (orig) => ({
   ...(await orig<typeof import("@/lib/api")>()),
-  api: { get: (p: string) => get(p) },
+  api: {
+    get: (p: string) => get(p),
+    post: (p: string, body?: unknown) => post(p, body),
+  },
 }));
 
 const state: {
@@ -40,6 +45,8 @@ function renderHome() {
 beforeEach(() => {
   get.mockReset();
   get.mockResolvedValue([]);
+  post.mockReset().mockResolvedValue({});
+  window.localStorage.removeItem(OUTBOX_KEY);
 });
 afterEach(() => cleanup());
 
@@ -342,4 +349,39 @@ test("a week that asks for nothing offers no session, and no slot published offe
   expect(
     screen.queryByRole("link", { name: messages.training.program.start })
   ).toBeNull();
+});
+
+test("a session's ending still held on this device is delivered before the home reads the program", async () => {
+  state.workspace = { id: "w0", kind: "personal" };
+  state.config = { isPending: false, data: { features: {} } };
+  // a finished session whose save never got through (no connection, a sign-in that
+  // ran out, the page closed): the home is where the person comes back to
+  window.localStorage.setItem(
+    OUTBOX_KEY,
+    JSON.stringify([
+      {
+        sessionId: "s1",
+        summary: { "1-garden-gate": { level: 3 } },
+        aborted: false,
+        progress: { finishSent: true },
+        events: [],
+        heldAt: Date.now(),
+      },
+    ])
+  );
+  backend("pro", PROGRAM);
+  renderHome();
+  expect(await screen.findByText(messages.training.program.today)).toBeTruthy();
+  expect(post.mock.calls).toEqual([
+    [
+      "sessions/s1/finish",
+      { summary: { "1-garden-gate": { level: 3 } }, aborted: false },
+    ],
+  ]);
+  // the program was read after it, so it already counts the session
+  const read = get.mock.calls.findIndex(([path]) => path === "me/program");
+  expect(post.mock.invocationCallOrder[0]).toBeLessThan(
+    get.mock.invocationCallOrder[read]
+  );
+  expect(window.localStorage.getItem(OUTBOX_KEY)).toBeNull();
 });

@@ -11,7 +11,7 @@
  * sending an unlisted label would fail at the database rather than at the API.
  */
 
-import { api, ApiRequestError } from "@/lib/api";
+import { api, ApiRequestError, type WriteOptions } from "@/lib/api";
 import type { CaptureFiles } from "@/lib/muse/captureFiles";
 import { uploadToStorage } from "@/lib/upload";
 import { MAX_EVENTS_PER_BATCH, type WireEvent } from "./marker";
@@ -126,6 +126,11 @@ export interface FinishOptions {
    * request grows with the length of the run (the BFF caps a body at 4.5 MB).
    */
   events?: WireEvent[];
+  /**
+   * How each of its requests is made: a deadline, or a lost sign-in left to the caller
+   * instead of a redirect that would take the unsaved run with it.
+   */
+  write?: WriteOptions;
 }
 
 /**
@@ -172,19 +177,25 @@ export async function finishSession(
   const events = progress.finishSent ? [] : (options.events ?? []);
   try {
     for (let i = 0; i < events.length; i += MAX_EVENTS_PER_BATCH)
-      await api.post(`sessions/${sessionId}/events`, {
-        events: events.slice(i, i + MAX_EVENTS_PER_BATCH),
-      });
+      await api.post(
+        `sessions/${sessionId}/events`,
+        { events: events.slice(i, i + MAX_EVENTS_PER_BATCH) },
+        options.write
+      );
   } catch (e) {
     if (!isSessionClosed(e)) throw e;
   }
   progress.finishSent = true;
   try {
-    return await api.post<StimulusSession>(`sessions/${sessionId}/finish`, {
-      summary: options.summary,
-      aborted: options.aborted,
-      ...(options.capture ? { capture: options.capture } : {}),
-    });
+    return await api.post<StimulusSession>(
+      `sessions/${sessionId}/finish`,
+      {
+        summary: options.summary,
+        aborted: options.aborted,
+        ...(options.capture ? { capture: options.capture } : {}),
+      },
+      options.write
+    );
   } catch (e) {
     if (isSessionClosed(e)) return null;
     throw e;

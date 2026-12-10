@@ -12,7 +12,9 @@ import "@/components/protocol/kinds";
 const post = vi.fn();
 vi.mock("@/lib/api", () => ({
   api: {
-    post: (path: string, body: unknown) => post(path, body),
+    // the options only when a caller gave some, as every earlier expectation reads
+    post: (path: string, body: unknown, options?: unknown) =>
+      options === undefined ? post(path, body) : post(path, body, options),
   },
   ApiRequestError: class extends Error {
     status: number;
@@ -169,6 +171,25 @@ describe("finishSession", () => {
     expect(post.mock.calls.map(([path]) => path)).toEqual([
       "sessions/sess-1/finish",
     ]);
+  });
+
+  test("how its requests are made is the caller's to say, for the events and the finish", async () => {
+    const write = {
+      lostSignIn: "throw" as const,
+      signal: new AbortController().signal,
+    };
+    await finishSession("sess-1", {
+      summary: {},
+      aborted: true,
+      events,
+      write,
+    });
+    expect(post.mock.calls.map(([path, , options]) => [path, options])).toEqual(
+      [
+        ["sessions/sess-1/events", write],
+        ["sessions/sess-1/finish", write],
+      ]
+    );
   });
 
   test("events that failed for another reason are sent again on retry", async () => {

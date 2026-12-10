@@ -83,7 +83,8 @@ test("each refusal of the start is told apart; the rest is worth another try", (
   expect(refused(409, "busy")).toBe("failed");
   expect(refused(500, "unknown")).toBe("failed");
   expect(startRefusal(new TypeError("Failed to fetch"))).toBe("failed");
-  expect(startRefusal(new UnplayableSessionError())).toBe("failed");
+  // a session opened that this app cannot play: a retry would open another like it
+  expect(startRefusal(new UnplayableSessionError())).toBe("unplayable");
 });
 
 test("the plan is run as given: the same object, once checked", () => {

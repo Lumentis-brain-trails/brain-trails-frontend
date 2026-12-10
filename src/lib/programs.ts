@@ -14,6 +14,7 @@ import { ApiRequestError, api } from "@/lib/api";
 import { atLeast, isTierRequired, useEntitlements } from "@/lib/entitlements";
 import type { MyEntitlements } from "@/lib/entitlements";
 import { useAppConfig } from "@/lib/features";
+import { useOutboxDelivery } from "@/lib/sessionOutbox";
 
 /** One exercise of today's session, resolved for the player. */
 export interface ProgramSlot {
@@ -53,6 +54,11 @@ export interface MyProgram {
   weeks_trained: number;
   sessions_done: number;
   last_session_on: string | null;
+  /**
+   * Whether a session was finished today, by the server's own calendar (the time zone
+   * `last_session_on` is in). Absent from a backend older than the field.
+   */
+  trained_today?: boolean;
   next_booster_week: number | null;
   path: ProgramWeek[];
   /** The clinic's name when a carer enrolled the person, else null. */
@@ -69,13 +75,19 @@ export interface MyProgram {
 
 export const PROGRAM_QUERY_KEY = ["me", "program"] as const;
 
-/** The caller's program; errors are the caller's to read (403, 404 are answers here). */
+/**
+ * The caller's program; errors are the caller's to read (403, 404 are answers here).
+ *
+ * A session's ending still held on this device (`sessionOutbox`) is sent first: the
+ * program is read once that attempt is over, so it already counts the session.
+ */
 export function useMyProgram(enabled = true) {
+  const delivered = useOutboxDelivery(enabled);
   return useQuery({
     queryKey: PROGRAM_QUERY_KEY,
     queryFn: () => api.get<MyProgram>("me/program"),
     staleTime: 60_000,
-    enabled,
+    enabled: enabled && delivered,
     // a 403 or 404 is the answer (Free, not enrolled yet): asking again changes nothing
     retry: (count, error) =>
       !(error instanceof ApiRequestError && error.status < 500) && count < 2,
@@ -194,15 +206,20 @@ export function sessionOffer(
 }
 
 /**
- * Whether the person already finished a session today, on their own calendar: the
- * program's days are local days (`last_session_on`, `YYYY-MM-DD`). The backend names the
- * week's next session as "today" whatever was done today (the rotation never refuses
- * more); the path reads this to say that today is done instead of asking again.
+ * Whether the person already finished a session today. The backend names the week's
+ * next session as "today" whatever was done today (the rotation never refuses more);
+ * the path reads this to say that today is done instead of asking again.
+ *
+ * The server's own verdict when it gives one (`trained_today`, in the time zone its
+ * days are counted in). From a backend without the field, the day of the last session
+ * (`last_session_on`, `YYYY-MM-DD`) against this browser's calendar, which can be a few
+ * hours off around midnight when the two time zones differ.
  */
 export function trainedToday(
-  program: Pick<MyProgram, "last_session_on">,
+  program: Pick<MyProgram, "last_session_on" | "trained_today">,
   now: Date
 ): boolean {
+  if (typeof program.trained_today === "boolean") return program.trained_today;
   const day = [
     now.getFullYear(),
     String(now.getMonth() + 1).padStart(2, "0"),
