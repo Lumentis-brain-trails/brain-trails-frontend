@@ -25,7 +25,14 @@
  */
 
 import { useLocale, useTranslations } from "next-intl";
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type KeyboardEvent,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { Button } from "@/components/ui";
 import { api } from "@/lib/api";
 import { type ExerciseDetail, ExerciseSession } from "@/lib/exercises/host";
@@ -88,6 +95,19 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
     dropped: 0,
   }));
   const heldNow = useLatest(held);
+  // The person left, or the host gave up: whatever the frame says afterwards is ignored.
+  const over = useRef(false);
+  // What the frame is told once, at `init`. Read from a ref, so a change while the game
+  // runs (the system turning dark, reduced motion, a new seed) never restarts the
+  // channel under a frame that will not say `ready` a second time.
+  const settings = useLatest({
+    round_s,
+    fixedLevel,
+    seed: ctx.seed,
+    locale,
+    reducedMotion: ctx.reducedMotion,
+    appearance: ctx.appearance,
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -106,18 +126,20 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
 
   useEffect(() => {
     if (phase !== "running" || !detail?.base_url) return;
+    const init = settings.current;
     const seconds = Math.min(
       detail.manifest.round.max_s,
-      Math.max(detail.manifest.round.min_s, round_s)
+      Math.max(detail.manifest.round.min_s, init.round_s)
     );
     const session = new ExerciseSession(detail, {
       seconds,
-      level: fixedLevel ?? detail.level,
-      seed: ctx.seed,
-      locale,
-      reducedMotion: ctx.reducedMotion,
-      appearance: ctx.appearance ?? "dark",
+      level: init.fixedLevel ?? detail.level,
+      seed: init.seed,
+      locale: init.locale,
+      reducedMotion: init.reducedMotion,
+      appearance: init.appearance ?? "dark",
     });
+    over.current = false;
     counts.current = () => session.counts;
     // "*": the only address an opaque origin answers to (see the header)
     const send = (message: HostToExercise) =>
@@ -131,10 +153,10 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
       window.clearTimeout(deadline);
       waiting = { why, untilMs: performance.now() + ms, leftMs: ms };
       if (paused) return;
-      deadline = window.setTimeout(
-        () => finish({ exercise, timed_out: why, ...session.counts }),
-        ms
-      );
+      deadline = window.setTimeout(() => {
+        over.current = true;
+        finish({ exercise, timed_out: why, ...session.counts });
+      }, ms);
     };
     const waitFor = (s: number, why: string) => arm(s * 1000, why);
     hold.current = (on) => {
@@ -151,6 +173,7 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
     };
     const onMessage = (event: MessageEvent) => {
       if (
+        over.current ||
         event.source !== frame.current?.contentWindow ||
         event.origin !== SANDBOX_ORIGIN
       )
@@ -170,12 +193,14 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
         } else if (effect.kind === "incompatible") {
           setPhase("incompatible");
         } else if (effect.kind === "end") {
-          if (fixedLevel === undefined) {
+          over.current = true;
+          if (init.fixedLevel === undefined) {
             void api
               .put(`me/exercise-levels/${slug}`, { level: effect.level })
               .catch(() => undefined); // the next round starts from the stored level
           }
-          finish({ exercise, ...effect.summary, level: effect.level });
+          // the host's own keys last: the exercise cannot name itself or its level
+          finish({ ...effect.summary, exercise, level: effect.level });
         }
       }
     };
@@ -187,39 +212,31 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
       window.clearTimeout(deadline);
       hold.current = null;
     };
-  }, [
-    phase,
-    detail,
-    round_s,
-    fixedLevel,
-    ctx.seed,
-    ctx.reducedMotion,
-    ctx.appearance,
-    locale,
-    emit,
-    finish,
-    exercise,
-    slug,
-    heldNow,
-  ]);
+  }, [phase, detail, settings, emit, finish, exercise, slug, heldNow]);
 
   const running = phase === "running" && Boolean(detail?.base_url);
   const pausable = ctx.pausable === true;
 
-  // Tell the frame, and give it the keyboard whenever the person is playing: the app's
-  // own button that opened or resumed the game would otherwise keep the keys.
+  // Tell the frame. Where the person plays on their own, also give it the keyboard
+  // whenever they are playing: the app's own button that opened or resumed the game
+  // would otherwise keep the keys. Not in a protocol run: there the runner's own keys
+  // (Escape to leave) must keep reaching the page until the person clicks into the game.
   useEffect(() => {
     if (!running) return;
     hold.current?.(held);
-    if (!held) frame.current?.focus({ preventScroll: true });
-  }, [held, running]);
+    if (pausable && !held) frame.current?.focus({ preventScroll: true });
+  }, [held, running, pausable]);
 
   // A page nobody is looking at pauses itself; the person resumes it when they are back.
   useEffect(() => {
     if (!running || !pausable) return;
     const onVisibility = () => {
-      if (document.hidden) setHeld(true);
+      if (!document.hidden) return;
+      // at once, not at the next render: a phone may suspend the page before one
+      hold.current?.(true);
+      setHeld(true);
     };
+    onVisibility(); // already hidden when the frame mounted
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, [running, pausable]);
@@ -237,6 +254,7 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
           referrerPolicy="no-referrer"
           // while paused the frame is out of reach of the keyboard and of a reader
           inert={held}
+          tabIndex={held ? -1 : undefined}
           className={`h-full w-full border-0 ${light ? "bg-[#F4EEE3]" : "bg-black"}`}
         />
         {pausable && !held && (
@@ -255,9 +273,10 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
             resume={t("resume")}
             leave={t("leave")}
             onResume={() => setHeld(false)}
-            onLeave={() =>
-              finish({ exercise, left: true, ...counts.current() })
-            }
+            onLeave={() => {
+              over.current = true;
+              finish({ exercise, left: true, ...counts.current() });
+            }}
           />
         )}
       </div>
@@ -349,21 +368,41 @@ function PausedPanel({
   onLeave: () => void;
 }) {
   const tone = light ? "light" : "dark";
+  const panel = useRef<HTMLDivElement>(null);
   const resumeButton = useRef<HTMLButtonElement>(null);
+  const textId = useId();
   useEffect(() => {
     resumeButton.current?.focus({ preventScroll: true });
   }, []);
+  // The panel says it is modal, so Tab stays between its two buttons: the page behind
+  // (the app's rail, moved off screen while playing) must not be reachable from here.
+  const keepFocus = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "Tab") return;
+    const buttons = [...(panel.current?.querySelectorAll("button") ?? [])];
+    if (buttons.length === 0) return;
+    const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    e.preventDefault();
+    const next = e.shiftKey
+      ? (at <= 0 ? buttons.length : at) - 1
+      : (at + 1) % buttons.length;
+    buttons[next].focus();
+  };
   return (
     <div
+      ref={panel}
       role="dialog"
       aria-modal="true"
       aria-label={title}
+      aria-describedby={textId}
+      onKeyDown={keepFocus}
       style={{ background: light ? "#F4EEE3" : "#000000", color: INK[tone] }}
       className="absolute inset-0 flex flex-col items-center justify-center gap-8 px-6 text-center"
     >
       <div className="flex flex-col gap-3">
         <p className="text-[34px] font-bold leading-tight">{title}</p>
-        <p className="text-[22px] opacity-80">{text}</p>
+        <p id={textId} className="text-[22px] opacity-80">
+          {text}
+        </p>
       </div>
       <div className="flex w-full max-w-[420px] flex-col gap-4">
         <button
