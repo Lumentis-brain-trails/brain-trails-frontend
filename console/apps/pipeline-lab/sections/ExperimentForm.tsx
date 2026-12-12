@@ -28,6 +28,7 @@ import {
   problems,
   toExperiment,
 } from "../lib/lab";
+import { MAX_POOL, toGraph } from "../lib/graph";
 
 /** One step of the pipeline, numbered in the order the data flows through it. */
 function Step({
@@ -118,7 +119,17 @@ export function ExperimentForm({
     queryFn: () => envOps.get<LabOptions>("lab/options"),
   });
   const start = useMutation({
-    mutationFn: () => envOps.post<LabRun>("lab/runs", toExperiment(form)),
+    mutationFn: () =>
+      envOps.post<LabRun>(
+        "lab/runs",
+        form.asGraph && form.kind !== "retest"
+          ? toGraph(form, {
+              project: form.project,
+              pool: form.pool,
+              nf: form.nf,
+            })
+          : toExperiment(form)
+      ),
     onSuccess: async (run) => {
       await queryClient.invalidateQueries({ queryKey: ["lab-runs"] });
       onStarted(run);
@@ -553,6 +564,61 @@ export function ExperimentForm({
           </p>
         )}
       </Step>
+
+      {form.kind !== "retest" && (
+        <Card className="grid gap-4">
+          <label className="flex items-center gap-2 text-[14px] font-medium">
+            <input
+              type="checkbox"
+              checked={form.asGraph}
+              onChange={(e) => set("asGraph", e.target.checked)}
+            />
+            {t("asGraph.toggle")}
+          </label>
+          <p className="text-[13px] text-ink-3">{t("asGraph.hint")}</p>
+          {form.asGraph && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field
+                label={t("asGraph.project")}
+                hint={t("asGraph.projectHint")}
+              >
+                <Input
+                  value={form.project}
+                  maxLength={100}
+                  onChange={(e) => set("project", e.target.value)}
+                />
+              </Field>
+              <Field
+                label={t("asGraph.pool")}
+                hint={t("asGraph.poolHint", { max: MAX_POOL })}
+                error={shown.includes("pool") ? t("problems.pool") : undefined}
+              >
+                <Input
+                  type="number"
+                  min={0}
+                  max={MAX_POOL}
+                  step={1}
+                  value={Number.isNaN(form.pool) ? "" : form.pool}
+                  onChange={(e) => set("pool", e.target.valueAsNumber)}
+                />
+              </Field>
+              <label className="flex items-center gap-2 text-[14px] sm:col-span-2">
+                <input
+                  type="checkbox"
+                  checked={form.nf}
+                  onChange={(e) => set("nf", e.target.checked)}
+                />
+                {t("asGraph.nf")}
+              </label>
+              {form.nf && (
+                <p className="text-[13px] text-ink-3 sm:col-span-2">
+                  {t("asGraph.nfHint")}
+                </p>
+              )}
+            </div>
+          )}
+        </Card>
+      )}
 
       {start.isError && <ErrorBanner message={errorText(start.error)} />}
       <div className="flex flex-wrap items-center gap-4">

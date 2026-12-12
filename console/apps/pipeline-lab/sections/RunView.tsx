@@ -33,10 +33,20 @@ import {
   runError,
   runErrorCode,
 } from "../lib/lab";
+import {
+  isFormConfig,
+  isFormResult,
+  isGraphConfig,
+  isGraphResult,
+  isProbeConfig,
+  isProbeResult,
+} from "../lib/graph";
 import { GraphView, Legend, Scatter } from "./charts";
+import { GraphResult } from "./GraphResult";
+import { ProbeResult } from "./ProbeResult";
 import { StatusBadge } from "./RunList";
 
-function Section({
+export function Section({
   title,
   children,
 }: {
@@ -52,7 +62,11 @@ function Section({
 }
 
 /** What the run read: how much, from when, and what it left out and why. */
-function Summary({ result }: { result: LabResult }) {
+export function Summary({
+  result,
+}: {
+  result: { summary: LabResult["summary"] };
+}) {
   const t = useTranslations("console.pipelineLab.summary");
   const format = useFormatter();
   const s = result.summary;
@@ -108,7 +122,12 @@ function Summary({ result }: { result: LabResult }) {
                   aria-hidden
                   className="inline-block h-2.5 w-2.5 rounded-full"
                   style={{
-                    background: colourFor(result.points.labels, l.label),
+                    background: colourFor(
+                      "points" in result
+                        ? (result as LabResult).points.labels
+                        : s.labels.map((x) => x.label),
+                      l.label
+                    ),
                   }}
                 />
                 <span className="font-medium">{l.label}</span>
@@ -598,6 +617,8 @@ export function RunView({
             who: r.created_by ?? t("list.someone"),
           })}{" "}
           · {t("run.config", { hash: r.config_hash.slice(0, 12) })}
+          {r.project && ` · ${t("run.project", { project: r.project })}`}
+          {r.kind === "probe" && ` · ${t("run.probe")}`}
         </p>
         {(r.status === "queued" || r.status === "running") && (
           <p className="flex items-center gap-2 text-[14px] text-ink-2">
@@ -626,15 +647,44 @@ export function RunView({
           >
             {t("run.rerun")}
           </Button>
-          <Button variant="ghost" size="sm" onClick={() => onCopy(r.config)}>
-            {t("run.copy")}
-          </Button>
+          {isFormConfig(r.config) && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => isFormConfig(r.config) && onCopy(r.config)}
+            >
+              {t("run.copy")}
+            </Button>
+          )}
+          {r.parent_id && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => r.parent_id && onOpen(r.parent_id)}
+            >
+              {t("run.parent")}
+            </Button>
+          )}
         </div>
         {rerun.isError && <ErrorBanner message={errorText(rerun.error)} />}
       </Card>
-      {r.status === "done" && r.result && (
-        <ResultView result={r.result} config={r.config} />
-      )}
+      {r.status === "done" &&
+        r.result &&
+        (isProbeResult(r.result) && isProbeConfig(r.config) ? (
+          <ProbeResult result={r.result} config={r.config} onOpen={onOpen} />
+        ) : isGraphResult(r.result) && isGraphConfig(r.config) ? (
+          <GraphResult
+            runId={r.id}
+            result={r.result}
+            config={r.config}
+            onOpen={onOpen}
+          />
+        ) : (
+          isFormResult(r.result) &&
+          isFormConfig(r.config) && (
+            <ResultView result={r.result} config={r.config} />
+          )
+        ))}
     </div>
   );
 }

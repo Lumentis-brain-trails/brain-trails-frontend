@@ -73,6 +73,14 @@ export interface LabForm {
   /** Empty: the radius is chosen for a legible cover. */
   eps: string;
   metrics: LabMetric[];
+  /** Run as a step graph (backend OPS-0006 2026-12-12), following windows through it. */
+  asGraph: boolean;
+  /** The graph run's project; empty, none. */
+  project: string;
+  /** Windows followed through every step of a graph run. */
+  pool: number;
+  /** Add the learned neurofeedback target to a graph run. */
+  nf: boolean;
 }
 
 export function defaultForm(): LabForm {
@@ -100,6 +108,10 @@ export function defaultForm(): LabForm {
     perplexity: 30,
     eps: "",
     metrics: [...METRICS],
+    asGraph: false,
+    project: "",
+    pool: 8,
+    nf: false,
   };
 }
 
@@ -116,7 +128,8 @@ export type Problem =
   | "eps"
   | "perplexity"
   | "maxRecordings"
-  | "metrics";
+  | "metrics"
+  | "pool";
 
 export function problems(form: LabForm, maxRecordings = 200): Problem[] {
   const out: Problem[] = [];
@@ -164,6 +177,12 @@ export function problems(form: LabForm, maxRecordings = 200): Problem[] {
   )
     out.push("maxRecordings");
   if (form.metrics.length === 0) out.push("metrics");
+  if (
+    form.asGraph &&
+    form.kind !== "retest" &&
+    !(Number.isInteger(form.pool) && form.pool >= 0 && form.pool <= 24)
+  )
+    out.push("pool");
   return out;
 }
 
@@ -306,6 +325,9 @@ export const RUN_ERRORS = [
   "too_few_windows",
   "eps_too_small",
   "too_few_pairs",
+  "no_units",
+  "no_band_power",
+  "no_parent",
   "time_limit",
   "interrupted",
   "failed",
