@@ -1996,7 +1996,7 @@ export interface components {
                 [key: string]: "output" | "observe" | "off";
             };
             /** Steps */
-            steps: (components["schemas"]["LabEncodeStep"] | components["schemas"]["LabJoinStep"] | components["schemas"]["LabReduceStep"] | components["schemas"]["LabGraphStep"] | components["schemas"]["LabNeuroStep"] | components["schemas"]["LabClassicalStep"] | components["schemas"]["LabClassifyStep"] | components["schemas"]["LabNfTargetStep"])[];
+            steps: (components["schemas"]["LabEncodeStep"] | components["schemas"]["LabJoinStep"] | components["schemas"]["LabReduceStep"] | components["schemas"]["LabGraphStep"] | components["schemas"]["LabNeuroStep"] | components["schemas"]["LabClassicalStep"] | components["schemas"]["LabClassifyStep"] | components["schemas"]["LabNfTargetStep"] | components["schemas"]["LabNavigationStep"])[];
             /**
              * Title
              * @default
@@ -2139,6 +2139,72 @@ export interface components {
             x: number[];
             /** Y */
             y: number[];
+        };
+        /**
+         * LabNavigationFieldOut
+         * @description One group's navigation field, for a view that draws it.
+         *
+         *     `z` is the wells' height on a coarse `n x n` grid over `bounds` (`[x0, x1, y0, y1]`,
+         *     0 the deepest well, 1 unexplored), `arrows` `[x, y, ux, uy]` unit vectors of
+         *     `-grad Phi`, `target` the point, `basins` how many holes the map has.
+         */
+        LabNavigationFieldOut: {
+            /** Arrows */
+            arrows: number[][];
+            /** Basins */
+            basins: number;
+            /** Bounds */
+            bounds: number[];
+            /** Group */
+            group: string;
+            /** Lam */
+            lam: number;
+            /** N */
+            n: number;
+            /** Step */
+            step: string;
+            /** Target */
+            target: number[];
+            /** Z */
+            z: number[][];
+        };
+        /**
+         * LabNavigationStep
+         * @description The navigation potential toward a target on each group's landscape (Andrea, 2026-12-12).
+         *
+         *     The product's neurofeedback default (`pipeline/neurometrics/navigation.py`): each
+         *     cover group is laid out in 2-D and blurred into its landscape as the product does;
+         *     the target is where the A label's windows gather most (`a`; an explore question has
+         *     none, so the deepest well) or simply the deepest well (`deepest`). Every place costs
+         *     `1 + lam * depth` to cross in a hole that is not the target's, `Phi` is the cheapest
+         *     way to the target, and each step of the windows (averaged four at a time, as the
+         *     live dot) is scored `cos(step, -grad Phi)`. `lam` 0 is the straight spring.
+         */
+        LabNavigationStep: {
+            /** Id */
+            id: string;
+            /** Input */
+            input: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "navigation";
+            /**
+             * Lam
+             * @default 4
+             */
+            lam: number;
+            /** Sweep */
+            sweep?: {
+                [key: string]: unknown[];
+            };
+            /**
+             * Target
+             * @default a
+             * @enum {string}
+             */
+            target: "a" | "deepest";
         };
         /**
          * LabNeuroStep
@@ -2305,7 +2371,7 @@ export interface components {
              * Param
              * @enum {string}
              */
-            param: "epsilon" | "scale" | "variance" | "alpha";
+            param: "epsilon" | "scale" | "variance" | "alpha" | "lam";
             /** Probe */
             probe?: string | null;
             /** Step */
@@ -2337,7 +2403,7 @@ export interface components {
              * @default scale
              * @enum {string}
              */
-            param: "epsilon" | "scale" | "variance" | "alpha";
+            param: "epsilon" | "scale" | "variance" | "alpha" | "lam";
             /**
              * Parent
              * Format: uuid
@@ -2405,6 +2471,11 @@ export interface components {
          * LabReduceStep
          * @description Standardise + PCA to `variance` of the variance, fitted per `scope`.
          *
+         *     `method: tsne` then embeds each group's PCA space in 2-D with t-SNE (`perplexity`,
+         *     lowered to what a small group allows), as the form's map does; a group of more than
+         *     `steps.TSNE_LIMIT` windows is refused, and t-SNE places no new window, so a forward
+         *     fit needs PCA.
+         *
          *     `run`: on every window, so a radius means the same for everyone; `person`: on each
          *     person's windows (the Brain Landscape); `recording`: on each recording's (the trail
          *     on its own session's landscape).
@@ -2419,6 +2490,17 @@ export interface components {
              * @enum {string}
              */
             kind: "reduce";
+            /**
+             * Method
+             * @default pca
+             * @enum {string}
+             */
+            method: "pca" | "tsne";
+            /**
+             * Perplexity
+             * @default 30
+             */
+            perplexity: number;
             /**
              * Scope
              * @default run
@@ -2613,6 +2695,7 @@ export interface components {
             };
             /** Error */
             error?: string | null;
+            field?: components["schemas"]["LabNavigationFieldOut"] | null;
             graph?: components["schemas"]["LabGroupGraphOut"] | null;
             /** Measures */
             measures?: {
@@ -2695,6 +2778,8 @@ export interface components {
         LabVariantOut: {
             /** Columns */
             columns: components["schemas"]["LabColumnOut"][];
+            /** Fields */
+            fields?: components["schemas"]["LabNavigationFieldOut"][];
             /** Graphs */
             graphs?: components["schemas"]["LabGroupGraphOut"][];
             /** Name */

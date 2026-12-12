@@ -7,6 +7,7 @@ import {
   coverDrawing,
   coverFor,
   fromGraph,
+  fieldDrawing,
   isFormConfig,
   isGraphConfig,
   isProbeConfig,
@@ -177,4 +178,47 @@ test("a cover is drawn in its box with balls by mass, and found per group", () =
   expect(coverFor([run, graph], "graph", "p01")).toBe(graph);
   expect(coverFor([run], "graph", "p02")).toBe(run);
   expect(coverFor([run], "other", "p01")).toBeNull();
+});
+
+test("the navigation potential is a step on the graph, probed by lambda", () => {
+  const template = TEMPLATES.find((t) => t.key === "navigation")!;
+  const form = {
+    ...defaultForm(),
+    kind: "ab" as const,
+    a: "A",
+    b: "B",
+    asGraph: true,
+    steps: structuredClone(template.steps),
+  };
+  const graph = toGraph(form);
+  const nav = graph.steps.find((s) => s.kind === "navigation");
+  expect(nav).toMatchObject({ id: "nav", input: "graph", lam: 4, target: "a" });
+  expect(probeTargets(graph)).toContainEqual({ step: "nav", param: "lam" });
+  expect(
+    toGraph(defaultForm()).steps.some((s) => s.kind === "navigation")
+  ).toBe(false);
+});
+
+test("a navigation field is drawn y up: deeper cells darker, arrows centred on their place", () => {
+  const field = {
+    step: "nav",
+    group: "run",
+    lam: 4,
+    bounds: [0, 2, 0, 2],
+    n: 2,
+    z: [
+      [0, 1],
+      [0.5, 1],
+    ],
+    arrows: [[0.5, 0.5, 1, 0]],
+    target: [2, 2],
+    basins: 1,
+  };
+  const d = fieldDrawing(field, 100, 100, 10);
+  // unexplored cells (z = 1) are left blank
+  expect(d.cells).toHaveLength(2);
+  expect(d.cells[0]).toMatchObject({ x: 0, y: 50, depth: 1 });
+  expect(d.cells[1]).toMatchObject({ x: 0, y: 0, depth: 0.5 });
+  expect(d.arrows[0]).toEqual({ x1: 20, y1: 75, x2: 30, y2: 75 });
+  expect(d.target).toEqual({ x: 100, y: 0 });
 });

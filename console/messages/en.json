@@ -937,6 +937,11 @@
         "whose": "Person {person}, session {session}, block {block}, label {label}",
         "coverLabel": "Cover of {group}, {balls} balls"
       },
+      "navigation": {
+        "title": "Navigation fields",
+        "label": "Navigation field of {group}, lambda {lam}, {basins} holes",
+        "caption": "{group} · lambda {lam} · {basins} holes. Darker is deeper; the arrows are the way that pays; the red ring is the target."
+      },
       "probe": {
         "title": "Sliders",
         "intro": "Slide one parameter of this run: bt-ops computes a dozen values once, then the slider moves between them without running the pipeline again.",
@@ -989,6 +994,14 @@
           "classical": {
             "title": "Classical baseline",
             "text": "Band power alone: the markers and a classifier any encoder should beat."
+          },
+          "navigation": {
+            "title": "Navigation potential",
+            "text": "The neurofeedback reward on each person's map. Probe lambda after the run to see the arrows bend around other holes."
+          },
+          "pcaTsne": {
+            "title": "PCA vs t-SNE",
+            "text": "The same cover and NeuroMetrics on each person's PCA space and on a 2-D t-SNE layout of it, side by side."
           }
         },
         "abOnly": "Its classifier needs an A/B question; it is left out otherwise.",
@@ -1008,7 +1021,8 @@
           "neurometrics": "NeuroMetrics",
           "classical": "Classical markers",
           "classify": "A/B classifier",
-          "nf_target": "Learned NF target"
+          "nf_target": "Learned NF target",
+          "navigation": "Navigation potential"
         },
         "makes": "makes {what}",
         "carries": {
@@ -1026,7 +1040,8 @@
           "neurometrics": "Measures of each unit's walk over the cover. Forward refits each person's map on earlier sessions only (needs a person-scope reduce).",
           "classical": "Band power per band and relative alpha, from a band-power encode.",
           "classify": "A against B by logistic regression: on new people, and personalised on each person's later sessions.",
-          "nf_target": "Each ball's mean task score (d′), learned from the scored task blocks; alpha pulls it toward the mean."
+          "nf_target": "Each ball's mean task score (d′), learned from the scored task blocks; alpha pulls it toward the mean.",
+          "navigation": "The product's neurofeedback reward: each map laid out, a target where A's windows gather (or the deepest well), and every step scored by how well it follows the cheapest way there around other holes. Lambda prices those holes."
         },
         "id": "Id",
         "reads": "Reads",
@@ -1082,7 +1097,19 @@
           "tooManyVariants": "The sweeps make more than 6 variants.",
           "classifyNeedsAb": "A classifier needs an A/B question.",
           "classicalNeedsBands": "Classical markers read a band-power or alpha encode.",
-          "forwardNeedsPerson": "A forward map needs a reduce fitted on each person, not swept."
+          "forwardNeedsPerson": "A forward map needs a PCA reduce fitted on each person, not swept."
+        },
+        "method": "Method",
+        "methods": {
+          "pca": "PCA",
+          "tsne": "t-SNE (2-D, after PCA)"
+        },
+        "perplexity": "Perplexity",
+        "lam": "Lambda (cost of other holes)",
+        "target": "Target",
+        "targets": {
+          "a": "where A gathers",
+          "deepest": "the deepest well"
         }
       }
     }

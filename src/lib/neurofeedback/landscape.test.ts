@@ -1,5 +1,10 @@
 import { describe, expect, test } from "vitest";
-import { isSpring, neurofeedbackConfigSchema } from "@/lib/protocol/blocks";
+import {
+  DEFAULT_REWARD,
+  isSpring,
+  neurofeedbackConfigSchema,
+} from "@/lib/protocol/blocks";
+import { navigationField } from "./navigation";
 import type { EegPacket } from "./engine";
 import {
   LandscapeEngine,
@@ -524,4 +529,100 @@ test("no targets give no direction, and do not throw", () => {
   const r = rewardAt("direction", { x: 2, y: 0 }, { x: 1, y: 0 }, none);
   expect(r).toMatchObject({ cos: null, read: false, closeness: 0 });
   expect(r.value).toBe(0);
+});
+
+describe("the navigation reward", () => {
+  // a hollow that is not the target's, between the person and the target at (0, 0)
+  const map = (() => {
+    const n = 41;
+    const z: number[][] = [];
+    for (let j = 0; j < n; j += 1) {
+      const y = -4 + (8 * j) / (n - 1);
+      const row: number[] = [];
+      for (let i = 0; i < n; i += 1) {
+        const x = -4 + (8 * i) / (n - 1);
+        row.push(
+          0.6 * Math.exp(-(x ** 2 + y ** 2) / 0.5) +
+            Math.exp(-((x + 2) ** 2 + (y - 0.3) ** 2) / 0.6)
+        );
+      }
+      z.push(row);
+    }
+    return { bounds: [-4, 4, -4, 4], grid: { nx: n, ny: n, z } };
+  })();
+
+  test("is what new targets get; a stored block without a reward keeps closeness", () => {
+    expect(DEFAULT_REWARD).toBe("navigation");
+    expect(config().targets!.reward).toBe("closeness");
+    expect(
+      config({ targets: { ...TARGETS, reward: "navigation", lambda: 2 } })
+        .targets!.lambda
+    ).toBe(2);
+    expect(() =>
+      config({ targets: { ...TARGETS, reward: "navigation", lambda: -1 } })
+    ).toThrow();
+  });
+
+  test("without a map it is the straight direction: Phi at lambda 0", () => {
+    const targets = { points: [[0, 0]], radius: 1 };
+    const from = { x: -3, y: 0 };
+    const to = { x: -2.5, y: 0.5 };
+    expect(rewardAt("navigation", from, to, targets).value).toBeCloseTo(
+      rewardAt("direction", from, to, targets).value,
+      12
+    );
+    const nav = navigationField(map, targets.points, 0)!;
+    expect(rewardAt("navigation", from, to, targets, nav).cos!).toBeCloseTo(
+      rewardAt("direction", from, to, targets).cos!,
+      1
+    );
+  });
+
+  test("on the map it rewards the way around a hollow in the way", () => {
+    const targets = { points: [[0, 0]], radius: 0.5 };
+    const nav = navigationField(map, targets.points, 10)!;
+    const from = { x: -3.2, y: 0.3 };
+    const straight = rewardAt(
+      "navigation",
+      from,
+      { x: -2.9, y: 0.3 },
+      targets,
+      nav
+    );
+    const around = rewardAt(
+      "navigation",
+      from,
+      { x: -3.1, y: -0.2 },
+      targets,
+      nav
+    );
+    expect(around.value).toBeGreaterThan(straight.value);
+  });
+
+  test("the engine says whether a step was read on the potential", () => {
+    const engine = new LandscapeEngine(
+      config({
+        baseline_s: 0,
+        threshold: { mode: "fixed", value: 0.5 },
+        targets: {
+          ...TARGETS,
+          radius: 0.5,
+          epoch: 3,
+          reward: "navigation",
+          lambda: 4,
+        },
+      })
+    );
+    expect(engine.lambda).toBe(4);
+    const before = updates([
+      ...engine.push(at(0, -3, 0)),
+      ...engine.push(at(1, -2.6, 0)),
+    ]);
+    expect(before[1].onPotential).toBe(false);
+    engine.setNavigation(navigationField(map, [[0, 0]], 4));
+    const after = updates(engine.push(at(2, -2.2, 0)));
+    expect(after[0].reward).toBe("navigation");
+    expect(after[0].onPotential).toBe(true);
+    expect(after[0].cos).not.toBeNull();
+  });
 });

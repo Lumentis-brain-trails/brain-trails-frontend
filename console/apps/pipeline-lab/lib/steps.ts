@@ -22,6 +22,7 @@ export const PRODUCES: Record<StepKind, Carries> = {
   classical: "measures",
   classify: "measures",
   nf_target: "measures",
+  navigation: "measures",
 };
 
 /** What each kind reads (backend `ACCEPTS`); `encode` reads nothing. */
@@ -33,6 +34,7 @@ export const ACCEPTS: Partial<Record<StepKind, Carries>> = {
   classical: "features",
   classify: "features",
   nf_target: "graph",
+  navigation: "graph",
 };
 
 /** The kinds, in the order the data usually flows. */
@@ -45,10 +47,13 @@ export const KINDS: readonly StepKind[] = [
   "classical",
   "classify",
   "nf_target",
+  "navigation",
 ];
 
 export const ENCODE_MODELS = ["petrus", "band_power", "alpha"] as const;
 export const SCOPES = ["run", "person", "recording"] as const;
+export const METHODS = ["pca", "tsne"] as const;
+export const NAV_TARGETS = ["a", "deepest"] as const;
 export const NEURO_MEASURES = [
   "entropy",
   "recurrence",
@@ -63,10 +68,11 @@ export const VALIDATIONS = ["new_person", "personalized"] as const;
 /** What a sweep may vary, per kind (backend `SWEEPABLE`). */
 export const SWEEPABLE: Partial<Record<StepKind, readonly string[]>> = {
   encode: ["model"],
-  reduce: ["scope", "variance"],
+  reduce: ["scope", "variance", "method", "perplexity"],
   graph: ["epsilon", "scale"],
   neurometrics: ["fit"],
   nf_target: ["alpha"],
+  navigation: ["lam"],
 };
 
 /** The most variants the sweeps may expand to (backend `MAX_VARIANTS`). */
@@ -103,6 +109,7 @@ export function freeId(steps: readonly Step[], kind: StepKind): string {
     classical: "classical",
     classify: "ab",
     nf_target: "nf",
+    navigation: "nav",
   }[kind];
   const taken = new Set(steps.map((s) => s.id));
   if (!taken.has(base)) return base;
@@ -123,7 +130,15 @@ export function newStep(steps: readonly Step[], kind: StepKind): Step {
       return { id, kind, input: two };
     }
     case "reduce":
-      return { id, kind, input: last, scope: "run", variance: 0.9 };
+      return {
+        id,
+        kind,
+        input: last,
+        scope: "run",
+        variance: 0.9,
+        method: "pca",
+        perplexity: 30,
+      };
     case "graph":
       return { id, kind, input: last, epsilon: null, scale: 1 };
     case "neurometrics":
@@ -144,6 +159,8 @@ export function newStep(steps: readonly Step[], kind: StepKind): Step {
       return { id, kind, input: last, validation: [...VALIDATIONS] };
     case "nf_target":
       return { id, kind, input: last, score: "d_prime", alpha: 1 };
+    case "navigation":
+      return { id, kind, input: last, lam: 4, target: "a" };
   }
 }
 
@@ -193,7 +210,14 @@ export function parseSweep(param: string, text: string): unknown[] {
     .split(",")
     .map((p) => p.trim())
     .filter(Boolean);
-  const numeric = ["variance", "epsilon", "scale", "alpha"].includes(param);
+  const numeric = [
+    "variance",
+    "epsilon",
+    "scale",
+    "alpha",
+    "perplexity",
+    "lam",
+  ].includes(param);
   return parts.map((p) =>
     numeric ? (p === "auto" && param === "epsilon" ? null : Number(p)) : p
   );
@@ -273,7 +297,9 @@ export function stepProblems(
         !reduce ||
         reduce.kind !== "reduce" ||
         reduce.scope !== "person" ||
-        reduce.sweep?.scope
+        reduce.sweep?.scope ||
+        (reduce.method ?? "pca") !== "pca" ||
+        reduce.sweep?.method
       )
         out.push(["forwardNeedsPerson", s.id]);
     }
@@ -305,7 +331,9 @@ export interface Template {
     | "trails"
     | "landscape"
     | "nfTarget"
-    | "classical";
+    | "classical"
+    | "navigation"
+    | "pcaTsne";
   unit: LabGraphExperiment["unit"];
   /** The template's classifier needs an A/B question. */
   ab: boolean;
@@ -315,6 +343,21 @@ export interface Template {
 const PETRUS: Step = { id: "petrus", kind: "encode", model: "petrus" };
 const BANDS: Step = { id: "bands", kind: "encode", model: "band_power" };
 const NM_ALL = [...NEURO_MEASURES];
+/** A reduce step in full: the backend's defaults for what the template leaves out. */
+const reduce = (
+  id: string,
+  input: string,
+  scope: (typeof SCOPES)[number],
+  method: (typeof METHODS)[number] = "pca"
+): Step => ({
+  id,
+  kind: "reduce",
+  input,
+  scope,
+  variance: 0.9,
+  method,
+  perplexity: 30,
+});
 
 /**
  * Starters that read reasonably, each a known question of the lab:
@@ -322,7 +365,9 @@ const NM_ALL = [...NEURO_MEASURES];
  * three radii; `trails` statistics of each recording on its own map; `landscape` each
  * person's map fitted on earlier sessions (forward) with personalised validation;
  * `nfTarget` the learned neurofeedback target on each person's map; `classical` band
- * power alone, the baseline any encoder should beat.
+ * power alone, the baseline any encoder should beat; `navigation` the product's
+ * neurofeedback reward on each person's map, probed by lambda; `pcaTsne` the same chain
+ * on a PCA and on a t-SNE layout side by side.
  */
 export const TEMPLATES: readonly Template[] = [
   {
@@ -331,13 +376,7 @@ export const TEMPLATES: readonly Template[] = [
     ab: false,
     steps: [
       PETRUS,
-      {
-        id: "reduce",
-        kind: "reduce",
-        input: "petrus",
-        scope: "run",
-        variance: 0.9,
-      },
+      reduce("reduce", "petrus", "run"),
       { id: "graph", kind: "graph", input: "reduce", epsilon: null, scale: 1 },
       {
         id: "nm",
@@ -356,13 +395,7 @@ export const TEMPLATES: readonly Template[] = [
       PETRUS,
       BANDS,
       { id: "join", kind: "join", input: ["petrus", "bands"] },
-      {
-        id: "reduce",
-        kind: "reduce",
-        input: "join",
-        scope: "run",
-        variance: 0.9,
-      },
+      reduce("reduce", "join", "run"),
       { id: "graph", kind: "graph", input: "reduce", epsilon: null, scale: 1 },
       {
         id: "nm",
@@ -392,13 +425,7 @@ export const TEMPLATES: readonly Template[] = [
     ab: false,
     steps: [
       PETRUS,
-      {
-        id: "reduce",
-        kind: "reduce",
-        input: "petrus",
-        scope: "run",
-        variance: 0.9,
-      },
+      reduce("reduce", "petrus", "run"),
       {
         id: "graph",
         kind: "graph",
@@ -422,13 +449,7 @@ export const TEMPLATES: readonly Template[] = [
     ab: false,
     steps: [
       PETRUS,
-      {
-        id: "reduce",
-        kind: "reduce",
-        input: "petrus",
-        scope: "recording",
-        variance: 0.9,
-      },
+      reduce("reduce", "petrus", "recording"),
       { id: "graph", kind: "graph", input: "reduce", epsilon: null, scale: 1 },
       {
         id: "nm",
@@ -445,13 +466,7 @@ export const TEMPLATES: readonly Template[] = [
     ab: true,
     steps: [
       PETRUS,
-      {
-        id: "reduce",
-        kind: "reduce",
-        input: "petrus",
-        scope: "person",
-        variance: 0.9,
-      },
+      reduce("reduce", "petrus", "person"),
       { id: "graph", kind: "graph", input: "reduce", epsilon: null, scale: 1 },
       {
         id: "nm",
@@ -474,13 +489,7 @@ export const TEMPLATES: readonly Template[] = [
     ab: false,
     steps: [
       PETRUS,
-      {
-        id: "reduce",
-        kind: "reduce",
-        input: "petrus",
-        scope: "person",
-        variance: 0.9,
-      },
+      reduce("reduce", "petrus", "person"),
       { id: "graph", kind: "graph", input: "reduce", epsilon: null, scale: 1 },
       {
         id: "nf",
@@ -510,6 +519,55 @@ export const TEMPLATES: readonly Template[] = [
         kind: "classify",
         input: "bands",
         validation: [...VALIDATIONS],
+      },
+    ],
+  },
+  {
+    key: "navigation",
+    unit: "recording_block",
+    ab: false,
+    steps: [
+      PETRUS,
+      reduce("reduce", "petrus", "person"),
+      { id: "graph", kind: "graph", input: "reduce", epsilon: null, scale: 1 },
+      { id: "nav", kind: "navigation", input: "graph", lam: 4, target: "a" },
+    ],
+  },
+  {
+    key: "pcaTsne",
+    unit: "recording_block",
+    ab: false,
+    steps: [
+      PETRUS,
+      reduce("reduce_pca", "petrus", "person"),
+      reduce("reduce_tsne", "petrus", "person", "tsne"),
+      {
+        id: "graph_pca",
+        kind: "graph",
+        input: "reduce_pca",
+        epsilon: null,
+        scale: 1,
+      },
+      {
+        id: "graph_tsne",
+        kind: "graph",
+        input: "reduce_tsne",
+        epsilon: null,
+        scale: 1,
+      },
+      {
+        id: "nm_pca",
+        kind: "neurometrics",
+        input: "graph_pca",
+        measures: NM_ALL,
+        fit: "full",
+      },
+      {
+        id: "nm_tsne",
+        kind: "neurometrics",
+        input: "graph_tsne",
+        measures: NM_ALL,
+        fit: "full",
       },
     ],
   },

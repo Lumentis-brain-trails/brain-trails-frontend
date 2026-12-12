@@ -8,6 +8,8 @@ import {
   KINDS,
   MAX_STEPS,
   MAX_VARIANTS,
+  METHODS,
+  NAV_TARGETS,
   NEURO_MEASURES,
   PRODUCES,
   SCOPES,
@@ -233,6 +235,28 @@ function StepCard({
               step={0.01}
               onChange={(v) => onChange({ variance: v ?? 0.9 })}
             />
+            <Field label={t("method")}>
+              <Select
+                value={step.method ?? "pca"}
+                onChange={(e) => onChange({ method: e.target.value })}
+              >
+                {METHODS.map((m) => (
+                  <option key={m} value={m}>
+                    {t(`methods.${m}`)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            {step.method === "tsne" && (
+              <NumberField
+                label={t("perplexity")}
+                value={step.perplexity}
+                min={5}
+                max={100}
+                step={1}
+                onChange={(v) => onChange({ perplexity: v ?? 30 })}
+              />
+            )}
           </>
         )}
         {step.kind === "graph" && (
@@ -275,6 +299,30 @@ function StepCard({
             max={10000}
             onChange={(v) => onChange({ alpha: v ?? 1 })}
           />
+        )}
+        {step.kind === "navigation" && (
+          <>
+            <NumberField
+              label={t("lam")}
+              value={step.lam}
+              min={0}
+              max={20}
+              step={0.5}
+              onChange={(v) => onChange({ lam: v ?? 4 })}
+            />
+            <Field label={t("target")}>
+              <Select
+                value={step.target}
+                onChange={(e) => onChange({ target: e.target.value })}
+              >
+                {NAV_TARGETS.map((g) => (
+                  <option key={g} value={g}>
+                    {t(`targets.${g}`)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </>
         )}
       </div>
       {step.kind === "neurometrics" && (

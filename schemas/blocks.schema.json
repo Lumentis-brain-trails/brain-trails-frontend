@@ -1105,6 +1105,7 @@
               "default": "closeness",
               "type": "string",
               "enum": [
+                "navigation",
                 "closeness",
                 "direction",
                 "blend"
@@ -1147,6 +1148,11 @@
               "items": false,
               "minItems": 2,
               "maxItems": 2
+            },
+            "lambda": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 20
             }
           },
           "required": [

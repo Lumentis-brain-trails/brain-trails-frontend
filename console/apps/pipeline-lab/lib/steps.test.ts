@@ -46,6 +46,7 @@ test("a new step of each kind is valid where it fits, with a free id", () => {
     "classical",
     "ab",
     "nf",
+    "nav",
     "encode2",
   ]);
   expect(freeId(steps, "graph")).toBe("graph2");
@@ -107,6 +108,15 @@ test("the checks name what bt-ops would refuse", () => {
   });
   expect(variantCount(swept)).toBe(9);
   expect(codes(swept)).toContain("tooManyVariants:");
+  const tsne = updateStep(
+    updateStep(base, "reduce", { scope: "person", method: "tsne" }),
+    "nm",
+    { fit: "forward" }
+  );
+  expect(codes(tsne)).toContain("forwardNeedsPerson:nm");
+  expect(codes(updateStep(tsne, "reduce", { method: "pca" }))).not.toContain(
+    "forwardNeedsPerson:nm"
+  );
   expect(codes(updateStep(base, "graph", { sweep: { input: [1] } }))).toContain(
     "badSweep:graph"
   );
@@ -126,6 +136,26 @@ test("sweeps are written and read as comma lists", () => {
   expect(parseSweep("epsilon", "auto, 2")).toEqual([null, 2]);
   expect(parseSweep("scope", "run, person")).toEqual(["run", "person"]);
   expect(parseSweep("scale", " ")).toEqual([]);
+  expect(parseSweep("lam", "0, 4, 12")).toEqual([0, 4, 12]);
+  expect(parseSweep("method", "pca, tsne")).toEqual(["pca", "tsne"]);
   expect(sweepText([null, 2])).toBe("auto, 2");
   expect(sweepText(undefined)).toBe("");
+});
+
+test("PCA vs t-SNE runs the same chain on both layouts", () => {
+  const steps = templateSteps(
+    TEMPLATES.find((t) => t.key === "pcaTsne")!,
+    "explore"
+  );
+  expect(steps.find((s) => s.id === "reduce_tsne")).toMatchObject({
+    method: "tsne",
+    perplexity: 30,
+    scope: "person",
+  });
+  expect(steps.find((s) => s.id === "reduce_pca")).toMatchObject({
+    method: "pca",
+  });
+  expect(steps.map((s) => s.id)).toEqual(
+    expect.arrayContaining(["nm_pca", "nm_tsne"])
+  );
 });

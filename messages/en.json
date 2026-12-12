@@ -1326,12 +1326,17 @@
         },
         "targets/reward": {
           "label": "What is rewarded",
-          "help": "Closeness: being near the target (1 on it, a half at its radius). Direction: heading towards it, from the step between two averaged positions, so far away the person still hears which way to go; standing still counts as closeness, on the target as 1. Blend: direction far away, closeness near, weighed by how close the person is.",
+          "help": "Closeness: being near the target (1 on it, a half at its radius). Direction: heading towards it, from the step between two averaged positions, so far away the person still hears which way to go; standing still counts as closeness, on the target as 1. Blend: direction far away, closeness near, weighed by how close the person is. Navigation (the default for new targets): heading down the cheapest way to the target, which goes around the map's other holes instead of through them.",
           "options": {
+            "navigation": "The way to the target around other holes",
             "closeness": "Being close to the target",
             "direction": "Heading towards the target",
             "blend": "Heading there, then being there"
           }
+        },
+        "targets/lambda": {
+          "label": "Going around other holes",
+          "help": "Navigation only. 0 heads straight for the target; higher makes the holes that are not the target's costlier to cross, so the rewarded way goes around them and, from inside one, out over its rim. Left empty: 4."
         }
       }
     }
@@ -4362,6 +4367,19 @@
         "label": "The ribbons",
         "text": "Our two ribbons of light, blurred in their corners, coming into focus and toward each other as you get there."
       }
+    },
+    "reward": {
+      "title": "What is rewarded",
+      "navigation": "The way around",
+      "closeness": "Being there",
+      "direction": "Heading there",
+      "blend": "Heading, then being there",
+      "navigationHelp": "Steps along the cheapest way to your target are rewarded. The way goes around the other hollows of your map rather than through them, and out of one if you are in it. The arrows show it.",
+      "closenessHelp": "The closer you are to a target, the more the picture lights up.",
+      "directionHelp": "Steps straight towards the nearest target are rewarded, even through other hollows.",
+      "blendHelp": "Heading towards the target far away, being near it close by.",
+      "lambda": "Going around other hollows: {value}",
+      "lambdaHelp": "0 heads straight for the target; higher makes the hollows that are not your target's costlier to cross."
     },
     "long": {
       "title": "How long",
