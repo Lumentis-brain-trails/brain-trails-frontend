@@ -1,6 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { expect, test, vi } from "vitest";
+import { OUTBOX_KEY } from "./sessionOutbox";
 import { useSignOut } from "./signOut";
 
 const push = vi.fn();
@@ -22,6 +23,31 @@ test("signing out forgets every cached answer before going on", async () => {
   expect(push).toHaveBeenCalledWith("/login");
   await result.current("/");
   expect(push).toHaveBeenLastCalledWith("/");
+});
+
+test("signing out forgets the session endings still waiting on this device", async () => {
+  window.localStorage.setItem(
+    OUTBOX_KEY,
+    JSON.stringify([
+      {
+        sessionId: "s1",
+        summary: { "1-garden-gate": { level: 3 } },
+        aborted: false,
+        progress: {},
+        events: [],
+        heldAt: Date.now(),
+      },
+    ])
+  );
+  const { result } = renderHook(() => useSignOut(), {
+    wrapper: ({ children }) => (
+      <QueryClientProvider client={new QueryClient()}>
+        {children}
+      </QueryClientProvider>
+    ),
+  });
+  await result.current();
+  expect(window.localStorage.getItem(OUTBOX_KEY)).toBeNull();
 });
 
 test("a failed sign-out still forgets the cache and leaves", async () => {

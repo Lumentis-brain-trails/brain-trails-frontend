@@ -4,12 +4,12 @@
  * One exercise, played on its own (plan V5 C3): what it is, one button to start, the
  * round, a short well done.
  *
- * Until M1 brings sessions without a headband (capture `none`) there is no session to
- * start for a lone exercise, so this is a practice round: the exercise block's own
+ * This is free play, a practice round outside any session: the exercise block's own
  * renderer (`exerciseTaskKind`) runs outside a protocol run, its markers go nowhere,
  * and the level the round ends on is kept for the person as in any run. A program's
- * slot opens here too, with its pinned version (`?v=`) and, when the carer set one, the
- * level it starts at (`?level=`). M1/M2 replace this with today's session in one tap.
+ * session is not played here: it starts in one tap and runs as a session without a
+ * headband (`TodaySession`, plan V5 M1). A link may still pin a version (`?v=`) and a
+ * starting level (`?level=`).
  *
  * The calm path's rules (ux.md): one main button, at the bottom, full width and large;
  * nothing moves on before the person; no numbers, no levels in their view.

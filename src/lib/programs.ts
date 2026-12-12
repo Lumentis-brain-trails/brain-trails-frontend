@@ -14,6 +14,7 @@ import { ApiRequestError, api } from "@/lib/api";
 import { atLeast, isTierRequired, useEntitlements } from "@/lib/entitlements";
 import type { MyEntitlements } from "@/lib/entitlements";
 import { useAppConfig } from "@/lib/features";
+import { useOutboxDelivery } from "@/lib/sessionOutbox";
 
 /** One exercise of today's session, resolved for the player. */
 export interface ProgramSlot {
@@ -53,6 +54,11 @@ export interface MyProgram {
   weeks_trained: number;
   sessions_done: number;
   last_session_on: string | null;
+  /**
+   * Whether a session was finished today, by the server's own calendar (the time zone
+   * `last_session_on` is in). Absent from a backend older than the field.
+   */
+  trained_today?: boolean;
   next_booster_week: number | null;
   path: ProgramWeek[];
   /** The clinic's name when a carer enrolled the person, else null. */
@@ -69,13 +75,19 @@ export interface MyProgram {
 
 export const PROGRAM_QUERY_KEY = ["me", "program"] as const;
 
-/** The caller's program; errors are the caller's to read (403, 404 are answers here). */
+/**
+ * The caller's program; errors are the caller's to read (403, 404 are answers here).
+ *
+ * A session's ending still held on this device (`sessionOutbox`) is sent first: the
+ * program is read once that attempt is over, so it already counts the session.
+ */
 export function useMyProgram(enabled = true) {
+  const delivered = useOutboxDelivery(enabled);
   return useQuery({
     queryKey: PROGRAM_QUERY_KEY,
     queryFn: () => api.get<MyProgram>("me/program"),
     staleTime: 60_000,
-    enabled,
+    enabled: enabled && delivered,
     // a 403 or 404 is the answer (Free, not enrolled yet): asking again changes nothing
     retry: (count, error) =>
       !(error instanceof ApiRequestError && error.status < 500) && count < 2,
@@ -160,6 +172,60 @@ export function trainingView(
   if (isNoProgram(program.error))
     return { kind: "waiting", entitlements: ent, history };
   return { kind: "error", error: program.error };
+}
+
+/**
+ * What the program has to start right now, read from `GET /me/program` so that nothing
+ * is started just to find out:
+ * - `session`: today's session, with the slots that will be played (the published ones)
+ *   and about how long their rounds take;
+ * - `extra`: the week's rhythm is complete, so one more may be played, never asked for
+ *   (which session of the rotation it is, only its start says);
+ * - `not_ready`: today has a session but none of its exercises is published yet;
+ * - `none`: nothing to play now (before the first day, between boosters, after the last).
+ *
+ * The start is the server's to refuse all the same (`startRefusal` in
+ * `programSession.ts`): this only decides what the card and the first screen say.
+ */
+export type SessionOffer =
+  | { kind: "session"; slots: ProgramSlot[]; minutes: number }
+  | { kind: "extra" }
+  | { kind: "not_ready" }
+  | { kind: "none" };
+
+/** The offer of a program as it stands. */
+export function sessionOffer(
+  program: Pick<MyProgram, "today" | "week_complete">
+): SessionOffer {
+  if (program.today === null)
+    return { kind: program.week_complete ? "extra" : "none" };
+  const slots = program.today.slots.filter((slot) => slot.available);
+  if (slots.length === 0) return { kind: "not_ready" };
+  const minutes = slots.reduce((total, slot) => total + slot.minutes, 0);
+  return { kind: "session", slots, minutes: Math.max(1, minutes) };
+}
+
+/**
+ * Whether the person already finished a session today. The backend names the week's
+ * next session as "today" whatever was done today (the rotation never refuses more);
+ * the path reads this to say that today is done instead of asking again.
+ *
+ * The server's own verdict when it gives one (`trained_today`, in the time zone its
+ * days are counted in). From a backend without the field, the day of the last session
+ * (`last_session_on`, `YYYY-MM-DD`) against this browser's calendar, which can be a few
+ * hours off around midnight when the two time zones differ.
+ */
+export function trainedToday(
+  program: Pick<MyProgram, "last_session_on" | "trained_today">,
+  now: Date
+): boolean {
+  if (typeof program.trained_today === "boolean") return program.trained_today;
+  const day = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, "0"),
+    String(now.getDate()).padStart(2, "0"),
+  ].join("-");
+  return program.last_session_on === day;
 }
 
 /**

@@ -14,6 +14,7 @@ import {
   MAX_EVENTS_PER_BATCH,
   MAX_PAYLOAD_BYTES,
   type Marker,
+  type WireEvent,
   toWireEvent,
   wireEventBytes,
 } from "./marker";
@@ -66,10 +67,12 @@ export interface SessionSinkOptions {
 }
 
 /**
- * Oversized payloads are dropped down to their identifying fields rather than failing the
- * batch: losing one marker's detail is recoverable, losing the batch is not.
+ * A marker on the wire, within the endpoint's size cap. Oversized payloads are dropped
+ * down to their identifying fields rather than failing the batch: losing one marker's
+ * detail is recoverable, losing the batch is not. What a caller sends by itself (the
+ * events a finish still owes) goes through this too.
  */
-function toSafeWireEvent(marker: Marker) {
+export function toSafeWireEvent(marker: Marker): WireEvent {
   const event = toWireEvent(marker);
   if (wireEventBytes(event) <= MAX_PAYLOAD_BYTES) return event;
   return {
@@ -137,7 +140,8 @@ export function createSessionSink(
       all.push(marker);
       buffer.push(marker);
       if (buffer.length >= highWater) {
-        void this.flush();
+        // a batch that fails stays buffered for the next flush: nothing to report here
+        void this.flush().catch(() => undefined);
       }
     },
     flush() {

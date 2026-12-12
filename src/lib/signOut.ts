@@ -6,11 +6,16 @@
  * sign in must not see the previous one's patients, sessions or name even for a moment,
  * so the cache is emptied whenever the account changes: at sign-out, and at sign-in in
  * case the previous session simply expired.
+ *
+ * Signing out also forgets the endings of training sessions still waiting on this
+ * device to be saved (`sessionOutbox`): they are the account's that is leaving. A
+ * sign-in that merely ran out does not: signing in again is what delivers them.
  */
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useCallback } from "react";
 import { api } from "@/lib/api";
+import { clearOutbox } from "@/lib/sessionOutbox";
 
 /**
  * `signOut(to)`: end the session, forget every cached answer, go to `to`.
@@ -27,6 +32,7 @@ export function useSignOut(): (to?: string) => Promise<void> {
         await api.logout();
       } finally {
         queryClient.clear();
+        clearOutbox();
         router.push(to);
       }
     },

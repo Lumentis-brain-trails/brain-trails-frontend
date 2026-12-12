@@ -1,6 +1,6 @@
 import { renderHook } from "@testing-library/react";
 import { expect, test } from "vitest";
-import { useFocusMode } from "./focus";
+import { useFocusMode, useFocusModeOn } from "./focus";
 
 const focused = () => document.documentElement.dataset.focus === "true";
 
@@ -23,4 +23,17 @@ test("keeps focus until every holder releases it", () => {
   expect(focused()).toBe(true);
   b.unmount();
   expect(focused()).toBe(false);
+});
+
+test("whoever draws the chrome is told when the mode comes on and when it ends", () => {
+  const chrome = renderHook(() => useFocusModeOn());
+  expect(chrome.result.current).toBe(false);
+  const a = renderHook(() => useFocusMode(true));
+  const b = renderHook(() => useFocusMode(true));
+  expect(chrome.result.current).toBe(true);
+  a.unmount();
+  expect(chrome.result.current).toBe(true);
+  b.unmount();
+  expect(chrome.result.current).toBe(false);
+  chrome.unmount();
 });

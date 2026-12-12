@@ -3,12 +3,17 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import messages from "../../../../messages/en.json";
+import { OUTBOX_KEY } from "@/lib/sessionOutbox";
 import HomePage from "./page";
 
 const get = vi.fn();
+const post = vi.fn();
 vi.mock("@/lib/api", async (orig) => ({
   ...(await orig<typeof import("@/lib/api")>()),
-  api: { get: (p: string) => get(p) },
+  api: {
+    get: (p: string) => get(p),
+    post: (p: string, body?: unknown) => post(p, body),
+  },
 }));
 
 const state: {
@@ -40,6 +45,8 @@ function renderHome() {
 beforeEach(() => {
   get.mockReset();
   get.mockResolvedValue([]);
+  post.mockReset().mockResolvedValue({});
+  window.localStorage.removeItem(OUTBOX_KEY);
 });
 afterEach(() => cleanup());
 
@@ -217,12 +224,19 @@ test("Pro: the path with today's session, the week's rhythm, then their history"
   backend("pro", PROGRAM);
   renderHome();
   expect(await screen.findByText(messages.training.program.today)).toBeTruthy();
-  expect(screen.getByText("About 20 minutes.")).toBeTruthy();
+  // the time of what will be played: the slot not published yet is not counted
+  expect(screen.getByText("About 5 minutes.")).toBeTruthy();
+  // one tap starts today's session (plan V5 M1): the card's one main button
   expect(
     screen
-      .getByRole("link", { name: "Start with The garden gate" })
+      .getByRole("link", { name: messages.training.program.start })
       .getAttribute("href")
-  ).toBe("/exercises/garden-gate?v=1.0.0");
+  ).toBe("/today");
+  expect(
+    screen
+      .getAllByRole("link")
+      .filter((a) => a.getAttribute("href")?.startsWith("/exercises/"))
+  ).toEqual([]);
   // a slot not published yet is said, not offered
   expect(screen.getByText(messages.training.program.notYet)).toBeTruthy();
   expect(
@@ -339,6 +353,17 @@ test("Premium keeps the headband's card beside the path", async () => {
   expect(
     await screen.findByText(messages.training.program.weekDone)
   ).toBeTruthy();
+  // more is never refused, only not asked for: one more session, a quieter button
+  expect(
+    screen
+      .getByRole("link", { name: messages.training.program.extra })
+      .getAttribute("href")
+  ).toBe("/today");
+  expect(
+    screen
+      .getByRole("link", { name: messages.training.program.playMore })
+      .getAttribute("href")
+  ).toBe("/exercises");
   expect(screen.getByText(messages.home.start.title)).toBeTruthy();
   expect(screen.getByText(messages.home.recent.title)).toBeTruthy();
   expect(headbandLinks()).toContain("/protocols");
@@ -358,4 +383,108 @@ test("with the entitlements flag off the home is as before, and asks no tier", a
   expect(get).not.toHaveBeenCalledWith("me/entitlements");
   expect(get).not.toHaveBeenCalledWith("me/program");
   expect(screen.queryByText(messages.training.suggestion.eyebrow)).toBeNull();
+});
+
+test("after a session today the path says today is done, and only offers the next", async () => {
+  state.workspace = { id: "w0", kind: "personal" };
+  state.config = { isPending: false, data: { features: {} } };
+  const now = new Date();
+  const today = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, "0"),
+    String(now.getDate()).padStart(2, "0"),
+  ].join("-");
+  // the backend already names the week's next session as "today"
+  backend("pro", { ...PROGRAM, last_session_on: today });
+  renderHome();
+  expect(
+    await screen.findByText(messages.training.program.doneToday)
+  ).toBeTruthy();
+  expect(
+    screen
+      .getByRole("link", { name: messages.training.program.extra })
+      .getAttribute("href")
+  ).toBe("/today");
+  // not asked again: no main button, and the next session is not laid out
+  expect(
+    screen.queryByRole("link", { name: messages.training.program.start })
+  ).toBeNull();
+  expect(screen.queryByText("The garden gate")).toBeNull();
+  expect(
+    screen.getByRole("img", { name: "1 of 3 sessions this week" })
+  ).toBeTruthy();
+});
+
+test("a week that asks for nothing offers no session, and no slot published offers no start", async () => {
+  state.workspace = { id: "w0", kind: "personal" };
+  state.config = { isPending: false, data: { features: {} } };
+  // between boosters: nothing due, so nothing to start, not even one more
+  backend("pro", {
+    ...PROGRAM,
+    stage: "between",
+    today: null,
+    week_complete: false,
+    rhythm: { due: 0, done: 0, days: [] },
+  });
+  const view = renderHome();
+  expect(
+    await screen.findByRole("link", {
+      name: messages.training.program.playMore,
+    })
+  ).toBeTruthy();
+  expect(
+    screen.queryByRole("link", { name: messages.training.program.extra })
+  ).toBeNull();
+  expect(
+    screen.queryByRole("link", { name: messages.training.program.start })
+  ).toBeNull();
+  view.unmount();
+
+  backend("pro", {
+    ...PROGRAM,
+    today: {
+      ...PROGRAM.today,
+      slots: PROGRAM.today.slots.filter((slot) => !slot.available),
+    },
+  });
+  renderHome();
+  expect(await screen.findByText("About 20 minutes.")).toBeTruthy();
+  expect(
+    screen.queryByRole("link", { name: messages.training.program.start })
+  ).toBeNull();
+});
+
+test("a session's ending still held on this device is delivered before the home reads the program", async () => {
+  state.workspace = { id: "w0", kind: "personal" };
+  state.config = { isPending: false, data: { features: {} } };
+  // a finished session whose save never got through (no connection, a sign-in that
+  // ran out, the page closed): the home is where the person comes back to
+  window.localStorage.setItem(
+    OUTBOX_KEY,
+    JSON.stringify([
+      {
+        sessionId: "s1",
+        summary: { "1-garden-gate": { level: 3 } },
+        aborted: false,
+        progress: { finishSent: true },
+        events: [],
+        heldAt: Date.now(),
+      },
+    ])
+  );
+  backend("pro", PROGRAM);
+  renderHome();
+  expect(await screen.findByText(messages.training.program.today)).toBeTruthy();
+  expect(post.mock.calls).toEqual([
+    [
+      "sessions/s1/finish",
+      { summary: { "1-garden-gate": { level: 3 } }, aborted: false },
+    ],
+  ]);
+  // the program was read after it, so it already counts the session
+  const read = get.mock.calls.findIndex(([path]) => path === "me/program");
+  expect(post.mock.invocationCallOrder[0]).toBeLessThan(
+    get.mock.invocationCallOrder[read]
+  );
+  expect(window.localStorage.getItem(OUTBOX_KEY)).toBeNull();
 });

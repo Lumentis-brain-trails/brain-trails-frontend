@@ -14,6 +14,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { api } from "@/lib/api";
+import { useFocusModeOn } from "@/lib/focus";
 import { useSignOut } from "@/lib/signOut";
 import type { UserInfo } from "@/lib/types";
 import { type ConsentData } from "@/components/account/PrivacyCard";
@@ -26,6 +27,7 @@ export function ClientShell({ children }: { children: React.ReactNode }) {
   const t = useTranslations("my.nav");
   const pathname = usePathname();
   const signOut = useSignOut();
+  const focused = useFocusModeOn();
   const me = useQuery({
     queryKey: ["me"],
     queryFn: () => api.get<UserInfo>("auth/me"),
@@ -59,8 +61,12 @@ export function ClientShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col">
       {/* `app-topbar` / `app-main`: in focus mode the bar steps aside and its room goes
-          with it, so a run has the black stage alone (globals.css) */}
-      <header className="app-topbar material-glass fixed inset-x-0 top-0 z-40 border-b border-hairline">
+          with it, so a run has the black stage alone (globals.css); `inert` also takes
+          it away from the keyboard and from a screen reader */}
+      <header
+        inert={focused}
+        className="app-topbar material-glass fixed inset-x-0 top-0 z-40 border-b border-hairline"
+      >
         <div className="mx-auto flex h-14 max-w-3xl items-center gap-2 px-4">
           <Link
             href="/my"
