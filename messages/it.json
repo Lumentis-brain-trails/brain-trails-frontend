@@ -1735,6 +1735,67 @@
     "startTrial": "Inizia la prova",
     "trialStarted": "Pro è attivo per 30 giorni."
   },
+  "training": {
+    "suggestion": {
+      "eyebrow": "Il suggerimento di oggi",
+      "play": "Gioca",
+      "none": "Nessun esercizio è ancora pronto. Torna presto."
+    },
+    "catalogue": {
+      "title": "Esercizi",
+      "intro": "Gioca quello che vuoi, tutte le volte che vuoi.",
+      "play": "Gioca",
+      "playNamed": "Gioca a {title}",
+      "notHere": "Non ancora pronto qui.",
+      "empty": "Ancora nessun esercizio",
+      "emptyText": "Compariranno qui appena saranno pronti.",
+      "closed": "Gli esercizi non sono ancora aperti qui."
+    },
+    "pro": {
+      "title": "Cosa aggiunge Pro",
+      "path": "Un percorso da seguire, con qualche sessione ogni settimana.",
+      "history": "Le tue sessioni, mostrate a te.",
+      "kept": "Tutto ciò che giochi è già conservato. Ti aspetterà.",
+      "trial": "Prova Pro per 30 giorni",
+      "trialHint": "Una volta per account, niente da pagare."
+    },
+    "program": {
+      "today": "La sessione di oggi",
+      "from": "Da {organisation}",
+      "about": "Circa {minutes, plural, one {# minuto} other {# minuti}}.",
+      "minutes": "{minutes, plural, one {# minuto} other {# minuti}}",
+      "role": {
+        "warm_up": "Per scaldarsi",
+        "core": "Esercizio principale",
+        "recall": "Per ricordare"
+      },
+      "levelOwn": "riprende da dove avevi lasciato",
+      "levelTarget": "parte da dove ha scelto chi ti segue",
+      "open": "Apri",
+      "openNamed": "Apri {title}",
+      "start": "Inizia con {title}",
+      "notYet": "Non ancora pronto",
+      "upcoming": "Il tuo percorso inizia il {date}.",
+      "weekDone": "Le sessioni di questa settimana sono fatte. Ben fatto.",
+      "playMore": "Gioca un esercizio",
+      "week": "Questa settimana",
+      "rhythm": "{done} sessioni su {due} questa settimana",
+      "restWeek": "Questa settimana non c'è niente in programma. Riposa, o gioca se ti va.",
+      "path": "Il tuo percorso",
+      "weeksTrained": "{count, plural, =0 {La tua prima settimana ti aspetta} one {# settimana di allenamento} other {# settimane di allenamento}}",
+      "message": "Un messaggio da {organisation}"
+    },
+    "play": {
+      "back": "Indietro",
+      "calm": "Non c'è nessun orologio. Gli errori non costano nulla: il gioco diventa più facile.",
+      "start": "Inizia",
+      "notHere": "Questo esercizio non si può ancora giocare qui.",
+      "doneTitle": "Ben fatto.",
+      "doneText": "La prossima volta riparte da dove hai lasciato.",
+      "done": "Fatto",
+      "again": "Gioca ancora"
+    }
+  },
   "frank": {
     "title": "I messaggi di Frank",
     "days": "Giorni di allenamento",
@@ -2624,6 +2685,7 @@
   "shell": {
     "nav": {
       "home": "Home",
+      "exercises": "Esercizi",
       "protocols": "Protocolli",
       "media": "I miei media",
       "recordings": "Registrazioni",
@@ -4275,6 +4337,7 @@
     "left": "{left, plural, one {Ne resta #} other {Ne restano #}}",
     "play": "Play",
     "needs": "Ti servono la fascia e Chrome su un computer.",
+    "programWaiting": "Chi ti segue preparerà presto il tuo programma. Intanto, le tue sessioni sono qui sotto.",
     "past": "Sessioni passate",
     "pastNone": "Ancora nessuna.",
     "status": {
