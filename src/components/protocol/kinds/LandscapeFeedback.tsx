@@ -46,7 +46,10 @@ import {
 import { FRAME_MS, timingMeta } from "@/lib/protocol/marker";
 import { api } from "@/lib/api";
 import type { BrainLandscape } from "@/lib/brainLandscape";
-import { navigationField } from "@/lib/neurofeedback/navigation";
+import {
+  arrows as fieldArrows,
+  navigationField,
+} from "@/lib/neurofeedback/navigation";
 import type { TaskContext } from "@/lib/protocol/types";
 import { Stage, useFinish, useLatest } from "./shared";
 
@@ -168,19 +171,28 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
     targets,
   ]);
 
-  // the navigation potential, from the map the targets were chosen on
+  // the map the targets were chosen on: the navigation potential's ground, and the
+  // map picture's
+  const showsMap = config.feedback === "map";
+  const [ground, setGround] = useState<BrainLandscape | null>(null);
+  const [arrows, setArrows] = useState<number[][] | null>(null);
   useEffect(() => {
-    if (targets.reward !== "navigation") return;
+    const navigates = targets.reward === "navigation";
+    if (!navigates && !showsMap) return;
     let live = true;
     api
       .get<BrainLandscape>("landscape")
       .then((map) => {
         if (!live) return;
-        const nav =
-          map.epoch === targets.epoch
-            ? navigationField(map, targets.points, engine.lambda)
-            : null;
+        const same = map.epoch === targets.epoch;
+        // another drawing puts the targets somewhere else: no ground to show them on
+        if (same) setGround(map);
+        if (!navigates) return;
+        const nav = same
+          ? navigationField(map, targets.points, engine.lambda)
+          : null;
         engine.setNavigation(nav);
+        if (nav && showsMap) setArrows(fieldArrows(nav, 32));
         emit.current({
           label: "nf_navigation",
           kind: "stage",
@@ -196,7 +208,7 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
         });
       })
       .catch(() => {
-        if (live)
+        if (live && navigates)
           emit.current({
             label: "nf_navigation",
             kind: "stage",
@@ -210,7 +222,16 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
     return () => {
       live = false;
     };
-  }, [emit, engine, targets]);
+  }, [emit, engine, showsMap, targets]);
+  const mapProps = useMemo(
+    () => ({
+      ground,
+      points: targets.points,
+      radius: targets.radius,
+      arrows,
+    }),
+    [arrows, ground, targets]
+  );
 
   // the raw EEG, for the artefact gate only
   useEffect(
@@ -236,6 +257,9 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
             blurPx: u.blurPx,
             inTarget: u.inTarget,
             phase: u.phase,
+            // a gated window keeps the point where it was
+            x: u.x ?? frameRef.current.x ?? null,
+            y: u.y ?? frameRef.current.y ?? null,
           };
           const el = pictureRef.current;
           if (el)
@@ -425,6 +449,7 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
         pictureRef.current = el;
       }}
       videoStyle={style}
+      map={mapProps}
       game={game}
       minLevel={config.min_level}
       reducedMotion={ctx.reducedMotion}

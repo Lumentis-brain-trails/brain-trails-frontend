@@ -28,7 +28,12 @@ import { inWorkspace } from "@/lib/workspace";
 
 export type Feedback = Exclude<NeurofeedbackConfig["feedback"], "video">;
 
-export const FEEDBACKS: readonly Feedback[] = ["plane", "tuning", "ribbons"];
+export const FEEDBACKS: readonly Feedback[] = [
+  "map",
+  "plane",
+  "tuning",
+  "ribbons",
+];
 
 /** The feedbacks that are games, offered only with the `nf_games` flag (V4-0013). */
 export const GAME_FEEDBACKS: readonly Feedback[] = ["lantern"];

@@ -220,13 +220,15 @@ export const NF_GAMES = ["lantern"] as const;
  * What the person watches while they train: the author's video, or one of the built-in
  * animations (V4-0010) - a plane that takes off, two notes that come into tune, the
  * landing page's two ribbons of light drawing together out of their blur - or a game
- * (`NF_GAMES`, V4-0013).
+ * (`NF_GAMES`, V4-0013). Or (`map`, landscape blocks only, Andrea 2026-12-12) the
+ * person's map from above with a point gliding where they are.
  */
 export const NF_FEEDBACK = [
   "video",
   "plane",
   "tuning",
   "ribbons",
+  "map",
   ...NF_GAMES,
 ] as const;
 
@@ -409,6 +411,11 @@ export const neurofeedbackConfigSchema = z
     message:
       "without a baseline the threshold must be fixed (a carried one needs a baseline for the run's first block)",
     path: ["threshold"],
+  })
+  .refine((c) => c.feedback !== "map" || c.signal === "landscape_region", {
+    message:
+      "the map picture shows a place on the landscape: it needs that signal",
+    path: ["feedback"],
   })
   .refine((c) => c.game === undefined || isNfGame(c.feedback), {
     message: "game settings belong to a game feedback",

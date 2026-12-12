@@ -1243,6 +1243,7 @@
             "plane": "Un aereo che decolla",
             "tuning": "Due note che si accordano",
             "ribbons": "I nastri che si mettono a fuoco",
+            "map": "La mappa della persona, con un punto dove si trova (solo paesaggio)",
             "lantern": "Lanterna, un gioco"
           }
         },
@@ -4461,6 +4462,10 @@
         "label": "I nastri",
         "text": "I nostri due nastri di luce, sfocati negli angoli, che si mettono a fuoco e si avvicinano quando arrivi."
       },
+      "map": {
+        "label": "La tua mappa",
+        "text": "Il tuo paesaggio visto dall'alto, con un punto dove sei che lascia una scia. Si illumina quando vai nella direzione giusta."
+      },
       "lantern": {
         "label": "Lanterna",
         "text": "Un gioco a giri: il tuo segnale è la luce sul sentiero, le tue mani scelgono a ogni bivio. Tra un giro e l'altro un breve riposo con gli occhi sullo schermo."
@@ -4504,6 +4509,7 @@
         "plane": "Prima un minuto per vedere dove sei. Poi porta su l'aereo: decolla quando arrivi.",
         "tuning": "Prima un minuto per vedere dove sei. Poi ascolta: le due note si accordano quando arrivi.",
         "ribbons": "Prima un minuto per vedere dove sei. Poi i nastri si mettono a fuoco quando arrivi.",
+        "map": "Prima un minuto per vedere dove sei. Poi guarda il punto sulla tua mappa: si illumina quando vai verso il posto cerchiato.",
         "lantern": "Prima un minuto per vedere dove sei. Poi percorri il sentiero: la lanterna arriva più lontano quando arrivi, e i bivi sono per le tue mani. Tra un giro e l'altro riposi."
       },
       "map": "Occhi sullo schermo"

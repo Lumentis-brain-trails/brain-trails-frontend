@@ -1,0 +1,182 @@
+"use client";
+
+/**
+ * The map (Andrea, 2026-12-12): the person's brain landscape seen from above, filling
+ * the stage, with the targets ringed, the navigation field's arrows drawn faintly, and
+ * one point - where they are, the mean of the last four windows - gliding from window
+ * to window and leaving a fading trail. The point glows as the engine's level rises and
+ * dims as it falls; its light follows the luminance the engine allows (H4), as every
+ * picture's does. The map itself never changes during the block.
+ *
+ * Drawn on a canvas from the stored map the targets were chosen on (`GET /landscape`),
+ * never with Plotly: one image of the wells, made once, and a few strokes a frame.
+ * Before the map loads, or without one, the stage shows the point on black around the
+ * targets.
+ */
+
+import { type RefObject, useEffect, useMemo, useRef } from "react";
+import {
+  type MapGround,
+  TrailBuffer,
+  fitMap,
+  glide,
+  wellPixels,
+} from "@/lib/neurofeedback/mapView";
+import { type FeedbackFrame, ease } from "./frame";
+import { useFeedbackCanvas } from "./useFeedbackCanvas";
+
+const WARM = "249,186,74";
+
+export function MapFeedback({
+  frameRef,
+  ground,
+  points,
+  radius,
+  arrows,
+}: {
+  frameRef: RefObject<FeedbackFrame>;
+  /** The stored map; null until it loads (or when there is none). */
+  ground: MapGround | null;
+  points: readonly (readonly number[])[];
+  radius: number;
+  /** `[x, y, ux, uy]` unit arrows of the navigation field, when the reward has one. */
+  arrows: readonly number[][] | null;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const image = useRef<HTMLCanvasElement | null>(null);
+  // without a map, frame the targets with room around them
+  const bounds = useMemo(() => {
+    if (ground) return ground.bounds;
+    const xs = points.map((p) => p[0]);
+    const ys = points.map((p) => p[1]);
+    const r = radius * 6;
+    return [
+      Math.min(...xs) - r,
+      Math.max(...xs) + r,
+      Math.min(...ys) - r,
+      Math.max(...ys) + r,
+    ];
+  }, [ground, points, radius]);
+  const state = useRef({
+    at: null as [number, number] | null,
+    glow: 0.3,
+    light: 1,
+    trail: new TrailBuffer(radius * 0.02),
+  });
+
+  useEffect(() => {
+    if (!ground || typeof document === "undefined") {
+      image.current = null;
+      return;
+    }
+    const { width, height, data } = wellPixels(ground);
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.putImageData(new ImageData(data, width, height), 0, 0);
+    image.current = canvas;
+  }, [ground]);
+
+  useFeedbackCanvas(canvasRef, (ctx, w, h, dt, time) => {
+    const f = frameRef.current;
+    const s = state.current;
+    const frame = fitMap(bounds, w, h);
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, w, h);
+
+    if (image.current && ground) {
+      const [x0, x1, y0, y1] = ground.bounds;
+      const [px0, py1] = frame.toPx(x0, y1);
+      const [px1, py0] = frame.toPx(x1, y0);
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.globalAlpha = 0.9;
+      ctx.drawImage(image.current, px0, py1, px1 - px0, py0 - py1);
+      ctx.restore();
+    }
+
+    if (arrows) {
+      const len = frame.size / 48;
+      ctx.strokeStyle = "rgba(255,255,255,0.16)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (const [x, y, ux, uy] of arrows) {
+        const [cx, cy] = frame.toPx(x, y);
+        const dx = (ux * len) / 2;
+        const dy = (-uy * len) / 2;
+        ctx.moveTo(cx - dx, cy - dy);
+        ctx.lineTo(cx + dx, cy + dy);
+        // the head: a short tick back from the tip
+        ctx.lineTo(cx + dx * 0.4 - dy * 0.35, cy + dy * 0.4 + dx * 0.35);
+      }
+      ctx.stroke();
+    }
+
+    // the targets: a ring at the radius, where the reward is half its best
+    ctx.setLineDash([5, 6]);
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "rgba(255,255,255,0.7)";
+    for (const [x, y] of points) {
+      const [cx, cy] = frame.toPx(x, y);
+      ctx.beginPath();
+      ctx.arc(cx, cy, Math.max(6, frame.scale(radius)), 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    if (
+      f.x !== null &&
+      f.y !== null &&
+      f.x !== undefined &&
+      f.y !== undefined
+    ) {
+      s.at = s.at ? glide(s.at, [f.x, f.y], dt) : [f.x, f.y];
+      s.trail.add(s.at[0], s.at[1], time);
+    }
+    s.glow = ease(s.glow, f.phase === "baseline" ? 0.3 : f.level, dt, 0.8);
+    s.light = ease(s.light, f.brightness, dt, 0.3);
+    if (!s.at) return;
+
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, s.light));
+    const trail = s.trail.points;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    for (let i = 1; i < trail.length; i += 1) {
+      const age = (time - trail[i].t) / 45;
+      ctx.strokeStyle = `rgba(${WARM},${(0.65 * (1 - age)).toFixed(3)})`;
+      ctx.lineWidth = 2.5;
+      const [ax, ay] = frame.toPx(trail[i - 1].x, trail[i - 1].y);
+      const [bx, by] = frame.toPx(trail[i].x, trail[i].y);
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(bx, by);
+      ctx.stroke();
+    }
+    const [px, py] = frame.toPx(s.at[0], s.at[1]);
+    const r = 7 + 9 * s.glow;
+    const halo = ctx.createRadialGradient(px, py, 0, px, py, r * 3);
+    halo.addColorStop(0, `rgba(${WARM},${(0.25 + 0.55 * s.glow).toFixed(3)})`);
+    halo.addColorStop(1, `rgba(${WARM},0)`);
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(px, py, r * 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = `rgba(255,244,220,${(0.6 + 0.4 * s.glow).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(px, py, r * 0.55, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden
+      className="absolute inset-0 h-full w-full"
+    />
+  );
+}

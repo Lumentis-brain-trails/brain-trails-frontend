@@ -10,6 +10,8 @@
 import type { RefObject } from "react";
 import type { NeurofeedbackConfig } from "@/lib/protocol/blocks";
 import type { FeedbackFrame } from "./frame";
+import { MapFeedback } from "./MapFeedback";
+import type { MapGround } from "@/lib/neurofeedback/mapView";
 import { LanternGame } from "./games/LanternGame";
 import { RoundCard } from "./games/RoundCard";
 import type { GameRound } from "./games/useGameRound";
@@ -23,6 +25,7 @@ export function FeedbackStage({
   frameRef,
   videoRef,
   videoStyle,
+  map,
   game,
   minLevel = 0.4,
   reducedMotion = false,
@@ -32,6 +35,13 @@ export function FeedbackStage({
   frameRef: RefObject<FeedbackFrame>;
   videoRef: (el: HTMLVideoElement | null) => void;
   videoStyle: React.CSSProperties;
+  /** The map picture's ground, targets and field (a landscape block's `map`). */
+  map?: {
+    ground: MapGround | null;
+    points: readonly (readonly number[])[];
+    radius: number;
+    arrows: readonly number[][] | null;
+  };
   /** A game's round (V4-0013); inert for the video and the animations. */
   game?: GameRound;
   /** The block's `min_level`: the brightness fully out of target. */
@@ -58,6 +68,9 @@ export function FeedbackStage({
       {feedback === "plane" && <PlaneFeedback frameRef={frameRef} />}
       {feedback === "tuning" && <TuningFeedback frameRef={frameRef} />}
       {feedback === "ribbons" && <RibbonsFeedback frameRef={frameRef} />}
+      {feedback === "map" && map && (
+        <MapFeedback frameRef={frameRef} {...map} />
+      )}
       {feedback === "lantern" && game?.lantern && (
         <LanternGame
           frameRef={frameRef}
