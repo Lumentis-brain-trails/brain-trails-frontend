@@ -674,7 +674,11 @@
           "trial": "Prova",
           "task_label": "Compito della registrazione",
           "context": "Risposta al questionario"
-        }
+        },
+        "retest": "Test-retest",
+        "retestHint": "Le prime due registrazioni di uno stesso protocollo per persona, a questa distanza in giorni: quanto concorda ogni misura di ogni blocco tra le due.",
+        "minDays": "Almeno (giorni)",
+        "maxDays": "Al massimo (giorni)"
       },
       "data": {
         "title": "Dati",
@@ -745,7 +749,10 @@
         "eps": "Il raggio è un numero positivo.",
         "perplexity": "La perplessità è tra 5 e 100.",
         "maxRecordings": "Tra 1 e {max} registrazioni.",
-        "metrics": "Scegli almeno una metrica."
+        "metrics": "Scegli almeno una metrica.",
+        "retestLabel": "Un test-retest misura per blocco o per tipo di blocco.",
+        "days": "Giorni: almeno da 0 a 365, al massimo da 1 a 730, e il primo non dopo il secondo.",
+        "pool": "Segui da 0 a 24 finestre."
       },
       "status": {
         "queued": "In coda",
@@ -758,7 +765,13 @@
         "emptyText": "Qui arrivano gli esperimenti eseguiti su questo ambiente.",
         "line": "{when} da {who}",
         "someone": "qualcuno",
-        "rerun": "ripetuta"
+        "rerun": "ripetuta",
+        "probe": "sonda",
+        "pinned": "valore fissato",
+        "project": "Progetto",
+        "allProjects": "Tutti i progetti",
+        "noProject": "Nessun progetto",
+        "projectOption": "{name} ({runs, plural, one {# run} other {# run}})"
       },
       "run": {
         "back": "Tutte le esecuzioni",
@@ -778,8 +791,15 @@
           "eps_too_small": "Questo raggio crea troppe sfere. Scegline uno più grande, o lascialo vuoto.",
           "time_limit": "L'esecuzione ha superato il suo limite di tempo. Restringi i dati.",
           "interrupted": "bt-ops si è riavviato durante l'esecuzione. Eseguila di nuovo.",
-          "failed": "L'esecuzione è fallita. Il log del servizio ha i dettagli."
-        }
+          "failed": "L'esecuzione è fallita. Il log del servizio ha i dettagli.",
+          "too_few_pairs": "Meno di 5 persone hanno due registrazioni di uno stesso protocollo in questo intervallo. Allarga i giorni o i filtri.",
+          "no_units": "Nessuna finestra cade in un blocco, quindi la tabella non ha righe.",
+          "no_band_power": "Uno step legge la potenza per banda, ma queste registrazioni non ce l'hanno.",
+          "no_parent": "La run da cui parte questa manca, non è finita o non è un grafo di step."
+        },
+        "parent": "Apri la run da cui viene",
+        "project": "progetto {project}",
+        "probe": "sonda"
       },
       "summary": {
         "title": "Dati",
@@ -798,7 +818,8 @@
           "no_labelled_windows": "senza finestre con A o B",
           "window_cap": "oltre il tetto di finestre",
           "person_cap": "oltre il tetto per persona",
-          "unreadable": "embedding illeggibili"
+          "unreadable": "embedding illeggibili",
+          "no_band_power": "senza tabella di potenza per banda"
         },
         "skipLine": "{reason}: {n}",
         "labels": "Etichette",
@@ -816,7 +837,13 @@
         "too_few_people": "Troppe poche persone per una validazione incrociata per persona (ne servono almeno 3).",
         "one_class": "Nei dati c'è solo uno tra A e B.",
         "unscorable": "Nessuna partizione è valutabile: ogni partizione di test conteneva solo A o solo B.",
-        "sampleOnePerson": "Nessun punteggio: il campione di finestre ha tenuto una sola persona, quindi nessuna partizione poteva lasciarne fuori una."
+        "sampleOnePerson": "Nessun punteggio: il campione di finestre ha tenuto una sola persona, quindi nessuna partizione poteva lasciarne fuori una.",
+        "onBandPower": "Sulla potenza per banda",
+        "onAlpha": "Sul solo alfa",
+        "ci": "IC 95% da {low} a {high}",
+        "difference": "REVE meno potenza per banda, partizione per partizione: {mean} (IC 95% da {low} a {high}).",
+        "differenceHolds0": "L'intervallo contiene 0: qui REVE non ha fatto meglio delle bande.",
+        "withoutBands": "{n, plural, one {# finestra} other {# finestre}} senza riga di potenza per banda escluse da tutti e tre."
       },
       "map": {
         "title": "Mappa ({method})",
@@ -845,6 +872,93 @@
         "title": "Per etichetta",
         "meanSd": "{mean} ± {sd}",
         "people": "Persone"
+      },
+      "retest": {
+        "title": "Test-retest",
+        "pairs": "{pairs, plural, one {# persona} other {# persone}} con una coppia ({unpaired} senza), a {min}-{max} giorni di distanza, mediana {median} giorni.",
+        "block": "Blocco: {label}",
+        "measure": "Misura",
+        "family": {
+          "band": "Banda",
+          "dynamics": "Dinamica",
+          "behaviour": "Comportamento"
+        },
+        "icc": "ICC",
+        "ci": "IC 95%",
+        "sem": "SEM",
+        "sdc": "SDC",
+        "rating": {
+          "poor": "scarsa",
+          "moderate": "moderata",
+          "good": "buona",
+          "excellent": "eccellente"
+        },
+        "means": "Prima / seconda",
+        "iccHint": "ICC(2,1), accordo assoluto; SDC è il cambiamento minimo che il punteggio di una persona deve mostrare per superare il rumore, nell'unità della misura.",
+        "identification": "Chi è? (REVE)",
+        "identificationLine": "{label}: {accuracy} delle seconde sessioni trovano la propria prima (caso {chance}), rango medio {rank}.",
+        "blandAltman": "Bland-Altman",
+        "baLine": "{label} · {measure}: bias {bias}, limiti da {low} a {high}"
+      },
+      "asGraph": {
+        "toggle": "Esegui come grafo di step e segui dei campioni",
+        "hint": "La stessa pipeline come grafo di step: alcune finestre estratte a caso vengono seguite attraverso ogni step, ciascuna con il suo id e il suo colore, e la run si può esplorare con gli slider.",
+        "project": "Progetto",
+        "projectHint": "Raggruppa questa run, le sue sonde e le run con valori fissati nell'elenco.",
+        "pool": "Finestre da seguire",
+        "poolHint": "Estratte a caso tra persone ed etichette, fino a {max}.",
+        "nf": "Aggiungi il target di neurofeedback appreso",
+        "nfHint": "Impara il punteggio medio (d′) di ogni pallina dai blocchi di compito con punteggio che la run carica, quindi il compito deve essere A o B."
+      },
+      "graphRun": {
+        "variants": "Varianti",
+        "base": "Base",
+        "warnings": "Avvisi: {list}",
+        "checks": "Punteggi e controlli",
+        "scores": "Punteggi",
+        "noScores": "Nessun punteggio va nell'output.",
+        "observations": "Osservazioni",
+        "status": {
+          "passed": "superato",
+          "failed": "fallito",
+          "unknown": "non noto",
+          "info": ""
+        },
+        "table": "Tabella di output",
+        "person": "Persona",
+        "session": "Sessione",
+        "block": "Blocco",
+        "label": "Etichetta",
+        "rowsShown": "{shown} righe su {total}."
+      },
+      "trace": {
+        "title": "Campioni seguiti",
+        "none": "Questa run non segue nessuna finestra. Rieseguila con delle finestre da seguire.",
+        "another": "Un altro",
+        "allShown": "Tutte le finestre estratte sono visibili",
+        "whose": "Persona {person}, sessione {session}, blocco {block}, etichetta {label}",
+        "coverLabel": "Copertura di {group}, {balls} palline"
+      },
+      "probe": {
+        "title": "Slider",
+        "intro": "Fai scorrere un parametro di questa run: bt-ops calcola una dozzina di valori una volta, poi lo slider si muove tra questi senza rieseguire la pipeline.",
+        "what": "Parametro",
+        "target": "{step} · {param}",
+        "start": "Apri gli slider",
+        "slider": "{step} · {param}",
+        "sliderLabel": "Valore di {param}",
+        "noStops": "Questa sonda non ha valori.",
+        "otherData": "I dati sono cambiati dalla run originale (sono state aggiunte registrazioni): questi valori descrivono i dati di oggi.",
+        "refused": "bt-ops ha rifiutato questo valore ({code}).",
+        "ball": "pallina {ball}",
+        "measures": "Output a questo valore",
+        "value": "Valore",
+        "difference": "A − B per persona",
+        "positive": "Quota A > B",
+        "pinTitle": "Usa questo valore",
+        "pinText": "Riesegue l'esperimento originale con {param} = {value}.",
+        "tuned": "L'ho scelto guardando quanto si separano A e B",
+        "pin": "Esegui con questo valore"
       }
     }
   },

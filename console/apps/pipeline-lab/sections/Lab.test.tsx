@@ -162,6 +162,7 @@ const RESULT: LabResult = {
     n_people_b: 5,
     n_windows: 900,
     n_splits: 3,
+    n_windows_without_bands: 0,
     embeddings: score(0.734, 0.051),
     reduction: score(0.61, 0.08),
     warnings: ["few_people"],
@@ -193,6 +194,8 @@ function run(extra: Partial<LabRun> = {}): LabRun {
         context_item: null,
         a: "rest",
         b: "task",
+        min_days: 5,
+        max_days: 30,
       },
       preprocessing: "standard",
       artefacts: "standard",
@@ -200,6 +203,9 @@ function run(extra: Partial<LabRun> = {}): LabRun {
     },
     config_hash: "c0ffee00c0ffee00c0ffee00",
     rerun_of: null,
+    kind: "experiment",
+    project: null,
+    parent_id: null,
     created_by: "core@example.com",
     created_at: new Date().toISOString(),
     started_at: null,
@@ -263,6 +269,118 @@ test("a done A/B run shows its AUC, its people and the few-people note", async (
   expect(screen.getByText("0.512")).toBeTruthy();
   expect(screen.getByText("0.500 ± 0.100")).toBeTruthy();
   expect(screen.getByText("Took 1.5 s.")).toBeTruthy();
+});
+
+test("band power and alpha sit beside REVE, with REVE's lead over the bands", async () => {
+  const classifier = {
+    ...RESULT.classifier!,
+    embeddings: { ...score(0.734, 0.051), ci_low: 0.66, ci_high: 0.81 },
+    band_power: score(0.702, 0.04),
+    alpha: score(0.553, 0.06),
+    reve_minus_band_power: {
+      mean: 0.032,
+      sd: 0.02,
+      ci_low: -0.01,
+      ci_high: 0.07,
+      folds: [0.01, 0.03, 0.05],
+    },
+    n_windows_without_bands: 12,
+  };
+  get.mockImplementation((path: string) =>
+    Promise.resolve(
+      path === "lab/options"
+        ? OPTIONS
+        : run({ result: { ...RESULT, classifier } })
+    )
+  );
+  renderIn(view());
+  expect(await screen.findByText(/On band power/)).toBeTruthy();
+  expect(screen.getByText(/On alpha alone/)).toBeTruthy();
+  expect(screen.getByText("95% CI 0.66 to 0.81")).toBeTruthy();
+  expect(
+    screen.getByText(
+      /REVE minus band power, fold by fold: 0.03 \(95% CI -0.01 to 0.07\)/
+    )
+  ).toBeTruthy();
+  expect(screen.getByText(/The interval holds 0/)).toBeTruthy();
+  expect(
+    screen.getByText(
+      "12 windows without a band-power row left out of all three."
+    )
+  ).toBeTruthy();
+});
+
+test("a retest run shows ICC per block, identification and agreement", async () => {
+  const retest = {
+    pairs: 6,
+    unpaired: 2,
+    min_days: 5,
+    max_days: 30,
+    interval_days_median: 9,
+    measures: [
+      {
+        label: "rest",
+        measure: "alpha_TP9",
+        family: "band" as const,
+        pairs: 6,
+        icc: 0.82,
+        ci_low: 0.6,
+        ci_high: 0.93,
+        sem: 0.12,
+        sdc: 0.33,
+        rating: "good" as const,
+        mean_first: 1.1,
+        mean_second: 1.2,
+      },
+    ],
+    identification: [
+      {
+        label: "rest",
+        pairs: 6,
+        accuracy: 0.5,
+        chance: 1 / 6,
+        mean_rank: 1.8,
+        within: 0.1,
+        between: 0.3,
+      },
+    ],
+    bland_altman: [
+      {
+        label: "rest",
+        measure: "alpha_TP9",
+        mean: [1, 1.2],
+        diff: [0.1, -0.05],
+        bias: 0.025,
+        loa_low: -0.2,
+        loa_high: 0.25,
+      },
+    ],
+  };
+  get.mockImplementation((path: string) =>
+    Promise.resolve(
+      path === "lab/options"
+        ? OPTIONS
+        : run({ result: { ...RESULT, classifier: null, retest } })
+    )
+  );
+  renderIn(view());
+  expect(await screen.findByText("Test-retest")).toBeTruthy();
+  expect(
+    screen.getByText(
+      "6 people with a pair (2 without), 5 to 30 days apart, median 9.0 days."
+    )
+  ).toBeTruthy();
+  expect(screen.getByText("Block: rest")).toBeTruthy();
+  expect(screen.getByText("0.82")).toBeTruthy();
+  expect(screen.getByText("good")).toBeTruthy();
+  expect(
+    screen.getByText(
+      "rest: 50% of second sessions find their own first one (chance 17%), mean rank 1.8."
+    )
+  ).toBeTruthy();
+  expect(
+    screen.getByText("rest · alpha_TP9: bias 0.0250, limits -0.200 to 0.250")
+  ).toBeTruthy();
 });
 
 test("the same result in Italian", async () => {

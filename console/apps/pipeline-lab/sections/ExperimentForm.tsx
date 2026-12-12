@@ -20,6 +20,7 @@ import { useErrorText } from "@console/components/useErrorText";
 import type { LabOptions, LabRun } from "@console/lib/client";
 import {
   LABEL_SOURCES,
+  RETEST_LABELS,
   type LabForm,
   METRICS,
   type Option,
@@ -27,6 +28,7 @@ import {
   problems,
   toExperiment,
 } from "../lib/lab";
+import { MAX_POOL, toGraph } from "../lib/graph";
 
 /** One step of the pipeline, numbered in the order the data flows through it. */
 function Step({
@@ -117,7 +119,17 @@ export function ExperimentForm({
     queryFn: () => envOps.get<LabOptions>("lab/options"),
   });
   const start = useMutation({
-    mutationFn: () => envOps.post<LabRun>("lab/runs", toExperiment(form)),
+    mutationFn: () =>
+      envOps.post<LabRun>(
+        "lab/runs",
+        form.asGraph && form.kind !== "retest"
+          ? toGraph(form, {
+              project: form.project,
+              pool: form.pool,
+              nf: form.nf,
+            })
+          : toExperiment(form)
+      ),
     onSuccess: async (run) => {
       await queryClient.invalidateQueries({ queryKey: ["lab-runs"] });
       onStarted(run);
@@ -192,21 +204,41 @@ export function ExperimentForm({
         <Segmented
           label={t("question.kind")}
           value={form.kind}
-          onChange={(kind) => set("kind", kind)}
+          onChange={(kind) =>
+            setForm((f) => ({
+              ...f,
+              kind,
+              // a retest measures by block: keep a block source, else the block label
+              label:
+                kind === "retest" &&
+                !(RETEST_LABELS as readonly string[]).includes(f.label)
+                  ? "block_label"
+                  : f.label,
+            }))
+          }
           options={[
             { value: "explore", label: t("question.explore") },
             { value: "ab", label: t("question.ab") },
+            { value: "retest", label: t("question.retest") },
           ]}
         />
         <p className="text-[13px] text-ink-3">
           {form.kind === "ab"
             ? t("question.abHint")
-            : t("question.exploreHint")}
+            : form.kind === "retest"
+              ? t("question.retestHint")
+              : t("question.exploreHint")}
         </p>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field
             label={t("question.label")}
-            error={shown.includes("label") ? t("problems.label") : undefined}
+            error={
+              shown.includes("label")
+                ? t("problems.label")
+                : shown.includes("retestLabel")
+                  ? t("problems.retestLabel")
+                  : undefined
+            }
           >
             <Select
               value={form.label}
@@ -219,12 +251,16 @@ export function ExperimentForm({
                 }))
               }
             >
-              <option value="">{t("question.labelNone")}</option>
-              {LABEL_SOURCES.map((s) => (
-                <option key={s} value={s}>
-                  {t(`question.source.${s}`)}
-                </option>
-              ))}
+              {form.kind !== "retest" && (
+                <option value="">{t("question.labelNone")}</option>
+              )}
+              {(form.kind === "retest" ? RETEST_LABELS : LABEL_SOURCES).map(
+                (s) => (
+                  <option key={s} value={s}>
+                    {t(`question.source.${s}`)}
+                  </option>
+                )
+              )}
             </Select>
           </Field>
           {form.label === "context" && (
@@ -257,6 +293,31 @@ export function ExperimentForm({
             </Field>
           )}
         </div>
+        {form.kind === "retest" && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={t("question.minDays")}>
+              <Input
+                type="number"
+                min={0}
+                max={365}
+                value={form.minDays}
+                onChange={(e) => set("minDays", Number(e.target.value))}
+              />
+            </Field>
+            <Field
+              label={t("question.maxDays")}
+              error={shown.includes("days") ? t("problems.days") : undefined}
+            >
+              <Input
+                type="number"
+                min={1}
+                max={730}
+                value={form.maxDays}
+                onChange={(e) => set("maxDays", Number(e.target.value))}
+              />
+            </Field>
+          </div>
+        )}
         {form.kind === "ab" && (
           <div className="grid gap-4 sm:grid-cols-2">
             {(["a", "b"] as const).map((side) => (
@@ -503,6 +564,61 @@ export function ExperimentForm({
           </p>
         )}
       </Step>
+
+      {form.kind !== "retest" && (
+        <Card className="grid gap-4">
+          <label className="flex items-center gap-2 text-[14px] font-medium">
+            <input
+              type="checkbox"
+              checked={form.asGraph}
+              onChange={(e) => set("asGraph", e.target.checked)}
+            />
+            {t("asGraph.toggle")}
+          </label>
+          <p className="text-[13px] text-ink-3">{t("asGraph.hint")}</p>
+          {form.asGraph && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field
+                label={t("asGraph.project")}
+                hint={t("asGraph.projectHint")}
+              >
+                <Input
+                  value={form.project}
+                  maxLength={100}
+                  onChange={(e) => set("project", e.target.value)}
+                />
+              </Field>
+              <Field
+                label={t("asGraph.pool")}
+                hint={t("asGraph.poolHint", { max: MAX_POOL })}
+                error={shown.includes("pool") ? t("problems.pool") : undefined}
+              >
+                <Input
+                  type="number"
+                  min={0}
+                  max={MAX_POOL}
+                  step={1}
+                  value={Number.isNaN(form.pool) ? "" : form.pool}
+                  onChange={(e) => set("pool", e.target.valueAsNumber)}
+                />
+              </Field>
+              <label className="flex items-center gap-2 text-[14px] sm:col-span-2">
+                <input
+                  type="checkbox"
+                  checked={form.nf}
+                  onChange={(e) => set("nf", e.target.checked)}
+                />
+                {t("asGraph.nf")}
+              </label>
+              {form.nf && (
+                <p className="text-[13px] text-ink-3 sm:col-span-2">
+                  {t("asGraph.nfHint")}
+                </p>
+              )}
+            </div>
+          )}
+        </Card>
+      )}
 
       {start.isError && <ErrorBanner message={errorText(start.error)} />}
       <div className="flex flex-wrap items-center gap-4">

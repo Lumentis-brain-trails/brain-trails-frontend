@@ -21,18 +21,32 @@ import {
   OpsRequestError,
 } from "@console/lib/client";
 import {
+  type Retest,
   auc,
   colourFor,
+  days,
   fewPeople,
+  measuresOf,
   metric,
+  retestLabels,
   pollInterval,
   runError,
   runErrorCode,
 } from "../lib/lab";
+import {
+  isFormConfig,
+  isFormResult,
+  isGraphConfig,
+  isGraphResult,
+  isProbeConfig,
+  isProbeResult,
+} from "../lib/graph";
 import { GraphView, Legend, Scatter } from "./charts";
+import { GraphResult } from "./GraphResult";
+import { ProbeResult } from "./ProbeResult";
 import { StatusBadge } from "./RunList";
 
-function Section({
+export function Section({
   title,
   children,
 }: {
@@ -48,7 +62,11 @@ function Section({
 }
 
 /** What the run read: how much, from when, and what it left out and why. */
-function Summary({ result }: { result: LabResult }) {
+export function Summary({
+  result,
+}: {
+  result: { summary: LabResult["summary"] };
+}) {
   const t = useTranslations("console.pipelineLab.summary");
   const format = useFormatter();
   const s = result.summary;
@@ -104,7 +122,12 @@ function Summary({ result }: { result: LabResult }) {
                   aria-hidden
                   className="inline-block h-2.5 w-2.5 rounded-full"
                   style={{
-                    background: colourFor(result.points.labels, l.label),
+                    background: colourFor(
+                      "points" in result
+                        ? (result as LabResult).points.labels
+                        : s.labels.map((x) => x.label),
+                      l.label
+                    ),
                   }}
                 />
                 <span className="font-medium">{l.label}</span>
@@ -134,7 +157,14 @@ function Classifier({
   const scores = [
     { key: "onEmbeddings" as const, score: classifier.embeddings },
     { key: "onView" as const, score: classifier.reduction },
+    ...(classifier.band_power
+      ? [{ key: "onBandPower" as const, score: classifier.band_power }]
+      : []),
+    ...(classifier.alpha
+      ? [{ key: "onAlpha" as const, score: classifier.alpha }]
+      : []),
   ];
+  const diff = classifier.reve_minus_band_power;
   return (
     <Section title={`${t("title")}: ${a} / ${b}`}>
       <p className="text-[14px] text-ink-2">
@@ -181,6 +211,17 @@ function Classifier({
               <div className="text-[12px] text-ink-3">
                 {t("folds", { n: score?.folds.length ?? 0 })}
               </div>
+              {score?.ci_low !== null &&
+                score?.ci_low !== undefined &&
+                score?.ci_high !== null &&
+                score?.ci_high !== undefined && (
+                  <div className="text-[12px] text-ink-3">
+                    {t("ci", {
+                      low: auc(score.ci_low),
+                      high: auc(score.ci_high),
+                    })}
+                  </div>
+                )}
               {score?.transductive && (
                 <div className="mt-1 text-[12px] text-ink-3">
                   {t("transductive")}
@@ -188,6 +229,136 @@ function Classifier({
               )}
             </div>
           ))}
+        </div>
+      )}
+      {diff && diff.mean !== null && (
+        <p className="text-[14px] text-ink-2">
+          {t("difference", {
+            mean: auc(diff.mean),
+            low: auc(diff.ci_low),
+            high: auc(diff.ci_high),
+          })}
+          {diff.ci_low !== null &&
+            diff.ci_high !== null &&
+            diff.ci_low <= 0 &&
+            diff.ci_high >= 0 && <> {t("differenceHolds0")}</>}
+        </p>
+      )}
+      {(classifier.n_windows_without_bands ?? 0) > 0 && (
+        <p className="text-[13px] text-ink-3">
+          {t("withoutBands", { n: classifier.n_windows_without_bands ?? 0 })}
+        </p>
+      )}
+    </Section>
+  );
+}
+
+/**
+ * A test-retest answer (plan V5, A5a): per block, how well each measure agrees between a
+ * person's two sessions (ICC with its interval, SEM, SDC), then whether REVE finds the
+ * person again, then the agreement lines of the best and worst measures.
+ */
+function RetestView({ retest }: { retest: Retest }) {
+  const t = useTranslations("console.pipelineLab.retest");
+  const pct = (v: number | null | undefined) =>
+    v === null || v === undefined ? "–" : `${Math.round(v * 100)}%`;
+  return (
+    <Section title={t("title")}>
+      <p className="text-[14px] text-ink-2">
+        {t("pairs", {
+          pairs: retest.pairs,
+          unpaired: retest.unpaired,
+          min: retest.min_days,
+          max: retest.max_days,
+          median: days(retest.interval_days_median),
+        })}
+      </p>
+      <p className="text-[13px] text-ink-3">{t("iccHint")}</p>
+      {retestLabels(retest).map((label) => (
+        <div key={label} className="overflow-x-auto">
+          <h4 className="mb-2 text-[14px] font-medium">
+            {t("block", { label })}
+          </h4>
+          <table className="w-full text-left text-[13px] tabular-nums">
+            <thead className="text-ink-3">
+              <tr>
+                <th className="py-1 pr-3 font-normal">{t("measure")}</th>
+                <th className="py-1 pr-3 font-normal">{t("icc")}</th>
+                <th className="py-1 pr-3 font-normal">{t("ci")}</th>
+                <th className="py-1 pr-3 font-normal">{t("sem")}</th>
+                <th className="py-1 pr-3 font-normal">{t("sdc")}</th>
+                <th className="py-1 font-normal">{t("means")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {measuresOf(retest, label).map((m) => (
+                <tr
+                  key={`${m.family}:${m.measure}`}
+                  className="border-t border-hairline"
+                >
+                  <td className="py-1 pr-3">
+                    <span className="text-ink-3">
+                      {t(`family.${m.family}`)}
+                    </span>{" "}
+                    {m.measure}
+                  </td>
+                  <td className="py-1 pr-3 font-mono">
+                    {auc(m.icc)}
+                    {m.rating && (
+                      <span className="ml-1 font-sans text-ink-3">
+                        {t(`rating.${m.rating}`)}
+                      </span>
+                    )}
+                  </td>
+                  <td className="py-1 pr-3 font-mono">
+                    {auc(m.ci_low)}–{auc(m.ci_high)}
+                  </td>
+                  <td className="py-1 pr-3 font-mono">{metric(m.sem)}</td>
+                  <td className="py-1 pr-3 font-mono">{metric(m.sdc)}</td>
+                  <td className="py-1 font-mono">
+                    {metric(m.mean_first)} / {metric(m.mean_second)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ))}
+      {retest.identification.length > 0 && (
+        <div>
+          <h4 className="mb-2 text-[14px] font-medium">
+            {t("identification")}
+          </h4>
+          <ul className="grid gap-1 text-[13px] text-ink-2">
+            {retest.identification.map((i) => (
+              <li key={i.label}>
+                {t("identificationLine", {
+                  label: i.label,
+                  accuracy: pct(i.accuracy),
+                  chance: pct(i.chance),
+                  rank: days(i.mean_rank),
+                })}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {retest.bland_altman.length > 0 && (
+        <div>
+          <h4 className="mb-2 text-[14px] font-medium">{t("blandAltman")}</h4>
+          <ul className="grid gap-1 text-[13px] text-ink-2">
+            {retest.bland_altman.map((b) => (
+              <li key={`${b.label}:${b.measure}`}>
+                {t("baLine", {
+                  label: b.label,
+                  measure: b.measure,
+                  bias: metric(b.bias),
+                  low: metric(b.loa_low),
+                  high: metric(b.loa_high),
+                })}
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </Section>
@@ -323,6 +494,7 @@ export function ResultView({
       {result.classifier && q?.a && q?.b && (
         <Classifier classifier={result.classifier} a={q.a} b={q.b} />
       )}
+      {result.retest && <RetestView retest={result.retest} />}
       <div className="grid gap-4 lg:grid-cols-2">
         <Section title={t("map.title", { method: tr(result.points.method) })}>
           <Scatter points={result.points} />
@@ -445,6 +617,8 @@ export function RunView({
             who: r.created_by ?? t("list.someone"),
           })}{" "}
           · {t("run.config", { hash: r.config_hash.slice(0, 12) })}
+          {r.project && ` · ${t("run.project", { project: r.project })}`}
+          {r.kind === "probe" && ` · ${t("run.probe")}`}
         </p>
         {(r.status === "queued" || r.status === "running") && (
           <p className="flex items-center gap-2 text-[14px] text-ink-2">
@@ -473,15 +647,44 @@ export function RunView({
           >
             {t("run.rerun")}
           </Button>
-          <Button variant="ghost" size="sm" onClick={() => onCopy(r.config)}>
-            {t("run.copy")}
-          </Button>
+          {isFormConfig(r.config) && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => isFormConfig(r.config) && onCopy(r.config)}
+            >
+              {t("run.copy")}
+            </Button>
+          )}
+          {r.parent_id && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => r.parent_id && onOpen(r.parent_id)}
+            >
+              {t("run.parent")}
+            </Button>
+          )}
         </div>
         {rerun.isError && <ErrorBanner message={errorText(rerun.error)} />}
       </Card>
-      {r.status === "done" && r.result && (
-        <ResultView result={r.result} config={r.config} />
-      )}
+      {r.status === "done" &&
+        r.result &&
+        (isProbeResult(r.result) && isProbeConfig(r.config) ? (
+          <ProbeResult result={r.result} config={r.config} onOpen={onOpen} />
+        ) : isGraphResult(r.result) && isGraphConfig(r.config) ? (
+          <GraphResult
+            runId={r.id}
+            result={r.result}
+            config={r.config}
+            onOpen={onOpen}
+          />
+        ) : (
+          isFormResult(r.result) &&
+          isFormConfig(r.config) && (
+            <ResultView result={r.result} config={r.config} />
+          )
+        ))}
     </div>
   );
 }

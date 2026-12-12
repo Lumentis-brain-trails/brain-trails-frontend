@@ -345,6 +345,53 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ops/v1/lab/probes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Probe
+         * @description Queue a probe: one parameter of one step of a finished graph run, at a few stops.
+         *
+         *     Upstream of the step is computed once; every stop is summarised so the console's
+         *     slider moves between stops without another request.
+         *
+         *     Raises:
+         *         OpsError: 404 `no_run`; 422 `env_mismatch`, `no_parent`, `not_probeable`;
+         *             503 `lab_unavailable`; 429 `lab_busy`.
+         */
+        post: operations["create_probe_ops_v1_lab_probes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/v1/lab/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Projects
+         * @description The request's environment's projects, most recently used first.
+         */
+        get: operations["list_projects_ops_v1_lab_projects_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ops/v1/lab/runs": {
         parameters: {
             query?: never;
@@ -355,12 +402,17 @@ export interface paths {
         /**
          * List Runs
          * @description The request's environment's runs, newest first (at most 100), without results.
+         *
+         *     `project` keeps one project's runs; an empty `project=` keeps runs with none.
          */
         get: operations["list_runs_ops_v1_lab_runs_get"];
         put?: never;
         /**
          * Create Run
          * @description Queue an experiment on the request's environment; it runs in the background.
+         *
+         *     The body is the form's experiment, or a step graph (`"version": 2`, OPS-0006
+         *     amendment 2026-12-12).
          *
          *     Raises:
          *         OpsError: 503 `lab_unavailable` / `read_unavailable`; 429 `lab_busy`; 422.
@@ -389,6 +441,32 @@ export interface paths {
         get: operations["get_run_ops_v1_lab_runs__run_id__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/v1/lab/runs/{run_id}/pin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pin
+         * @description Queue the graph run again with one parameter set, often a probe's stop.
+         *
+         *     The new run records the pin (with `tuned_on_outcome`) and names the run it came from.
+         *
+         *     Raises:
+         *         OpsError: 404 `no_run`; 422 `env_mismatch`, `no_parent`, `bad_pin`; 503
+         *             `lab_unavailable`; 429 `lab_busy`.
+         */
+        post: operations["pin_ops_v1_lab_runs__run_id__pin_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1167,6 +1245,29 @@ export interface components {
             status: string;
         };
         /**
+         * BlandAltmanOut
+         * @description One measure's agreement plot (Bland-Altman).
+         *
+         *     Per person the mean of the two sessions and their difference (second minus first),
+         *     the bias and the 95 % limits of agreement.
+         */
+        BlandAltmanOut: {
+            /** Bias */
+            bias: number | null;
+            /** Diff */
+            diff: number[];
+            /** Label */
+            label: string;
+            /** Loa High */
+            loa_high: number | null;
+            /** Loa Low */
+            loa_low: number | null;
+            /** Mean */
+            mean: number[];
+            /** Measure */
+            measure: string;
+        };
+        /**
          * CapsOut
          * @description What one run may read and draw.
          */
@@ -1191,12 +1292,21 @@ export interface components {
          *     Folds leave whole people out (`StratifiedGroupKFold`: grouped by person, A and B
          *     balanced across folds).
          *
+         *     Three encodings of the same windows, scored on the same folds (plan V5, A5a):
+         *     `embeddings` (REVE), `band_power` (log power of every band on every channel, the
+         *     product's per-window table) and `alpha` (log alpha power alone, the textbook marker
+         *     of closed eyes); `reve_minus_band_power` is their paired difference. A window with
+         *     no band-power row is left out of all three (`n_windows_without_bands`); with no band
+         *     power at all the run scores REVE alone and warns `no_band_power`.
+         *
          *     `status`: `done`; `too_few_people` (fewer than three people with labelled windows);
          *     `one_class` (no window of A or none of B); `unscorable` (no test fold held both, or
          *     the sample kept one person). `warnings` are codes: `few_people` below ten people,
          *     `sample_one_person` when the windows' sample held one person only (no AUC).
          */
         ClassifierOut: {
+            alpha?: components["schemas"]["ScoreOut"] | null;
+            band_power?: components["schemas"]["ScoreOut"] | null;
             embeddings?: components["schemas"]["ScoreOut"] | null;
             /** N People */
             n_people: number;
@@ -1208,7 +1318,13 @@ export interface components {
             n_splits: number;
             /** N Windows */
             n_windows: number;
+            /**
+             * N Windows Without Bands
+             * @default 0
+             */
+            n_windows_without_bands: number;
             reduction?: components["schemas"]["ScoreOut"] | null;
+            reve_minus_band_power?: components["schemas"]["PairedDiffOut"] | null;
             /**
              * Status
              * @enum {string}
@@ -1659,6 +1775,32 @@ export interface components {
             started_local: string | null;
         };
         /**
+         * IdentificationOut
+         * @description Is a person's second session nearest to their own first one, among everyone's?
+         *
+         *     On the block's mean window in the run's reduced REVE space, by cosine. `accuracy`
+         *     is the share of people whose own first session ranks first, against `chance`
+         *     (1 / pairs); `mean_rank` is where it ranks on average (1 best). `within` and
+         *     `between` are the mean cosine distances to one's own first session and to the
+         *     others'.
+         */
+        IdentificationOut: {
+            /** Accuracy */
+            accuracy: number | null;
+            /** Between */
+            between: number | null;
+            /** Chance */
+            chance: number | null;
+            /** Label */
+            label: string;
+            /** Mean Rank */
+            mean_rank: number | null;
+            /** Pairs */
+            pairs: number;
+            /** Within */
+            within: number | null;
+        };
+        /**
          * ItemOut
          * @description A bar of the Gantt: a sprint or a piece of work with its dates and status.
          */
@@ -1712,6 +1854,388 @@ export interface components {
             item: components["schemas"]["ItemOut"];
             /** Revision */
             revision: number;
+        };
+        /**
+         * LabClassicalStep
+         * @description Classical markers per unit, from a band-power `encode`.
+         *
+         *     Mean log10 power per band (over channels) and relative alpha.
+         */
+        LabClassicalStep: {
+            /** Id */
+            id: string;
+            /** Input */
+            input: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "classical";
+            /** Sweep */
+            sweep?: {
+                [key: string]: unknown[];
+            };
+        };
+        /**
+         * LabClassifyStep
+         * @description A against B by logistic regression on a features step, validated as `validation` says.
+         *
+         *     `new_person`: folds leave whole people out (does the state look alike across
+         *     people?). `personalized`: per person, train on their earlier sessions and test on the
+         *     next one, held out whole (once we know a person, can we read them?). Standardisation
+         *     and the model are refitted inside every fold.
+         */
+        LabClassifyStep: {
+            /** Id */
+            id: string;
+            /** Input */
+            input: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "classify";
+            /** Sweep */
+            sweep?: {
+                [key: string]: unknown[];
+            };
+            /** Validation */
+            validation?: ("new_person" | "personalized")[];
+        };
+        /**
+         * LabColumnOut
+         * @description One column of the result table: `<step>.<value>`, and the scope its map was fitted on.
+         */
+        LabColumnOut: {
+            /** Name */
+            name: string;
+            /** Scope */
+            scope?: ("run" | "person" | "recording") | null;
+            /** Step */
+            step: string;
+            /** Value */
+            value: string;
+        };
+        /**
+         * LabEncodeStep
+         * @description The windows as vectors, from one encoding.
+         *
+         *     `petrus` is our encoder (the stored REVE embeddings today), `band_power` the log10
+         *     power table (5 bands x 4 channels), `alpha` its alpha columns.
+         */
+        LabEncodeStep: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "encode";
+            /**
+             * Model
+             * @default petrus
+             * @enum {string}
+             */
+            model: "petrus" | "band_power" | "alpha";
+            /** Sweep */
+            sweep?: {
+                [key: string]: unknown[];
+            };
+        };
+        /**
+         * LabExpectationIn
+         * @description What an observation should show if the pipeline is intact.
+         *
+         *     - `range`: a run-level value within `[min, max]` (either bound may be left out);
+         *     - `a_above_b`: on a unit-level value of an A/B question, in at least `share` of
+         *       the people the mean of their A units is above that of their B units;
+         *     - `a_below_b`: the same, below.
+         */
+        LabExpectationIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "range" | "a_above_b" | "a_below_b";
+            /** Max */
+            max?: number | null;
+            /** Min */
+            min?: number | null;
+            /**
+             * Share
+             * @default 0.8
+             */
+            share: number;
+            /** Value */
+            value: string;
+        };
+        /**
+         * LabGraphExperimentIn
+         * @description One experiment as a graph of steps, with its unit, routes and expectations.
+         *
+         *     `unit` is what one row of the result table stands for: `recording_block` (one
+         *     recording's block, split by label where a block holds several; the default) or
+         *     `person_label` (one person's windows with one label, every session together).
+         *     `routes` map `<step>.<value>` to output, observe or off; a value not named keeps
+         *     its step's default (`steps.DEFAULT_ROUTES`).
+         */
+        LabGraphExperimentIn: {
+            /** Expectations */
+            expectations?: components["schemas"]["LabExpectationIn"][];
+            filters?: components["schemas"]["FiltersIn"];
+            /** Pins */
+            pins?: components["schemas"]["LabPinIn"][];
+            /**
+             * Project
+             * @default
+             */
+            project: string;
+            question?: components["schemas"]["QuestionIn"];
+            /** Routes */
+            routes?: {
+                [key: string]: "output" | "observe" | "off";
+            };
+            /** Steps */
+            steps: (components["schemas"]["LabEncodeStep"] | components["schemas"]["LabJoinStep"] | components["schemas"]["LabReduceStep"] | components["schemas"]["LabGraphStep"] | components["schemas"]["LabNeuroStep"] | components["schemas"]["LabClassicalStep"] | components["schemas"]["LabClassifyStep"] | components["schemas"]["LabNfTargetStep"])[];
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+            trace?: components["schemas"]["LabTraceIn"];
+            /**
+             * Unit
+             * @default recording_block
+             * @enum {string}
+             */
+            unit: "recording_block" | "person_label";
+            /**
+             * Version
+             * @default 2
+             * @constant
+             */
+            version: 2;
+        };
+        /**
+         * LabGraphResultOut
+         * @description Everything a finished graph run answers: what was read, and each variant.
+         */
+        LabGraphResultOut: {
+            summary: components["schemas"]["SummaryOut"];
+            /** Timing */
+            timing: {
+                [key: string]: number;
+            };
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "recording_block" | "person_label";
+            /** Variants */
+            variants: components["schemas"]["LabVariantOut"][];
+            /**
+             * Version
+             * @default 2
+             * @constant
+             */
+            version: 2;
+        };
+        /**
+         * LabGraphStep
+         * @description A Ball Mapper cover in each reduction's space.
+         *
+         *     `epsilon` is the radius in the reduced space; None picks the product's default per
+         *     group, multiplied by `scale`. A scale means the same for every group (a person's map
+         *     and another's have different units), so it is what a probe slides by default.
+         */
+        LabGraphStep: {
+            /** Epsilon */
+            epsilon?: number | null;
+            /** Id */
+            id: string;
+            /** Input */
+            input: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "graph";
+            /**
+             * Scale
+             * @default 1
+             */
+            scale: number;
+            /** Sweep */
+            sweep?: {
+                [key: string]: unknown[];
+            };
+        };
+        /**
+         * LabGroupGraphOut
+         * @description One group's cover laid out in 2-D (as the landscape does), for a graph step.
+         *
+         *     Drawn for the run-wide cover, or for the groups (people, recordings) that hold
+         *     traced windows. `group` names it: `run`, a person key, or `<person> s<session>`.
+         */
+        LabGroupGraphOut: {
+            /** Edges */
+            edges: [
+                number,
+                number
+            ][];
+            /** Epsilon */
+            epsilon: number;
+            /** Group */
+            group: string;
+            /** Labels */
+            labels: {
+                [key: string]: number;
+            }[];
+            /** Mass */
+            mass: number[];
+            /** Step */
+            step: string;
+            /** X */
+            x: number[];
+            /** Y */
+            y: number[];
+        };
+        /**
+         * LabJoinStep
+         * @description Several feature matrices side by side, each standardised first so none dominates.
+         */
+        LabJoinStep: {
+            /** Id */
+            id: string;
+            /** Input */
+            input: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "join";
+            /** Sweep */
+            sweep?: {
+                [key: string]: unknown[];
+            };
+        };
+        /**
+         * LabMeasuresViewOut
+         * @description The units drawn in 2-D from their output columns (standardised, then PCA).
+         *
+         *     `label[i]` indexes `labels` (-1: no label); `columns` are the table columns used
+         *     (those with values for at least half the units).
+         */
+        LabMeasuresViewOut: {
+            /** Columns */
+            columns: string[];
+            /** Label */
+            label: number[];
+            /** Labels */
+            labels: string[];
+            /** N Total */
+            n_total: number;
+            /** X */
+            x: number[];
+            /** Y */
+            y: number[];
+        };
+        /**
+         * LabNeuroStep
+         * @description NeuroMetrics per unit in the cover's regions.
+         *
+         *     `fit: forward` (person scope only) refits the person's map on their earlier
+         *     sessions for each later one and places it there, as the product meets a new
+         *     session; `full` uses the one map fitted on every session (faster, but the session
+         *     measured shaped the map). Surprisal is always held out: its transition probabilities
+         *     come from the other recordings of the cover's group (or, forward, the earlier ones).
+         */
+        LabNeuroStep: {
+            /**
+             * Fit
+             * @default full
+             * @enum {string}
+             */
+            fit: "full" | "forward";
+            /** Id */
+            id: string;
+            /** Input */
+            input: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "neurometrics";
+            /** Measures */
+            measures?: ("entropy" | "recurrence" | "diameter" | "stretching" | "occupancy_entropy" | "surprisal")[];
+            /** Sweep */
+            sweep?: {
+                [key: string]: unknown[];
+            };
+        };
+        /**
+         * LabNfTargetStep
+         * @description A learned neurofeedback target: each state's mean task score (Andrea, 2026-12-12).
+         *
+         *     The states are the balls of a graph step. A task block C with score O(C) (its d')
+         *     visits the unique states Y_k with multiplicity a_k out of n windows, and
+         *     O(C) = sum_k (a_k / n) F(Y_k) + noise: weighted by multiplicity, so a state seen
+         *     twice counts twice. F is fitted per cover group (ridge least squares, shrunk toward
+         *     the group's mean score by `alpha` relative to the occupancies' scale); a window's NF
+         *     is F of its ball over the mean score. A linear head on the occupancy vector: the
+         *     first of the heads planned, before a population prior or a head on the embedding.
+         *     Only the task blocks the run loaded count (an A/B question loads A and B).
+         */
+        LabNfTargetStep: {
+            /**
+             * Alpha
+             * @default 1
+             */
+            alpha: number;
+            /** Id */
+            id: string;
+            /** Input */
+            input: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "nf_target";
+            /**
+             * Score
+             * @default d_prime
+             * @constant
+             */
+            score: "d_prime";
+            /** Sweep */
+            sweep?: {
+                [key: string]: unknown[];
+            };
+        };
+        /**
+         * LabObservationOut
+         * @description A check on the pipeline: an observed value and, where one was set, its expectation.
+         *
+         *     `status`: `passed` / `failed` against the expectation, `unknown` when there was
+         *     nothing to compare, `info` when no expectation was set. A unit-level value observed
+         *     without an expectation is summarised in `detail` (its mean per label).
+         */
+        LabObservationOut: {
+            /** Detail */
+            detail?: {
+                [key: string]: unknown;
+            };
+            /** Expectation */
+            expectation?: string | null;
+            /** Name */
+            name: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "passed" | "failed" | "unknown" | "info";
+            /** Value */
+            value: number | null;
         };
         /**
          * LabOptionsOut
@@ -1769,6 +2293,149 @@ export interface components {
             unavailable_reductions: string[];
         };
         /**
+         * LabPinIn
+         * @description Where a parameter's value came from: a probe's stop, chosen on what criterion.
+         *
+         *     `tuned_on_outcome` is true when the value was chosen by looking at how well A and B
+         *     separate: the separation that follows is then optimistic, and the honest check is a
+         *     rerun on held-out people or later sessions.
+         */
+        LabPinIn: {
+            /**
+             * Param
+             * @enum {string}
+             */
+            param: "epsilon" | "scale" | "variance" | "alpha";
+            /** Probe */
+            probe?: string | null;
+            /** Step */
+            step: string;
+            /**
+             * Tuned On Outcome
+             * @default false
+             */
+            tuned_on_outcome: boolean;
+            /** Value */
+            value: number | null;
+        };
+        /**
+         * LabProbeIn
+         * @description A sub-experiment on one step of a finished graph run: one parameter, a few stops.
+         *
+         *     Every stop reruns the parent from `step` onward, upstream shared, and keeps a compact
+         *     summary so a slider moves between stops without asking the server again.
+         */
+        LabProbeIn: {
+            /**
+             * Kind
+             * @default probe
+             * @constant
+             */
+            kind: "probe";
+            /**
+             * Param
+             * @default scale
+             * @enum {string}
+             */
+            param: "epsilon" | "scale" | "variance" | "alpha";
+            /**
+             * Parent
+             * Format: uuid
+             */
+            parent: string;
+            /** Step */
+            step: string;
+            /** Stops */
+            stops?: number[] | null;
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+        };
+        /**
+         * LabProbeResultOut
+         * @description What a probe answers: the parent's run, the stop values, each stop's summary.
+         *
+         *     `same_data` is false when the data read now differs from the parent's (recordings
+         *     added since): the stops then describe today's data, not exactly the parent's.
+         */
+        LabProbeResultOut: {
+            /**
+             * Kind
+             * @default probe
+             * @constant
+             */
+            kind: "probe";
+            /** Param */
+            param: string;
+            /**
+             * Parent
+             * Format: uuid
+             */
+            parent: string;
+            /** Same Data */
+            same_data: boolean;
+            /** Step */
+            step: string;
+            /** Stops */
+            stops: components["schemas"]["LabStopOut"][];
+            summary: components["schemas"]["SummaryOut"];
+            /** Timing */
+            timing: {
+                [key: string]: number;
+            };
+        };
+        /**
+         * LabProjectOut
+         * @description A project of the request's environment: its name, how many runs, the latest.
+         */
+        LabProjectOut: {
+            /**
+             * Last At
+             * Format: date-time
+             */
+            last_at: string;
+            /** Name */
+            name: string;
+            /** Runs */
+            runs: number;
+        };
+        /**
+         * LabReduceStep
+         * @description Standardise + PCA to `variance` of the variance, fitted per `scope`.
+         *
+         *     `run`: on every window, so a radius means the same for everyone; `person`: on each
+         *     person's windows (the Brain Landscape); `recording`: on each recording's (the trail
+         *     on its own session's landscape).
+         */
+        LabReduceStep: {
+            /** Id */
+            id: string;
+            /** Input */
+            input: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "reduce";
+            /**
+             * Scope
+             * @default run
+             * @enum {string}
+             */
+            scope: "run" | "person" | "recording";
+            /** Sweep */
+            sweep?: {
+                [key: string]: unknown[];
+            };
+            /**
+             * Variance
+             * @default 0.9
+             */
+            variance: number;
+        };
+        /**
          * LabResultOut
          * @description Everything a finished run answers.
          */
@@ -1780,6 +2447,7 @@ export interface components {
             /** Metrics */
             metrics: components["schemas"]["Metric"][];
             points: components["schemas"]["PointsOut"];
+            retest?: components["schemas"]["RetestOut"] | null;
             summary: components["schemas"]["SummaryOut"];
             /** Table */
             table: components["schemas"]["MetricsRowOut"][];
@@ -1793,7 +2461,8 @@ export interface components {
          * @description A run with its result once `done`.
          */
         LabRunOut: {
-            config: components["schemas"]["ExperimentIn"];
+            /** Config */
+            config: components["schemas"]["ExperimentIn"] | components["schemas"]["LabGraphExperimentIn"] | components["schemas"]["LabProbeIn"];
             /** Config Hash */
             config_hash: string;
             /**
@@ -1817,9 +2486,16 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Kind */
+            kind: string;
+            /** Parent Id */
+            parent_id: string | null;
+            /** Project */
+            project: string | null;
             /** Rerun Of */
             rerun_of: string | null;
-            result: components["schemas"]["LabResultOut"] | null;
+            /** Result */
+            result: (components["schemas"]["LabResultOut"] | components["schemas"]["LabGraphResultOut"] | components["schemas"]["LabProbeResultOut"]) | null;
             /** Started At */
             started_at: string | null;
             status: components["schemas"]["RunStatus"];
@@ -1831,7 +2507,8 @@ export interface components {
          * @description A run in a list: everything but its result.
          */
         LabRunSummaryOut: {
-            config: components["schemas"]["ExperimentIn"];
+            /** Config */
+            config: components["schemas"]["ExperimentIn"] | components["schemas"]["LabGraphExperimentIn"] | components["schemas"]["LabProbeIn"];
             /** Config Hash */
             config_hash: string;
             /**
@@ -1855,6 +2532,12 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Kind */
+            kind: string;
+            /** Parent Id */
+            parent_id: string | null;
+            /** Project */
+            project: string | null;
             /** Rerun Of */
             rerun_of: string | null;
             /** Started At */
@@ -1862,6 +2545,175 @@ export interface components {
             status: components["schemas"]["RunStatus"];
             /** Title */
             title: string;
+        };
+        /**
+         * LabSampleOut
+         * @description A traced window, and what it looked like at the end of every step.
+         *
+         *     `id` is stable across runs of the environment; `colour` indexes a 12-colour palette
+         *     by the id, so a window keeps its colour everywhere. `steps` maps a step id to that
+         *     step's view of the window (a vector's first values, band power, its place in the
+         *     reduced space, its ball, its unit's numbers).
+         */
+        LabSampleOut: {
+            /** Block */
+            block: number | null;
+            /** Block Name */
+            block_name: string | null;
+            /** Colour */
+            colour: number;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string | null;
+            /** Person */
+            person: string;
+            /** Session */
+            session: number | null;
+            /** Steps */
+            steps: {
+                [key: string]: {
+                    [key: string]: unknown;
+                };
+            };
+            /** Unit */
+            unit: number | null;
+        };
+        /**
+         * LabScoreValueOut
+         * @description A run-level output (an AUC, say), with the details that qualify it.
+         */
+        LabScoreValueOut: {
+            /** Detail */
+            detail?: {
+                [key: string]: unknown;
+            };
+            /** Name */
+            name: string;
+            /** Value */
+            value: number | null;
+        };
+        /**
+         * LabStopOut
+         * @description One stop of a probe, summarised for a slider.
+         *
+         *     `shape`: the graph step's shape there (balls, components, Betti-1 per ball, radius);
+         *     `measures`: each output column's mean per label; `differences`: for an A/B question,
+         *     per output column the mean over people of (their A units' mean - their B units'),
+         *     with how many people and the share of them above zero; `observations` and `scores`
+         *     by name; `graph` one cover laid out; `samples` each traced window's ball and place.
+         *     `error` says why a stop was refused (a radius opening too many balls).
+         */
+        LabStopOut: {
+            /** Differences */
+            differences?: {
+                [key: string]: {
+                    [key: string]: number | null;
+                };
+            };
+            /** Error */
+            error?: string | null;
+            graph?: components["schemas"]["LabGroupGraphOut"] | null;
+            /** Measures */
+            measures?: {
+                [key: string]: {
+                    [key: string]: number | null;
+                };
+            };
+            /** Observations */
+            observations?: {
+                [key: string]: string;
+            };
+            /** Samples */
+            samples?: {
+                [key: string]: {
+                    [key: string]: unknown;
+                };
+            };
+            /** Scores */
+            scores?: {
+                [key: string]: number | null;
+            };
+            /** Shape */
+            shape?: {
+                [key: string]: number | null;
+            };
+            /** Value */
+            value: number;
+        };
+        /**
+         * LabTraceIn
+         * @description Windows followed through every step (Andrea, 2026-12-12).
+         *
+         *     `pool` windows are drawn at random (with `seed`) from the run's units, spread over
+         *     people and labels; `ids` are windows followed before, kept whenever the run reads
+         *     them again. A window's id is a salted hash of where it came from: stable across runs
+         *     of one environment, meaningless outside it.
+         */
+        LabTraceIn: {
+            /** Ids */
+            ids?: string[];
+            /**
+             * Pool
+             * @default 8
+             */
+            pool: number;
+            /**
+             * Seed
+             * @default 0
+             */
+            seed: number;
+        };
+        /**
+         * LabUnitRowOut
+         * @description One unit of the table, its values in the order of the variant's `columns`.
+         *
+         *     `session` is the recording's rank among its person's recordings in the run (1 =
+         *     oldest) and `block` the block's rank in it; both are None for a `person_label` unit.
+         *     `block_name` is the protocol's label for the block (or its kind).
+         */
+        LabUnitRowOut: {
+            /** Block */
+            block: number | null;
+            /** Block Name */
+            block_name: string | null;
+            /** Label */
+            label: string | null;
+            /** N Windows */
+            n_windows: number;
+            /** Person */
+            person: string;
+            /** Session */
+            session: number | null;
+            /** Values */
+            values: (number | null)[];
+        };
+        /**
+         * LabVariantOut
+         * @description One combination of the sweeps (`name` "" when there were none) and what it gave.
+         */
+        LabVariantOut: {
+            /** Columns */
+            columns: components["schemas"]["LabColumnOut"][];
+            /** Graphs */
+            graphs?: components["schemas"]["LabGroupGraphOut"][];
+            /** Name */
+            name: string;
+            /** Observations */
+            observations: components["schemas"]["LabObservationOut"][];
+            /** Overrides */
+            overrides: {
+                [key: string]: unknown;
+            };
+            /** Rows */
+            rows: components["schemas"]["LabUnitRowOut"][];
+            /** Samples */
+            samples?: components["schemas"]["LabSampleOut"][];
+            /** Scores */
+            scores: components["schemas"]["LabScoreValueOut"][];
+            view: components["schemas"]["LabMeasuresViewOut"] | null;
+            /** Warnings */
+            warnings?: string[];
         };
         /**
          * LabelCount
@@ -2073,6 +2925,25 @@ export interface components {
             value: string;
         };
         /**
+         * PairedDiffOut
+         * @description REVE minus band power, fold by fold: the two saw the same windows and folds.
+         *
+         *     `folds` are the per-fold differences of AUC; the interval is Student's t over them.
+         *     A difference whose interval holds 0 says REVE did no better than the bands.
+         */
+        PairedDiffOut: {
+            /** Ci High */
+            ci_high: number | null;
+            /** Ci Low */
+            ci_low: number | null;
+            /** Folds */
+            folds: number[];
+            /** Mean */
+            mean: number | null;
+            /** Sd */
+            sd: number | null;
+        };
+        /**
          * PinIn
          * @description One app on the side rail; `semver` null follows the current version.
          */
@@ -2142,11 +3013,16 @@ export interface components {
         };
         /**
          * QuestionIn
-         * @description What the run asks: explore the map (optionally coloured), or A against B.
+         * @description What the run asks: explore the map, A against B, or how stable a person is.
          *
          *     `label` colours an exploration and is required for `ab`, where `a` and `b` are the
          *     two values compared. `context_item` names the questionnaire item when the label
          *     source is `context`.
+         *
+         *     `retest` (plan V5, A5a) pairs each person's first two recordings of one protocol
+         *     made `min_days` to `max_days` apart and measures, per block (`label`: the block's
+         *     label, the default, or its kind), how much each measure agrees between the two
+         *     sessions. `min_days` and `max_days` mean nothing to the other kinds.
          */
         QuestionIn: {
             /** A */
@@ -2160,8 +3036,18 @@ export interface components {
              * @default explore
              * @enum {string}
              */
-            kind: "explore" | "ab";
+            kind: "explore" | "ab" | "retest";
             label?: components["schemas"]["LabelSource"] | null;
+            /**
+             * Max Days
+             * @default 30
+             */
+            max_days: number;
+            /**
+             * Min Days
+             * @default 5
+             */
+            min_days: number;
         };
         /**
          * ReductionIn
@@ -2189,6 +3075,72 @@ export interface components {
             params?: {
                 [key: string]: unknown;
             };
+        };
+        /**
+         * RetestMeasureOut
+         * @description How well one measure of one block agrees between a person's two sessions.
+         *
+         *     `family`: `band` (log power of one band on one channel), `dynamics` (NeuroMetrics in
+         *     the run's shared cover), `behaviour` (the task's d' or median reaction time).
+         *     `icc` is ICC(2,1), two-way random effects, absolute agreement, single measure, with
+         *     a 95 % interval from a bootstrap over people. `sem` is the standard error of
+         *     measurement and `sdc` the smallest detectable change (1.96 x sqrt(2) x SEM), in the
+         *     measure's own unit. `rating`: poor < 0.5 <= moderate < 0.75 <= good < 0.9 <= excellent.
+         */
+        RetestMeasureOut: {
+            /** Ci High */
+            ci_high: number | null;
+            /** Ci Low */
+            ci_low: number | null;
+            /**
+             * Family
+             * @enum {string}
+             */
+            family: "band" | "dynamics" | "behaviour";
+            /** Icc */
+            icc: number | null;
+            /** Label */
+            label: string;
+            /** Mean First */
+            mean_first: number | null;
+            /** Mean Second */
+            mean_second: number | null;
+            /** Measure */
+            measure: string;
+            /** Pairs */
+            pairs: number;
+            /** Rating */
+            rating: ("poor" | "moderate" | "good" | "excellent") | null;
+            /** Sdc */
+            sdc: number | null;
+            /** Sem */
+            sem: number | null;
+        };
+        /**
+         * RetestOut
+         * @description A test-retest question's answer (plan V5, A5a, question 4 of the evidence report).
+         *
+         *     `pairs` is how many people had two recordings of one protocol `min_days` to
+         *     `max_days` apart; `unpaired` how many people the filters found without such a pair.
+         *     `bland_altman` holds the three best and the three worst measures by ICC.
+         */
+        RetestOut: {
+            /** Bland Altman */
+            bland_altman: components["schemas"]["BlandAltmanOut"][];
+            /** Identification */
+            identification: components["schemas"]["IdentificationOut"][];
+            /** Interval Days Median */
+            interval_days_median: number | null;
+            /** Max Days */
+            max_days: number;
+            /** Measures */
+            measures: components["schemas"]["RetestMeasureOut"][];
+            /** Min Days */
+            min_days: number;
+            /** Pairs */
+            pairs: number;
+            /** Unpaired */
+            unpaired: number;
         };
         /**
          * RevisionOut
@@ -2299,14 +3251,19 @@ export interface components {
          * ScoreOut
          * @description Cross-validated AUC of one classifier; `folds` lists the scored folds' AUCs.
          *
-         *     `transductive` is true for the t-SNE map, fitted on every window including the test
-         *     people's: its AUC describes the picture, it does not predict.
+         *     `ci_low` / `ci_high`: the 95 % interval of the mean over folds (Student's t), None
+         *     below two folds. `transductive` is true for the t-SNE map, fitted on every window
+         *     including the test people's: its AUC describes the picture, it does not predict.
          */
         ScoreOut: {
             /** Auc Mean */
             auc_mean: number | null;
             /** Auc Sd */
             auc_sd: number | null;
+            /** Ci High */
+            ci_high?: number | null;
+            /** Ci Low */
+            ci_low?: number | null;
             /** Folds */
             folds: number[];
             /**
@@ -2464,7 +3421,8 @@ export interface components {
          *     `data_fingerprint` is a salted hash of the analyses read, so two runs can tell
          *     whether they saw the same data without naming it. `skipped` counts recordings left
          *     out by reason (`no_windows`, `other_embedder`, `unreadable`, `window_cap`,
-         *     `person_cap`, `no_labelled_windows`).
+         *     `person_cap`, `no_labelled_windows`); `no_band_power` counts recordings kept but read
+         *     without their band-power table (A/B and test-retest runs).
          */
         SummaryOut: {
             /** Data Fingerprint */
@@ -3287,9 +4245,81 @@ export interface operations {
             };
         };
     };
-    list_runs_ops_v1_lab_runs_get: {
+    create_probe_ops_v1_lab_probes_post: {
         parameters: {
             query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+                "x-ops-env"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabProbeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_projects_ops_v1_lab_projects_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+                "x-ops-env"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabProjectOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_runs_ops_v1_lab_runs_get: {
+        parameters: {
+            query?: {
+                project?: string | null;
+            };
             header?: {
                 "x-ops-key"?: string | null;
                 authorization?: string | null;
@@ -3333,7 +4363,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ExperimentIn"];
+                "application/json": components["schemas"]["ExperimentIn"] | components["schemas"]["LabGraphExperimentIn"];
             };
         };
         responses: {
@@ -3374,6 +4404,45 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pin_ops_v1_lab_runs__run_id__pin_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+                "x-ops-env"?: string | null;
+            };
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabPinIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };

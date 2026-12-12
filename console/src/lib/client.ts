@@ -49,6 +49,23 @@ export type LabRun = Schemas["LabRunOut"];
 export type LabResult = Schemas["LabResultOut"];
 export type LabRunStatus = Schemas["RunStatus"];
 export type LabLabelSource = Schemas["LabelSource"];
+/** An experiment as a graph of steps (`"version": 2`, backend OPS-0006 2026-12-12). */
+export type LabGraphExperiment = Schemas["LabGraphExperimentIn"];
+export type LabGraphResult = Schemas["LabGraphResultOut"];
+export type LabVariant = Schemas["LabVariantOut"];
+/** A traced window and its view at the end of every step. */
+export type LabSample = Schemas["LabSampleOut"];
+/** One group's cover laid out in 2-D. */
+export type LabGroupGraph = Schemas["LabGroupGraphOut"];
+/** A sub-experiment sliding one parameter of a finished graph run. */
+export type LabProbe = Schemas["LabProbeIn"];
+export type LabProbeResult = Schemas["LabProbeResultOut"];
+export type LabStop = Schemas["LabStopOut"];
+export type LabPin = Schemas["LabPinIn"];
+export type LabProject = Schemas["LabProjectOut"];
+/** What a stored run was made from: the form's experiment, a graph or a probe. */
+export type LabConfig = LabRun["config"];
+export type LabAnyResult = NonNullable<LabRun["result"]>;
 export type LabMetric = Schemas["Metric"];
 
 /** A refusal from the BFF or bt-ops, with the backend's error code. */
