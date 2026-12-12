@@ -4275,6 +4275,14 @@ export interface components {
                 console_remote: boolean;
                 /** @description Context variables asked before every run, personal per account. */
                 context_questionnaire: boolean;
+                /** @description Frank's messages: planned email and web push from a person's acts (V5-0005). */
+                engagement: boolean;
+                /** @description Tiers Free/Pro/Premium gate a person's own data (V5-0004). */
+                entitlements: boolean;
+                /** @description Programs of exercise sessions, enrolment, targets, adherence (V5-0006, C2); out of order until regenerated, beside the other V5 flags. */
+                programs: boolean;
+                /** @description Exercises as packages: CI publication, catalogue, levels (V5-0003, B1). */
+                exercises: boolean;
                 /** @description BIDS exports (S25). */
                 exports: boolean;
                 /** @description Workspace, public and official circles; review queue (S17). */
@@ -6554,6 +6562,16 @@ export interface components {
         SessionOut: {
             /** Assignment Id */
             assignment_id?: string | null;
+            /** Block Scores */
+            block_scores?: {
+                [key: string]: unknown;
+            }[] | null;
+            /**
+             * Capture
+             * @default upload
+             * @enum {string}
+             */
+            capture: "upload" | "stream" | "none";
             /** Ended At */
             ended_at: string | null;
             /** Events Url */
@@ -10848,7 +10866,9 @@ export interface operations {
     list_sessions_sessions_get: {
         parameters: {
             query?: {
+                mine?: boolean;
                 limit?: number;
+                cursor?: string | null;
                 workspace?: string | null;
             };
             header?: never;

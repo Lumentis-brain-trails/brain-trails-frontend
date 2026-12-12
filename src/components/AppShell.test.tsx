@@ -40,6 +40,12 @@ const workspaces = vi.fn(async () => [
     relations: ["owner"],
   },
 ]);
+const entitlements = vi.fn(async () => ({
+  enabled: true,
+  tier: "premium" as "free" | "pro" | "premium",
+  grants: [],
+  trial_available: false,
+}));
 vi.mock("@/lib/api", () => ({
   api: {
     get: (path: string) =>
@@ -49,7 +55,9 @@ vi.mock("@/lib/api", () => ({
           ? features()
           : path === "workspaces"
             ? workspaces()
-            : me(),
+            : path === "me/entitlements"
+              ? entitlements()
+              : me(),
     logout: async () => {},
   },
 }));
@@ -242,4 +250,139 @@ test("a private user who is also a patient gets a way to /my", async () => {
   expect(await screen.findByRole("link", { name: "My sessions" })).toBeTruthy();
   features.mockResolvedValue({ features: {} });
   me.mockResolvedValue({ email: "ada@lab.org", role: "user" });
+});
+
+test("the personal rail follows the tier: the headband's sections are Premium's", () => {
+  const keys = (
+    tier: "free" | "pro" | "premium" | null,
+    e: Parameters<typeof sectionsFor>[0] = "personal",
+    exercises = true
+  ) =>
+    sectionsFor(e, { tier, exercises, neurofeedback: true }).map((s) => s.key);
+  // Free: home and Exercises; Pro the same (its program and history are on home)
+  expect(keys("free")).toEqual(["home", "exercises"]);
+  expect(keys("pro")).toEqual(["home", "exercises"]);
+  // Premium: everything, the headband's sections included
+  expect(keys("premium")).toEqual([
+    "home",
+    "exercises",
+    "protocols",
+    "neurofeedback",
+    "media",
+    "recordings",
+    "landscape",
+  ]);
+  // the Free and Pro screens off: no Exercises entry, the tier still gates
+  expect(keys("free", "personal", false)).toEqual(["home"]);
+  expect(keys("premium", "personal", false)).not.toContain("exercises");
+  // tier unknown (still asked): the rail as it was
+  expect(keys(null)).toEqual(keys("premium"));
+});
+
+test("an organisation's rail keeps what the role allows, whatever the tier", () => {
+  for (const edition of ["therapy", "research"] as const) {
+    const org = (tier: "free" | "pro" | "premium" | null) =>
+      sectionsFor(edition, { tier, exercises: true }).map((s) => s.key);
+    expect(org("free")).toEqual(org("premium"));
+    expect(org("pro")).toEqual(org(null));
+    expect(org("free")).toContain("protocols");
+    expect(org("free")).toContain("recordings");
+  }
+});
+
+/** The rail's link names, in order. */
+const rail = () =>
+  screen
+    .getAllByRole("link")
+    .map((a) => a.textContent)
+    .filter((n) => n !== null);
+
+const V5 = { exercises: true, entitlements: true, programs: true };
+
+test("a Free person's own rail has home and Exercises, no headband section", async () => {
+  features.mockResolvedValue({ features: V5 });
+  entitlements.mockResolvedValue({
+    enabled: true,
+    tier: "free",
+    grants: [],
+    trial_available: true,
+  });
+  renderAt("/home");
+  expect(await screen.findByRole("link", { name: "Exercises" })).toBeTruthy();
+  await vi.waitFor(() =>
+    expect(screen.queryByRole("link", { name: "Protocols" })).toBeNull()
+  );
+  for (const name of ["My media", "Recordings", "Brain Landscape"])
+    expect(screen.queryByRole("link", { name })).toBeNull();
+  expect(screen.getByRole("link", { name: "Home" })).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Account" })).toBeTruthy();
+  features.mockResolvedValue({ features: {} });
+  entitlements.mockResolvedValue({
+    enabled: true,
+    tier: "premium",
+    grants: [],
+    trial_available: false,
+  });
+});
+
+test("a Free carer's clinic rail keeps what the seat allows", async () => {
+  features.mockResolvedValue({ features: { ...V5, workspaces_multi: true } });
+  entitlements.mockResolvedValue({
+    enabled: true,
+    tier: "free",
+    grants: [],
+    trial_available: true,
+  });
+  workspaces.mockResolvedValue([
+    {
+      id: "p",
+      kind: "personal",
+      name: "Personal",
+      status: "active",
+      relations: ["owner"],
+    },
+    {
+      id: "c",
+      kind: "practice",
+      name: "Studio Uno",
+      status: "active",
+      relations: ["member"],
+    },
+  ]);
+  window.localStorage.setItem(SELECTED_WORKSPACE_KEY, "c");
+  renderAt("/home");
+  expect(await screen.findByRole("link", { name: "Patients" })).toBeTruthy();
+  await act(() => new Promise((r) => setTimeout(r, 0)));
+  for (const name of ["Protocols", "My media", "Recordings"])
+    expect(screen.getByRole("link", { name })).toBeTruthy();
+  expect(rail()).not.toContain("Exercises");
+  features.mockResolvedValue({ features: {} });
+  entitlements.mockResolvedValue({
+    enabled: true,
+    tier: "premium",
+    grants: [],
+    trial_available: false,
+  });
+  workspaces.mockResolvedValue([
+    {
+      id: "p",
+      kind: "personal",
+      name: "Personal",
+      status: "active",
+      relations: ["owner"],
+    },
+  ]);
+});
+
+test("with the entitlements flag off everyone's rail is Premium's, no tier asked", async () => {
+  features.mockResolvedValue({ features: { exercises: true, programs: true } });
+  entitlements.mockClear();
+  renderAt("/home");
+  expect(
+    await screen.findByRole("link", { name: "Brain Landscape" })
+  ).toBeTruthy();
+  for (const name of ["Protocols", "My media", "Recordings"])
+    expect(screen.getByRole("link", { name })).toBeTruthy();
+  expect(entitlements).not.toHaveBeenCalled();
+  features.mockResolvedValue({ features: {} });
 });

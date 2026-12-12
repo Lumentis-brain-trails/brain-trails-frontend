@@ -4,6 +4,7 @@
     "network": "The server could not be reached. Check your connection and try again.",
     "unauthorized": "Your session has ended. Sign in again.",
     "forbidden": "You do not have access to this.",
+    "tier_required": "This is part of a higher plan. See Plan on your account page.",
     "forbidden_path": "This part of the service is not available from the app.",
     "not_found": "This could not be found. It may have been deleted.",
     "rate_limited": "Too many attempts. Wait a minute and try again.",
@@ -367,6 +368,14 @@
       "key": "Which digit goes with which symbol",
       "left": "{seconds} s left"
     },
+    "exercise": {
+      "loading": "Getting the exercise ready…",
+      "unavailable": "This exercise cannot be opened here yet.",
+      "incompatible": "This exercise needs a newer version of the app.",
+      "failed": "The exercise could not be loaded.",
+      "skip": "Continue",
+      "frame": "Exercise"
+    },
     "heartbeat": {
       "ready": "At the tone, start counting your heartbeats silently. Do not touch your pulse. Count only the beats you really feel.",
       "counting": "Count your heartbeats until the next tone.",
@@ -616,6 +625,10 @@
         "label": "Symbol coding",
         "hint": "Match symbols to digits against the clock: how many in ninety seconds."
       },
+      "exercise": {
+        "label": "Exercise",
+        "hint": "A published exercise, pinned to its version; each person starts at their own level."
+      },
       "heartbeat": {
         "label": "Heartbeat counting",
         "hint": "Count your own heartbeats between two tones, without touching your pulse."
@@ -702,6 +715,9 @@
       },
       "coding": {
         "label": "Symbol coding"
+      },
+      "exercise": {
+        "label": "Exercise"
       },
       "heartbeat": {
         "label": "Heartbeat counting"
@@ -989,6 +1005,20 @@
         "itiMs": {
           "label": "Pause between symbols (ms)",
           "help": "A brief blank after each answer, so two identical-looking moments are not mistaken for one."
+        }
+      },
+      "exercise": {
+        "exercise": {
+          "label": "Exercise",
+          "help": "A published exercise and its version (slug@1.2.0). The version is pinned: a newer one does not change this protocol."
+        },
+        "round_s": {
+          "label": "Round length (s)",
+          "help": "How long one round lasts; the exercise's own limits win when they disagree."
+        },
+        "level": {
+          "label": "Fixed level",
+          "help": "Leave empty to start at the person's own level. Set it only when everyone must play the same step, as in a study."
         }
       },
       "heartbeat": {
@@ -1646,6 +1676,139 @@
     "label": "App language",
     "hint": "Kept on your account and on this browser."
   },
+  "plan": {
+    "title": "Plan",
+    "tier": {
+      "free": "Free",
+      "pro": "Pro",
+      "premium": "Premium"
+    },
+    "about": {
+      "free": "Exercises are open to you. Your sessions are saved, and Pro shows them.",
+      "pro": "A program to follow and your sessions, shown back to you.",
+      "premium": "Everything in Pro, plus sessions with the headband: protocols, your media, recordings and your brain landscape."
+    },
+    "premiumOnly": {
+      "eyebrow": "Premium",
+      "title": "This is part of Premium, with the headband",
+      "text": "Protocols, your media, recordings and the brain landscape come with sessions recorded on an EEG headband. Your exercises are on your home page.",
+      "home": "Back home",
+      "plan": "See your plan"
+    },
+    "source": {
+      "self_trial": "{tier} trial",
+      "admin": "{tier}, granted by the team",
+      "beta": "{tier} for beta testers",
+      "licence": "{tier} from your clinic"
+    },
+    "until": "until {date}",
+    "noEnd": "no end date",
+    "trialTitle": "Try Pro for 30 days",
+    "trialHint": "Once per account, nothing to pay. Free comes back on its own afterwards.",
+    "startTrial": "Start the trial",
+    "trialStarted": "Pro is on for 30 days."
+  },
+  "training": {
+    "suggestion": {
+      "eyebrow": "Today's suggestion",
+      "play": "Play",
+      "none": "No exercise is ready to play yet. Come back soon."
+    },
+    "catalogue": {
+      "title": "Exercises",
+      "intro": "Play any of them, as often as you like.",
+      "play": "Play",
+      "playNamed": "Play {title}",
+      "notHere": "Not ready to play here yet.",
+      "empty": "No exercises yet",
+      "emptyText": "They will appear here as soon as they are ready.",
+      "closed": "Exercises are not open here yet."
+    },
+    "pro": {
+      "title": "What Pro adds",
+      "path": "A path to follow, with a few sessions each week.",
+      "history": "Your sessions, shown back to you.",
+      "kept": "Everything you play is already kept. It will be waiting for you.",
+      "trial": "Try Pro for 30 days",
+      "trialHint": "Once per account, nothing to pay."
+    },
+    "program": {
+      "today": "Today's session",
+      "from": "From {organisation}",
+      "about": "About {minutes, plural, one {# minute} other {# minutes}}.",
+      "minutes": "{minutes, plural, one {# minute} other {# minutes}}",
+      "role": {
+        "warm_up": "To warm up",
+        "core": "Main exercise",
+        "recall": "To remember"
+      },
+      "levelOwn": "picks up where you left off",
+      "levelTarget": "starts where your carer chose",
+      "open": "Open",
+      "openNamed": "Open {title}",
+      "start": "Start with {title}",
+      "notYet": "Not ready yet",
+      "upcoming": "Your path starts on {date}.",
+      "weekDone": "This week's sessions are done. Well done.",
+      "playMore": "Play any exercise",
+      "week": "This week",
+      "rhythm": "{done} of {due} sessions this week",
+      "restWeek": "Nothing is asked this week. Rest, or play if you like.",
+      "path": "Your path",
+      "weeksTrained": "{count, plural, =0 {Your first week is ahead} one {# week trained} other {# weeks trained}}",
+      "message": "A message from {organisation}"
+    },
+    "play": {
+      "back": "Back",
+      "calm": "There is no clock. Mistakes cost nothing: the game gets easier.",
+      "start": "Start",
+      "notHere": "This exercise cannot be played here yet.",
+      "doneTitle": "Well done.",
+      "doneText": "Next time it starts where you left off.",
+      "done": "Done",
+      "again": "Play again"
+    }
+  },
+  "frank": {
+    "title": "Messages from Frank",
+    "days": "Training days",
+    "daysHint": "Frank reminds you on these days, at most one message a day.",
+    "weekday": {
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat",
+      "7": "Sun"
+    },
+    "at": "Reminder time",
+    "quiet": "Quiet hours",
+    "quietStart": "Quiet from",
+    "quietEnd": "Quiet until",
+    "timezone": "Nothing arrives in these hours. Times are in {zone}.",
+    "channels": "Where",
+    "email": "Email",
+    "push": {
+      "label": "Notifications on this device",
+      "hint": "Frank writes here too, besides email.",
+      "refused": "Notifications are blocked in this browser. Allow them in the site settings, then try again.",
+      "ios": "On iPhone and iPad, add Brain Trails to the home screen first (Share, then Add to Home Screen), open it from there and turn this on."
+    },
+    "kindsTitle": "What Frank writes about",
+    "kind": {
+      "frank_welcome": "Welcome",
+      "first_ready": "Your first trail is ready",
+      "first_nudge": "A nudge to try the first exercise",
+      "first_week": "Your first week",
+      "lapse": "When you have been away",
+      "lapse_again": "A second note when away",
+      "trial_ending": "Your trial is about to end",
+      "weekly_recap": "Weekly recap",
+      "new_exercise": "New exercises",
+      "reminder": "Training reminders"
+    }
+  },
   "meta": {
     "description": "Turn an EEG recording into a trail through brain-state space. A LuMentis research prototype."
   },
@@ -1824,6 +1987,7 @@
       "flanker": "Arrows game",
       "n-back": "Letter memory game",
       "coding": "Symbol coding",
+      "exercise": "Exercise",
       "heartbeat": "Heartbeat counting",
       "image-sequence": "Images",
       "group": "Group"
@@ -2202,6 +2366,24 @@
       "emptyText": "Play a protocol or upload a Muse file: its trail appears here.",
       "emptyAction": "Record your first session",
       "meta": "{date} · {duration}"
+    },
+    "sessions": {
+      "title": "Your sessions",
+      "loadFailed": "Could not load your sessions.",
+      "emptyTitle": "No sessions yet.",
+      "emptyText": "Play an exercise: your sessions appear here.",
+      "emptyAction": "Play an exercise",
+      "week": "Week {week}",
+      "extra": "an extra session",
+      "measure": {
+        "d_prime": "Accuracy {value}",
+        "other": "Score {value}"
+      },
+      "level": {
+        "up": "a level up",
+        "down": "a level down",
+        "same": "same level"
+      }
     }
   },
   "recordings": {
@@ -2483,6 +2665,7 @@
   "shell": {
     "nav": {
       "home": "Home",
+      "exercises": "Exercises",
       "protocols": "Protocols",
       "media": "My media",
       "recordings": "Recordings",
@@ -4028,6 +4211,7 @@
     "left": "{left, plural, one {# session left} other {# sessions left}}",
     "play": "Play",
     "needs": "You need the headband and Chrome on a computer.",
+    "programWaiting": "Your carer will set up your program soon. Until then, your sessions are below.",
     "past": "Past sessions",
     "pastNone": "None yet.",
     "status": {
