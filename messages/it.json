@@ -1719,8 +1719,15 @@
     },
     "about": {
       "free": "Gli esercizi sono aperti. Le tue sessioni vengono salvate e Pro te le mostra.",
-      "pro": "Programmi, le tue sessioni e le loro analisi.",
-      "premium": "Tutto quello di Pro, più il tuo paesaggio cerebrale."
+      "pro": "Un programma da seguire e le tue sessioni, mostrate a te.",
+      "premium": "Tutto quello di Pro, più le sessioni con la fascia: protocolli, i tuoi media, registrazioni e il tuo paesaggio cerebrale."
+    },
+    "premiumOnly": {
+      "eyebrow": "Premium",
+      "title": "Questa parte è di Premium, con la fascia",
+      "text": "Protocolli, i tuoi media, le registrazioni e il paesaggio cerebrale vanno con le sessioni registrate con una fascia EEG. I tuoi esercizi sono nella pagina iniziale.",
+      "home": "Torna all'inizio",
+      "plan": "Vedi il tuo piano"
     },
     "source": {
       "self_trial": "Prova {tier}",
@@ -2393,6 +2400,24 @@
       "emptyText": "Avvia un protocollo o carica un file Muse: il suo sentiero appare qui.",
       "emptyAction": "Registra la tua prima sessione",
       "meta": "{date} · {duration}"
+    },
+    "sessions": {
+      "title": "Le tue sessioni",
+      "loadFailed": "Non è stato possibile caricare le tue sessioni.",
+      "emptyTitle": "Ancora nessuna sessione.",
+      "emptyText": "Gioca un esercizio: le tue sessioni appaiono qui.",
+      "emptyAction": "Gioca un esercizio",
+      "week": "Settimana {week}",
+      "extra": "una sessione in più",
+      "measure": {
+        "d_prime": "Precisione {value}",
+        "other": "Punteggio {value}"
+      },
+      "level": {
+        "up": "un livello su",
+        "down": "un livello giù",
+        "same": "stesso livello"
+      }
     }
   },
   "recordings": {
