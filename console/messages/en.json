@@ -751,7 +751,8 @@
         "maxRecordings": "Between 1 and {max} recordings.",
         "metrics": "Choose at least one metric.",
         "retestLabel": "A test-retest measures by block or block kind.",
-        "days": "Days: at least 0 to 365, at most 1 to 730, and the first not after the second."
+        "days": "Days: at least 0 to 365, at most 1 to 730, and the first not after the second.",
+        "pool": "Follow between 0 and 24 windows."
       },
       "status": {
         "queued": "Queued",
@@ -764,7 +765,13 @@
         "emptyText": "The experiments run on this environment land here.",
         "line": "{when} by {who}",
         "someone": "someone",
-        "rerun": "rerun"
+        "rerun": "rerun",
+        "probe": "probe",
+        "pinned": "pinned",
+        "project": "Project",
+        "allProjects": "Every project",
+        "noProject": "No project",
+        "projectOption": "{name} ({runs, plural, one {# run} other {# runs}})"
       },
       "run": {
         "back": "All runs",
@@ -785,8 +792,14 @@
           "time_limit": "The run took longer than its time limit. Narrow the data.",
           "interrupted": "bt-ops restarted while the run was running. Run it again.",
           "failed": "The run failed. The service's log has the details.",
-          "too_few_pairs": "Fewer than 5 people have two recordings of one protocol in this span. Widen the days or the filters."
-        }
+          "too_few_pairs": "Fewer than 5 people have two recordings of one protocol in this span. Widen the days or the filters.",
+          "no_units": "No window falls in a block, so the table has no rows.",
+          "no_band_power": "A step reads band power, but these recordings have none.",
+          "no_parent": "The run this one starts from is missing, unfinished, or not a step graph."
+        },
+        "parent": "Open the run it came from",
+        "project": "project {project}",
+        "probe": "probe"
       },
       "summary": {
         "title": "Data",
@@ -886,6 +899,66 @@
         "identificationLine": "{label}: {accuracy} of second sessions find their own first one (chance {chance}), mean rank {rank}.",
         "blandAltman": "Bland-Altman",
         "baLine": "{label} · {measure}: bias {bias}, limits {low} to {high}"
+      },
+      "asGraph": {
+        "toggle": "Run as a step graph and follow samples",
+        "hint": "The same pipeline as a graph of steps: a few windows drawn at random are followed through every step, each with its own id and colour, and the run can be probed with sliders.",
+        "project": "Project",
+        "projectHint": "Groups this run, its probes and pinned reruns in the run list.",
+        "pool": "Windows to follow",
+        "poolHint": "Drawn at random across people and labels, up to {max}.",
+        "nf": "Add the learned neurofeedback target",
+        "nfHint": "Learns each ball's mean task score (d′) from the scored task blocks the run loads, so the task must be A or B."
+      },
+      "graphRun": {
+        "variants": "Variants",
+        "base": "Base",
+        "warnings": "Warnings: {list}",
+        "checks": "Scores and checks",
+        "scores": "Scores",
+        "noScores": "No score is routed to the output.",
+        "observations": "Observations",
+        "status": {
+          "passed": "passed",
+          "failed": "failed",
+          "unknown": "unknown",
+          "info": ""
+        },
+        "table": "Output table",
+        "person": "Person",
+        "session": "Session",
+        "block": "Block",
+        "label": "Label",
+        "rowsShown": "Showing {shown} of {total} rows."
+      },
+      "trace": {
+        "title": "Followed samples",
+        "none": "This run follows no window. Run it again with windows to follow.",
+        "another": "Another one",
+        "allShown": "All drawn windows shown",
+        "whose": "Person {person}, session {session}, block {block}, label {label}",
+        "coverLabel": "Cover of {group}, {balls} balls"
+      },
+      "probe": {
+        "title": "Sliders",
+        "intro": "Slide one parameter of this run: bt-ops computes a dozen values once, then the slider moves between them without running the pipeline again.",
+        "what": "Parameter",
+        "target": "{step} · {param}",
+        "start": "Open sliders",
+        "slider": "{step} · {param}",
+        "sliderLabel": "Value of {param}",
+        "noStops": "This probe has no values.",
+        "otherData": "The data changed since the original run (recordings were added): these values describe today's data.",
+        "refused": "bt-ops refused this value ({code}).",
+        "ball": "ball {ball}",
+        "measures": "Outputs at this value",
+        "value": "Value",
+        "difference": "A − B per person",
+        "positive": "Share A > B",
+        "pinTitle": "Use this value",
+        "pinText": "Runs the original experiment again with {param} = {value}.",
+        "tuned": "I chose it by looking at how well A and B separate",
+        "pin": "Run with this value"
       }
     }
   },
