@@ -145,6 +145,11 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
         reward: targets.reward ?? "closeness",
         spring: targets.spring ?? IDENTITY_SPRING,
         lambda: targets.reward === "navigation" ? engine.lambda : null,
+        // the direction rewards integrate into the picture (landscape.ts)
+        gain:
+          targets.reward === "navigation" || targets.reward === "direction"
+            ? engine.gain
+            : null,
         step_s: STEP_S,
         smooth_windows: MAP_SMOOTH,
         threshold_mode: config.threshold.mode,

@@ -15,7 +15,8 @@
  *
  *   direction = (1 + cos(X' - X, K (a - X))) / 2
  *
- * with `X` and `X'` two successive averaged positions, `a` the target nearest to `X`
+ * with `X'` the averaged position now and `X` the one `DIRECTION_LAG` windows before it,
+ * `a` the target nearest to `X`
  * and `K` a symmetric positive-definite spring (the identity unless the block sets one).
  * Far from every target, where the closeness is flat at zero, it still says "this way".
  * A step shorter than `STILL_SHARE` of the radius has no direction: the closeness stands
@@ -37,9 +38,24 @@
  * its luminance rate-limited (`picture.ts`, H4). Under `direction` and `navigation` the baseline hears
  * only the windows whose direction was read (a still step far away scores the
  * closeness, about 0, and would drag the threshold down until moving away paid), and
- * its threshold is at least `MIN_DIRECTION_THRESHOLD`, sideways. A step is never
- * measured across a gated window or missing windows: the position before it is
- * forgotten.
+ * its threshold is their mean (below).
+ *
+ * Under `direction` and `navigation` the picture integrates the reward (Andrea,
+ * 2026-12-12): instead of the in/out ramp, each second moves the level by
+ *
+ *   gain * (cos - c0) - (level - 1/2) / LEAK_S
+ *
+ * with `c0` the mean cosine of the baseline (the threshold is `(1 + c0) / 2`) and `gain`
+ * the block's `targets.gain`. A trajectory that heads to the target on average, however
+ * noisy each second is, lifts the picture over the seconds; noise alone averages to
+ * nothing because its own mean is what `c0` takes away (a noisy point tends to step
+ * back toward the true path, which a raw cosine counts as heading somewhere). The leak
+ * brings the level back to the middle, so the picture says what the last ~10 s did.
+ * Why not a longer step: a step from the averaged position several windows back
+ * discriminated about as well in a simulation, but lags; the direction stays the
+ * second's own (`DIRECTION_LAG` = 1), the integration does the smoothing. A gated or
+ * missing window between the two positions does not reset the step: a clean position
+ * up to `DIRECTION_LAG + 2` windows back still starts it.
  *
  * The gate: a window during which the EEG went over the block's artefact limits is
  * held, as a gated band update is. The browser has the raw signal the window was made
@@ -80,13 +96,21 @@ export const STEP_S = 1;
 /** Windows averaged per position: the live dot's 4 s. */
 export const MAP_SMOOTH = 4;
 
+/**
+ * Windows between the two averaged positions a direction is read from: the step is
+ * `X(now) - X(now - DIRECTION_LAG)`.
+ */
+export const DIRECTION_LAG = 1;
+
+/** The integrated picture's gain per second when the block sets none (`targets.gain`). */
+export const DEFAULT_GAIN = 0.15;
+/** Seconds for the integrated level to leak 1/e of the way back to 1/2. */
+export const LEAK_S = 10;
+/** How much older than `DIRECTION_LAG` the step's start may be, after gated windows. */
+const DIRECTION_SLACK = 2;
+
 /** A baseline-set threshold is never below this closeness: "anywhere" is no target. */
 export const MIN_THRESHOLD = 0.05;
-/**
- * Under `direction` and `navigation`, a baseline-set threshold is never below sideways (cos 0): only
- * heading towards the target is rewarded, never drifting past it or away.
- */
-export const MIN_DIRECTION_THRESHOLD = 0.5;
 /** ...nor above this one: a target nobody can stay in teaches nothing. */
 export const MAX_THRESHOLD = 0.9;
 
@@ -346,10 +370,10 @@ export class LandscapeEngine {
   private readonly gate: EegGate;
   private readonly recent: { x: number; y: number }[] = [];
   /**
-   * The averaged position of the last clean window: where the next step starts. Null
-   * after a gated window or a gap in the windows, so no step is measured across one.
+   * The averaged positions of the last clean windows, by window index: a step starts at
+   * the one `DIRECTION_LAG` windows back (`stepFrom`).
    */
-  private previous: Point | null = null;
+  private readonly history: { i: number; at: Point }[] = [];
   private threshold: number | null = null;
   private phase: Phase;
   private firstWindow: number | null = null;
@@ -407,6 +431,11 @@ export class LandscapeEngine {
     return this.picture.brightness;
   }
 
+  /** The integrated picture's gain per second (`direction`, `navigation`). */
+  get gain(): number {
+    return this.targets.gain ?? DEFAULT_GAIN;
+  }
+
   /** The lambda the navigation reward is computed with. */
   get lambda(): number {
     return this.targets.lambda ?? DEFAULT_LAMBDA;
@@ -451,9 +480,6 @@ export class LandscapeEngine {
       }
     }
     this.firstWindow ??= point.i;
-    // missing windows: the next step would be measured across them
-    if (this.lastWindow !== null && point.i - this.lastWindow > 1)
-      this.previous = null;
     const windowsDt =
       this.lastWindow === null ? STEP_S : (point.i - this.lastWindow) * STEP_S;
     this.lastWindow = point.i;
@@ -482,8 +508,7 @@ export class LandscapeEngine {
     let at: { x: number; y: number } | null = null;
     let distance: number | null = null;
     let unread = false;
-    if (gated !== null) this.previous = null;
-    else {
+    if (gated === null) {
       value = closeness(point.x, point.y, this.targets).closeness;
       this.recent.push({ x: point.x, y: point.y });
       if (this.recent.length > MAP_SMOOTH) this.recent.shift();
@@ -491,9 +516,10 @@ export class LandscapeEngine {
         x: this.recent.reduce((s, p) => s + p.x, 0) / this.recent.length,
         y: this.recent.reduce((s, p) => s + p.y, 0) / this.recent.length,
       };
+      const from = this.stepFrom(point.i);
       const r = rewardAt(
         this.targets.reward,
-        this.previous,
+        from,
         at,
         this.targets,
         this.navigation
@@ -501,9 +527,11 @@ export class LandscapeEngine {
       if (this.targets.reward === "navigation" && r.cos !== null)
         onPotential =
           this.navigation !== null &&
-          this.previous !== null &&
-          navigationCos(this.navigation, this.previous, at) !== null;
-      this.previous = at;
+          from !== null &&
+          navigationCos(this.navigation, from, at) !== null;
+      this.history.push({ i: point.i, at });
+      if (this.history.length > DIRECTION_LAG + DIRECTION_SLACK + 1)
+        this.history.shift();
       smoothed = r.value;
       near = r.closeness;
       cos = r.cos;
@@ -520,6 +548,15 @@ export class LandscapeEngine {
       if (unread) this.baselineUnread += 1;
       else if (smoothed !== null) this.baselineValues.push(smoothed);
       this.picture.step("neutral", dt);
+    } else if (
+      this.headsSomewhere &&
+      smoothed !== null &&
+      this.threshold !== null
+    ) {
+      // cos - c0 = 2 (value - threshold); a still step says nothing: only the leak
+      const push = unread ? 0 : 2 * this.gain * (smoothed - this.threshold);
+      if (!unread) inTarget = smoothed > this.threshold;
+      this.picture.drive(push * dt, dt, LEAK_S);
     } else if (smoothed !== null && this.threshold !== null) {
       inTarget = smoothed > this.threshold;
       this.picture.step(inTarget ? 1 : 0, dt);
@@ -576,6 +613,21 @@ export class LandscapeEngine {
     return { threshold: this.threshold, previous };
   }
 
+  /**
+   * Where a step to window `i` starts: the newest clean averaged position between
+   * `DIRECTION_LAG + DIRECTION_SLACK` and `DIRECTION_LAG` windows back; null without one.
+   */
+  private stepFrom(i: number): Point | null {
+    for (let k = this.history.length - 1; k >= 0; k -= 1) {
+      const back = i - this.history[k].i;
+      if (back < DIRECTION_LAG) continue;
+      return back <= DIRECTION_LAG + DIRECTION_SLACK
+        ? this.history[k].at
+        : null;
+    }
+    return null;
+  }
+
   /** Whether the reward is a direction alone (`direction`, `navigation`). */
   private get headsSomewhere(): boolean {
     return (
@@ -611,14 +663,19 @@ export class LandscapeEngine {
     ];
     if (this.config.threshold.mode !== "fixed") {
       const previous = this.threshold;
-      const q = quantile(
-        this.baselineValues,
-        1 - this.config.threshold.target_fraction
-      );
-      const floor = this.headsSomewhere
-        ? MIN_DIRECTION_THRESHOLD
-        : MIN_THRESHOLD;
-      this.threshold = Math.min(MAX_THRESHOLD, Math.max(floor, q));
+      // a direction's threshold is the baseline's mean (c0): what the integration
+      // takes away; the closeness keeps the quantile and its floor
+      const q = this.headsSomewhere
+        ? this.baselineValues.reduce((a, v) => a + v, 0) /
+          this.baselineValues.length
+        : Math.max(
+            MIN_THRESHOLD,
+            quantile(
+              this.baselineValues,
+              1 - this.config.threshold.target_fraction
+            )
+          );
+      this.threshold = Math.min(MAX_THRESHOLD, q);
       out.push({
         type: "threshold",
         threshold: this.threshold,

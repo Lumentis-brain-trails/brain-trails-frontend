@@ -1155,6 +1155,11 @@
               "type": "number",
               "minimum": 0,
               "maximum": 20
+            },
+            "gain": {
+              "type": "number",
+              "minimum": 0.02,
+              "maximum": 1
             }
           },
           "required": [

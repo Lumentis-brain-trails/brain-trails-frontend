@@ -1359,6 +1359,10 @@
         "targets/lambda": {
           "label": "Going around other holes",
           "help": "Navigation only. 0 heads straight for the target; higher makes the holes that are not the target's costlier to cross, so the rewarded way goes around them and, from inside one, out over its rim. Left empty: 4."
+        },
+        "targets/gain": {
+          "label": "How fast the picture follows",
+          "help": "Navigation and heading only. Each second the picture moves by this times how much better than in the baseline the step headed, and drifts back to the middle over about 10 s. Higher reacts faster and wobbles more. Left empty: 0.15."
         }
       }
     }
@@ -4482,7 +4486,9 @@
       "directionHelp": "Steps straight towards the nearest target are rewarded, even through other hollows.",
       "blendHelp": "Heading towards the target far away, being near it close by.",
       "lambda": "Going around other hollows: {value}",
-      "lambdaHelp": "0 heads straight for the target; higher makes the hollows that are not your target's costlier to cross."
+      "lambdaHelp": "0 heads straight for the target; higher makes the hollows that are not your target's costlier to cross.",
+      "gain": "How fast the picture follows: {value}",
+      "gainHelp": "Each second the picture moves by this much times how much better than usual you headed. Higher reacts faster and wobbles more."
     },
     "long": {
       "title": "How long",
