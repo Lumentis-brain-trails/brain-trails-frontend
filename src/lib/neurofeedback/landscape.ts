@@ -15,7 +15,8 @@
  *
  *   direction = (1 + cos(X' - X, K (a - X))) / 2
  *
- * with `X` and `X'` two successive averaged positions, `a` the target nearest to `X`
+ * with `X'` the averaged position now and `X` the one `DIRECTION_LAG` windows before it,
+ * `a` the target nearest to `X`
  * and `K` a symmetric positive-definite spring (the identity unless the block sets one).
  * Far from every target, where the closeness is flat at zero, it still says "this way".
  * A step shorter than `STILL_SHARE` of the radius has no direction: the closeness stands
@@ -37,9 +38,19 @@
  * its luminance rate-limited (`picture.ts`, H4). Under `direction` and `navigation` the baseline hears
  * only the windows whose direction was read (a still step far away scores the
  * closeness, about 0, and would drag the threshold down until moving away paid), and
- * its threshold is at least `MIN_DIRECTION_THRESHOLD`, sideways. A step is never
- * measured across a gated window or missing windows: the position before it is
- * forgotten.
+ * its threshold is at least `MIN_DIRECTION_THRESHOLD`, sideways.
+ *
+ * Why the step spans `DIRECTION_LAG` windows (2026-12-12, after Andrea's sessions where
+ * the feedback did not follow anything): two successive averaged positions share three
+ * of their four windows, so their difference is one new window minus one old one - two
+ * single seconds of placement noise, which on a real map is far larger than a radius.
+ * Its direction was a coin toss whichever way the person drifted: in a simulation with
+ * one radius of noise per window, drifting toward the target was rewarded 56% of the
+ * time and drifting away 45%. Measured from the averaged position six windows back,
+ * the same drift scores 63-71% toward and 35-42% away. The price is latency: the
+ * direction says where the person went over the last ~8 s. A clean window
+ * `DIRECTION_LAG` (up to `DIRECTION_LAG + 2`) windows back is needed; a gated or missing
+ * window in between no longer resets it.
  *
  * The gate: a window during which the EEG went over the block's artefact limits is
  * held, as a gated band update is. The browser has the raw signal the window was made
@@ -79,6 +90,15 @@ export const STEP_S = 1;
 
 /** Windows averaged per position: the live dot's 4 s. */
 export const MAP_SMOOTH = 4;
+
+/**
+ * Windows between the two averaged positions a direction is read from: the step is
+ * `X(now) - X(now - DIRECTION_LAG)`, two disjoint stretches of windows apart (the
+ * module's comment says why).
+ */
+export const DIRECTION_LAG = 6;
+/** How much older than `DIRECTION_LAG` the step's start may be, after gated windows. */
+const DIRECTION_SLACK = 2;
 
 /** A baseline-set threshold is never below this closeness: "anywhere" is no target. */
 export const MIN_THRESHOLD = 0.05;
@@ -346,10 +366,10 @@ export class LandscapeEngine {
   private readonly gate: EegGate;
   private readonly recent: { x: number; y: number }[] = [];
   /**
-   * The averaged position of the last clean window: where the next step starts. Null
-   * after a gated window or a gap in the windows, so no step is measured across one.
+   * The averaged positions of the last clean windows, by window index: a step starts at
+   * the one `DIRECTION_LAG` windows back (`stepFrom`).
    */
-  private previous: Point | null = null;
+  private readonly history: { i: number; at: Point }[] = [];
   private threshold: number | null = null;
   private phase: Phase;
   private firstWindow: number | null = null;
@@ -451,9 +471,6 @@ export class LandscapeEngine {
       }
     }
     this.firstWindow ??= point.i;
-    // missing windows: the next step would be measured across them
-    if (this.lastWindow !== null && point.i - this.lastWindow > 1)
-      this.previous = null;
     const windowsDt =
       this.lastWindow === null ? STEP_S : (point.i - this.lastWindow) * STEP_S;
     this.lastWindow = point.i;
@@ -482,8 +499,7 @@ export class LandscapeEngine {
     let at: { x: number; y: number } | null = null;
     let distance: number | null = null;
     let unread = false;
-    if (gated !== null) this.previous = null;
-    else {
+    if (gated === null) {
       value = closeness(point.x, point.y, this.targets).closeness;
       this.recent.push({ x: point.x, y: point.y });
       if (this.recent.length > MAP_SMOOTH) this.recent.shift();
@@ -491,9 +507,10 @@ export class LandscapeEngine {
         x: this.recent.reduce((s, p) => s + p.x, 0) / this.recent.length,
         y: this.recent.reduce((s, p) => s + p.y, 0) / this.recent.length,
       };
+      const from = this.stepFrom(point.i);
       const r = rewardAt(
         this.targets.reward,
-        this.previous,
+        from,
         at,
         this.targets,
         this.navigation
@@ -501,9 +518,11 @@ export class LandscapeEngine {
       if (this.targets.reward === "navigation" && r.cos !== null)
         onPotential =
           this.navigation !== null &&
-          this.previous !== null &&
-          navigationCos(this.navigation, this.previous, at) !== null;
-      this.previous = at;
+          from !== null &&
+          navigationCos(this.navigation, from, at) !== null;
+      this.history.push({ i: point.i, at });
+      if (this.history.length > DIRECTION_LAG + DIRECTION_SLACK + 1)
+        this.history.shift();
       smoothed = r.value;
       near = r.closeness;
       cos = r.cos;
@@ -574,6 +593,21 @@ export class LandscapeEngine {
     const previous = this.threshold;
     this.threshold = Math.min(1, previous * NUDGE_FACTOR ** clamped);
     return { threshold: this.threshold, previous };
+  }
+
+  /**
+   * Where a step to window `i` starts: the newest clean averaged position between
+   * `DIRECTION_LAG + DIRECTION_SLACK` and `DIRECTION_LAG` windows back; null without one.
+   */
+  private stepFrom(i: number): Point | null {
+    for (let k = this.history.length - 1; k >= 0; k -= 1) {
+      const back = i - this.history[k].i;
+      if (back < DIRECTION_LAG) continue;
+      return back <= DIRECTION_LAG + DIRECTION_SLACK
+        ? this.history[k].at
+        : null;
+    }
+    return null;
   }
 
   /** Whether the reward is a direction alone (`direction`, `navigation`). */

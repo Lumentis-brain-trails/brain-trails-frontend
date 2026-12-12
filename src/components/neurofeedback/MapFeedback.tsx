@@ -12,6 +12,10 @@
  * never with Plotly: one image of the wells, made once, and a few strokes a frame.
  * Before the map loads, or without one, the stage shows the point on black around the
  * targets.
+ *
+ * The frame only ever widens: a window the live service places beyond the stored map's
+ * bounds (the map grows during the session) widens it, eased over a second or two, so
+ * the point never leaves the picture and the picture never re-frames back and forth.
  */
 
 import { type RefObject, useEffect, useMemo, useRef } from "react";
@@ -58,6 +62,9 @@ export function MapFeedback({
     ];
   }, [ground, points, radius]);
   const state = useRef({
+    /** The frame drawn now, and the widest it must reach (grow-only). */
+    view: null as number[] | null,
+    goal: null as number[] | null,
     at: null as [number, number] | null,
     glow: 0.3,
     light: 1,
@@ -82,7 +89,13 @@ export function MapFeedback({
   useFeedbackCanvas(canvasRef, (ctx, w, h, dt, time) => {
     const f = frameRef.current;
     const s = state.current;
-    const frame = fitMap(bounds, w, h);
+    s.goal = widen(s.goal ?? [...bounds], bounds);
+    if (f.x !== null && f.x !== undefined && f.y !== null && f.y !== undefined)
+      s.goal = reach(s.goal, f.x, f.y);
+    s.view = s.view
+      ? s.view.map((v, k) => ease(v, s.goal![k], dt, 0.6))
+      : [...s.goal];
+    const frame = fitMap(s.view, w, h);
     ctx.fillStyle = "#000";
     ctx.fillRect(0, 0, w, h);
 
@@ -179,4 +192,21 @@ export function MapFeedback({
       className="absolute inset-0 h-full w-full"
     />
   );
+}
+
+/** The union of two bounds `[x0, x1, y0, y1]`. */
+function widen(a: readonly number[], b: readonly number[]): number[] {
+  return [
+    Math.min(a[0], b[0]),
+    Math.max(a[1], b[1]),
+    Math.min(a[2], b[2]),
+    Math.max(a[3], b[3]),
+  ];
+}
+
+/** Bounds that hold `(x, y)` with a tenth of their span to spare. */
+function reach(b: readonly number[], x: number, y: number): number[] {
+  const m = 0.1 * Math.max(b[1] - b[0], b[3] - b[2]);
+  if (x >= b[0] && x <= b[1] && y >= b[2] && y <= b[3]) return [...b];
+  return widen(b, [x - m, x + m, y - m, y + m]);
 }

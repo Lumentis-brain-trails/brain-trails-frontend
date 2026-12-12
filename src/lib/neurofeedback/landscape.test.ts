@@ -14,6 +14,7 @@ import {
   MIN_THRESHOLD,
   ON_TARGET_SHARE,
   STILL_SHARE,
+  DIRECTION_LAG,
   closeness,
   directionCos,
   rewardAt,
@@ -437,17 +438,21 @@ test("the direction rewards approaching from far away, where the closeness gives
       })
     );
     // from 20 radii away, one radius closer a second
-    return Array.from({ length: 8 }, (_, i) => at(i, 20 - i)).flatMap((w) =>
+    return Array.from({ length: 14 }, (_, i) => at(i, 20 - i)).flatMap((w) =>
       updates(engine.push(w))
     );
   };
   const near = train("closeness");
   expect(near.every((u) => u.inTarget === false)).toBe(true);
   const heading = train("direction");
-  // the first position has no step before it: the closeness, ~0
-  expect(heading[0].inTarget).toBe(false);
-  expect(heading[0].cos).toBeNull();
-  expect(heading.slice(1).every((u) => u.inTarget === true)).toBe(true);
+  // the first DIRECTION_LAG positions have no step before them: the closeness, ~0
+  for (const u of heading.slice(0, DIRECTION_LAG)) {
+    expect(u.inTarget).toBe(false);
+    expect(u.cos).toBeNull();
+  }
+  expect(heading.slice(DIRECTION_LAG).every((u) => u.inTarget === true)).toBe(
+    true
+  );
   expect(heading.at(-1)).toMatchObject({ reward: "direction" });
   expect(heading.at(-1)!.cos).toBeCloseTo(1);
   expect(heading.at(-1)!.closeness).toBeLessThan(0.01);
@@ -509,10 +514,10 @@ test("still steps far away do not feed the direction's baseline, nor lower it be
 
 test("a direction baseline spent walking away is floored at sideways", () => {
   const engine = new LandscapeEngine(
-    config({ targets: { ...TARGETS, reward: "direction" }, baseline_s: 12 })
+    config({ targets: { ...TARGETS, reward: "direction" }, baseline_s: 20 })
   );
   const out: LandscapeOutput[] = [];
-  for (let i = 0; i < 12; i++) out.push(...engine.push(at(i, 10 + i)));
+  for (let i = 0; i < 20; i++) out.push(...engine.push(at(i, 10 + i)));
   expect(out.find((o) => o.type === "threshold")).toMatchObject({
     threshold: MIN_DIRECTION_THRESHOLD,
     cause: "baseline",
@@ -526,7 +531,7 @@ test("a direction baseline spent walking away is floored at sideways", () => {
   });
 });
 
-test("no step is measured across a gated window or missing windows", () => {
+test("a step spans DIRECTION_LAG windows, and a gated or missing one in between does not reset it", () => {
   const engine = new LandscapeEngine(
     config({
       targets: { ...TARGETS, reward: "direction" },
@@ -535,13 +540,33 @@ test("no step is measured across a gated window or missing windows", () => {
     })
   );
   const cos = (w: LandscapePoint) => updates(engine.push(w))[0].cos;
-  expect(cos(at(0, 20))).toBeNull(); // nothing before it
-  expect(cos(at(1, 19))).toBeCloseTo(1);
-  expect(cos(at(2, 18, 0, { ownMap: false }))).toBeNull(); // gated
-  expect(cos(at(3, 17))).toBeNull(); // the step would cross the gated second
-  expect(cos(at(4, 16))).toBeCloseTo(1);
-  expect(cos(at(7, 15))).toBeNull(); // windows 5 and 6 never came
-  expect(cos(at(8, 14))).toBeCloseTo(1);
+  // nothing DIRECTION_LAG windows before them
+  for (let i = 0; i < DIRECTION_LAG; i++) expect(cos(at(i, 20 - i))).toBeNull();
+  expect(cos(at(DIRECTION_LAG, 20 - DIRECTION_LAG))).toBeCloseTo(1);
+  const g = DIRECTION_LAG + 1;
+  expect(cos(at(g, 20 - g, 0, { ownMap: false }))).toBeNull(); // gated
+  // the step from window 2 still reaches over the gated second
+  expect(cos(at(g + 1, 20 - g - 1))).toBeCloseTo(1);
+  // a long gap: nothing clean between DIRECTION_LAG and DIRECTION_LAG + 2 back
+  const far = g + 1 + DIRECTION_LAG + 4;
+  expect(cos(at(far, 5))).toBeNull();
+});
+
+/** Two averaged positions a window apart share three windows: one noisy window moved them. */
+test("a lone noisy window does not decide the direction", () => {
+  const engine = new LandscapeEngine(
+    config({
+      targets: { ...TARGETS, reward: "direction" },
+      baseline_s: 0,
+      threshold: { mode: "fixed", value: 0.6 },
+    })
+  );
+  // walking toward the target, a radius a second, then one window thrown far behind
+  const out = [
+    ...Array.from({ length: 10 }, (_, i) => at(i, 30 - i)),
+    at(10, 40),
+  ].flatMap((w) => updates(engine.push(w)));
+  expect(out.at(-1)!.cos).toBeGreaterThan(0);
 });
 
 test("no targets give no direction, and do not throw", () => {
@@ -635,13 +660,16 @@ describe("the navigation reward", () => {
       })
     );
     expect(engine.lambda).toBe(4);
-    const before = updates([
-      ...engine.push(at(0, -3, 0)),
-      ...engine.push(at(1, -2.6, 0)),
-    ]);
-    expect(before[1].onPotential).toBe(false);
+    const before = updates(
+      Array.from({ length: DIRECTION_LAG + 1 }, (_, i) =>
+        engine.push(at(i, -3 + 0.1 * i, 0))
+      ).flat()
+    );
+    expect(before.at(-1)!.onPotential).toBe(false);
     engine.setNavigation(navigationField(map, [[0, 0]], 4));
-    const after = updates(engine.push(at(2, -2.2, 0)));
+    const after = updates(
+      engine.push(at(DIRECTION_LAG + 1, -3 + 0.1 * (DIRECTION_LAG + 1), 0))
+    );
     expect(after[0].reward).toBe("navigation");
     expect(after[0].onPotential).toBe(true);
     expect(after[0].cos).not.toBeNull();
