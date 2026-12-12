@@ -43,6 +43,7 @@ export function Bin({
   const t = useTranslations("builder.bin");
   // a kind still behind its flag is not offered where the flag is off (V4-0009)
   const neurofeedback = useFeature("neurofeedback");
+  const exercises = useFeature("exercises");
   const kindText = useKindText();
   const localise = usePaletteText();
   const [tab, setTab] = useState<"media" | "elements" | "tasks">("media");
@@ -147,7 +148,8 @@ export function Bin({
           {ELEMENTS.filter(
             (element) =>
               element.group === (tab === "tasks" ? "task" : "element") &&
-              (element.flag !== "neurofeedback" || neurofeedback)
+              (element.flag !== "neurofeedback" || neurofeedback) &&
+              (element.flag !== "exercises" || exercises)
           )
             .map(localise)
             .map((element) => (

@@ -4275,6 +4275,12 @@ export interface components {
                 console_remote: boolean;
                 /** @description Context variables asked before every run, personal per account. */
                 context_questionnaire: boolean;
+                /** @description Frank's messages: planned email and web push from a person's acts (V5-0005). */
+                engagement: boolean;
+                /** @description Tiers Free/Pro/Premium gate a person's own data (V5-0004). */
+                entitlements: boolean;
+                /** @description Exercises as packages: CI publication, catalogue, levels (V5-0003, B1). */
+                exercises: boolean;
                 /** @description BIDS exports (S25). */
                 exports: boolean;
                 /** @description Workspace, public and official circles; review queue (S17). */
