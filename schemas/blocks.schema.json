@@ -220,6 +220,30 @@
         }
       }
     },
+    "exercise": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "exercise": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,46}[a-z0-9]@\\d{1,4}\\.\\d{1,4}\\.\\d{1,4}$"
+        },
+        "round_s": {
+          "default": 180,
+          "type": "number",
+          "minimum": 30,
+          "maximum": 900
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "exercise"
+      ]
+    },
     "fixation": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",

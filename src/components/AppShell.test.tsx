@@ -12,6 +12,7 @@ import messages from "../../messages/en.json";
 import { AppShell, isCurrentSection, sectionsFor } from "./AppShell";
 import { SELECTED_WORKSPACE_KEY, resetPinnedWorkspace } from "@/lib/workspace";
 import { LANDSCAPE_SEEN_KEY } from "@/lib/landscapeStatus";
+import { useFocusMode } from "@/lib/focus";
 
 const pathname = vi.fn(() => "/");
 const replace = vi.fn();
@@ -242,4 +243,57 @@ test("a private user who is also a patient gets a way to /my", async () => {
   expect(await screen.findByRole("link", { name: "My sessions" })).toBeTruthy();
   features.mockResolvedValue({ features: {} });
   me.mockResolvedValue({ email: "ada@lab.org", role: "user" });
+});
+
+test("with the Free and Pro screens on, the personal rail follows the tier (V5 C3)", () => {
+  const keys = (
+    training: "free" | "pro" | "premium" | null,
+    e: Parameters<typeof sectionsFor>[0] = "personal"
+  ) => sectionsFor(e, { training }).map((s) => s.key);
+  // off: as before
+  expect(keys(null)).not.toContain("exercises");
+  // Exercises right after home, for every tier
+  expect(keys("premium").slice(0, 2)).toEqual(["home", "exercises"]);
+  expect(keys("premium")).toContain("landscape");
+  // Free sees no history and no Brain Landscape; Pro no Brain Landscape
+  expect(keys("free")).not.toContain("recordings");
+  expect(keys("free")).not.toContain("landscape");
+  expect(keys("pro")).toContain("recordings");
+  expect(keys("pro")).not.toContain("landscape");
+  // an organisation's rail is about other people's data: tiers never gate it
+  expect(keys("free", "therapy")).toEqual(keys(null, "therapy"));
+});
+
+test("in focus mode the chrome is out of reach of the keyboard and of a reader, and comes back after", async () => {
+  function Playing({ on }: { on: boolean }) {
+    useFocusMode(on);
+    return <p>a session, full screen</p>;
+  }
+  const shell = (on: boolean) => (
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <QueryClientProvider client={new QueryClient()}>
+        <AppShell>
+          <Playing on={on} />
+        </AppShell>
+      </QueryClientProvider>
+    </NextIntlClientProvider>
+  );
+  pathname.mockReturnValue("/today");
+  const view = render(shell(false));
+  const rail = screen.getByRole("complementary", { name: "Sections" });
+  const bar = screen
+    .getByRole("button", { name: "Open navigation" })
+    .closest("header")!;
+  expect(rail.hasAttribute("inert")).toBe(false);
+  expect(bar.hasAttribute("inert")).toBe(false);
+
+  view.rerender(shell(true));
+  await act(() => Promise.resolve());
+  expect(rail.hasAttribute("inert")).toBe(true);
+  expect(bar.hasAttribute("inert")).toBe(true);
+
+  view.rerender(shell(false));
+  await act(() => Promise.resolve());
+  expect(rail.hasAttribute("inert")).toBe(false);
+  expect(bar.hasAttribute("inert")).toBe(false);
 });

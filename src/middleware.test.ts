@@ -46,6 +46,11 @@ describe("middleware", () => {
       "/media/:path*",
       "/protocols",
       "/protocols/:path*",
+      // the exercises, played on their own (plan V5 C3)
+      "/exercises",
+      "/exercises/:path*",
+      // today's session of the person's program, without a headband (plan V5 M1)
+      "/today",
       "/admin/:path*",
       // the operator console and the participant's window (V3-0007)
       "/console/:path*",

@@ -12,7 +12,10 @@ import {
   readSeenEpoch,
   subscribeSeenEpoch,
 } from "@/lib/landscapeStatus";
+import { type Tier, useEntitlements } from "@/lib/entitlements";
 import { useFeature } from "@/lib/features";
+import { useFocusModeOn } from "@/lib/focus";
+import { useTrainingScreens } from "@/lib/programs";
 import { heldRedirect, taughtSchools } from "@/lib/schools";
 import { ClassGameCall } from "@/components/classgame/ClassGameCall";
 import { useSignOut } from "@/lib/signOut";
@@ -33,6 +36,7 @@ import { WorkspaceSwitcher } from "@/components/WorkspaceSwitcher";
 /** A section's name, as a key of `shell.nav` in the message catalogue. */
 type SectionKey =
   | "home"
+  | "exercises"
   | "protocols"
   | "neurofeedback"
   | "media"
@@ -90,15 +94,47 @@ const NEUROFEEDBACK: Section = {
   icon: "target",
 };
 
-/** The sections an edition shows, in order (one place decides, V4-0006). */
+/** The exercises, to play freely (plan V5 C3), right after home. */
+const EXERCISES: Section = {
+  href: "/exercises",
+  key: "exercises",
+  icon: "flag",
+};
+
+/**
+ * The sections an edition shows, in order (one place decides, V4-0006).
+ *
+ * `training` is the person's tier once the Free and Pro screens are on (plan V5 C3),
+ * null otherwise: the personal rail gains Exercises, and loses what the tier does not
+ * open on one's own data: Free sees no history (recordings) and no Brain Landscape,
+ * Pro no Brain Landscape (the headband's tier). An organisation's rail is about other
+ * people's data, which tiers never gate.
+ */
 export function sectionsFor(
   edition: Edition,
-  { neurofeedback = false }: { neurofeedback?: boolean } = {}
+  {
+    neurofeedback = false,
+    training = null,
+  }: { neurofeedback?: boolean; training?: Tier | null } = {}
 ): Section[] {
   if (edition !== "personal") return organisation(edition);
-  if (!neurofeedback) return MAIN;
-  const at = MAIN.findIndex((s) => s.key === "protocols") + 1;
-  return [...MAIN.slice(0, at), NEUROFEEDBACK, ...MAIN.slice(at)];
+  let sections = MAIN;
+  if (neurofeedback) {
+    const at = sections.findIndex((s) => s.key === "protocols") + 1;
+    sections = [...sections.slice(0, at), NEUROFEEDBACK, ...sections.slice(at)];
+  }
+  if (training === null) return sections;
+  const hidden = new Set<SectionKey>(
+    training === "free"
+      ? ["recordings", "landscape"]
+      : training === "pro"
+        ? ["landscape"]
+        : []
+  );
+  const at = sections.findIndex((s) => s.key === "home") + 1;
+  return [...sections.slice(0, at), EXERCISES, ...sections.slice(at)].filter(
+    (s) => !hidden.has(s.key)
+  );
 }
 
 /**
@@ -159,6 +195,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // Following a link inside the drawer closes it: the state resets when the path
   // it was opened on is no longer the current one.
   if (open && openedAt !== pathname) setOpen(false);
+  // In focus mode the chrome is off screen (globals.css); `inert` also takes it away
+  // from the keyboard and from a screen reader, which sliding alone does not.
+  const focused = useFocusModeOn();
 
   useEffect(() => {
     if (!open) return;
@@ -172,7 +211,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <header className="app-topbar material-glass fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between border-b border-hairline px-4 md:hidden">
+      <header
+        inert={focused}
+        className="app-topbar material-glass fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between border-b border-hairline px-4 md:hidden"
+      >
         <button
           type="button"
           aria-label={t("openNavigation")}
@@ -203,7 +245,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         />
       )}
 
-      <Sidebar pathname={pathname} open={open} />
+      <Sidebar pathname={pathname} open={open} inert={focused} />
 
       <div className="app-main flex min-h-screen flex-col pt-14 md:pt-0 md:pl-16">
         {children}
@@ -244,7 +286,16 @@ function useLandscapeRedrawn(): boolean {
   return isRedrawn(status.data, seen);
 }
 
-function Sidebar({ pathname, open }: { pathname: string; open: boolean }) {
+function Sidebar({
+  pathname,
+  open,
+  inert,
+}: {
+  pathname: string;
+  open: boolean;
+  /** Focus mode: out of reach of the keyboard and of a reader, not only of the eye. */
+  inert: boolean;
+}) {
   const signOut = useSignOut();
   const theme = useTheme();
   const t = useTranslations("shell");
@@ -260,6 +311,9 @@ function Sidebar({ pathname, open }: { pathname: string; open: boolean }) {
   const nfFlag = useFeature("neurofeedback");
   const liveFlag = useFeature("live");
   const neurofeedback = nfFlag && liveFlag;
+  const trainingOn = useTrainingScreens() === true;
+  const tier = useEntitlements(trainingOn).data?.tier;
+  const training = trainingOn && tier ? tier : null;
   const secondary: Section[] = [
     // a private user or a therapist who is also somebody's patient (V4 question A8)
     ...(assignments && me.data?.is_client
@@ -282,6 +336,7 @@ function Sidebar({ pathname, open }: { pathname: string; open: boolean }) {
     <aside
       aria-label={t("sections")}
       data-open={open}
+      inert={inert}
       className={cn(
         "app-sidebar fixed inset-y-0 left-0 z-50 isolate flex w-16 flex-col items-center gap-1 py-3",
         open ? "translate-x-0" : "-translate-x-full md:translate-x-0"
@@ -300,21 +355,22 @@ function Sidebar({ pathname, open }: { pathname: string; open: boolean }) {
       {multi && <WorkspaceSwitcher />}
 
       <nav className="flex flex-col items-center gap-1">
-        {sectionsFor(multi ? edition : "personal", { neurofeedback }).map(
-          (s) => (
-            <RailLink
-              key={s.href}
-              section={s}
-              label={t(`nav.${s.key}`)}
-              current={isCurrentSection(pathname, s.href)}
-              mark={
-                s.href === "/landscape" && redrawn
-                  ? tLandscape("sidebarRedrawn")
-                  : null
-              }
-            />
-          )
-        )}
+        {sectionsFor(multi ? edition : "personal", {
+          neurofeedback,
+          training,
+        }).map((s) => (
+          <RailLink
+            key={s.href}
+            section={s}
+            label={t(`nav.${s.key}`)}
+            current={isCurrentSection(pathname, s.href)}
+            mark={
+              s.href === "/landscape" && redrawn
+                ? tLandscape("sidebarRedrawn")
+                : null
+            }
+          />
+        ))}
       </nav>
 
       <div className="my-2 h-px w-8 bg-hairline" aria-hidden />

@@ -4,6 +4,7 @@
     "network": "Impossibile raggiungere il server. Controlla la connessione e riprova.",
     "unauthorized": "La sessione è scaduta. Accedi di nuovo.",
     "forbidden": "Non hai accesso a questo contenuto.",
+    "tier_required": "Questa parte è inclusa in un piano superiore. Vedi Piano nella pagina del tuo account.",
     "forbidden_path": "Questa parte del servizio non è disponibile dall'app.",
     "not_found": "Non è stato possibile trovarlo. Potrebbe essere stato eliminato.",
     "rate_limited": "Troppi tentativi. Aspetta un minuto e riprova.",
@@ -367,6 +368,19 @@
       "key": "Quale cifra corrisponde a quale simbolo",
       "left": "{seconds} s rimasti"
     },
+    "exercise": {
+      "loading": "Sto preparando l'esercizio…",
+      "unavailable": "Questo esercizio non si può ancora aprire qui.",
+      "incompatible": "Questo esercizio richiede una versione più recente dell'app.",
+      "failed": "Non è stato possibile caricare l'esercizio.",
+      "skip": "Continua",
+      "frame": "Esercizio",
+      "pause": "Pausa",
+      "paused": "In pausa",
+      "pausedText": "Prenditi il tempo che ti serve.",
+      "resume": "Riprendi",
+      "leave": "Esci dal gioco"
+    },
     "heartbeat": {
       "ready": "Al segnale acustico, inizia a contare in silenzio i battiti del tuo cuore. Non toccarti il polso. Conta solo i battiti che senti davvero.",
       "counting": "Conta i battiti del tuo cuore fino al prossimo segnale acustico.",
@@ -616,6 +630,10 @@
         "label": "Codifica di simboli",
         "hint": "Abbina simboli e cifre contro il tempo: quanti in novanta secondi."
       },
+      "exercise": {
+        "label": "Esercizio",
+        "hint": "Un esercizio pubblicato, fissato alla sua versione; ognuno parte dal proprio livello."
+      },
       "heartbeat": {
         "label": "Conteggio dei battiti",
         "hint": "Conta i battiti del tuo cuore tra due segnali acustici, senza toccarti il polso."
@@ -702,6 +720,9 @@
       },
       "coding": {
         "label": "Codifica di simboli"
+      },
+      "exercise": {
+        "label": "Esercizio"
       },
       "heartbeat": {
         "label": "Conteggio dei battiti"
@@ -989,6 +1010,20 @@
         "itiMs": {
           "label": "Pausa tra i simboli (ms)",
           "help": "Un breve vuoto dopo ogni risposta, così due momenti dall'aspetto identico non vengono scambiati per uno."
+        }
+      },
+      "exercise": {
+        "exercise": {
+          "label": "Esercizio",
+          "help": "Un esercizio pubblicato e la sua versione (slug@1.2.0). La versione resta fissa: una più nuova non cambia questo protocollo."
+        },
+        "round_s": {
+          "label": "Durata del round (s)",
+          "help": "Quanto dura un round; se non coincidono valgono i limiti dell'esercizio."
+        },
+        "level": {
+          "label": "Livello fisso",
+          "help": "Lascialo vuoto per partire dal livello della persona. Impostalo solo quando tutti devono giocare lo stesso passo, come in uno studio."
         }
       },
       "heartbeat": {
@@ -1646,6 +1681,174 @@
     "label": "Lingua dell'app",
     "hint": "Salvata sul tuo account e su questo browser."
   },
+  "plan": {
+    "title": "Piano",
+    "tier": {
+      "free": "Free",
+      "pro": "Pro",
+      "premium": "Premium"
+    },
+    "about": {
+      "free": "Gli esercizi sono aperti. Le tue sessioni vengono salvate e Pro te le mostra.",
+      "pro": "Programmi, le tue sessioni e le loro analisi.",
+      "premium": "Tutto quello di Pro, più il tuo paesaggio cerebrale."
+    },
+    "source": {
+      "self_trial": "Prova {tier}",
+      "admin": "{tier}, concesso dal team",
+      "beta": "{tier} per i beta tester",
+      "licence": "{tier} dalla tua clinica"
+    },
+    "until": "fino al {date}",
+    "noEnd": "senza scadenza",
+    "trialTitle": "Prova Pro per 30 giorni",
+    "trialHint": "Una volta per account, niente da pagare. Poi torni a Free da solo.",
+    "startTrial": "Inizia la prova",
+    "trialStarted": "Pro è attivo per 30 giorni."
+  },
+  "training": {
+    "suggestion": {
+      "eyebrow": "Il suggerimento di oggi",
+      "play": "Gioca",
+      "none": "Nessun esercizio è ancora pronto. Torna presto."
+    },
+    "catalogue": {
+      "title": "Esercizi",
+      "intro": "Gioca quello che vuoi, tutte le volte che vuoi.",
+      "play": "Gioca",
+      "playNamed": "Gioca a {title}",
+      "notHere": "Non ancora pronto qui.",
+      "empty": "Ancora nessun esercizio",
+      "emptyText": "Compariranno qui appena saranno pronti.",
+      "closed": "Gli esercizi non sono ancora aperti qui."
+    },
+    "pro": {
+      "title": "Cosa aggiunge Pro",
+      "path": "Un percorso da seguire, con qualche sessione ogni settimana.",
+      "history": "Le tue sessioni, mostrate a te.",
+      "kept": "Tutto ciò che giochi è già conservato. Ti aspetterà.",
+      "trial": "Prova Pro per 30 giorni",
+      "trialHint": "Una volta per account, niente da pagare."
+    },
+    "program": {
+      "today": "La sessione di oggi",
+      "from": "Da {organisation}",
+      "about": "Circa {minutes, plural, one {# minuto} other {# minuti}}.",
+      "minutes": "{minutes, plural, one {# minuto} other {# minuti}}",
+      "role": {
+        "warm_up": "Per scaldarsi",
+        "core": "Esercizio principale",
+        "recall": "Per ricordare"
+      },
+      "levelOwn": "riprende da dove avevi lasciato",
+      "levelTarget": "parte da dove ha scelto chi ti segue",
+      "start": "Inizia la sessione di oggi",
+      "extra": "Gioca un'altra sessione",
+      "notYet": "Non ancora pronto",
+      "upcoming": "Il tuo percorso inizia il {date}.",
+      "doneToday": "La sessione di oggi è fatta. Ben fatto.",
+      "weekDone": "Le sessioni di questa settimana sono fatte. Ben fatto.",
+      "playMore": "Gioca un esercizio",
+      "week": "Questa settimana",
+      "rhythm": "{done} sessioni su {due} questa settimana",
+      "restWeek": "Questa settimana non c'è niente in programma. Riposa, o gioca se ti va.",
+      "path": "Il tuo percorso",
+      "weeksTrained": "{count, plural, =0 {La tua prima settimana ti aspetta} one {# settimana di allenamento} other {# settimane di allenamento}}",
+      "message": "Un messaggio da {organisation}"
+    },
+    "play": {
+      "back": "Indietro",
+      "calm": "Non c'è nessun orologio. Gli errori non costano nulla: il gioco diventa più facile.",
+      "start": "Inizia",
+      "notHere": "Questo esercizio non si può ancora giocare qui.",
+      "doneTitle": "Ben fatto.",
+      "doneText": "La prossima volta riparte da dove hai lasciato.",
+      "done": "Fatto",
+      "again": "Gioca ancora"
+    },
+    "session": {
+      "closed": "Le sessioni non sono ancora aperte qui.",
+      "back": "Indietro",
+      "starting": "Sto preparando la tua sessione…",
+      "title": "La sessione di oggi",
+      "extraTitle": "Una sessione in più",
+      "extraText": "Le sessioni di questa settimana sono già fatte. Questa è in più: giocala solo se ti va.",
+      "anotherText": "Oggi hai già fatto una sessione. Questa è in più: giocala solo se ti va.",
+      "about": "Circa {minutes, plural, one {# minuto} other {# minuti}}.",
+      "go": "Andiamo",
+      "pauseTitle": "Prenditi un momento.",
+      "pauseText": "Poi viene {title}. Continua quando vuoi.",
+      "next": "Prossimo esercizio",
+      "stop": "Basta per oggi",
+      "saving": "Sto conservando quello che hai fatto…",
+      "doneTitle": "Ben fatto.",
+      "doneText": "La sessione di oggi è fatta. Alla prossima.",
+      "doneExtraText": "Era una sessione in più rispetto a quelle di questa settimana. Buon riposo.",
+      "doneAnotherText": "Era una sessione in più per oggi. Buon riposo.",
+      "done": "Fatto",
+      "unsavedTitle": "La tua sessione non è ancora salvata.",
+      "unsavedText": "Quello che hai fatto è ancora qui. Riprova tra un momento.",
+      "unsavedSignedOut": "Quello che hai fatto è ancora qui. L'accesso è scaduto: accedi di nuovo e verrà salvato.",
+      "signIn": "Accedi di nuovo",
+      "unplayedTitle": "Gli esercizi di oggi non si sono aperti.",
+      "unplayedText": "Non hai perso niente. Riprova tra un po'.",
+      "retry": "Riprova",
+      "home": "Torna alla home",
+      "failedTitle": "La sessione di oggi non è partita.",
+      "unplayableText": "Qui non si può ancora giocare. Puoi comunque giocare un esercizio, se ti va.",
+      "noSessionTitle": "Oggi nessuna sessione.",
+      "noSessionText": "Oggi il tuo percorso non chiede niente. Puoi comunque giocare un esercizio, se ti va.",
+      "notReadyTitle": "Gli esercizi di oggi non sono ancora pronti.",
+      "notReadyText": "Arriveranno presto. Nel frattempo puoi giocare un altro esercizio, se ti va.",
+      "waitingTitle": "Non è ancora tutto pronto.",
+      "waitingText": "Chi ti segue deve ancora sistemare qualcosa prima che le tue sessioni possano iniziare.",
+      "tierTitle": "La sessione di oggi fa parte di Pro.",
+      "tierText": "Puoi comunque giocare qualsiasi esercizio, tutte le volte che vuoi.",
+      "proNow": "Il tuo percorso è pronto.",
+      "start": "Inizia la sessione di oggi",
+      "play": "Gioca a {title}"
+    }
+  },
+  "frank": {
+    "title": "I messaggi di Frank",
+    "days": "Giorni di allenamento",
+    "daysHint": "Frank ti ricorda l'allenamento in questi giorni, al massimo un messaggio al giorno.",
+    "weekday": {
+      "1": "Lun",
+      "2": "Mar",
+      "3": "Mer",
+      "4": "Gio",
+      "5": "Ven",
+      "6": "Sab",
+      "7": "Dom"
+    },
+    "at": "Ora del promemoria",
+    "quiet": "Ore di silenzio",
+    "quietStart": "Silenzio dalle",
+    "quietEnd": "Silenzio fino alle",
+    "timezone": "In queste ore non arriva nulla. Gli orari sono nel fuso {zone}.",
+    "channels": "Dove",
+    "email": "Email",
+    "push": {
+      "label": "Notifiche su questo dispositivo",
+      "hint": "Frank scrive anche qui, oltre all'email.",
+      "refused": "Le notifiche sono bloccate in questo browser. Consentile nelle impostazioni del sito e riprova.",
+      "ios": "Su iPhone e iPad aggiungi prima Brain Trails alla schermata Home (Condividi, poi Aggiungi a Home), aprila da lì e attiva questa opzione."
+    },
+    "kindsTitle": "Di cosa scrive Frank",
+    "kind": {
+      "frank_welcome": "Benvenuto",
+      "first_ready": "La tua prima traccia è pronta",
+      "first_nudge": "Un invito a provare il primo esercizio",
+      "first_week": "La tua prima settimana",
+      "lapse": "Quando sei stato via",
+      "lapse_again": "Un secondo messaggio quando sei via",
+      "trial_ending": "La prova sta per finire",
+      "weekly_recap": "Riepilogo settimanale",
+      "new_exercise": "Nuovi esercizi",
+      "reminder": "Promemoria di allenamento"
+    }
+  },
   "meta": {
     "description": "Trasforma una registrazione EEG in un sentiero attraverso lo spazio degli stati cerebrali. Un prototipo di ricerca LuMentis."
   },
@@ -1824,6 +2027,7 @@
       "flanker": "Gioco delle frecce",
       "n-back": "Gioco di memoria con le lettere",
       "coding": "Codifica di simboli",
+      "exercise": "Esercizio",
       "heartbeat": "Conteggio dei battiti",
       "image-sequence": "Immagini",
       "group": "Gruppo"
@@ -2483,6 +2687,7 @@
   "shell": {
     "nav": {
       "home": "Home",
+      "exercises": "Esercizi",
       "protocols": "Protocolli",
       "media": "I miei media",
       "recordings": "Registrazioni",
@@ -2770,7 +2975,8 @@
         "protocols": "Blocchi del catalogo",
         "review": "Revisione delle pubblicazioni",
         "applications": "Esamina le candidature",
-        "organisations": "Organizzazioni"
+        "organisations": "Organizzazioni",
+        "exercises": "Esercizi"
       },
       "loadFailed": "Non è stato possibile caricare le statistiche.",
       "stats": {
@@ -2954,6 +3160,47 @@
       "approve": "Approva",
       "reject": "Rifiuta",
       "school": "{city}, {country} · {role} · {qualification} · dichiarazione {version}"
+    },
+    "exercises": {
+      "title": "Esercizi",
+      "intro": "Le versioni che il repository degli esercizi ha pubblicato qui, e le chiavi con cui pubblica.",
+      "unavailable": "Gli esercizi sono spenti in questo ambiente.",
+      "versions": {
+        "title": "Versioni pubblicate",
+        "empty": "Qui non c'è ancora niente di pubblicato.",
+        "emptyText": "Crea una chiave di pubblicazione qui sotto e dalla al repository degli esercizi: la sua prossima pubblicazione comparirà qui.",
+        "line": "{paradigm} · commit {commit} · {date}",
+        "states": {
+          "published": "Pubblicata",
+          "withdrawn": "Ritirata",
+          "pending": "In pubblicazione",
+          "other": "{state}"
+        },
+        "withdraw": "Ritira",
+        "confirm": "Ritirare {slug} {version}? Le nuove sessioni smettono di usarla; quelle che l'avevano fissata la tengono. Una correzione è una nuova versione."
+      },
+      "tokens": {
+        "title": "Chiavi di pubblicazione",
+        "intro": "Una chiave permette al repository degli esercizi di pubblicare in questo ambiente, e nient'altro. Il suo segreto si vede una volta sola, quando viene creata, e dura {days} giorni.",
+        "name": "A cosa serve la chiave",
+        "namePlaceholder": "CI degli esercizi, dev",
+        "make": "Crea una chiave",
+        "madeTitle": "La chiave «{name}» è pronta",
+        "madeText": "Copia il segreto adesso: non viene conservato e non si può mostrare di nuovo. Mettilo nelle impostazioni del repository degli esercizi per questo ambiente.",
+        "copy": "Copia il segreto",
+        "copied": "Copiato",
+        "close": "L'ho salvato",
+        "empty": "Ancora nessuna chiave.",
+        "line": "scade il {expires} · ultimo uso {used}",
+        "never": "mai",
+        "states": {
+          "active": "Attiva",
+          "expired": "Scaduta",
+          "revoked": "Revocata"
+        },
+        "revoke": "Revoca",
+        "confirm": "Revocare «{name}»? La pubblicazione con questa chiave si ferma subito; le versioni che ha pubblicato restano."
+      }
     }
   },
   "official": {
@@ -4028,6 +4275,7 @@
     "left": "{left, plural, one {Ne resta #} other {Ne restano #}}",
     "play": "Play",
     "needs": "Ti servono la fascia e Chrome su un computer.",
+    "programWaiting": "Chi ti segue preparerà presto il tuo programma. Intanto, le tue sessioni sono qui sotto.",
     "past": "Sessioni passate",
     "pastNone": "Ancora nessuna.",
     "status": {
