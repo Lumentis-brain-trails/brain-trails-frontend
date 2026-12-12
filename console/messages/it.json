@@ -974,7 +974,19 @@
         "session": "Sessione",
         "block": "Blocco",
         "label": "Etichetta",
-        "rowsShown": "{shown} righe su {total}."
+        "rowsShown": "{shown} righe su {total}.",
+        "covers": "Coperture a confronto",
+        "withK": " \u00b7 k={k}",
+        "coversHint": "La copertura di ogni passo grafo. Betti-1 conta i cicli indipendenti; la dispersione dei raggi dice quanto variano le palle (1 = tutte uguali).",
+        "cover": "Passo",
+        "method": "Copertura",
+        "nodes": "Nodi",
+        "components": "Componenti",
+        "betti1": "Betti-1",
+        "betti1PerNode": "Betti-1 per nodo",
+        "radius": "Raggio tipico",
+        "spread": "Dispersione dei raggi",
+        "delta": "Delta"
       },
       "trace": {
         "title": "Campioni seguiti",
@@ -1025,6 +1037,10 @@
           "radius": {
             "title": "Tre raggi",
             "text": "La stessa catena con il raggio della copertura a 0,7, 1 e 1,4 volte quello automatico, come tre varianti."
+          },
+          "covers": {
+            "title": "Confronto delle coperture",
+            "text": "Una riduzione coperta in tre modi: palle uguali (fisso), palle dimensionate sul k-esimo vicino di ogni centro (variabile) e la regola CkNN. Nodi, componenti e Betti-1 fianco a fianco."
           },
           "trails": {
             "title": "Statistiche dei sentieri",
@@ -1152,6 +1168,15 @@
           "tsne": "t-SNE (2-D, dopo la PCA)"
         },
         "perplexity": "Perplessità",
+        "cover": "Copertura",
+        "delta": "Delta (volte la scala locale)",
+        "k": "Vicino k",
+        "coverHint": "Variabile: il raggio di una palla è delta volte la distanza del suo centro dal k-esimo vicino. CkNN: una finestra sta in una palla quando la sua distanza dal centro è sotto delta × √(d_k(finestra) · d_k(centro)).",
+        "covers": {
+          "fixed": "raggio fisso",
+          "variable": "raggio variabile",
+          "cknn": "CkNN"
+        },
         "lam": "Lambda (costo delle altre buche)",
         "target": "Target",
         "targets": {
