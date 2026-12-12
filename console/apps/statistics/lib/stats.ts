@@ -16,6 +16,11 @@ export interface Definitions {
   session_buckets: string[];
   idle_buckets: string[];
   retention_weeks: number;
+  /** Since Statistics 1.1.0 (plan V5, E5); absent from older backends. */
+  retention_days?: number[];
+  follow_hours?: number;
+  tiers?: string[];
+  channels?: string[];
 }
 
 export interface FunnelCounts {
@@ -59,6 +64,35 @@ export interface EngagementPayload {
     retained: (number | null)[] | null;
   }[];
   days_since_last: { bucket: string; people: Count }[];
+  /** Since Statistics 1.1.0: absent from a snapshot taken by an older version. */
+  by_tier?: TierRow[];
+  retained_days?: RetainedDays[];
+  messages?: MessageRow[];
+}
+
+/** A tier's rhythm in the period; `tier` is `all` (everyone) or a tier, `unknown` included. */
+export interface TierRow {
+  tier: string;
+  people: Count;
+  sessions_per_week: number | null;
+  weeks_active: number | null;
+}
+
+/** Retention at day N for the people whose first finished session is in the period. */
+export interface RetainedDays {
+  tier: string;
+  people: Count;
+  after: { days: number; people: Count; share: number | null }[] | null;
+}
+
+/** Frank's messages of one tier and channel; shares are 0-1. */
+export interface MessageRow {
+  tier: string;
+  channel: string;
+  people: Count;
+  messages: Count;
+  followed: number | null;
+  clicked: number | null;
 }
 
 export interface ConsentPayload {
@@ -125,11 +159,30 @@ export function series(values: Count[]): number[] {
   return values.map((v) => v ?? 0);
 }
 
+/** A mean as the page writes it, one decimal; a dash for a hidden group. */
+export function decimal(value: number | null | undefined): string {
+  return value == null ? "–" : value.toFixed(1);
+}
+
+/**
+ * The day-N retention share of a group, by the days asked for: a dash when the group is
+ * hidden, when nobody has reached that day yet, or when the row does not carry it.
+ */
+export function retainedAt(row: RetainedDays, days: number): string {
+  const mark = row.after?.find((a) => a.days === days);
+  return share(mark?.share);
+}
+
 /** A median as the page writes it, with its unit's word chosen by the caller. */
 export function median(value: number | null): string {
   if (value === null) return "–";
   return value >= 10 ? String(Math.round(value)) : value.toFixed(1);
 }
+
+/** The days retention is read at, when the definitions predate them (Statistics 1.0.0). */
+export const RETENTION_DAYS = [7, 30, 60];
+/** How long after a message a session follows it, likewise. */
+export const FOLLOW_HOURS = 24;
 
 /** The reports "refresh all" runs, in order, one after the other. */
 export const REPORTS = ["acquisition", "engagement", "consent"] as const;
