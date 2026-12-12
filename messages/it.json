@@ -4,6 +4,7 @@
     "network": "Impossibile raggiungere il server. Controlla la connessione e riprova.",
     "unauthorized": "La sessione è scaduta. Accedi di nuovo.",
     "forbidden": "Non hai accesso a questo contenuto.",
+    "tier_required": "Questa parte è inclusa in un piano superiore. Vedi Piano nella pagina del tuo account.",
     "forbidden_path": "Questa parte del servizio non è disponibile dall'app.",
     "not_found": "Non è stato possibile trovarlo. Potrebbe essere stato eliminato.",
     "rate_limited": "Troppi tentativi. Aspetta un minuto e riprova.",
@@ -1708,6 +1709,71 @@
     "title": "Lingua",
     "label": "Lingua dell'app",
     "hint": "Salvata sul tuo account e su questo browser."
+  },
+  "plan": {
+    "title": "Piano",
+    "tier": {
+      "free": "Free",
+      "pro": "Pro",
+      "premium": "Premium"
+    },
+    "about": {
+      "free": "Gli esercizi sono aperti. Le tue sessioni vengono salvate e Pro te le mostra.",
+      "pro": "Programmi, le tue sessioni e le loro analisi.",
+      "premium": "Tutto quello di Pro, più il tuo paesaggio cerebrale."
+    },
+    "source": {
+      "self_trial": "Prova {tier}",
+      "admin": "{tier}, concesso dal team",
+      "beta": "{tier} per i beta tester",
+      "licence": "{tier} dalla tua clinica"
+    },
+    "until": "fino al {date}",
+    "noEnd": "senza scadenza",
+    "trialTitle": "Prova Pro per 30 giorni",
+    "trialHint": "Una volta per account, niente da pagare. Poi torni a Free da solo.",
+    "startTrial": "Inizia la prova",
+    "trialStarted": "Pro è attivo per 30 giorni."
+  },
+  "frank": {
+    "title": "I messaggi di Frank",
+    "days": "Giorni di allenamento",
+    "daysHint": "Frank ti ricorda l'allenamento in questi giorni, al massimo un messaggio al giorno.",
+    "weekday": {
+      "1": "Lun",
+      "2": "Mar",
+      "3": "Mer",
+      "4": "Gio",
+      "5": "Ven",
+      "6": "Sab",
+      "7": "Dom"
+    },
+    "at": "Ora del promemoria",
+    "quiet": "Ore di silenzio",
+    "quietStart": "Silenzio dalle",
+    "quietEnd": "Silenzio fino alle",
+    "timezone": "In queste ore non arriva nulla. Gli orari sono nel fuso {zone}.",
+    "channels": "Dove",
+    "email": "Email",
+    "push": {
+      "label": "Notifiche su questo dispositivo",
+      "hint": "Frank scrive anche qui, oltre all'email.",
+      "refused": "Le notifiche sono bloccate in questo browser. Consentile nelle impostazioni del sito e riprova.",
+      "ios": "Su iPhone e iPad aggiungi prima Brain Trails alla schermata Home (Condividi, poi Aggiungi a Home), aprila da lì e attiva questa opzione."
+    },
+    "kindsTitle": "Di cosa scrive Frank",
+    "kind": {
+      "frank_welcome": "Benvenuto",
+      "first_ready": "La tua prima traccia è pronta",
+      "first_nudge": "Un invito a provare il primo esercizio",
+      "first_week": "La tua prima settimana",
+      "lapse": "Quando sei stato via",
+      "lapse_again": "Un secondo messaggio quando sei via",
+      "trial_ending": "La prova sta per finire",
+      "weekly_recap": "Riepilogo settimanale",
+      "new_exercise": "Nuovi esercizi",
+      "reminder": "Promemoria di allenamento"
+    }
   },
   "meta": {
     "description": "Trasforma una registrazione EEG in un sentiero attraverso lo spazio degli stati cerebrali. Un prototipo di ricerca LuMentis."

@@ -15,6 +15,8 @@ import {
 } from "@/components/account/ProfileCard";
 import { type ApplicationData, BetaCard } from "@/components/account/BetaCard";
 import { LanguageCard } from "@/components/account/LanguageCard";
+import { PlanCard } from "@/components/account/PlanCard";
+import { FrankMessagesCard } from "@/components/account/FrankMessagesCard";
 import { ContextSettingsCard } from "@/components/account/ContextSettingsCard";
 import { useContextEnabled } from "@/lib/context";
 import {
@@ -50,6 +52,8 @@ export default function AccountPage() {
   const contextEnabled = useContextEnabled();
   const schoolsOn = useFeature("schools");
   const multiOn = useFeature("workspaces_multi");
+  const entitlementsOn = useFeature("entitlements");
+  const engagementOn = useFeature("engagement");
 
   const me = useQuery({
     queryKey: ["me"],
@@ -122,6 +126,8 @@ export default function AccountPage() {
           <LanguageCard />
         </section>
 
+        {entitlementsOn && <PlanCard />}
+
         <section>
           {profile.isLoading ? (
             <Card inset>
@@ -144,6 +150,8 @@ export default function AccountPage() {
         )}
 
         {contextEnabled && <ContextSettingsCard />}
+
+        {engagementOn && <FrankMessagesCard />}
 
         <section>
           {!consent.isLoading && <PrivacyCard data={consent.data} />}

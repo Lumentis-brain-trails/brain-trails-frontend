@@ -4,6 +4,7 @@
     "network": "The server could not be reached. Check your connection and try again.",
     "unauthorized": "Your session has ended. Sign in again.",
     "forbidden": "You do not have access to this.",
+    "tier_required": "This is part of a higher plan. See Plan on your account page.",
     "forbidden_path": "This part of the service is not available from the app.",
     "not_found": "This could not be found. It may have been deleted.",
     "rate_limited": "Too many attempts. Wait a minute and try again.",
@@ -1708,6 +1709,71 @@
     "title": "Language",
     "label": "App language",
     "hint": "Kept on your account and on this browser."
+  },
+  "plan": {
+    "title": "Plan",
+    "tier": {
+      "free": "Free",
+      "pro": "Pro",
+      "premium": "Premium"
+    },
+    "about": {
+      "free": "Exercises are open to you. Your sessions are saved, and Pro shows them.",
+      "pro": "Programs, your sessions and their analyses.",
+      "premium": "Everything in Pro, plus your brain landscape."
+    },
+    "source": {
+      "self_trial": "{tier} trial",
+      "admin": "{tier}, granted by the team",
+      "beta": "{tier} for beta testers",
+      "licence": "{tier} from your clinic"
+    },
+    "until": "until {date}",
+    "noEnd": "no end date",
+    "trialTitle": "Try Pro for 30 days",
+    "trialHint": "Once per account, nothing to pay. Free comes back on its own afterwards.",
+    "startTrial": "Start the trial",
+    "trialStarted": "Pro is on for 30 days."
+  },
+  "frank": {
+    "title": "Messages from Frank",
+    "days": "Training days",
+    "daysHint": "Frank reminds you on these days, at most one message a day.",
+    "weekday": {
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat",
+      "7": "Sun"
+    },
+    "at": "Reminder time",
+    "quiet": "Quiet hours",
+    "quietStart": "Quiet from",
+    "quietEnd": "Quiet until",
+    "timezone": "Nothing arrives in these hours. Times are in {zone}.",
+    "channels": "Where",
+    "email": "Email",
+    "push": {
+      "label": "Notifications on this device",
+      "hint": "Frank writes here too, besides email.",
+      "refused": "Notifications are blocked in this browser. Allow them in the site settings, then try again.",
+      "ios": "On iPhone and iPad, add Brain Trails to the home screen first (Share, then Add to Home Screen), open it from there and turn this on."
+    },
+    "kindsTitle": "What Frank writes about",
+    "kind": {
+      "frank_welcome": "Welcome",
+      "first_ready": "Your first trail is ready",
+      "first_nudge": "A nudge to try the first exercise",
+      "first_week": "Your first week",
+      "lapse": "When you have been away",
+      "lapse_again": "A second note when away",
+      "trial_ending": "Your trial is about to end",
+      "weekly_recap": "Weekly recap",
+      "new_exercise": "New exercises",
+      "reminder": "Training reminders"
+    }
   },
   "meta": {
     "description": "Turn an EEG recording into a trail through brain-state space. A LuMentis research prototype."
