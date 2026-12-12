@@ -76,6 +76,18 @@ export class Picture {
     this.luminance += clamp(target - this.luminance, MAX_LUMINANCE_RATE * dtS);
   }
 
+  /**
+   * Move the level by `delta` and leak it toward the middle with time constant `leakS`
+   * over `dtS` seconds (the integrated picture of the direction rewards), then the same
+   * luminance limit as `step`.
+   */
+  drive(delta: number, dtS: number, leakS: number): void {
+    const leak = ((this.levelNow - NEUTRAL_LEVEL) * dtS) / leakS;
+    this.levelNow = Math.max(0, Math.min(1, this.levelNow + delta - leak));
+    const target = this.brightnessOf(this.levelNow) ** GAMMA;
+    this.luminance += clamp(target - this.luminance, MAX_LUMINANCE_RATE * dtS);
+  }
+
   private brightnessOf(level: number): number {
     return this.minLevel + (1 - this.minLevel) * level;
   }
