@@ -5,6 +5,7 @@ import type {
   LabGraphExperiment,
   LabGraphResult,
   LabGroupGraph,
+  LabNavigationField,
   LabProbe,
   LabProbeResult,
   LabResult,
@@ -54,6 +55,8 @@ export interface GraphOptions {
   pool: number;
   /** Add the learned neurofeedback target on the graph. */
   nf: boolean;
+  /** Add the navigation potential (the product's neurofeedback default) on the graph. */
+  navigation?: boolean;
 }
 
 /** The largest pool of traced windows bt-ops accepts. */
@@ -111,6 +114,14 @@ export function toGraph(
       input: "graph",
       score: "d_prime",
       alpha: 1,
+    } as LabGraphExperiment["steps"][number]);
+  if (options.navigation)
+    steps.push({
+      id: "nav",
+      kind: "navigation",
+      input: "graph",
+      lam: 4,
+      target: "a",
     } as LabGraphExperiment["steps"][number]);
   return {
     version: 2,
@@ -199,6 +210,7 @@ export const PROBE_PARAMS: Record<string, readonly LabProbe["param"][]> = {
   graph: ["scale", "epsilon"],
   reduce: ["variance"],
   nf_target: ["alpha"],
+  navigation: ["lam"],
 };
 
 /** Parameters whose stops bt-ops picks (backend `graph.DEFAULT_STOPS`). */
@@ -206,6 +218,7 @@ export const DEFAULT_STOPS: readonly LabProbe["param"][] = [
   "scale",
   "variance",
   "alpha",
+  "lam",
 ];
 
 /** The `(step, param)` pairs a graph run offers to probe, in the graph's order. */
@@ -279,4 +292,49 @@ export function coverFor(
 /** The graph steps of a graph run, in its order. */
 export function graphSteps(config: LabGraphExperiment): string[] {
   return config.steps.filter((s) => s.kind === "graph").map((s) => s.id);
+}
+
+/**
+ * A navigation field in an SVG box, y up: the wells as grey cells (darker = deeper,
+ * unexplored left blank), the arrows of `-grad Phi` (`length` px long), the target.
+ */
+export function fieldDrawing(
+  field: LabNavigationField,
+  width: number,
+  height: number,
+  length = 9
+) {
+  const [x0, x1, y0, y1] = field.bounds;
+  const px = (x: number) => ((x - x0) / (x1 - x0 || 1)) * width;
+  const py = (y: number) => height - ((y - y0) / (y1 - y0 || 1)) * height;
+  const n = Math.max(1, field.n);
+  const cw = width / n;
+  const ch = height / n;
+  const cells = field.z.flatMap((row, j) =>
+    row.flatMap((z, i) =>
+      z < 1
+        ? [
+            {
+              x: i * cw,
+              y: height - (j + 1) * ch,
+              w: cw + 0.5,
+              h: ch + 0.5,
+              depth: 1 - z,
+            },
+          ]
+        : []
+    )
+  );
+  const arrows = field.arrows.map(([x, y, ux, uy]) => {
+    const cx = px(x);
+    const cy = py(y);
+    const dx = (ux * length) / 2;
+    const dy = (-uy * length) / 2;
+    return { x1: cx - dx, y1: cy - dy, x2: cx + dx, y2: cy + dy };
+  });
+  return {
+    cells,
+    arrows,
+    target: { x: px(field.target[0]), y: py(field.target[1]) },
+  };
 }

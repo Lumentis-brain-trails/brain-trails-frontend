@@ -127,6 +127,7 @@ export function ExperimentForm({
               project: form.project,
               pool: form.pool,
               nf: form.nf,
+              navigation: form.navigation,
             })
           : toExperiment(form)
       ),
@@ -613,6 +614,19 @@ export function ExperimentForm({
               {form.nf && (
                 <p className="text-[13px] text-ink-3 sm:col-span-2">
                   {t("asGraph.nfHint")}
+                </p>
+              )}
+              <label className="flex items-center gap-2 text-[14px] sm:col-span-2">
+                <input
+                  type="checkbox"
+                  checked={form.navigation}
+                  onChange={(e) => set("navigation", e.target.checked)}
+                />
+                {t("asGraph.navigation")}
+              </label>
+              {form.navigation && (
+                <p className="text-[13px] text-ink-3 sm:col-span-2">
+                  {t("asGraph.navigationHint")}
                 </p>
               )}
             </div>

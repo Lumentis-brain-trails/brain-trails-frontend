@@ -61,6 +61,7 @@ export type LabGroupGraph = Schemas["LabGroupGraphOut"];
 export type LabProbe = Schemas["LabProbeIn"];
 export type LabProbeResult = Schemas["LabProbeResultOut"];
 export type LabStop = Schemas["LabStopOut"];
+export type LabNavigationField = Schemas["LabNavigationFieldOut"];
 export type LabPin = Schemas["LabPinIn"];
 export type LabProject = Schemas["LabProjectOut"];
 /** What a stored run was made from: the form's experiment, a graph or a probe. */

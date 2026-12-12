@@ -908,7 +908,9 @@
         "pool": "Windows to follow",
         "poolHint": "Drawn at random across people and labels, up to {max}.",
         "nf": "Add the learned neurofeedback target",
-        "nfHint": "Learns each ball's mean task score (d′) from the scored task blocks the run loads, so the task must be A or B."
+        "nfHint": "Learns each ball's mean task score (d′) from the scored task blocks the run loads, so the task must be A or B.",
+        "navigation": "Add the navigation potential (the product's neurofeedback default)",
+        "navigationHint": "Lays each map out, aims at where A's windows gather, and scores every step by how well it follows the cheapest way there around other holes. Probe lambda to see the arrows bend."
       },
       "graphRun": {
         "variants": "Variants",
@@ -938,6 +940,11 @@
         "allShown": "All drawn windows shown",
         "whose": "Person {person}, session {session}, block {block}, label {label}",
         "coverLabel": "Cover of {group}, {balls} balls"
+      },
+      "navigation": {
+        "title": "Navigation fields",
+        "label": "Navigation field of {group}, lambda {lam}, {basins} holes",
+        "caption": "{group} · lambda {lam} · {basins} holes. Darker is deeper; the arrows are the way that pays; the red ring is the target."
       },
       "probe": {
         "title": "Sliders",
