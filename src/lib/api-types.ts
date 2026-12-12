@@ -4275,6 +4275,8 @@ export interface components {
                 console_remote: boolean;
                 /** @description Context variables asked before every run, personal per account. */
                 context_questionnaire: boolean;
+                /** @description Exercises as packages: CI publication, catalogue, levels (V5-0003, B1). */
+                exercises: boolean;
                 /** @description BIDS exports (S25). */
                 exports: boolean;
                 /** @description Workspace, public and official circles; review queue (S17). */
