@@ -1,0 +1,438 @@
+"use client";
+
+/**
+ * An exercise block (plan V5 B2, backend V5-0003): a published exercise package, pinned
+ * to `slug@version`, mounted in a sandboxed iframe on its own origin.
+ *
+ * The iframe gets `sandbox="allow-scripts"` and nothing else: no same-origin, so it
+ * cannot read the app's cookie or storage, no forms, no popups, no top navigation. It
+ * talks to the host only by `postMessage`, through `ExerciseSession`, which stamps its
+ * events on the runner's clock. The level the round ends on is kept for the person
+ * (`PUT /me/exercise-levels/{slug}`) unless the block fixes one.
+ *
+ * Without `allow-same-origin` the browser gives the frame's document an opaque origin,
+ * whatever URL it was loaded from: its messages arrive with `origin === "null"`, and a
+ * message for it is delivered only when addressed to `"*"`. So a message is the
+ * exercise's when its `source` is the frame's own window and its origin is the
+ * sandbox's; and what the host sends (the round's settings, pause, resume) holds
+ * nothing another page could not be told.
+ *
+ * Where the person plays on their own (`pausable`, the training app) the block gives
+ * them a way to stop: a pause control in the corner the exercise keeps empty for Frank
+ * (the manifest's `frank_area`), a pause of its own when the page is hidden, and from
+ * the pause a way out. While held, the exercise is told to pause (it hides the task and
+ * marks the trial under way invalid) and the host's own deadlines stand still.
+ */
+
+import { useLocale, useTranslations } from "next-intl";
+import {
+  type CSSProperties,
+  type KeyboardEvent,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
+import { Button } from "@/components/ui";
+import { api } from "@/lib/api";
+import { type ExerciseDetail, ExerciseSession } from "@/lib/exercises/host";
+import { type HostToExercise, envelope } from "@/lib/exercises/protocol";
+import {
+  type ExerciseConfig,
+  exerciseConfigSchema,
+  exerciseRef,
+} from "@/lib/protocol/blocks";
+import type { TaskContext, TaskKind } from "@/lib/protocol/types";
+import { Stage, useFinish, useLatest } from "./shared";
+
+/** The origin every message of a frame sandboxed without `allow-same-origin` carries. */
+const SANDBOX_ORIGIN = "null";
+
+/** Past the round's end by this much with no `end`, the host stops waiting. */
+const GRACE_S = 30;
+/**
+ * Before the round starts the person is taught (instruction, demonstration, practice)
+ * at their own pace; the host waits this long for `round_start` before it gives up.
+ */
+const TEACH_S = 600;
+
+type Phase = "loading" | "running" | "unavailable" | "incompatible" | "failed";
+
+/**
+ * Where the host's pause control stands: in the corner of the frame that Frank's area
+ * touches, which the exercise keeps clear of its own scene and words. Without an area
+ * (an exercise that reserves none) it is the top right corner.
+ */
+export function controlCorner(
+  area: ExerciseDetail["manifest"]["frank_area"]
+): CSSProperties {
+  const a = area ?? { x: 1, y: 0, w: 0, h: 0 };
+  const edge = (fraction: number) =>
+    `max(12px, ${Math.round(Math.min(1, Math.max(0, fraction)) * 1000) / 10}%)`;
+  const onRight = a.x + a.w / 2 >= 0.5;
+  const below = a.y + a.h / 2 >= 0.5;
+  return {
+    ...(onRight ? { right: edge(1 - (a.x + a.w)) } : { left: edge(a.x) }),
+    ...(below ? { bottom: edge(1 - (a.y + a.h)) } : { top: edge(a.y) }),
+  };
+}
+
+function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
+  const t = useTranslations("kinds.exercise");
+  const locale = useLocale();
+  const { exercise, round_s, level: fixedLevel } = ctx.config;
+  const { slug, version } = exerciseRef(exercise);
+  const finish = useFinish(ctx, "exercise");
+  const emit = useLatest(ctx.emit);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [detail, setDetail] = useState<ExerciseDetail | null>(null);
+  const [phase, setPhase] = useState<Phase>("loading");
+  // the person's pause (only where `pausable`): what the frame is told, and its counts
+  const [held, setHeld] = useState(false);
+  const hold = useRef<((on: boolean) => void) | null>(null);
+  const counts = useRef<() => { events: number; dropped: number }>(() => ({
+    events: 0,
+    dropped: 0,
+  }));
+  const heldNow = useLatest(held);
+  // The person left, or the host gave up: whatever the frame says afterwards is ignored.
+  const over = useRef(false);
+  // What the frame is told once, at `init`. Read from a ref, so a change while the game
+  // runs (the system turning dark, reduced motion, a new seed) never restarts the
+  // channel under a frame that will not say `ready` a second time.
+  const settings = useLatest({
+    round_s,
+    fixedLevel,
+    seed: ctx.seed,
+    locale,
+    reducedMotion: ctx.reducedMotion,
+    appearance: ctx.appearance,
+  });
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .get<ExerciseDetail>(`exercises/${slug}/${version}`)
+      .then((d) => {
+        if (cancelled) return;
+        setDetail(d);
+        setPhase(d.base_url ? "running" : "unavailable");
+      })
+      .catch(() => !cancelled && setPhase("failed"));
+    return () => {
+      cancelled = true;
+    };
+  }, [slug, version]);
+
+  useEffect(() => {
+    if (phase !== "running" || !detail?.base_url) return;
+    const init = settings.current;
+    const seconds = Math.min(
+      detail.manifest.round.max_s,
+      Math.max(detail.manifest.round.min_s, init.round_s)
+    );
+    const session = new ExerciseSession(detail, {
+      seconds,
+      level: init.fixedLevel ?? detail.level,
+      seed: init.seed,
+      locale: init.locale,
+      reducedMotion: init.reducedMotion,
+      appearance: init.appearance ?? "dark",
+    });
+    over.current = false;
+    counts.current = () => session.counts;
+    // "*": the only address an opaque origin answers to (see the header)
+    const send = (message: HostToExercise) =>
+      frame.current?.contentWindow?.postMessage(envelope(message), "*");
+    // The deadline the host is waiting on, which stands still while the person pauses.
+    let deadline = 0;
+    let waiting = { why: "", untilMs: 0, leftMs: 0 };
+    let ready = false; // `init` sent: the exercise can be told to pause
+    let paused = false;
+    const arm = (ms: number, why: string) => {
+      window.clearTimeout(deadline);
+      waiting = { why, untilMs: performance.now() + ms, leftMs: ms };
+      if (paused) return;
+      deadline = window.setTimeout(() => {
+        over.current = true;
+        finish({ exercise, timed_out: why, ...session.counts });
+      }, ms);
+    };
+    const waitFor = (s: number, why: string) => arm(s * 1000, why);
+    hold.current = (on) => {
+      if (on === paused) return;
+      if (on) {
+        waiting.leftMs = Math.max(0, waiting.untilMs - performance.now());
+        window.clearTimeout(deadline);
+        paused = true;
+      } else {
+        paused = false;
+        arm(waiting.leftMs, waiting.why);
+      }
+      if (ready) send({ type: on ? "pause" : "resume" });
+    };
+    const onMessage = (event: MessageEvent) => {
+      if (
+        over.current ||
+        event.source !== frame.current?.contentWindow ||
+        event.origin !== SANDBOX_ORIGIN
+      )
+        return;
+      for (const effect of session.receive(event.data)) {
+        if (effect.kind === "send") {
+          send(effect.message);
+          if (effect.message.type === "init") {
+            ready = true;
+            // paused before it was ready (the page was hidden while it loaded)
+            if (paused) send({ type: "pause" });
+          }
+        } else if (effect.kind === "marker") {
+          emit.current(effect.draft, effect.atHostMs);
+        } else if (effect.kind === "round_start") {
+          waitFor(seconds + GRACE_S, "round");
+        } else if (effect.kind === "incompatible") {
+          setPhase("incompatible");
+        } else if (effect.kind === "end") {
+          over.current = true;
+          if (init.fixedLevel === undefined) {
+            void api
+              .put(`me/exercise-levels/${slug}`, { level: effect.level })
+              .catch(() => undefined); // the next round starts from the stored level
+          }
+          // the host's own keys last: the exercise cannot name itself or its level
+          finish({ ...effect.summary, exercise, level: effect.level });
+        }
+      }
+    };
+    window.addEventListener("message", onMessage);
+    waitFor(TEACH_S + seconds + GRACE_S, "teaching");
+    if (heldNow.current) hold.current(true);
+    return () => {
+      window.removeEventListener("message", onMessage);
+      window.clearTimeout(deadline);
+      hold.current = null;
+    };
+  }, [phase, detail, settings, emit, finish, exercise, slug, heldNow]);
+
+  const running = phase === "running" && Boolean(detail?.base_url);
+  const pausable = ctx.pausable === true;
+
+  // Tell the frame. Where the person plays on their own, also give it the keyboard
+  // whenever they are playing: the app's own button that opened or resumed the game
+  // would otherwise keep the keys. Not in a protocol run: there the runner's own keys
+  // (Escape to leave) must keep reaching the page until the person clicks into the game.
+  useEffect(() => {
+    if (!running) return;
+    hold.current?.(held);
+    if (pausable && !held) frame.current?.focus({ preventScroll: true });
+  }, [held, running, pausable]);
+
+  // A page nobody is looking at pauses itself; the person resumes it when they are back.
+  useEffect(() => {
+    if (!running || !pausable) return;
+    const onVisibility = () => {
+      if (!document.hidden) return;
+      // at once, not at the next render: a phone may suspend the page before one
+      hold.current?.(true);
+      setHeld(true);
+    };
+    onVisibility(); // already hidden when the frame mounted
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, [running, pausable]);
+
+  if (running && detail?.base_url) {
+    const light = (ctx.appearance ?? "dark") === "light";
+    return (
+      <div className="relative h-full w-full">
+        <iframe
+          ref={frame}
+          title={t("frame")}
+          src={new URL(detail.entry, detail.base_url).toString()}
+          sandbox="allow-scripts"
+          allow="autoplay"
+          referrerPolicy="no-referrer"
+          // while paused the frame is out of reach of the keyboard and of a reader
+          inert={held}
+          tabIndex={held ? -1 : undefined}
+          className={`h-full w-full border-0 ${light ? "bg-[#F4EEE3]" : "bg-black"}`}
+        />
+        {pausable && !held && (
+          <PauseControl
+            label={t("pause")}
+            light={light}
+            style={controlCorner(detail.manifest.frank_area)}
+            onPause={() => setHeld(true)}
+          />
+        )}
+        {pausable && held && (
+          <PausedPanel
+            light={light}
+            title={t("paused")}
+            text={t("pausedText")}
+            resume={t("resume")}
+            leave={ctx.leaveLabel ?? t("leave")}
+            onResume={() => setHeld(false)}
+            onLeave={() => {
+              over.current = true;
+              finish({ exercise, left: true, ...counts.current() });
+            }}
+          />
+        )}
+      </div>
+    );
+  }
+  return (
+    <Stage>
+      <div className="flex flex-col items-center gap-6 text-center">
+        <p className="text-lg">{t(phase === "running" ? "loading" : phase)}</p>
+        {phase !== "loading" && phase !== "running" && (
+          <Button onClick={() => finish({ exercise, unavailable: phase })}>
+            {t("skip")}
+          </Button>
+        )}
+      </div>
+    </Stage>
+  );
+}
+
+/**
+ * The exercises' own colours (their kit's tokens), so the host's two controls read as
+ * part of the game they stand on: ink line, paper or black ground, the amber primary.
+ */
+const INK = { light: "#241614", dark: "#F4EEE3" };
+const LINE = { light: "#241614", dark: "#CFC6B8" };
+const SURFACE = { light: "#FFFCF6", dark: "#17140F" };
+
+/** The pause button: two bars, drawn, 48 px to the touch. */
+function PauseControl({
+  label,
+  light,
+  style,
+  onPause,
+}: {
+  label: string;
+  light: boolean;
+  style: CSSProperties;
+  onPause: () => void;
+}) {
+  const tone = light ? "light" : "dark";
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={onPause}
+      style={{
+        ...style,
+        color: INK[tone],
+        background: SURFACE[tone],
+        borderColor: LINE[tone],
+      }}
+      className="absolute grid h-12 w-12 place-items-center rounded-full border-[2.5px] opacity-80 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#B4652A]"
+    >
+      <svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true">
+        <rect x="1" y="1" width="5.5" height="18" rx="2" fill="currentColor" />
+        <rect
+          x="11.5"
+          y="1"
+          width="5.5"
+          height="18"
+          rx="2"
+          fill="currentColor"
+        />
+      </svg>
+    </button>
+  );
+}
+
+/**
+ * The pause itself, over the whole frame and opaque (nothing of the task reads through
+ * a pause): one large button to carry on, at the bottom of the group, and a way out.
+ */
+function PausedPanel({
+  light,
+  title,
+  text,
+  resume,
+  leave,
+  onResume,
+  onLeave,
+}: {
+  light: boolean;
+  title: string;
+  text: string;
+  resume: string;
+  leave: string;
+  onResume: () => void;
+  onLeave: () => void;
+}) {
+  const tone = light ? "light" : "dark";
+  const panel = useRef<HTMLDivElement>(null);
+  const resumeButton = useRef<HTMLButtonElement>(null);
+  const textId = useId();
+  useEffect(() => {
+    resumeButton.current?.focus({ preventScroll: true });
+  }, []);
+  // The panel says it is modal, so Tab stays between its two buttons: the page behind
+  // (the app's rail, moved off screen while playing) must not be reachable from here.
+  const keepFocus = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "Tab") return;
+    const buttons = [...(panel.current?.querySelectorAll("button") ?? [])];
+    if (buttons.length === 0) return;
+    const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    e.preventDefault();
+    const next = e.shiftKey
+      ? (at <= 0 ? buttons.length : at) - 1
+      : (at + 1) % buttons.length;
+    buttons[next].focus();
+  };
+  return (
+    <div
+      ref={panel}
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      aria-describedby={textId}
+      onKeyDown={keepFocus}
+      style={{ background: light ? "#F4EEE3" : "#000000", color: INK[tone] }}
+      className="absolute inset-0 flex flex-col items-center justify-center gap-8 px-6 text-center"
+    >
+      <div className="flex flex-col gap-3">
+        <p className="text-[34px] font-bold leading-tight">{title}</p>
+        <p id={textId} className="text-[22px] opacity-80">
+          {text}
+        </p>
+      </div>
+      <div className="flex w-full max-w-[420px] flex-col gap-4">
+        <button
+          ref={resumeButton}
+          type="button"
+          onClick={onResume}
+          style={{ borderColor: LINE[tone] }}
+          className="min-h-[68px] rounded-2xl border-[2.5px] bg-[#F2A93B] px-7 pb-[18px] pt-3 text-[24px] font-bold text-[#241614] shadow-[inset_0_-6px_0_#D98A2B] focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#B4652A]"
+        >
+          {resume}
+        </button>
+        <button
+          type="button"
+          onClick={onLeave}
+          style={{
+            color: INK[tone],
+            background: SURFACE[tone],
+            borderColor: LINE[tone],
+          }}
+          className="min-h-[60px] rounded-2xl border-[2.5px] px-7 py-3 text-[22px] font-bold focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#B4652A]"
+        >
+          {leave}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export const exerciseTaskKind: TaskKind<ExerciseConfig> = {
+  name: "exercise",
+  configSchema: exerciseConfigSchema,
+  Renderer: ExerciseRenderer,
+};
