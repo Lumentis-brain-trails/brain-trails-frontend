@@ -15,6 +15,12 @@
  * direction cosine it was made of, the averaged position and its distance to the
  * nearest target, and `age_ms` from the worker's lag plus the frame's way here. One a second: a 30
  * minute block is 1,800 of them.
+ *
+ * Under the navigation reward the block loads the person's map (`GET /landscape`) at its
+ * start and computes the potential once (`navigation.ts`); `nf_navigation` says whether
+ * it did, on which epoch, with which lambda. Until then, or when the map is another
+ * drawing than the targets', each step is read straight at the target (`on_potential`
+ * false on its `nf_update`).
  */
 
 import { useTranslations } from "next-intl";
@@ -36,6 +42,9 @@ import {
   type NeurofeedbackConfig,
 } from "@/lib/protocol/blocks";
 import { FRAME_MS, timingMeta } from "@/lib/protocol/marker";
+import { api } from "@/lib/api";
+import type { BrainLandscape } from "@/lib/brainLandscape";
+import { navigationField } from "@/lib/neurofeedback/navigation";
 import type { TaskContext } from "@/lib/protocol/types";
 import { Stage, useFinish, useLatest } from "./shared";
 
@@ -114,6 +123,7 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
         preset: targets.preset,
         reward: targets.reward ?? "closeness",
         spring: targets.spring ?? IDENTITY_SPRING,
+        lambda: targets.reward === "navigation" ? engine.lambda : null,
         step_s: STEP_S,
         smooth_windows: MAP_SMOOTH,
         threshold_mode: config.threshold.mode,
@@ -126,6 +136,50 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
     if (position && config.baseline_s > 0)
       emit.current({ label: "nf_baseline_start", kind: "stage" });
   }, [config, emit, engine, position, signal, targets]);
+
+  // the navigation potential, from the map the targets were chosen on
+  useEffect(() => {
+    if (targets.reward !== "navigation") return;
+    let live = true;
+    api
+      .get<BrainLandscape>("landscape")
+      .then((map) => {
+        if (!live) return;
+        const nav =
+          map.epoch === targets.epoch
+            ? navigationField(map, targets.points, engine.lambda)
+            : null;
+        engine.setNavigation(nav);
+        emit.current({
+          label: "nf_navigation",
+          kind: "stage",
+          meta: {
+            loaded: nav !== null,
+            map_epoch: map.epoch,
+            epoch: targets.epoch,
+            lambda: engine.lambda,
+            basins: nav
+              ? new Set(nav.basin).size - (nav.basin.includes(-1) ? 1 : 0)
+              : null,
+          },
+        });
+      })
+      .catch(() => {
+        if (live)
+          emit.current({
+            label: "nf_navigation",
+            kind: "stage",
+            meta: {
+              loaded: false,
+              epoch: targets.epoch,
+              lambda: engine.lambda,
+            },
+          });
+      });
+    return () => {
+      live = false;
+    };
+  }, [emit, engine, targets]);
 
   // the raw EEG, for the artefact gate only
   useEffect(
@@ -167,6 +221,10 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
                   reward: u.reward,
                   closeness: sig(u.closeness),
                   cos: sig(u.cos),
+                  // navigation only: whether the step was read on the potential
+                  ...(u.onPotential === null
+                    ? {}
+                    : { on_potential: u.onPotential }),
                   x: sig(u.x),
                   y: sig(u.y),
                   distance: sig(u.distance),

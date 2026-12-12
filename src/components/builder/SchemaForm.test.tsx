@@ -229,7 +229,7 @@ describe("a neurofeedback block's reward", () => {
     expect((select as HTMLSelectElement).value).toBe("");
     expect(
       [...(select as HTMLSelectElement).options].map((o) => o.value)
-    ).toEqual(["", "closeness", "direction", "blend"]);
+    ).toEqual(["", "navigation", "closeness", "direction", "blend"]);
     expect(
       screen.getByRole("button", { name: `About: ${words.label}` })
     ).toBeInTheDocument();

@@ -153,6 +153,7 @@ const BY_KIND: Record<string, Record<string, FieldDoc>> = {
     // what a landscape block rewards: a choice for the author; the spring stays the
     // identity until there is a study to learn it from
     "targets.reward": { shownIf: onLandscape },
+    "targets.lambda": { shownIf: onLandscape, advanced: true },
     "targets.spring": { hidden: true },
     direction: {},
     channels: { advanced: true },
