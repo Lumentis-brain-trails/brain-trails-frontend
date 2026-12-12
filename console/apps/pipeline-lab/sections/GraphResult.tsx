@@ -10,6 +10,7 @@ import type {
   LabGraphExperiment,
   LabGraphResult,
   LabGroupGraph,
+  LabNavigationField,
   LabRun,
   LabSample,
   LabVariant,
@@ -18,6 +19,7 @@ import {
   anotherOne,
   coverDrawing,
   coverFor,
+  fieldDrawing,
   probeTargets,
   sampleColour,
   toProbe,
@@ -90,6 +92,72 @@ export function CoverView({
         ))
       )}
     </svg>
+  );
+}
+
+/**
+ * A navigation field (the product's neurofeedback default): the group's wells, darker
+ * where deeper, the arrows of the way that pays, and the target.
+ */
+export function FieldView({ field }: { field: LabNavigationField }) {
+  const t = useTranslations("console.pipelineLab.navigation");
+  const width = 360;
+  const height = 360;
+  const { cells, arrows, target } = fieldDrawing(field, width, height);
+  return (
+    <figure className="grid gap-1">
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        role="img"
+        aria-label={t("label", {
+          group: field.group,
+          lam: field.lam,
+          basins: field.basins,
+        })}
+        className="w-full max-w-[420px] rounded-md bg-surface-2"
+      >
+        {cells.map((c, i) => (
+          <rect
+            key={i}
+            x={c.x}
+            y={c.y}
+            width={c.w}
+            height={c.h}
+            fill={GREY}
+            fillOpacity={0.12 + 0.6 * c.depth}
+          />
+        ))}
+        {arrows.map((a, i) => (
+          <g key={i} data-testid="field-arrow">
+            <line
+              x1={a.x1}
+              y1={a.y1}
+              x2={a.x2}
+              y2={a.y2}
+              stroke="currentColor"
+              strokeOpacity={0.7}
+              strokeWidth={1}
+            />
+            <circle cx={a.x2} cy={a.y2} r={1.4} fill="currentColor" />
+          </g>
+        ))}
+        <circle
+          cx={target.x}
+          cy={target.y}
+          r={6}
+          fill="none"
+          stroke="#ff3b30"
+          strokeWidth={2.5}
+        />
+      </svg>
+      <figcaption className="text-[13px] text-ink-3">
+        {t("caption", {
+          group: field.group,
+          lam: field.lam,
+          basins: field.basins,
+        })}
+      </figcaption>
+    </figure>
   );
 }
 
@@ -439,6 +507,15 @@ export function GraphResult({
           labels={labels}
         />
       </Section>
+      {(variant.fields ?? []).length > 0 && (
+        <Section title={t("navigation.title")}>
+          <div className="grid gap-4 md:grid-cols-2">
+            {(variant.fields ?? []).map((f) => (
+              <FieldView key={`${f.step}-${f.group}`} field={f} />
+            ))}
+          </div>
+        </Section>
+      )}
       <Section title={t("probe.title")}>
         <ProbeLauncher runId={runId} config={config} onOpen={onOpen} />
       </Section>

@@ -15,3 +15,4 @@ schemas/*.schema.json
 lumentis-privacy-implementation-protocols.md
 # written by a test and compared byte for byte by the backend (make schemas-check)
 schemas/neurofeedback-golden.json
+schemas/navigation-golden.json

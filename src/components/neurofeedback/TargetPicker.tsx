@@ -10,6 +10,9 @@
  * With `relief: "wells"` the colour is the depth of the wells the 3D views draw
  * (`groundOf`): the same places, on the log scale of `U = -log p`, so ground visited a
  * little reads apart from ground never reached, which fades into the page.
+ *
+ * `arrows` (`navigation.ts` `arrows`: `[x, y, ux, uy]`, unit length) draws the
+ * navigation reward's field: which way is rewarded from each place of the map.
  */
 
 import dynamic from "next/dynamic";
@@ -38,6 +41,7 @@ export function TargetPicker({
   title,
   height = 420,
   relief = "hills",
+  arrows = null,
 }: {
   landscape: BrainLandscape;
   points: readonly Point[];
@@ -47,6 +51,7 @@ export function TargetPicker({
   title: string;
   height?: number;
   relief?: Relief;
+  arrows?: readonly number[][] | null;
 }) {
   const theme = useChartTheme();
   const { xs, ys } = useMemo(() => axes(landscape), [landscape]);
@@ -54,6 +59,34 @@ export function TargetPicker({
     () => groundOf(landscape, relief).colour,
     [landscape, relief]
   );
+  const field = useMemo<Data[]>(() => {
+    if (!arrows || arrows.length === 0) return [];
+    // a lattice cell is 1/24 of the map: arrows a third of it long
+    const length = ((xs[xs.length - 1] - xs[0]) / 24) * 0.75;
+    const x: (number | null)[] = [];
+    const y: (number | null)[] = [];
+    for (const [ax, ay, ux, uy] of arrows) {
+      x.push(ax - (ux * length) / 2, ax + (ux * length) / 2, null);
+      y.push(ay - (uy * length) / 2, ay + (uy * length) / 2, null);
+    }
+    return [
+      {
+        type: "scatter",
+        mode: "lines+markers",
+        x,
+        y,
+        line: { color: "rgba(255,255,255,0.55)", width: 1 },
+        marker: {
+          symbol: "triangle-up",
+          size: x.map((_, i) => (i % 3 === 1 ? 5 : 0)),
+          angleref: "previous",
+          color: "rgba(255,255,255,0.75)",
+        },
+        hoverinfo: "none",
+        connectgaps: false,
+      } as unknown as Data,
+    ];
+  }, [arrows, xs]);
   const data = useMemo<Data[]>(
     () => [
       {
@@ -75,6 +108,7 @@ export function TargetPicker({
         hoverinfo: "none",
         zsmooth: "best",
       },
+      ...field,
       {
         type: "scatter",
         mode: "markers",
@@ -88,7 +122,7 @@ export function TargetPicker({
         hoverinfo: "none",
       },
     ],
-    [colour, landscape, points, theme, xs, ys]
+    [colour, field, landscape, points, theme, xs, ys]
   );
   const layout = useMemo(
     () =>

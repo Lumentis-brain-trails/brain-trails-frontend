@@ -14,7 +14,7 @@ import type {
 } from "@console/lib/client";
 import { colourOfId, stopText } from "../lib/graph";
 import { metric } from "../lib/lab";
-import { CoverView } from "./GraphResult";
+import { CoverView, FieldView } from "./GraphResult";
 import { Section, Summary } from "./RunView";
 
 /**
@@ -110,6 +110,7 @@ export function ProbeResult({
                 <KeyValue key={key} label={key} value={metric(value)} mono />
               ))}
             </div>
+            {stop.field && <FieldView field={stop.field} />}
             {stop.graph && (
               <div className="grid gap-2">
                 <CoverView graph={stop.graph} labels={labels} marks={marks} />

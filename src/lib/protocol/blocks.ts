@@ -221,12 +221,23 @@ export const NF_FEEDBACK = ["video", "plane", "tuning", "ribbons"] as const;
 export const NF_MAX_TARGETS = 3;
 
 /**
- * What a landscape block rewards (V4-0010, amended for Andrea's direction feedback):
- * being close to the target, heading towards it, or a blend of the two that leads with
- * the direction far away and with the closeness near
- * (`lib/neurofeedback/landscape.ts`).
+ * What a landscape block rewards (V4-0010, amended for Andrea's direction feedback and,
+ * 2026-12-12, the navigation potential): being close to the target, heading towards it,
+ * a blend of the two that leads with the direction far away and with the closeness
+ * near, or heading down the navigation potential, the cheapest way to the target that
+ * goes around the map's other holes (`lib/neurofeedback/navigation.ts`). Navigation is
+ * what new targets get (`DEFAULT_REWARD`); a stored block without a reward keeps the
+ * closeness it was made with.
  */
-export const NF_REWARDS = ["closeness", "direction", "blend"] as const;
+export const NF_REWARDS = [
+  "navigation",
+  "closeness",
+  "direction",
+  "blend",
+] as const;
+
+/** The reward a new landscape target gets (the Neurofeedback page, the builder). */
+export const DEFAULT_REWARD = "navigation" as const;
 
 /** The spring `K` when a block sets none: every direction of the map pulls alike. */
 export const IDENTITY_SPRING: [[number, number], [number, number]] = [
@@ -296,6 +307,12 @@ export const neurofeedbackConfigSchema = z
             z.tuple([z.number(), z.number().positive()]),
           ])
           .optional(),
+        /**
+         * The navigation reward's balance: the travel cost is `1 + lambda * depth` in a
+         * hole that is not the target's; 0 heads straight (the spring's reward), more
+         * goes around wrong holes. `DEFAULT_LAMBDA` when left out.
+         */
+        lambda: z.number().min(0).max(20).optional(),
       })
       .refine((t) => t.spring === undefined || isSpring(t.spring), {
         message:

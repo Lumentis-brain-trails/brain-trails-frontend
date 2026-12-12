@@ -23,9 +23,18 @@
  * weighs the two by the closeness itself, `alpha = 1 - closeness`, so the direction
  * leads far away and the closeness near (`rewardAt`).
  *
+ * Or (`navigation`, the default for new targets since 2026-12-12) the direction down the
+ * navigation potential: `cos(X' - X, -grad Phi(X))`, with `Phi` the cheapest way to the
+ * targets on the person's map, where crossing a hole that is not the target's costs
+ * `1 + lambda * depth` (`navigation.ts`). It is read as `direction` is (still steps, on
+ * the target, the threshold's floor); `Phi` needs the map, which the block loads at its
+ * start (`setNavigation`): until it has it, or off the map's grid, the step is read as
+ * `direction` with the identity spring, which is `Phi` at `lambda = 0` - the same
+ * reward without the detours.
+ *
  * After that it is the band block again, whichever the reward: a baseline at the neutral level whose clean updates set the threshold (or a
  * fixed one), in target when the closeness is above it, the picture's level ramped and
- * its luminance rate-limited (`picture.ts`, H4). Under `direction` the baseline hears
+ * its luminance rate-limited (`picture.ts`, H4). Under `direction` and `navigation` the baseline hears
  * only the windows whose direction was read (a still step far away scores the
  * closeness, about 0, and would drag the threshold down until moving away paid), and
  * its threshold is at least `MIN_DIRECTION_THRESHOLD`, sideways. A step is never
@@ -62,6 +71,7 @@ import {
   quantile,
 } from "./engine";
 import { Picture } from "./picture";
+import { DEFAULT_LAMBDA, type Navigation, navigationCos } from "./navigation";
 
 /** Seconds between two live windows (the live service's step). */
 export const STEP_S = 1;
@@ -72,7 +82,7 @@ export const MAP_SMOOTH = 4;
 /** A baseline-set threshold is never below this closeness: "anywhere" is no target. */
 export const MIN_THRESHOLD = 0.05;
 /**
- * Under `direction`, a baseline-set threshold is never below sideways (cos 0): only
+ * Under `direction` and `navigation`, a baseline-set threshold is never below sideways (cos 0): only
  * heading towards the target is rewarded, never drifting past it or away.
  */
 export const MIN_DIRECTION_THRESHOLD = 0.5;
@@ -146,7 +156,7 @@ export interface RewardValue {
   /**
    * Whether the direction was read: a step's cosine, or being on the target. False
    * when the closeness stood in (no previous position, standing still) and under the
-   * closeness reward. Under `direction` only read values feed the baseline.
+   * closeness reward. Under `direction` and `navigation` only read values feed the baseline.
    */
   read: boolean;
 }
@@ -198,18 +208,15 @@ export function directionCos(
  * The reward at the averaged position `at`, given the one before it (`previous`, null
  * for the first): closeness, direction or blend, as the module's comment says. Pure.
  *
- * Out of scope here, said where it would go: Andrea's "penalise near other attractors,
- * reward easily in the open" (a term for the depth of any well that is not the
- * target's, `value - lambda * depth_of_other_well(X)`), in the analysis "The landscape
- * as a potential, direction feedback and the Pipeline lab" (2026-11-22), section "The
- * plane equation, checked". It needs the wells (`lib/landscape.ts` `wellsOf`) in the
- * engine and a choice of lambda that only a study can make.
+ * `navigation` is Andrea's "penalise near other attractors, reward easily in the open",
+ * which this comment once left out of scope: the potential carries it (`navigation.ts`).
  */
 export function rewardAt(
   reward: Reward,
   previous: Point | null,
   at: Point,
-  targets: Pick<LandscapeTargets, "points" | "radius" | "spring">
+  targets: Pick<LandscapeTargets, "points" | "radius" | "spring">,
+  navigation: Navigation | null = null
 ): RewardValue {
   const near = closeness(at.x, at.y, targets);
   const base = { closeness: near.closeness, distance: near.distance };
@@ -224,11 +231,16 @@ export function rewardAt(
     Math.hypot(at.x - previous.x, at.y - previous.y) >=
       STILL_SHARE * targets.radius
   ) {
-    cos = directionCos(previous, at, targets);
+    if (reward === "navigation") {
+      cos = navigation ? navigationCos(navigation, previous, at) : null;
+      // no map yet, or off its grid: Phi at lambda 0, the straight way
+      cos ??= directionCos(previous, at, { points: targets.points });
+    } else cos = directionCos(previous, at, targets);
     if (cos !== null) direction = (1 + cos) / 2;
   }
   const read = onTarget || cos !== null;
-  if (reward === "direction") return { ...base, value: direction, cos, read };
+  if (reward === "direction" || reward === "navigation")
+    return { ...base, value: direction, cos, read };
   const alpha = 1 - near.closeness;
   return {
     ...base,
@@ -256,6 +268,11 @@ export interface LandscapeUpdate {
   closeness: number | null;
   /** The raw direction cosine, `rewardAt`'s; null when there was none to read. */
   cos: number | null;
+  /**
+   * Under `navigation`, whether the cosine was read on the potential (true) or, with no
+   * map yet or off its grid, straight at the target (false); null otherwise.
+   */
+  onPotential: boolean | null;
   /** The averaged position, and its distance to the nearest target. */
   x: number | null;
   y: number | null;
@@ -323,6 +340,7 @@ class EegGate {
 export class LandscapeEngine {
   readonly direction = "up" as const;
   private readonly targets: LandscapeTargets;
+  private navigation: Navigation | null = null;
   private readonly picture: Picture;
   private readonly gate: EegGate;
   private readonly recent: { x: number; y: number }[] = [];
@@ -370,6 +388,19 @@ export class LandscapeEngine {
 
   get restingBrightness(): number {
     return this.picture.brightness;
+  }
+
+  /** The lambda the navigation reward is computed with. */
+  get lambda(): number {
+    return this.targets.lambda ?? DEFAULT_LAMBDA;
+  }
+
+  /**
+   * The navigation potential on the targets' map, once loaded; ignored when it was
+   * computed for other targets' epoch (the caller checks) or the reward is another.
+   */
+  setNavigation(navigation: Navigation | null): void {
+    this.navigation = navigation;
   }
 
   /** The raw EEG, for the artefact gate only. */
@@ -422,6 +453,7 @@ export class LandscapeEngine {
     let smoothed: number | null = null;
     let near: number | null = null;
     let cos: number | null = null;
+    let onPotential: boolean | null = null;
     let at: { x: number; y: number } | null = null;
     let distance: number | null = null;
     let unread = false;
@@ -434,7 +466,18 @@ export class LandscapeEngine {
         x: this.recent.reduce((s, p) => s + p.x, 0) / this.recent.length,
         y: this.recent.reduce((s, p) => s + p.y, 0) / this.recent.length,
       };
-      const r = rewardAt(this.targets.reward, this.previous, at, this.targets);
+      const r = rewardAt(
+        this.targets.reward,
+        this.previous,
+        at,
+        this.targets,
+        this.navigation
+      );
+      if (this.targets.reward === "navigation" && r.cos !== null)
+        onPotential =
+          this.navigation !== null &&
+          this.previous !== null &&
+          navigationCos(this.navigation, this.previous, at) !== null;
       this.previous = at;
       smoothed = r.value;
       near = r.closeness;
@@ -442,7 +485,7 @@ export class LandscapeEngine {
       distance = r.distance;
       // a still step far away scores the closeness (~0): it says nothing of where
       // the person heads, and would drag the direction's threshold down
-      unread = this.targets.reward === "direction" && !r.read;
+      unread = this.headsSomewhere && !r.read;
     }
 
     const phase = this.phase;
@@ -468,6 +511,7 @@ export class LandscapeEngine {
         reward: this.targets.reward,
         closeness: near,
         cos,
+        onPotential,
         x: at?.x ?? null,
         y: at?.y ?? null,
         distance,
@@ -507,6 +551,14 @@ export class LandscapeEngine {
     return { threshold: this.threshold, previous };
   }
 
+  /** Whether the reward is a direction alone (`direction`, `navigation`). */
+  private get headsSomewhere(): boolean {
+    return (
+      this.targets.reward === "direction" ||
+      this.targets.reward === "navigation"
+    );
+  }
+
   private closeBaseline(window: number): LandscapeOutput[] {
     const updates = this.baselineCount;
     const clean = this.baselineValues.length;
@@ -538,10 +590,9 @@ export class LandscapeEngine {
         this.baselineValues,
         1 - this.config.threshold.target_fraction
       );
-      const floor =
-        this.targets.reward === "direction"
-          ? MIN_DIRECTION_THRESHOLD
-          : MIN_THRESHOLD;
+      const floor = this.headsSomewhere
+        ? MIN_DIRECTION_THRESHOLD
+        : MIN_THRESHOLD;
       this.threshold = Math.min(MAX_THRESHOLD, Math.max(floor, q));
       out.push({
         type: "threshold",

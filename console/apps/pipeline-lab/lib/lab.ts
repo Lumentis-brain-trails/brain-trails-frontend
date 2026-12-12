@@ -81,6 +81,8 @@ export interface LabForm {
   pool: number;
   /** Add the learned neurofeedback target to a graph run. */
   nf: boolean;
+  /** Add the navigation potential step (lambda as a probe slider). */
+  navigation: boolean;
 }
 
 export function defaultForm(): LabForm {
@@ -112,6 +114,7 @@ export function defaultForm(): LabForm {
     project: "",
     pool: 8,
     nf: false,
+    navigation: false,
   };
 }
 

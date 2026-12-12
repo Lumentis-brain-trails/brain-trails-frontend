@@ -1326,12 +1326,17 @@
         },
         "targets/reward": {
           "label": "Cosa viene premiato",
-          "help": "Vicinanza: stare vicino al bersaglio (1 sopra, metà al suo raggio). Direzione: andare verso il bersaglio, dal passo tra due posizioni mediate, così anche lontano la persona sente da che parte andare; restare fermi conta come vicinanza, sul bersaglio come 1. Miscela: la direzione da lontano, la vicinanza da vicino, pesate da quanto la persona è vicina.",
+          "help": "Vicinanza: stare vicino al bersaglio (1 sopra, metà al suo raggio). Direzione: andare verso il bersaglio, dal passo tra due posizioni mediate, così anche lontano la persona sente da che parte andare; restare fermi conta come vicinanza, sul bersaglio come 1. Miscela: la direzione da lontano, la vicinanza da vicino, pesate da quanto la persona è vicina. Navigazione (la scelta per i nuovi bersagli): scendere lungo la strada più economica verso il bersaglio, che gira intorno alle altre buche della mappa invece di attraversarle.",
           "options": {
+            "navigation": "La strada verso il bersaglio, intorno alle altre buche",
             "closeness": "Stare vicino al bersaglio",
             "direction": "Andare verso il bersaglio",
             "blend": "Andarci, poi restarci"
           }
+        },
+        "targets/lambda": {
+          "label": "Girare intorno alle altre buche",
+          "help": "Solo per la navigazione. 0 va dritto al bersaglio; più alto rende più costoso attraversare le buche che non sono quella del bersaglio, così la strada premiata le aggira e, da dentro una di esse, esce oltre il bordo. Se vuoto: 4."
         }
       }
     }
@@ -4362,6 +4367,19 @@
         "label": "I nastri",
         "text": "I nostri due nastri di luce, sfocati negli angoli, che si mettono a fuoco e si avvicinano quando arrivi."
       }
+    },
+    "reward": {
+      "title": "Cosa viene premiato",
+      "navigation": "La strada intorno",
+      "closeness": "Esserci",
+      "direction": "Andarci",
+      "blend": "Andarci, poi restarci",
+      "navigationHelp": "Vengono premiati i passi lungo la strada più economica verso il bersaglio. La strada gira intorno alle altre conche della tua mappa invece di attraversarle, e ti porta fuori da una se ci sei dentro. Le frecce la mostrano.",
+      "closenessHelp": "Più sei vicino a un bersaglio, più l'immagine si illumina.",
+      "directionHelp": "Vengono premiati i passi dritti verso il bersaglio più vicino, anche attraverso altre conche.",
+      "blendHelp": "Da lontano conta andare verso il bersaglio, da vicino starci.",
+      "lambda": "Girare intorno alle altre conche: {value}",
+      "lambdaHelp": "0 va dritto al bersaglio; più alto rende più costoso attraversare le conche che non sono quella del tuo bersaglio."
     },
     "long": {
       "title": "Quanto dura",

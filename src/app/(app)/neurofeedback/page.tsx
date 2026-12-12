@@ -44,6 +44,13 @@ import {
   personalProtocol,
   saveDraft,
 } from "@/lib/neurofeedback/personal";
+import {
+  DEFAULT_LAMBDA,
+  MAX_LAMBDA,
+  arrows as fieldArrows,
+  navigationField,
+} from "@/lib/neurofeedback/navigation";
+import { DEFAULT_REWARD, NF_REWARDS } from "@/lib/protocol/blocks";
 import type { ProtocolDetail } from "@/lib/protocol/catalog";
 import { useRelief } from "@/lib/relief";
 import { useCurrentWorkspace, useEdition } from "@/lib/workspace";
@@ -87,6 +94,9 @@ export default function NeurofeedbackPage() {
   const [relief, setRelief] = useRelief("neurofeedback", "wells");
   const tr = useTranslations("landscape.relief");
   const [minutes, setMinutes] = useState<number>(10);
+  const [reward, setReward] =
+    useState<(typeof NF_REWARDS)[number]>(DEFAULT_REWARD);
+  const [lambda, setLambda] = useState<number>(DEFAULT_LAMBDA);
 
   const radius = useMemo(() => {
     if (focus) return focus.radius;
@@ -98,6 +108,12 @@ export default function NeurofeedbackPage() {
     shownWhere === "focus" && focus
       ? focus.points.map(([x, y]) => [x, y] as Point)
       : custom;
+  // the navigation reward's field, drawn on the map: which way pays from each place
+  const arrows = useMemo(() => {
+    if (!map || reward !== "navigation" || points.length === 0) return null;
+    const nav = navigationField(map, points, lambda);
+    return nav ? fieldArrows(nav) : null;
+  }, [lambda, map, points, reward]);
 
   const start = useMutation({
     mutationFn: async () => {
@@ -109,6 +125,8 @@ export default function NeurofeedbackPage() {
             radius,
             epoch: map.epoch,
             preset: shownWhere === "focus" && focus ? "focus" : "custom",
+            reward,
+            ...(reward === "navigation" ? { lambda } : {}),
           },
           feedback,
           minutes,
@@ -200,6 +218,7 @@ export default function NeurofeedbackPage() {
                 onChange={setCustom}
                 title={t("where.map")}
                 relief={relief}
+                arrows={arrows}
               />
               <div className="flex flex-wrap items-center gap-3 px-2 pt-2 pb-1">
                 <Segmented
@@ -249,6 +268,46 @@ export default function NeurofeedbackPage() {
                   </button>
                 ))}
               </div>
+            </section>
+
+            <section aria-labelledby="nf-reward">
+              <h2 id="nf-reward" className="type-heading mb-2">
+                {t("reward.title")}
+              </h2>
+              <div
+                role="radiogroup"
+                aria-labelledby="nf-reward"
+                className="flex flex-wrap gap-2"
+              >
+                {NF_REWARDS.map((r) => (
+                  <Choice
+                    key={r}
+                    checked={reward === r}
+                    onClick={() => setReward(r)}
+                    label={t(`reward.${r}`)}
+                  />
+                ))}
+              </div>
+              <p className="type-caption mt-2 text-ink-3">
+                {t(`reward.${reward}Help`)}
+              </p>
+              {reward === "navigation" && (
+                <label className="mt-3 block text-[14px] text-ink-2">
+                  {t("reward.lambda", { value: lambda })}
+                  <input
+                    type="range"
+                    min={0}
+                    max={MAX_LAMBDA}
+                    step={0.5}
+                    value={lambda}
+                    onChange={(e) => setLambda(Number(e.target.value))}
+                    className="mt-1 block w-full accent-[var(--color-accent)]"
+                  />
+                  <span className="type-caption text-ink-3">
+                    {t("reward.lambdaHelp")}
+                  </span>
+                </label>
+              )}
             </section>
 
             <section aria-labelledby="nf-long">

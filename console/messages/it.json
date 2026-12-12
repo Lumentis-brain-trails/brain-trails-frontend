@@ -908,7 +908,9 @@
         "pool": "Finestre da seguire",
         "poolHint": "Estratte a caso tra persone ed etichette, fino a {max}.",
         "nf": "Aggiungi il target di neurofeedback appreso",
-        "nfHint": "Impara il punteggio medio (d′) di ogni pallina dai blocchi di compito con punteggio che la run carica, quindi il compito deve essere A o B."
+        "nfHint": "Impara il punteggio medio (d′) di ogni pallina dai blocchi di compito con punteggio che la run carica, quindi il compito deve essere A o B.",
+        "navigation": "Aggiungi il potenziale di navigazione (il neurofeedback predefinito del prodotto)",
+        "navigationHint": "Disegna ogni mappa, punta dove si raccolgono le finestre di A e dà a ogni passo un punteggio per quanto segue la strada più economica fin lì, intorno alle altre buche. Sonda lambda per vedere le frecce piegarsi."
       },
       "graphRun": {
         "variants": "Varianti",
@@ -938,6 +940,11 @@
         "allShown": "Tutte le finestre estratte sono visibili",
         "whose": "Persona {person}, sessione {session}, blocco {block}, etichetta {label}",
         "coverLabel": "Copertura di {group}, {balls} palline"
+      },
+      "navigation": {
+        "title": "Campi di navigazione",
+        "label": "Campo di navigazione di {group}, lambda {lam}, {basins} buche",
+        "caption": "{group} · lambda {lam} · {basins} buche. Più scuro è più profondo; le frecce sono la strada che paga; l'anello rosso è il bersaglio."
       },
       "probe": {
         "title": "Slider",
