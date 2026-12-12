@@ -144,6 +144,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ops/v1/archive/blocks.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Blocks Csv
+         * @description Every block of the list's selection as CSV, for statistics; audited as `archive.csv`.
+         *
+         *     Takes the list's filters; the columns are `GET /archive/dictionary`.
+         *
+         *     Raises:
+         *         OpsError: 413 `too_many_recordings`; 503 `read_unavailable`,
+         *             `archive_unavailable`.
+         */
+        get: operations["get_blocks_csv_ops_v1_archive_blocks_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/v1/archive/dictionary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Csv Dictionary
+         * @description The data dictionary of `blocks.csv`: no data, so no audit row.
+         */
+        get: operations["get_csv_dictionary_ops_v1_archive_dictionary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ops/v1/archive/options": {
         parameters: {
             query?: never;
@@ -182,6 +228,29 @@ export interface paths {
          *         OpsError: 404 `no_person`; 503 `read_unavailable`, `archive_unavailable`.
          */
         get: operations["get_person_ops_v1_archive_people__key__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/v1/archive/people/{key}/facts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Person Facts
+         * @description A person's fact sheet; writes an `archive.person_facts` audit row.
+         *
+         *     Raises:
+         *         OpsError: 404 `no_person`; 503 `read_unavailable`, `archive_unavailable`.
+         */
+        get: operations["get_person_facts_ops_v1_archive_people__key__facts_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -231,6 +300,29 @@ export interface paths {
          *         OpsError: 404 `no_recording`; 503 `read_unavailable`, `archive_unavailable`.
          */
         get: operations["get_recording_ops_v1_archive_recordings__key__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/v1/archive/recordings/{key}/facts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Recording Facts
+         * @description A recording's fact sheet; writes an `archive.recording_facts` audit row.
+         *
+         *     Raises:
+         *         OpsError: 404 `no_recording`; 503 `read_unavailable`, `archive_unavailable`.
+         */
+        get: operations["get_recording_facts_ops_v1_archive_recordings__key__facts_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1657,6 +1749,44 @@ export interface components {
             max_trail: number;
         };
         /**
+         * EegCsvColumnOut
+         * @description One column of the archive's CSV: `type` is string, integer, number or boolean.
+         */
+        EegCsvColumnOut: {
+            /** Meaning */
+            meaning: string;
+            /** Name */
+            name: string;
+            /** Type */
+            type: string;
+            /** Unit */
+            unit: string;
+        };
+        /**
+         * EegCsvDictionaryOut
+         * @description The CSV's data dictionary: every column in order, and how to read the file.
+         */
+        EegCsvDictionaryOut: {
+            /** Columns */
+            columns: components["schemas"]["EegCsvColumnOut"][];
+            /** Format */
+            format: string;
+            /** Notes */
+            notes: string[];
+        };
+        /**
+         * EegDerivativeFactOut
+         * @description Whether one derived object of the recording exists, and what it is.
+         */
+        EegDerivativeFactOut: {
+            /** Meaning */
+            meaning: string;
+            /** Name */
+            name: string;
+            /** Present */
+            present: boolean;
+        };
+        /**
          * EegDerivativesOut
          * @description Which of a recording's derived objects exist.
          *
@@ -1707,6 +1837,142 @@ export interface components {
             window_s: number | null;
         };
         /**
+         * EegFactBlockOut
+         * @description One counted block of a recording, with every measure that applies to it.
+         *
+         *     `index` is its order among the counted blocks (1 = first); times are seconds on the
+         *     recording's clock; `flags` are behaviour flags (see the sheet's `flags`).
+         */
+        EegFactBlockOut: {
+            /** Duration S */
+            duration_s: number;
+            /** Flags */
+            flags: string[];
+            /** Index */
+            index: number;
+            /** Kind */
+            kind: string | null;
+            /** Label */
+            label: string | null;
+            /** Measures */
+            measures: components["schemas"]["EegMeasureOut"][];
+            /** T End S */
+            t_end_s: number;
+            /** T Start S */
+            t_start_s: number;
+        };
+        /**
+         * EegFactPersonOut
+         * @description Who a person sheet is about, in categories; `span_days` from first to last.
+         */
+        EegFactPersonOut: {
+            /** Age Band */
+            age_band: string | null;
+            /** Devices */
+            devices: string[];
+            /** First Month */
+            first_month: string;
+            /** Last Month */
+            last_month: string;
+            /** N Recordings */
+            n_recordings: number;
+            /** Person Key */
+            person_key: string;
+            /** Sex */
+            sex: string | null;
+            /** Span Days */
+            span_days: number;
+        };
+        /**
+         * EegFactPersonRecordingOut
+         * @description One of the person's recordings on their sheet; `blocks` are its counted blocks.
+         */
+        EegFactPersonRecordingOut: {
+            /** Blocks */
+            blocks: string[];
+            /** Day */
+            day: number;
+            /** Device */
+            device: string;
+            /** Duration S */
+            duration_s: number | null;
+            /** Has Protocol */
+            has_protocol: boolean;
+            /** Key */
+            key: string;
+            /** Month */
+            month: string;
+            /** Protocol */
+            protocol: string | null;
+            /** Quality */
+            quality: string | null;
+            /** Session */
+            session: number;
+            /** Status */
+            status: string;
+        };
+        /**
+         * EegFactRecordingOut
+         * @description Which recording a sheet is about, in keys and categories.
+         *
+         *     `session` is its rank among the person's archived recordings (1 = first), `day` the
+         *     days since the first; `protocol` is a title only when official or public.
+         */
+        EegFactRecordingOut: {
+            /** Age Band */
+            age_band: string | null;
+            /** Day */
+            day: number | null;
+            /** Device */
+            device: string;
+            /** Duration S */
+            duration_s: number | null;
+            /** Has Protocol */
+            has_protocol: boolean;
+            /** Key */
+            key: string;
+            /** Month */
+            month: string;
+            /** Person Key */
+            person_key: string;
+            /** Protocol */
+            protocol: string | null;
+            /** Session */
+            session: number | null;
+            /** Sex */
+            sex: string | null;
+            /** Status */
+            status: string;
+        };
+        /**
+         * EegFlagOut
+         * @description A behaviour flag and what it means.
+         */
+        EegFlagOut: {
+            /** Flag */
+            flag: string;
+            /** Meaning */
+            meaning: string;
+        };
+        /**
+         * EegGlossaryOut
+         * @description What a measure is: label, unit, one-line meaning, and whether sessions compare.
+         */
+        EegGlossaryOut: {
+            /** Across Recordings */
+            across_recordings: boolean;
+            /** Group */
+            group: string;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Meaning */
+            meaning: string;
+            /** Unit */
+            unit: string;
+        };
+        /**
          * EegMarkerOut
          * @description One timeline event: its time on the recording's clock and its type only.
          */
@@ -1715,6 +1981,20 @@ export interface components {
             t: number;
             /** Type */
             type: string;
+        };
+        /**
+         * EegMeasureOut
+         * @description One measure of a block: its catalogue key, value and unit (`glossary` says more).
+         */
+        EegMeasureOut: {
+            /** Group */
+            group: string;
+            /** Key */
+            key: string;
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: number;
         };
         /**
          * EegOptionOut
@@ -1756,6 +2036,15 @@ export interface components {
             recordings: number;
             /** Signals */
             signals: boolean;
+        };
+        /**
+         * EegPersonFactsOut
+         * @description A person's fact sheet as data, and the same sheet as Markdown.
+         */
+        EegPersonFactsOut: {
+            /** Markdown */
+            markdown: string;
+            sheet: components["schemas"]["EegPersonSheetOut"];
         };
         /**
          * EegPersonOut
@@ -1816,6 +2105,46 @@ export interface components {
             status: string;
         };
         /**
+         * EegPersonSheetOut
+         * @description A person's fact sheet (`format` `brain-trails/person-facts@1`).
+         */
+        EegPersonSheetOut: {
+            /**
+             * Env
+             * @enum {string}
+             */
+            env: "dev" | "beta" | "prod";
+            /** Format */
+            format: string;
+            /** Glossary */
+            glossary: components["schemas"]["EegGlossaryOut"][];
+            /** Notes */
+            notes: string[];
+            person: components["schemas"]["EegFactPersonOut"];
+            /** Recordings */
+            recordings: components["schemas"]["EegFactPersonRecordingOut"][];
+            /** Trends */
+            trends: components["schemas"]["EegTrendOut"][];
+        };
+        /**
+         * EegProcessingOut
+         * @description How the latest analysis cut and encoded the recording.
+         */
+        EegProcessingOut: {
+            /** Channels */
+            channels: string[];
+            /** Cleaner */
+            cleaner: string | null;
+            /** Embedder */
+            embedder: string | null;
+            /** N Windows */
+            n_windows: number;
+            /** Step S */
+            step_s: number | null;
+            /** Window S */
+            window_s: number | null;
+        };
+        /**
          * EegQualityOut
          * @description The named numbers of the recording's quality verdict (shares are 0-1).
          */
@@ -1838,6 +2167,15 @@ export interface components {
             n_windows: number | null;
             /** Verdict */
             verdict: string | null;
+        };
+        /**
+         * EegRecordingFactsOut
+         * @description A recording's fact sheet as data, and the same sheet as Markdown.
+         */
+        EegRecordingFactsOut: {
+            /** Markdown */
+            markdown: string;
+            sheet: components["schemas"]["EegRecordingSheetOut"];
         };
         /**
          * EegRecordingOut
@@ -1875,6 +2213,34 @@ export interface components {
             sex: string | null;
             /** Status */
             status: string;
+        };
+        /**
+         * EegRecordingSheetOut
+         * @description A recording's fact sheet (`format` `brain-trails/recording-facts@1`).
+         */
+        EegRecordingSheetOut: {
+            /** Blocks */
+            blocks: components["schemas"]["EegFactBlockOut"][];
+            /** Derivatives */
+            derivatives: components["schemas"]["EegDerivativeFactOut"][];
+            /**
+             * Env
+             * @enum {string}
+             */
+            env: "dev" | "beta" | "prod";
+            /** Flags */
+            flags: components["schemas"]["EegFlagOut"][];
+            /** Format */
+            format: string;
+            /** Glossary */
+            glossary: components["schemas"]["EegGlossaryOut"][];
+            /** Notes */
+            notes: string[];
+            processing: components["schemas"]["EegProcessingOut"];
+            quality: components["schemas"]["EegQualityOut"] | null;
+            recording: components["schemas"]["EegFactRecordingOut"];
+            /** Superseded Blocks */
+            superseded_blocks: number;
         };
         /**
          * EegSignalOut
@@ -1943,6 +2309,49 @@ export interface components {
             x: number[];
             /** Y */
             y: number[];
+        };
+        /**
+         * EegTrendOut
+         * @description One measure of one block (by label) across a person's sessions, oldest first.
+         *
+         *     `change` is last minus first; `slope_per_week` a least-squares change per 7 days,
+         *     from three sessions on at least two days.
+         */
+        EegTrendOut: {
+            /** Block */
+            block: string;
+            /** Change */
+            change: number;
+            /** First */
+            first: number;
+            /** Last */
+            last: number;
+            /** Max */
+            max: number;
+            /** Measure */
+            measure: string;
+            /** Min */
+            min: number;
+            /** N */
+            n: number;
+            /** Points */
+            points: components["schemas"]["EegTrendPointOut"][];
+            /** Slope Per Week */
+            slope_per_week: number | null;
+            /** Unit */
+            unit: string;
+        };
+        /**
+         * EegTrendPointOut
+         * @description One session's value of a measure (the mean when the block ran twice).
+         */
+        EegTrendPointOut: {
+            /** Day */
+            day: number;
+            /** Session */
+            session: number;
+            /** Value */
+            value: number;
         };
         /**
          * EnrollOut
@@ -4436,6 +4845,76 @@ export interface operations {
             };
         };
     };
+    get_blocks_csv_ops_v1_archive_blocks_csv_get: {
+        parameters: {
+            query?: {
+                protocol?: string | null;
+                device?: string | null;
+                quality?: string | null;
+                has_reve?: boolean | null;
+            };
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+                "x-ops-env"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_csv_dictionary_ops_v1_archive_dictionary_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EegCsvDictionaryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_options_ops_v1_archive_options_get: {
         parameters: {
             query?: never;
@@ -4491,6 +4970,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EegPersonOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_person_facts_ops_v1_archive_people__key__facts_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+                "x-ops-env"?: string | null;
+            };
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EegPersonFactsOut"];
                 };
             };
             /** @description Validation Error */
@@ -4566,6 +5080,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EegDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_recording_facts_ops_v1_archive_recordings__key__facts_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+                "x-ops-env"?: string | null;
+            };
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EegRecordingFactsOut"];
                 };
             };
             /** @description Validation Error */

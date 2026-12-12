@@ -59,7 +59,8 @@
       "signals_unavailable": "Questa console non può ancora leggere il bucket di questo ambiente.",
       "object_too_large": "Questo oggetto è più grande di quanto l'archivio legga.",
       "unreadable": "L'oggetto salvato non si è potuto leggere.",
-      "out_of_range": "Quel tratto comincia dopo la fine della registrazione."
+      "out_of_range": "Quel tratto comincia dopo la fine della registrazione.",
+      "too_many_recordings": "Troppe registrazioni per un solo CSV: restringi i filtri."
     },
     "age": {
       "now": "adesso",
@@ -1270,6 +1271,51 @@
         "months": "Mesi",
         "recordings": "Registrazioni",
         "day": "Giorno {day}"
+      },
+      "facts": {
+        "title": "Scheda dei dati",
+        "intro": {
+          "recording": "Ogni numero di questa registrazione con unità e significato: per blocco potenza delle bande, comportamento, dinamica e cuore, la sua qualità e cosa è salvato. L'apertura viene registrata.",
+          "person": "Le registrazioni di questa persona nel tempo e come si è mossa ogni misura da una sessione all'altra, blocco per blocco. L'apertura viene registrata."
+        },
+        "show": "Mostra la scheda",
+        "hide": "Nascondi",
+        "copy": "Copia Markdown",
+        "copied": "Copiato",
+        "copyFailed": "Il browser non ha permesso di copiare: scarica il Markdown.",
+        "markdown": "Scarica Markdown",
+        "json": "Scarica JSON",
+        "session": "Sessione {session}, giorno {day} dalla prima registrazione di questa persona.",
+        "sessionUnknown": "Sessione non nota.",
+        "superseded": "{n, plural, one {# tentativo ripetuto escluso} other {# tentativi ripetuti esclusi}}.",
+        "noBlocks": "Nessun blocco analizzato: la scheda contiene solo i metadati della registrazione.",
+        "block": "{index}. {label}",
+        "measure": "Misura",
+        "value": "Valore",
+        "unit": "Unità",
+        "group": {
+          "block": "Blocco",
+          "power": "Potenza delle bande",
+          "reve": "REVE",
+          "behaviour": "Comportamento",
+          "dynamics": "Dinamica (solo questa registrazione)",
+          "heart": "Cuore"
+        },
+        "glossary": "Cosa significano le misure (in inglese)",
+        "notes": "Come leggerla",
+        "span": "{n, plural, one {# registrazione} other {# registrazioni}} in {days, plural, one {# giorno} other {# giorni}}.",
+        "noTrend": "Nessuna misura è stata registrata in due sessioni: ancora nessun andamento.",
+        "sessions": "Sessioni",
+        "first": "Prima",
+        "last": "Ultima",
+        "change": "Variazione",
+        "perWeek": "A settimana"
+      },
+      "csv": {
+        "download": "Scarica CSV",
+        "preparing": "Preparazione…",
+        "dictionary": "Dizionario dei dati",
+        "hint": "Una riga per registrazione e blocco delle registrazioni scelte da questi filtri; lo scaricamento viene registrato."
       }
     }
   },

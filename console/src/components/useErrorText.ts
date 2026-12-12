@@ -45,6 +45,7 @@ const KNOWN = [
   "object_too_large",
   "unreadable",
   "out_of_range",
+  "too_many_recordings",
 ] as const;
 
 type Known = (typeof KNOWN)[number];

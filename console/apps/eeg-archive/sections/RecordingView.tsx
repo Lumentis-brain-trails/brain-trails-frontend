@@ -34,6 +34,7 @@ import {
   tracePath,
   trailPoints,
 } from "../lib/archive";
+import { FactSheet } from "./FactSheet";
 import { DerivativeMarks, ProtocolName, QualityBadge } from "./RecordingList";
 
 const WIDTH = 560;
@@ -409,7 +410,7 @@ function TrailView({ recordingKey }: { recordingKey: string }) {
   );
 }
 
-/** One recording: its row, blocks and quality, its signals and its trail. */
+/** One recording: its row, blocks and quality, its fact sheet, signals and trail. */
 export function RecordingView({
   recordingKey,
   open,
@@ -540,6 +541,7 @@ export function RecordingView({
           </div>
         </Section>
       )}
+      <FactSheet of="recording" subjectKey={r.key} />
       {d.signals ? (
         <>
           {r.derivatives.raw && <SignalView recordingKey={r.key} detail={d} />}
