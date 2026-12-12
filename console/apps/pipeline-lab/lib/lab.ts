@@ -21,6 +21,12 @@ export const LABEL_SOURCES: readonly LabLabelSource[] = [
   "context",
 ];
 
+/** What a test-retest question measures by (backend RETEST_LABELS). */
+export const RETEST_LABELS: readonly LabLabelSource[] = [
+  "block_label",
+  "block_kind",
+];
+
 export const METRICS: readonly LabMetric[] = [
   "entropy",
   "recurrence",
@@ -42,12 +48,15 @@ export const FEW_PEOPLE = 10;
 /** The form, as strings and flags; `toExperiment` turns it into the request. */
 export interface LabForm {
   title: string;
-  kind: "explore" | "ab";
-  /** Empty: an exploration drawn in one colour. */
+  kind: "explore" | "ab" | "retest";
+  /** Empty: an exploration drawn in one colour; a retest measures by block label. */
   label: LabLabelSource | "";
   contextItem: string;
   a: string;
   b: string;
+  /** A retest's pair: two sessions of one protocol this many days apart. */
+  minDays: number;
+  maxDays: number;
   protocolId: string;
   blockKind: string;
   blockLabel: string;
@@ -74,6 +83,8 @@ export function defaultForm(): LabForm {
     contextItem: "",
     a: "",
     b: "",
+    minDays: 5,
+    maxDays: 30,
     protocolId: "",
     blockKind: "",
     blockLabel: "",
@@ -99,6 +110,8 @@ export type Problem =
   | "contextItem"
   | "values"
   | "sameValues"
+  | "retestLabel"
+  | "days"
   | "dates"
   | "eps"
   | "perplexity"
@@ -114,6 +127,25 @@ export function problems(form: LabForm, maxRecordings = 200): Problem[] {
     if (!form.a || !form.b) out.push("values");
     else if (form.a === form.b) out.push("sameValues");
   }
+  if (
+    form.kind === "retest" &&
+    form.label &&
+    !(RETEST_LABELS as readonly string[]).includes(form.label)
+  )
+    out.push("retestLabel");
+  if (
+    form.kind === "retest" &&
+    !(
+      Number.isInteger(form.minDays) &&
+      Number.isInteger(form.maxDays) &&
+      form.minDays >= 0 &&
+      form.maxDays >= 1 &&
+      form.maxDays <= 730 &&
+      form.minDays <= 365 &&
+      form.minDays <= form.maxDays
+    )
+  )
+    out.push("days");
   if (form.dateFrom && form.dateTo && form.dateFrom > form.dateTo)
     out.push("dates");
   if (form.eps.trim()) {
@@ -139,7 +171,8 @@ const orNull = (value: string): string | null => value.trim() || null;
 
 /** The request for a valid form; the phase-2 steps are always `standard`. */
 export function toExperiment(form: LabForm): LabExperiment {
-  const label = form.label || null;
+  const retest = form.kind === "retest";
+  const label = form.label || (retest ? "block_label" : null);
   const ab = form.kind === "ab";
   return {
     title: form.title.trim(),
@@ -149,6 +182,10 @@ export function toExperiment(form: LabForm): LabExperiment {
       context_item: label === "context" ? orNull(form.contextItem) : null,
       a: ab ? orNull(form.a) : null,
       b: ab ? orNull(form.b) : null,
+      // sent always: the backend ignores them, and leaves them out of the
+      // configuration hash, for every kind but a retest
+      min_days: form.minDays,
+      max_days: form.maxDays,
     },
     filters: {
       protocol_id: orNull(form.protocolId),
@@ -185,6 +222,8 @@ export function fromExperiment(config: LabExperiment): LabForm {
     contextItem: q?.context_item ?? "",
     a: q?.a ?? "",
     b: q?.b ?? "",
+    minDays: q?.min_days ?? base.minDays,
+    maxDays: q?.max_days ?? base.maxDays,
     protocolId: f?.protocol_id ?? "",
     blockKind: f?.block_kind ?? "",
     blockLabel: f?.block_label ?? "",
@@ -266,6 +305,7 @@ export const RUN_ERRORS = [
   "no_windows",
   "too_few_windows",
   "eps_too_small",
+  "too_few_pairs",
   "time_limit",
   "interrupted",
   "failed",
@@ -355,6 +395,26 @@ export function metric(value: number | null | undefined): string {
   if (value === null || value === undefined || !Number.isFinite(value))
     return "–";
   return Math.abs(value) >= 100 ? value.toFixed(0) : value.toPrecision(3);
+}
+
+export type Retest = NonNullable<LabResult["retest"]>;
+export type RetestMeasure = Retest["measures"][number];
+
+/** A retest's measures for one block, best agreement first (no ICC last). */
+export function measuresOf(retest: Retest, label: string): RetestMeasure[] {
+  return retest.measures
+    .filter((m) => m.label === label)
+    .sort((a, b) => (b.icc ?? -Infinity) - (a.icc ?? -Infinity));
+}
+
+/** The blocks a retest measured, in the order the backend gave them. */
+export function retestLabels(retest: Retest): string[] {
+  return [...new Set(retest.measures.map((m) => m.label))];
+}
+
+/** A day count: one decimal, a dash when there is none. */
+export function days(value: number | null | undefined): string {
+  return value === null || value === undefined ? "–" : value.toFixed(1);
 }
 
 /** Whether a classifier's people are too few for its score to mean much. */
