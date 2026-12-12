@@ -480,6 +480,12 @@
         "active": "Attiva in una settimana o in un mese: ha finito almeno una sessione in quel periodo.",
         "retained": "Tornata alla settimana N: attiva nella N-esima settimana dopo quella della prima sessione finita (la settimana 0 è quella). La tabella mostra le settimane da 0 a {last}; un trattino è una settimana non ancora arrivata.",
         "weeks": "Le settimane iniziano il lunedì, ora di Roma. Un periodo di N settimane finisce con la settimana in corso, che non è ancora finita.",
+        "tier": "Livello: quello scritto sull'evento d'uso dell'atto quando è avvenuto, mai il livello che la persona ha oggi (non è salvato, e un cambio non deve riscrivere la storia). Una sessione ha il livello di chi l'ha condotta quando l'ha iniziata; un messaggio quello del destinatario quando è stato programmato (email) o inviato (push). Sconosciuto: atti senza livello registrato, di prima dei livelli o con le entitlements spente.",
+        "sessionsPerWeek": "Sessioni per persona a settimana: le sessioni finite di una persona attiva nel periodo, divise per le settimane del periodo in cui aveva un account (conta anche la settimana in corso); il valore del livello è la media delle sue persone. Una persona sta nel livello della sua ultima sessione finita nel periodo.",
+        "weeksActive": "Settimane attive: le settimane del periodo in cui una persona ha finito almeno una sessione; il valore del livello è la media.",
+        "retainedDays": "Tornata al giorno N ({days}): delle persone la cui prima sessione finita in assoluto cade nel periodo ed è di almeno N giorni fa, la quota che ha finito un'altra sessione N o più giorni dopo, per livello di quella prima sessione. Un trattino: nessuno è ancora arrivato a quel giorno.",
+        "message": "Un messaggio è uno di Frank che è partito: un push inviato, o un'email presa in carico dal fornitore, previsto nel periodo e almeno {hours} ore fa, così ognuno ha avuto tutta la sua finestra.",
+        "followed": "Seguito da una sessione: la persona ha iniziato una sessione (con qualunque esito, conducendola o venendo registrata) entro {hours} ore da quando il messaggio era previsto. Lo calcola il report, non viene salvato. Cliccato: il link del messaggio è stato aperto; non c'è nessun pixel di apertura.",
         "verified": "Email verificata: la persona ha confermato il suo indirizzo. Il link parte con l'accettazione, quindi questo passo viene dopo. Gli ambienti che non chiedono la verifica lo lasciano vuoto, e lì il passo vale 0.",
         "accepted": "Accettati: la candidatura alla beta è stata decisa 'accettata'.",
         "sessionsSteps": "L'imbuto conta le persone registrate nel periodo; i passi delle sessioni contano la loro prima e seconda sessione finita, in qualunque momento.",
@@ -491,6 +497,36 @@
         "lastWeek": "settimana del {week}",
         "sessions": "Sessioni finite per settimana",
         "active": "Persone attive per settimana"
+      },
+      "byTier": {
+        "title": "Per livello",
+        "refresh": "Questa istantanea è stata presa prima che si contassero i livelli: aggiornala.",
+        "noSessions": "Nessuno ha finito una sessione in questo periodo.",
+        "tier": "Livello",
+        "people": "Persone",
+        "sessionsPerWeek": "Sessioni per persona a settimana",
+        "weeksActive": "Settimane attive",
+        "retention": "Ritorno al giorno N, per livello della prima sessione",
+        "noFirst": "Nessuno ha finito una prima sessione in questo periodo.",
+        "firstSessions": "Prime sessioni",
+        "dayN": "Giorno {n}",
+        "messages": "Messaggi di Frank seguiti da una sessione, per livello e canale",
+        "noMessages": "Nessun messaggio è partito in questo periodo.",
+        "channel": "Canale",
+        "sent": "Messaggi",
+        "followed": "Seguiti da una sessione",
+        "clicked": "Cliccati"
+      },
+      "tiers": {
+        "all": "Tutti",
+        "free": "Free",
+        "pro": "Pro",
+        "premium": "Premium",
+        "unknown": "Sconosciuto"
+      },
+      "channels": {
+        "email": "Email",
+        "push": "Push"
       }
     },
     "env": {
