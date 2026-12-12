@@ -49,7 +49,18 @@
       "token_not_allowed": "An access token cannot make tokens. Sign in to the console to make one.",
       "lab_unavailable": "The lab cannot read this environment yet: its bucket key or salt is missing.",
       "lab_busy": "Too many runs are waiting. Try again when one is done.",
-      "no_run": "That run does not exist."
+      "no_run": "That run does not exist.",
+      "archive_unavailable": "The archive cannot read this environment: the salt of its keys is missing.",
+      "no_recording": "No archived recording has this key here (keys differ per environment).",
+      "no_person": "Nobody in this environment's archive has this key.",
+      "invalid_cursor": "That page of the list no longer exists. Start from the first page.",
+      "no_signal": "This recording has no processed signal.",
+      "no_embeddings": "This recording has no stored embeddings.",
+      "signals_unavailable": "This console cannot read this environment's bucket yet.",
+      "object_too_large": "This object is larger than the archive reads.",
+      "unreadable": "The stored object could not be read.",
+      "out_of_range": "That span starts after the end of the recording.",
+      "too_many_recordings": "More recordings than one CSV holds: narrow the filters."
     },
     "age": {
       "now": "just now",
@@ -886,6 +897,164 @@
         "identificationLine": "{label}: {accuracy} of second sessions find their own first one (chance {chance}), mean rank {rank}.",
         "blandAltman": "Bland-Altman",
         "baLine": "{label} · {measure}: bias {bias}, limits {low} to {high}"
+      }
+    },
+    "eegArchive": {
+      "intro": "Every research-consented recording of the environment being read, under pseudonymised keys: no id, email, name or date. Open a recording to see its raw and clean signal, markers, blocks and REVE trail, or a person to see their recordings in time. Read-only; opening a page is audited.",
+      "filters": {
+        "protocol": "Protocol",
+        "device": "Headband",
+        "quality": "Quality",
+        "reve": "REVE embeddings",
+        "any": "Any",
+        "withReve": "With embeddings",
+        "withoutReve": "Without embeddings",
+        "option": "{label} ({recordings})"
+      },
+      "list": {
+        "overview": "{env}: {recordings, plural, one {# recording} other {# recordings}} of {people, plural, one {# person} other {# people}} with research consent.",
+        "noSignals": "Signals and trails cannot be read here yet: this environment's bucket key is missing.",
+        "emptyTitle": "No recording here",
+        "emptyText": "No research-consented recording matches these filters.",
+        "more": "More recordings",
+        "privateProtocol": "Private protocol",
+        "noProtocol": "No protocol",
+        "column": {
+          "key": "Recording",
+          "person": "Person",
+          "month": "Month",
+          "protocol": "Protocol",
+          "blocks": "Blocks",
+          "quality": "Quality",
+          "derivatives": "Stored"
+        }
+      },
+      "quality": {
+        "good": "Good",
+        "usable": "Usable",
+        "poor": "Poor"
+      },
+      "derivative": {
+        "raw": "Raw signal",
+        "clean": "Clean signal",
+        "reve": "REVE embeddings",
+        "features": "Band power",
+        "yes": "stored",
+        "no": "missing",
+        "short": {
+          "raw": "raw",
+          "clean": "clean",
+          "reve": "REVE",
+          "features": "feat"
+        }
+      },
+      "recording": {
+        "back": "All recordings",
+        "title": "Recording {key}",
+        "person": "Person",
+        "month": "Month",
+        "who": "Age · sex at birth",
+        "device": "Headband",
+        "protocol": "Protocol",
+        "duration": "Duration",
+        "status": "Status",
+        "derivatives": "Stored",
+        "cleaner": "Cleaner",
+        "windows": "Windows",
+        "windowsValue": "{n} of {window} s every {step} s",
+        "superseded": "{n, plural, one {# attempt} other {# attempts}} that did not count",
+        "quality": "Quality",
+        "verdict": "Verdict",
+        "contact": "Good contact",
+        "contactOf": "Good contact, {channel}",
+        "artefact": "Artefact load",
+        "gaps": "Gaps",
+        "gapsValue": "{n, plural, =0 {none} one {# gap} other {# gaps}}, {seconds} s ({share})",
+        "noSignals": "This console cannot read this environment's bucket yet, so the signal and the trail are not shown."
+      },
+      "signal": {
+        "title": "Signal",
+        "raw": "Raw (standardised)",
+        "clean": "Clean",
+        "noClean": "No cleaned signal is stored for this recording.",
+        "earlier": "Earlier",
+        "later": "Later",
+        "span": "{from} – {to} of {total}",
+        "length": "Span length",
+        "seconds": "{n} s",
+        "jump": "Go to a block",
+        "downsampled": "Downsampled: each point pair is the lowest and highest sample of its stretch",
+        "samples": "Every sample",
+        "markers": "{n, plural, =0 {no marker} one {# marker} other {# markers}}",
+        "markersTruncated": "more markers not drawn",
+        "aria": "{title} signal, one lane per channel"
+      },
+      "trail": {
+        "title": "REVE trail",
+        "colourBy": "Colour by",
+        "byBlock": "Block",
+        "byTrial": "Trial",
+        "noLabel": "No label",
+        "windows": "Windows",
+        "thinned": "{drawn} drawn of {n}",
+        "embedder": "Embedder",
+        "explained": "Variance of the two axes",
+        "aria": "The recording's windows on the first two principal components of their embeddings"
+      },
+      "person": {
+        "back": "All recordings",
+        "title": "Person {key}",
+        "ageBand": "Age",
+        "sex": "Sex at birth",
+        "devices": "Headbands",
+        "months": "Months",
+        "recordings": "Recordings",
+        "day": "Day {day}"
+      },
+      "facts": {
+        "title": "Fact sheet",
+        "intro": {
+          "recording": "Every number of this recording with its unit and meaning: per block band power, behaviour, dynamics and heart, its quality and what is stored. Opening it is audited.",
+          "person": "This person's recordings in time and how each measure moved across sessions, block by block. Opening it is audited."
+        },
+        "show": "Show fact sheet",
+        "hide": "Hide",
+        "copy": "Copy Markdown",
+        "copied": "Copied",
+        "copyFailed": "The browser did not allow copying; download the Markdown instead.",
+        "markdown": "Download Markdown",
+        "json": "Download JSON",
+        "session": "Session {session}, day {day} since this person's first recording.",
+        "sessionUnknown": "Session not known.",
+        "superseded": "{n, plural, one {# repeated attempt} other {# repeated attempts}} left out.",
+        "noBlocks": "No analysed block yet: the sheet holds the recording's metadata only.",
+        "block": "{index}. {label}",
+        "measure": "Measure",
+        "value": "Value",
+        "unit": "Unit",
+        "group": {
+          "block": "Block",
+          "power": "Band power",
+          "reve": "REVE",
+          "behaviour": "Behaviour",
+          "dynamics": "Dynamics (this recording only)",
+          "heart": "Heart"
+        },
+        "glossary": "What the measures mean",
+        "notes": "How to read it",
+        "span": "{n, plural, one {# recording} other {# recordings}} over {days, plural, one {# day} other {# days}}.",
+        "noTrend": "No measure was recorded in two sessions yet: no trend.",
+        "sessions": "Sessions",
+        "first": "First",
+        "last": "Last",
+        "change": "Change",
+        "perWeek": "Per week"
+      },
+      "csv": {
+        "download": "Download CSV",
+        "preparing": "Preparing…",
+        "dictionary": "Data dictionary",
+        "hint": "One row per recording and block of the recordings these filters select; the download is audited."
       }
     }
   },

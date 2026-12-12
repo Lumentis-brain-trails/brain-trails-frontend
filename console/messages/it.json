@@ -49,7 +49,18 @@
       "token_not_allowed": "Un token di accesso non può creare token. Entra nella console per crearne uno.",
       "lab_unavailable": "Il laboratorio non può ancora leggere questo ambiente: manca la chiave del bucket o il sale.",
       "lab_busy": "Troppe esecuzioni in attesa. Riprova quando una è finita.",
-      "no_run": "Quell'esecuzione non esiste."
+      "no_run": "Quell'esecuzione non esiste.",
+      "archive_unavailable": "L'archivio non può leggere questo ambiente: manca il sale delle chiavi.",
+      "no_recording": "Nessuna registrazione archiviata ha questa chiave qui (le chiavi cambiano per ambiente).",
+      "no_person": "Nessuno nell'archivio di questo ambiente ha questa chiave.",
+      "invalid_cursor": "Quella pagina dell'elenco non esiste più. Riparti dalla prima.",
+      "no_signal": "Questa registrazione non ha un segnale elaborato.",
+      "no_embeddings": "Questa registrazione non ha embedding salvati.",
+      "signals_unavailable": "Questa console non può ancora leggere il bucket di questo ambiente.",
+      "object_too_large": "Questo oggetto è più grande di quanto l'archivio legga.",
+      "unreadable": "L'oggetto salvato non si è potuto leggere.",
+      "out_of_range": "Quel tratto comincia dopo la fine della registrazione.",
+      "too_many_recordings": "Troppe registrazioni per un solo CSV: restringi i filtri."
     },
     "age": {
       "now": "adesso",
@@ -886,6 +897,164 @@
         "identificationLine": "{label}: {accuracy} delle seconde sessioni trovano la propria prima (caso {chance}), rango medio {rank}.",
         "blandAltman": "Bland-Altman",
         "baLine": "{label} · {measure}: bias {bias}, limiti da {low} a {high}"
+      }
+    },
+    "eegArchive": {
+      "intro": "Ogni registrazione con consenso alla ricerca dell'ambiente letto, sotto chiavi pseudonimizzate: nessun id, email, nome o data. Apri una registrazione per vederne il segnale grezzo e pulito, i marker, i blocchi e la traccia REVE, o una persona per vederne le registrazioni nel tempo. Sola lettura; aprire una pagina viene registrato.",
+      "filters": {
+        "protocol": "Protocollo",
+        "device": "Fascia",
+        "quality": "Qualità",
+        "reve": "Embedding REVE",
+        "any": "Qualsiasi",
+        "withReve": "Con embedding",
+        "withoutReve": "Senza embedding",
+        "option": "{label} ({recordings})"
+      },
+      "list": {
+        "overview": "{env}: {recordings, plural, one {# registrazione} other {# registrazioni}} di {people, plural, one {# persona} other {# persone}} con consenso alla ricerca.",
+        "noSignals": "Segnali e tracce non si possono ancora leggere qui: manca la chiave del bucket di questo ambiente.",
+        "emptyTitle": "Nessuna registrazione",
+        "emptyText": "Nessuna registrazione con consenso alla ricerca corrisponde a questi filtri.",
+        "more": "Altre registrazioni",
+        "privateProtocol": "Protocollo privato",
+        "noProtocol": "Nessun protocollo",
+        "column": {
+          "key": "Registrazione",
+          "person": "Persona",
+          "month": "Mese",
+          "protocol": "Protocollo",
+          "blocks": "Blocchi",
+          "quality": "Qualità",
+          "derivatives": "Salvati"
+        }
+      },
+      "quality": {
+        "good": "Buona",
+        "usable": "Usabile",
+        "poor": "Scarsa"
+      },
+      "derivative": {
+        "raw": "Segnale grezzo",
+        "clean": "Segnale pulito",
+        "reve": "Embedding REVE",
+        "features": "Potenza per banda",
+        "yes": "salvato",
+        "no": "mancante",
+        "short": {
+          "raw": "grezzo",
+          "clean": "pulito",
+          "reve": "REVE",
+          "features": "feat"
+        }
+      },
+      "recording": {
+        "back": "Tutte le registrazioni",
+        "title": "Registrazione {key}",
+        "person": "Persona",
+        "month": "Mese",
+        "who": "Età · sesso alla nascita",
+        "device": "Fascia",
+        "protocol": "Protocollo",
+        "duration": "Durata",
+        "status": "Stato",
+        "derivatives": "Salvati",
+        "cleaner": "Pulizia",
+        "windows": "Finestre",
+        "windowsValue": "{n} da {window} s ogni {step} s",
+        "superseded": "{n, plural, one {# tentativo} other {# tentativi}} non contati",
+        "quality": "Qualità",
+        "verdict": "Giudizio",
+        "contact": "Buon contatto",
+        "contactOf": "Buon contatto, {channel}",
+        "artefact": "Carico di artefatti",
+        "gaps": "Buchi",
+        "gapsValue": "{n, plural, =0 {nessuno} one {# buco} other {# buchi}}, {seconds} s ({share})",
+        "noSignals": "Questa console non può ancora leggere il bucket di questo ambiente: segnale e traccia non sono mostrati."
+      },
+      "signal": {
+        "title": "Segnale",
+        "raw": "Grezzo (standardizzato)",
+        "clean": "Pulito",
+        "noClean": "Per questa registrazione non è salvato un segnale pulito.",
+        "earlier": "Prima",
+        "later": "Dopo",
+        "span": "{from} – {to} di {total}",
+        "length": "Durata del tratto",
+        "seconds": "{n} s",
+        "jump": "Vai a un blocco",
+        "downsampled": "Sottocampionato: ogni coppia di punti è il campione più basso e il più alto del suo tratto",
+        "samples": "Ogni campione",
+        "markers": "{n, plural, =0 {nessun marker} one {# marker} other {# marker}}",
+        "markersTruncated": "altri marker non disegnati",
+        "aria": "Segnale {title}, una corsia per canale"
+      },
+      "trail": {
+        "title": "Traccia REVE",
+        "colourBy": "Colora per",
+        "byBlock": "Blocco",
+        "byTrial": "Prova",
+        "noLabel": "Senza etichetta",
+        "windows": "Finestre",
+        "thinned": "{drawn} disegnate su {n}",
+        "embedder": "Embedder",
+        "explained": "Varianza dei due assi",
+        "aria": "Le finestre della registrazione sulle prime due componenti principali dei loro embedding"
+      },
+      "person": {
+        "back": "Tutte le registrazioni",
+        "title": "Persona {key}",
+        "ageBand": "Età",
+        "sex": "Sesso alla nascita",
+        "devices": "Fasce",
+        "months": "Mesi",
+        "recordings": "Registrazioni",
+        "day": "Giorno {day}"
+      },
+      "facts": {
+        "title": "Scheda dei dati",
+        "intro": {
+          "recording": "Ogni numero di questa registrazione con unità e significato: per blocco potenza delle bande, comportamento, dinamica e cuore, la sua qualità e cosa è salvato. L'apertura viene registrata.",
+          "person": "Le registrazioni di questa persona nel tempo e come si è mossa ogni misura da una sessione all'altra, blocco per blocco. L'apertura viene registrata."
+        },
+        "show": "Mostra la scheda",
+        "hide": "Nascondi",
+        "copy": "Copia Markdown",
+        "copied": "Copiato",
+        "copyFailed": "Il browser non ha permesso di copiare: scarica il Markdown.",
+        "markdown": "Scarica Markdown",
+        "json": "Scarica JSON",
+        "session": "Sessione {session}, giorno {day} dalla prima registrazione di questa persona.",
+        "sessionUnknown": "Sessione non nota.",
+        "superseded": "{n, plural, one {# tentativo ripetuto escluso} other {# tentativi ripetuti esclusi}}.",
+        "noBlocks": "Nessun blocco analizzato: la scheda contiene solo i metadati della registrazione.",
+        "block": "{index}. {label}",
+        "measure": "Misura",
+        "value": "Valore",
+        "unit": "Unità",
+        "group": {
+          "block": "Blocco",
+          "power": "Potenza delle bande",
+          "reve": "REVE",
+          "behaviour": "Comportamento",
+          "dynamics": "Dinamica (solo questa registrazione)",
+          "heart": "Cuore"
+        },
+        "glossary": "Cosa significano le misure (in inglese)",
+        "notes": "Come leggerla",
+        "span": "{n, plural, one {# registrazione} other {# registrazioni}} in {days, plural, one {# giorno} other {# giorni}}.",
+        "noTrend": "Nessuna misura è stata registrata in due sessioni: ancora nessun andamento.",
+        "sessions": "Sessioni",
+        "first": "Prima",
+        "last": "Ultima",
+        "change": "Variazione",
+        "perWeek": "A settimana"
+      },
+      "csv": {
+        "download": "Scarica CSV",
+        "preparing": "Preparazione…",
+        "dictionary": "Dizionario dei dati",
+        "hint": "Una riga per registrazione e blocco delle registrazioni scelte da questi filtri; lo scaricamento viene registrato."
       }
     }
   },

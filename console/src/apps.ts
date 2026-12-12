@@ -6,6 +6,7 @@
 import type { AppManifest } from "@console/lib/manifest";
 import { manifest as betaTesters } from "@apps/beta-testers/manifest";
 import { manifest as documents } from "@apps/documents/manifest";
+import { manifest as eegArchive } from "@apps/eeg-archive/manifest";
 import { manifest as health } from "@apps/health/manifest";
 import { manifest as moderation } from "@apps/moderation/manifest";
 import { manifest as overview } from "@apps/overview/manifest";
@@ -18,6 +19,7 @@ export const APPS: Record<string, AppManifest> = Object.fromEntries(
   [
     betaTesters,
     documents,
+    eegArchive,
     health,
     moderation,
     overview,
