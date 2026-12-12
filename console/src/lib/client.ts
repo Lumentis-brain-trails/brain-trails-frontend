@@ -50,6 +50,15 @@ export type LabResult = Schemas["LabResultOut"];
 export type LabRunStatus = Schemas["RunStatus"];
 export type LabLabelSource = Schemas["LabelSource"];
 export type LabMetric = Schemas["Metric"];
+/** The EEG archive on one environment (backend OPS-0007): filters, caps, availability. */
+export type ArchiveOptions = Schemas["EegOptionsOut"];
+/** A recording in the archive: keys and categories, never an id or a date. */
+export type ArchiveRecording = Schemas["EegRecordingOut"];
+export type ArchiveDetail = Schemas["EegDetailOut"];
+export type ArchiveSignal = Schemas["EegSignalOut"];
+export type ArchiveTrail = Schemas["EegTrailOut"];
+export type ArchivePerson = Schemas["EegPersonOut"];
+export type ArchiveBlock = Schemas["EegBlockOut"];
 
 /** A refusal from the BFF or bt-ops, with the backend's error code. */
 export class OpsRequestError extends Error {

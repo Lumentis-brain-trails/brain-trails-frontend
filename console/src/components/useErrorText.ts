@@ -35,6 +35,16 @@ const KNOWN = [
   "lab_unavailable",
   "lab_busy",
   "no_run",
+  "archive_unavailable",
+  "no_recording",
+  "no_person",
+  "invalid_cursor",
+  "no_signal",
+  "no_embeddings",
+  "signals_unavailable",
+  "object_too_large",
+  "unreadable",
+  "out_of_range",
 ] as const;
 
 type Known = (typeof KNOWN)[number];
