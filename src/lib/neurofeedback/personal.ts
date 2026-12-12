@@ -51,22 +51,6 @@ export function roundsFor(minutes: number): { rounds: number; gameS: number } {
   return { rounds, gameS: Math.round(total / rounds) };
 }
 
-/** The feedbacks that are games, offered only with the `nf_games` flag (V4-0013). */
-export const GAME_FEEDBACKS: readonly Feedback[] = ["lantern"];
-
-/** A round's game, about three minutes (V4-0013's template). */
-export const ROUND_GAME_S = 180;
-
-/** The map before the first round and after each one: a minute, eyes on the screen. */
-export const MAP_S = 60;
-
-/** How many rounds `minutes` of game make, and how long each game runs. */
-export function roundsFor(minutes: number): { rounds: number; gameS: number } {
-  const total = Math.round(minutes * 60);
-  const rounds = Math.max(1, Math.round(total / ROUND_GAME_S));
-  return { rounds, gameS: Math.round(total / rounds) };
-}
-
 /** Training lengths offered, in minutes (Myndlift's sessions run 15-30 minutes). */
 export const MINUTES = [5, 10, 15, 20] as const;
 
