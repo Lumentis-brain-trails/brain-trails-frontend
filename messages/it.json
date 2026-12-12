@@ -1230,7 +1230,8 @@
             "video": "Il video",
             "plane": "Un aereo che decolla",
             "tuning": "Due note che si accordano",
-            "ribbons": "I nastri che si mettono a fuoco"
+            "ribbons": "I nastri che si mettono a fuoco",
+            "map": "La mappa della persona, con un punto dove si trova (solo paesaggio)"
           }
         },
         "direction": {
@@ -4366,6 +4367,10 @@
       "ribbons": {
         "label": "I nastri",
         "text": "I nostri due nastri di luce, sfocati negli angoli, che si mettono a fuoco e si avvicinano quando arrivi."
+      },
+      "map": {
+        "label": "La tua mappa",
+        "text": "Il tuo paesaggio visto dall'alto, con un punto dove sei che lascia una scia. Si illumina quando vai nella direzione giusta."
       }
     },
     "reward": {
@@ -4405,7 +4410,8 @@
       "how": {
         "plane": "Prima un minuto per vedere dove sei. Poi porta su l'aereo: decolla quando arrivi.",
         "tuning": "Prima un minuto per vedere dove sei. Poi ascolta: le due note si accordano quando arrivi.",
-        "ribbons": "Prima un minuto per vedere dove sei. Poi i nastri si mettono a fuoco quando arrivi."
+        "ribbons": "Prima un minuto per vedere dove sei. Poi i nastri si mettono a fuoco quando arrivi.",
+        "map": "Prima un minuto per vedere dove sei. Poi guarda il punto sulla tua mappa: si illumina quando vai verso il posto cerchiato."
       }
     }
   },

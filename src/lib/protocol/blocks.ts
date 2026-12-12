@@ -213,9 +213,17 @@ export const NF_SIGNALS = [
 /**
  * What the person watches while they train: the author's video, or one of the built-in
  * animations (V4-0010) - a plane that takes off, two notes that come into tune, the
- * landing page's two ribbons of light drawing together out of their blur.
+ * landing page's two ribbons of light drawing together out of their blur. Or (`map`,
+ * landscape blocks only, Andrea 2026-12-12) the person's map from above with a point
+ * gliding where they are.
  */
-export const NF_FEEDBACK = ["video", "plane", "tuning", "ribbons"] as const;
+export const NF_FEEDBACK = [
+  "video",
+  "plane",
+  "tuning",
+  "ribbons",
+  "map",
+] as const;
 
 /** Most points a landscape target may hold. */
 export const NF_MAX_TARGETS = 3;
@@ -361,6 +369,11 @@ export const neurofeedbackConfigSchema = z
   .refine((c) => c.baseline_s > 0 || c.threshold.mode === "fixed", {
     message: "without a baseline the threshold must be fixed",
     path: ["threshold"],
+  })
+  .refine((c) => c.feedback !== "map" || c.signal === "landscape_region", {
+    message:
+      "the map picture shows a place on the landscape: it needs that signal",
+    path: ["feedback"],
   })
   .refine((c) => (c.signal === "landscape_region") === Boolean(c.targets), {
     message: "a landscape signal needs targets, and only it",

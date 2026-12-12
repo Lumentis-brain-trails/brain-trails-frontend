@@ -17,6 +17,9 @@ export interface FeedbackFrame {
   blurPx: number;
   inTarget: boolean | null;
   phase: Phase;
+  /** Where the person is on their map (the averaged position), for the map picture. */
+  x?: number | null;
+  y?: number | null;
 }
 
 export function restingFrame(brightness: number): FeedbackFrame {

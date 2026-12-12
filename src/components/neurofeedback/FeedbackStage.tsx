@@ -9,6 +9,8 @@
 import type { RefObject } from "react";
 import type { NeurofeedbackConfig } from "@/lib/protocol/blocks";
 import type { FeedbackFrame } from "./frame";
+import { MapFeedback } from "./MapFeedback";
+import type { MapGround } from "@/lib/neurofeedback/mapView";
 import { PlaneFeedback } from "./PlaneFeedback";
 import { RibbonsFeedback } from "./RibbonsFeedback";
 import { TuningFeedback } from "./TuningFeedback";
@@ -19,12 +21,20 @@ export function FeedbackStage({
   frameRef,
   videoRef,
   videoStyle,
+  map,
 }: {
   feedback: NeurofeedbackConfig["feedback"];
   src?: string;
   frameRef: RefObject<FeedbackFrame>;
   videoRef: (el: HTMLVideoElement | null) => void;
   videoStyle: React.CSSProperties;
+  /** The map picture's ground, targets and field (a landscape block's `map`). */
+  map?: {
+    ground: MapGround | null;
+    points: readonly (readonly number[])[];
+    radius: number;
+    arrows: readonly number[][] | null;
+  };
 }) {
   return (
     <div
@@ -46,6 +56,9 @@ export function FeedbackStage({
       {feedback === "plane" && <PlaneFeedback frameRef={frameRef} />}
       {feedback === "tuning" && <TuningFeedback frameRef={frameRef} />}
       {feedback === "ribbons" && <RibbonsFeedback frameRef={frameRef} />}
+      {feedback === "map" && map && (
+        <MapFeedback frameRef={frameRef} {...map} />
+      )}
     </div>
   );
 }

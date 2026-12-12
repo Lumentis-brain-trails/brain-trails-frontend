@@ -23,7 +23,12 @@ import { inWorkspace } from "@/lib/workspace";
 
 export type Feedback = Exclude<NeurofeedbackConfig["feedback"], "video">;
 
-export const FEEDBACKS: readonly Feedback[] = ["plane", "tuning", "ribbons"];
+export const FEEDBACKS: readonly Feedback[] = [
+  "map",
+  "plane",
+  "tuning",
+  "ribbons",
+];
 
 /** Training lengths offered, in minutes (Myndlift's sessions run 15-30 minutes). */
 export const MINUTES = [5, 10, 15, 20] as const;

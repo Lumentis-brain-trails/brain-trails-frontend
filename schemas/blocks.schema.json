@@ -1065,7 +1065,8 @@
             "video",
             "plane",
             "tuning",
-            "ribbons"
+            "ribbons",
+            "map"
           ]
         },
         "targets": {

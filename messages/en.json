@@ -1230,7 +1230,8 @@
             "video": "The video",
             "plane": "A plane taking off",
             "tuning": "Two notes coming into tune",
-            "ribbons": "The ribbons coming into focus"
+            "ribbons": "The ribbons coming into focus",
+            "map": "The person's map, with a point where they are (landscape only)"
           }
         },
         "direction": {
@@ -4366,6 +4367,10 @@
       "ribbons": {
         "label": "The ribbons",
         "text": "Our two ribbons of light, blurred in their corners, coming into focus and toward each other as you get there."
+      },
+      "map": {
+        "label": "Your map",
+        "text": "Your landscape from above, with a point where you are, leaving a trail. It glows as you head the right way."
       }
     },
     "reward": {
@@ -4405,7 +4410,8 @@
       "how": {
         "plane": "First a minute to see where you are. Then bring the plane up: it takes off when you get there.",
         "tuning": "First a minute to see where you are. Then listen: the two notes come into tune when you get there.",
-        "ribbons": "First a minute to see where you are. Then the ribbons come into focus when you get there."
+        "ribbons": "First a minute to see where you are. Then the ribbons come into focus when you get there.",
+        "map": "First a minute to see where you are. Then watch the point on your map: it glows as you head towards the ringed place."
       }
     }
   },

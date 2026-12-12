@@ -89,7 +89,7 @@ export default function NeurofeedbackPage() {
   const custom = map && chosen.epoch === map.epoch ? chosen.points : [];
   const setCustom = (points: Point[]) =>
     setChosen({ epoch: map?.epoch ?? 0, points });
-  const [feedback, setFeedback] = useState<Feedback>("plane");
+  const [feedback, setFeedback] = useState<Feedback>("map");
   // the place to head for is a basin to fall into: wells first, here
   const [relief, setRelief] = useRelief("neurofeedback", "wells");
   const tr = useTranslations("landscape.relief");
