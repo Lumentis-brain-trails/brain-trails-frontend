@@ -467,3 +467,26 @@ export const neurofeedbackConfigSchema = z
     ],
   });
 export type NeurofeedbackConfig = z.infer<typeof neurofeedbackConfigSchema>;
+
+/** `slug@version` of a published exercise (backend V5-0003): version pinned, semver. */
+export const EXERCISE_REF =
+  /^[a-z][a-z0-9-]{1,46}[a-z0-9]@\d{1,4}\.\d{1,4}\.\d{1,4}$/;
+
+/**
+ * An exercise block (plan V5 B2): a published exercise package, pinned to a version,
+ * run in a sandboxed iframe on its own origin. `round_s` bounds the round (the
+ * manifest's range wins when they disagree); the level is the person's, kept by the
+ * backend, unless `level` fixes one (a study that wants everyone on the same step).
+ */
+export const exerciseConfigSchema = z.object({
+  exercise: z.string().regex(EXERCISE_REF),
+  round_s: z.number().min(30).max(900).default(180),
+  level: z.number().int().min(1).max(100).optional(),
+});
+export type ExerciseConfig = z.infer<typeof exerciseConfigSchema>;
+
+/** `{slug, version}` of a config's `exercise`. */
+export function exerciseRef(ref: string): { slug: string; version: string } {
+  const at = ref.lastIndexOf("@");
+  return { slug: ref.slice(0, at), version: ref.slice(at + 1) };
+}

@@ -1,0 +1,388 @@
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import { afterEach, expect, test, vi } from "vitest";
+import messages from "../../../../messages/en.json";
+import "./index";
+import { api } from "@/lib/api";
+import type { ExerciseDetail } from "@/lib/exercises/host";
+import { controlCorner } from "./ExerciseTask";
+import { envelope } from "@/lib/exercises/protocol";
+import type { MarkerDraft } from "@/lib/protocol/marker";
+import { getTaskKind } from "@/lib/protocol/registry";
+import type { TaskResult } from "@/lib/protocol/types";
+
+const ORIGIN = "https://exercises.example";
+const DETAIL: ExerciseDetail = {
+  slug: "garden-gate",
+  version: "1.0.0",
+  state: "published",
+  base_url: `${ORIGIN}/garden-gate/1.0.0/`,
+  entry: "index.html",
+  level: 3,
+  manifest: {
+    difficulty: { min: 1, max: 8 },
+    trial_events: [{ type: "response" }],
+    round: { min_s: 120, max_s: 240 },
+  },
+};
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+async function mount(
+  detail: ExerciseDetail,
+  config: Record<string, unknown> = {},
+  context: {
+    pausable?: boolean;
+    appearance?: "light" | "dark";
+    leaveLabel?: string;
+  } = {}
+) {
+  vi.spyOn(api, "get").mockResolvedValue(detail);
+  const put = vi.spyOn(api, "put").mockResolvedValue({});
+  const emitted: MarkerDraft[] = [];
+  const results: TaskResult[] = [];
+  const { Renderer, configSchema } = getTaskKind("exercise");
+  const parsed = configSchema.parse({
+    exercise: "garden-gate@1.0.0",
+    ...config,
+  }) as never;
+  const emit = (draft: MarkerDraft) => emitted.push(draft);
+  const onComplete = (r: TaskResult) => results.push(r);
+  const tree = (extra: typeof context) => (
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <Renderer
+        config={parsed}
+        stepId="s1"
+        phase="s1"
+        seed={1}
+        emit={emit}
+        onComplete={onComplete}
+        reducedMotion={false}
+        {...extra}
+      />
+    </NextIntlClientProvider>
+  );
+  const view = render(tree(context));
+  await act(async () => {});
+  /** Render again with other context, as a parent whose props changed would. */
+  const again = (extra: typeof context) => view.rerender(tree(extra));
+  return { emitted, results, put, again };
+}
+
+/** A message as the browser delivers it from the sandboxed frame: opaque origin. */
+function fromExercise(
+  frame: HTMLIFrameElement,
+  message: unknown,
+  origin = "null",
+  source: MessageEventSource | null = frame.contentWindow
+) {
+  act(() => {
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        data: envelope(message),
+        origin,
+        source,
+      })
+    );
+  });
+}
+
+test("the exercise runs sandboxed, on its own origin, and its level is kept", async () => {
+  const { emitted, results, put } = await mount(DETAIL);
+  const frame = screen.getByTitle("Exercise") as HTMLIFrameElement;
+  expect(frame.getAttribute("sandbox")).toBe("allow-scripts");
+  expect(frame.src).toBe(`${ORIGIN}/garden-gate/1.0.0/index.html`);
+  const posted = vi.spyOn(frame.contentWindow!, "postMessage");
+
+  fromExercise(frame, { type: "ready", sdk: 1 });
+  expect(posted).toHaveBeenCalledWith(
+    expect.objectContaining({
+      message: expect.objectContaining({ type: "init", level: 3 }),
+    }),
+    // an opaque origin is reached only through "*"
+    "*"
+  );
+  const now = performance.timeOrigin + performance.now();
+  fromExercise(frame, {
+    type: "event",
+    event: { t_host_ms: now, type: "response", payload: { rt_ms: 410 } },
+  });
+  // the same message with a real origin (the frame is no longer the sandboxed
+  // exercise), or from another window, is ignored
+  const stray = {
+    type: "event",
+    event: { t_host_ms: now, type: "response", payload: {} },
+  };
+  fromExercise(frame, stray, "https://evil.example");
+  fromExercise(frame, stray, ORIGIN);
+  fromExercise(frame, stray, "null", window);
+  expect(emitted.map((d) => d.label)).toEqual(["response"]);
+
+  fromExercise(frame, {
+    type: "end",
+    summary: { d_prime: 2.1 },
+    next_level: 4,
+  });
+  expect(put).toHaveBeenCalledWith("me/exercise-levels/garden-gate", {
+    level: 4,
+  });
+  expect(results[0].summary).toMatchObject({
+    exercise: "garden-gate@1.0.0",
+    d_prime: 2.1,
+    level: 4,
+    events: 1,
+  });
+});
+
+test("a fixed level is not stored for the person", async () => {
+  const { put } = await mount(DETAIL, { level: 6 });
+  const frame = screen.getByTitle("Exercise") as HTMLIFrameElement;
+  const posted = vi.spyOn(frame.contentWindow!, "postMessage");
+  fromExercise(frame, { type: "ready", sdk: 1 });
+  expect(posted.mock.calls[0][0]).toMatchObject({ message: { level: 6 } });
+  fromExercise(frame, { type: "end", summary: {}, next_level: 7 });
+  expect(put).not.toHaveBeenCalled();
+});
+
+test("without a public origin the block says so and lets the person go on", async () => {
+  const { results } = await mount({ ...DETAIL, base_url: null });
+  expect(
+    screen.getByText("This exercise cannot be opened here yet.")
+  ).toBeTruthy();
+  act(() => screen.getByRole("button", { name: "Continue" }).click());
+  expect(results[0].summary).toMatchObject({ unavailable: "unavailable" });
+});
+
+test("in a protocol run there is no pause control, and a hidden page pauses nothing", async () => {
+  await mount(DETAIL);
+  const frame = screen.getByTitle("Exercise") as HTMLIFrameElement;
+  const posted = vi.spyOn(frame.contentWindow!, "postMessage");
+  fromExercise(frame, { type: "ready", sdk: 1 });
+  expect(screen.queryByRole("button", { name: "Pause" })).toBeNull();
+  vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+  act(() => void document.dispatchEvent(new Event("visibilitychange")));
+  expect(
+    posted.mock.calls.map(
+      (c) => (c[0] as { message: { type: string } }).message.type
+    )
+  ).toEqual(["init"]);
+});
+
+test("the person pauses, carries on, and leaves without a level being kept", async () => {
+  const { results, put } = await mount(DETAIL, {}, { pausable: true });
+  const frame = screen.getByTitle("Exercise") as HTMLIFrameElement;
+  const posted = vi.spyOn(frame.contentWindow!, "postMessage");
+  const types = () =>
+    posted.mock.calls.map(
+      (c) => (c[0] as { message: { type: string } }).message.type
+    );
+  fromExercise(frame, { type: "ready", sdk: 1 });
+
+  act(() => screen.getByRole("button", { name: "Pause" }).click());
+  expect(types()).toEqual(["init", "pause"]);
+  // the task is out of reach while paused, and the way on is the focused button
+  expect(frame.hasAttribute("inert")).toBe(true);
+  expect(screen.getByRole("dialog", { name: "Paused" })).toBeTruthy();
+  expect(document.activeElement).toBe(
+    screen.getByRole("button", { name: "Carry on" })
+  );
+  expect(screen.queryByRole("button", { name: "Pause" })).toBeNull();
+
+  act(() => screen.getByRole("button", { name: "Carry on" }).click());
+  expect(types()).toEqual(["init", "pause", "resume"]);
+  expect(screen.queryByRole("dialog")).toBeNull();
+  // the keys go back to the game
+  expect(document.activeElement).toBe(frame);
+
+  act(() => screen.getByRole("button", { name: "Pause" }).click());
+  act(() => screen.getByRole("button", { name: "Leave the game" }).click());
+  expect(results[0].summary).toMatchObject({
+    exercise: "garden-gate@1.0.0",
+    left: true,
+  });
+  expect(put).not.toHaveBeenCalled();
+});
+
+test("a hidden page pauses the exercise, even before it is ready", async () => {
+  await mount(DETAIL, {}, { pausable: true });
+  const frame = screen.getByTitle("Exercise") as HTMLIFrameElement;
+  const posted = vi.spyOn(frame.contentWindow!, "postMessage");
+  vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+  act(() => void document.dispatchEvent(new Event("visibilitychange")));
+  // nothing can be told to a frame that has not said it is ready
+  expect(posted).not.toHaveBeenCalled();
+  expect(screen.getByRole("dialog", { name: "Paused" })).toBeTruthy();
+  fromExercise(frame, { type: "ready", sdk: 1 });
+  expect(
+    posted.mock.calls.map(
+      (c) => (c[0] as { message: { type: string } }).message.type
+    )
+  ).toEqual(["init", "pause"]);
+});
+
+test("the host's deadline stands still while the person pauses, and goes on from where it was", async () => {
+  vi.useFakeTimers();
+  try {
+    // a 180 s round and its 30 s of grace: the host waits 210 s from `round_start`
+    const { results } = await mount(
+      DETAIL,
+      { round_s: 180 },
+      { pausable: true }
+    );
+    const frame = screen.getByTitle("Exercise") as HTMLIFrameElement;
+    fromExercise(frame, { type: "ready", sdk: 1 });
+    fromExercise(frame, { type: "round_start", round: 1 });
+    act(() => void vi.advanceTimersByTime(100_000));
+    act(() => screen.getByRole("button", { name: "Pause" }).click());
+    // far longer than the round and its grace: nothing gives up on a paused person
+    act(() => void vi.advanceTimersByTime(60 * 60 * 1000));
+    expect(results).toEqual([]);
+    act(() => screen.getByRole("button", { name: "Carry on" }).click());
+    // 110 s were left, neither the whole window again nor none
+    act(() => void vi.advanceTimersByTime(109_000));
+    expect(results).toEqual([]);
+    act(() => void vi.advanceTimersByTime(2_000));
+    expect(results[0].summary).toMatchObject({ timed_out: "round" });
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("a change of appearance while the game runs leaves the channel alone", async () => {
+  const { emitted, again } = await mount(
+    DETAIL,
+    {},
+    { pausable: true, appearance: "light" }
+  );
+  const frame = screen.getByTitle("Exercise") as HTMLIFrameElement;
+  const posted = vi.spyOn(frame.contentWindow!, "postMessage");
+  const types = () =>
+    posted.mock.calls.map(
+      (c) => (c[0] as { message: { type: string } }).message.type
+    );
+  fromExercise(frame, { type: "ready", sdk: 1 });
+  // the system turns dark: the frame was told once and will not say `ready` again
+  again({ pausable: true, appearance: "dark" });
+  const now = performance.timeOrigin + performance.now();
+  fromExercise(frame, {
+    type: "event",
+    event: { t_host_ms: now, type: "response", payload: { rt_ms: 300 } },
+  });
+  expect(emitted.map((d) => d.label)).toEqual(["response"]);
+  act(() => screen.getByRole("button", { name: "Pause" }).click());
+  act(() => screen.getByRole("button", { name: "Carry on" }).click());
+  expect(types()).toEqual(["init", "pause", "resume"]);
+});
+
+test("an exercise cannot write the host's own summary keys", async () => {
+  const { results } = await mount(DETAIL, {}, { pausable: true });
+  const frame = screen.getByTitle("Exercise") as HTMLIFrameElement;
+  fromExercise(frame, { type: "ready", sdk: 1 });
+  fromExercise(frame, {
+    type: "end",
+    summary: {
+      d_prime: 1.5,
+      left: true,
+      exercise: "other@9.9.9",
+      timed_out: "round",
+      level: 99,
+      events: 500,
+    },
+    next_level: 4,
+  });
+  expect(results[0].summary).toEqual({
+    d_prime: 1.5,
+    exercise: "garden-gate@1.0.0",
+    level: 4,
+    events: 0,
+    dropped: 0,
+  });
+});
+
+test("after the person leaves, a late end keeps no level", async () => {
+  const { results, put } = await mount(DETAIL, {}, { pausable: true });
+  const frame = screen.getByTitle("Exercise") as HTMLIFrameElement;
+  fromExercise(frame, { type: "ready", sdk: 1 });
+  act(() => screen.getByRole("button", { name: "Pause" }).click());
+  act(() => screen.getByRole("button", { name: "Leave the game" }).click());
+  fromExercise(frame, { type: "end", summary: {}, next_level: 7 });
+  expect(put).not.toHaveBeenCalled();
+  expect(results).toHaveLength(1);
+  expect(results[0].summary).toMatchObject({ left: true });
+});
+
+test("a host that ends more than the game names the way out itself", async () => {
+  const { results } = await mount(
+    DETAIL,
+    {},
+    { pausable: true, leaveLabel: "Stop for today" }
+  );
+  act(() => screen.getByRole("button", { name: "Pause" }).click());
+  expect(screen.queryByRole("button", { name: "Leave the game" })).toBeNull();
+  act(() => screen.getByRole("button", { name: "Stop for today" }).click());
+  expect(results[0].summary).toMatchObject({ left: true });
+});
+
+test("a page already hidden when the game mounts starts paused", async () => {
+  vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+  await mount(DETAIL, {}, { pausable: true });
+  expect(screen.getByRole("dialog", { name: "Paused" })).toBeTruthy();
+});
+
+test("Tab stays between the pause's two buttons", async () => {
+  await mount(DETAIL, {}, { pausable: true });
+  const frame = screen.getByTitle("Exercise") as HTMLIFrameElement;
+  fromExercise(frame, { type: "ready", sdk: 1 });
+  act(() => screen.getByRole("button", { name: "Pause" }).click());
+  const carryOn = screen.getByRole("button", { name: "Carry on" });
+  const leave = screen.getByRole("button", { name: "Leave the game" });
+  expect(document.activeElement).toBe(carryOn);
+  fireEvent.keyDown(carryOn, { key: "Tab" });
+  expect(document.activeElement).toBe(leave);
+  fireEvent.keyDown(leave, { key: "Tab" });
+  expect(document.activeElement).toBe(carryOn);
+  fireEvent.keyDown(carryOn, { key: "Tab", shiftKey: true });
+  expect(document.activeElement).toBe(leave);
+  // the dialog says what it is about
+  const dialog = screen.getByRole("dialog", { name: "Paused" });
+  expect(
+    document.getElementById(dialog.getAttribute("aria-describedby")!)
+      ?.textContent
+  ).toBe("Take the time you need.");
+});
+
+test("in a protocol run the frame does not take the keyboard at mount", async () => {
+  await mount(DETAIL);
+  const frame = screen.getByTitle("Exercise") as HTMLIFrameElement;
+  // the runner's own keys (Escape) keep reaching the page
+  expect(document.activeElement).not.toBe(frame);
+});
+
+test("the pause control stands in the corner the exercise keeps for Frank", () => {
+  // bottom right (the garden gate), top right (the recipe), none declared
+  expect(controlCorner({ x: 0.78, y: 0.72, w: 0.2, h: 0.26 })).toEqual({
+    right: "max(12px, 2%)",
+    bottom: "max(12px, 2%)",
+  });
+  expect(controlCorner({ x: 0.8, y: 0.02, w: 0.18, h: 0.24 })).toEqual({
+    right: "max(12px, 2%)",
+    top: "max(12px, 2%)",
+  });
+  expect(controlCorner({ x: 0.02, y: 0.02, w: 0.2, h: 0.2 })).toEqual({
+    left: "max(12px, 2%)",
+    top: "max(12px, 2%)",
+  });
+  expect(controlCorner(null)).toEqual({
+    right: "max(12px, 0%)",
+    top: "max(12px, 0%)",
+  });
+});

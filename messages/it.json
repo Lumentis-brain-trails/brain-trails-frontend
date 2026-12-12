@@ -369,6 +369,19 @@
       "key": "Quale cifra corrisponde a quale simbolo",
       "left": "{seconds} s rimasti"
     },
+    "exercise": {
+      "loading": "Sto preparando l'esercizio…",
+      "unavailable": "Questo esercizio non si può ancora aprire qui.",
+      "incompatible": "Questo esercizio richiede una versione più recente dell'app.",
+      "failed": "Non è stato possibile caricare l'esercizio.",
+      "skip": "Continua",
+      "frame": "Esercizio",
+      "pause": "Pausa",
+      "paused": "In pausa",
+      "pausedText": "Prenditi il tempo che ti serve.",
+      "resume": "Riprendi",
+      "leave": "Esci dal gioco"
+    },
     "heartbeat": {
       "ready": "Al segnale acustico, inizia a contare in silenzio i battiti del tuo cuore. Non toccarti il polso. Conta solo i battiti che senti davvero.",
       "counting": "Conta i battiti del tuo cuore fino al prossimo segnale acustico.",
@@ -630,6 +643,10 @@
         "label": "Codifica di simboli",
         "hint": "Abbina simboli e cifre contro il tempo: quanti in novanta secondi."
       },
+      "exercise": {
+        "label": "Esercizio",
+        "hint": "Un esercizio pubblicato, fissato alla sua versione; ognuno parte dal proprio livello."
+      },
       "heartbeat": {
         "label": "Conteggio dei battiti",
         "hint": "Conta i battiti del tuo cuore tra due segnali acustici, senza toccarti il polso."
@@ -716,6 +733,9 @@
       },
       "coding": {
         "label": "Codifica di simboli"
+      },
+      "exercise": {
+        "label": "Esercizio"
       },
       "heartbeat": {
         "label": "Conteggio dei battiti"
@@ -1003,6 +1023,20 @@
         "itiMs": {
           "label": "Pausa tra i simboli (ms)",
           "help": "Un breve vuoto dopo ogni risposta, così due momenti dall'aspetto identico non vengono scambiati per uno."
+        }
+      },
+      "exercise": {
+        "exercise": {
+          "label": "Esercizio",
+          "help": "Un esercizio pubblicato e la sua versione (slug@1.2.0). La versione resta fissa: una più nuova non cambia questo protocollo."
+        },
+        "round_s": {
+          "label": "Durata del round (s)",
+          "help": "Quanto dura un round; se non coincidono valgono i limiti dell'esercizio."
+        },
+        "level": {
+          "label": "Livello fisso",
+          "help": "Lascialo vuoto per partire dal livello della persona. Impostalo solo quando tutti devono giocare lo stesso passo, come in uno studio."
         }
       },
       "heartbeat": {
@@ -1853,6 +1887,7 @@
       "flanker": "Gioco delle frecce",
       "n-back": "Gioco di memoria con le lettere",
       "coding": "Codifica di simboli",
+      "exercise": "Esercizio",
       "heartbeat": "Conteggio dei battiti",
       "image-sequence": "Immagini",
       "group": "Gruppo"
@@ -2812,7 +2847,8 @@
         "protocols": "Blocchi del catalogo",
         "review": "Revisione delle pubblicazioni",
         "applications": "Esamina le candidature",
-        "organisations": "Organizzazioni"
+        "organisations": "Organizzazioni",
+        "exercises": "Esercizi"
       },
       "loadFailed": "Non è stato possibile caricare le statistiche.",
       "stats": {
@@ -2996,6 +3032,47 @@
       "approve": "Approva",
       "reject": "Rifiuta",
       "school": "{city}, {country} · {role} · {qualification} · dichiarazione {version}"
+    },
+    "exercises": {
+      "title": "Esercizi",
+      "intro": "Le versioni che il repository degli esercizi ha pubblicato qui, e le chiavi con cui pubblica.",
+      "unavailable": "Gli esercizi sono spenti in questo ambiente.",
+      "versions": {
+        "title": "Versioni pubblicate",
+        "empty": "Qui non c'è ancora niente di pubblicato.",
+        "emptyText": "Crea una chiave di pubblicazione qui sotto e dalla al repository degli esercizi: la sua prossima pubblicazione comparirà qui.",
+        "line": "{paradigm} · commit {commit} · {date}",
+        "states": {
+          "published": "Pubblicata",
+          "withdrawn": "Ritirata",
+          "pending": "In pubblicazione",
+          "other": "{state}"
+        },
+        "withdraw": "Ritira",
+        "confirm": "Ritirare {slug} {version}? Le nuove sessioni smettono di usarla; quelle che l'avevano fissata la tengono. Una correzione è una nuova versione."
+      },
+      "tokens": {
+        "title": "Chiavi di pubblicazione",
+        "intro": "Una chiave permette al repository degli esercizi di pubblicare in questo ambiente, e nient'altro. Il suo segreto si vede una volta sola, quando viene creata, e dura {days} giorni.",
+        "name": "A cosa serve la chiave",
+        "namePlaceholder": "CI degli esercizi, dev",
+        "make": "Crea una chiave",
+        "madeTitle": "La chiave «{name}» è pronta",
+        "madeText": "Copia il segreto adesso: non viene conservato e non si può mostrare di nuovo. Mettilo nelle impostazioni del repository degli esercizi per questo ambiente.",
+        "copy": "Copia il segreto",
+        "copied": "Copiato",
+        "close": "L'ho salvato",
+        "empty": "Ancora nessuna chiave.",
+        "line": "scade il {expires} · ultimo uso {used}",
+        "never": "mai",
+        "states": {
+          "active": "Attiva",
+          "expired": "Scaduta",
+          "revoked": "Revocata"
+        },
+        "revoke": "Revoca",
+        "confirm": "Revocare «{name}»? La pubblicazione con questa chiave si ferma subito; le versioni che ha pubblicato restano."
+      }
     }
   },
   "official": {
