@@ -38,19 +38,24 @@
  * its luminance rate-limited (`picture.ts`, H4). Under `direction` and `navigation` the baseline hears
  * only the windows whose direction was read (a still step far away scores the
  * closeness, about 0, and would drag the threshold down until moving away paid), and
- * its threshold is at least `MIN_DIRECTION_THRESHOLD`, sideways.
+ * its threshold is their mean (below).
  *
- * Why the step spans `DIRECTION_LAG` windows (2026-12-12, after Andrea's sessions where
- * the feedback did not follow anything): two successive averaged positions share three
- * of their four windows, so their difference is one new window minus one old one - two
- * single seconds of placement noise, which on a real map is far larger than a radius.
- * Its direction was a coin toss whichever way the person drifted: in a simulation with
- * one radius of noise per window, drifting toward the target was rewarded 56% of the
- * time and drifting away 45%. Measured from the averaged position six windows back,
- * the same drift scores 63-71% toward and 35-42% away. The price is latency: the
- * direction says where the person went over the last ~8 s. A clean window
- * `DIRECTION_LAG` (up to `DIRECTION_LAG + 2`) windows back is needed; a gated or missing
- * window in between no longer resets it.
+ * Under `direction` and `navigation` the picture integrates the reward (Andrea,
+ * 2026-12-12): instead of the in/out ramp, each second moves the level by
+ *
+ *   gain * (cos - c0) - (level - 1/2) / LEAK_S
+ *
+ * with `c0` the mean cosine of the baseline (the threshold is `(1 + c0) / 2`) and `gain`
+ * the block's `targets.gain`. A trajectory that heads to the target on average, however
+ * noisy each second is, lifts the picture over the seconds; noise alone averages to
+ * nothing because its own mean is what `c0` takes away (a noisy point tends to step
+ * back toward the true path, which a raw cosine counts as heading somewhere). The leak
+ * brings the level back to the middle, so the picture says what the last ~10 s did.
+ * Why not a longer step: a step from the averaged position several windows back
+ * discriminated about as well in a simulation, but lags; the direction stays the
+ * second's own (`DIRECTION_LAG` = 1), the integration does the smoothing. A gated or
+ * missing window between the two positions does not reset the step: a clean position
+ * up to `DIRECTION_LAG + 2` windows back still starts it.
  *
  * The gate: a window during which the EEG went over the block's artefact limits is
  * held, as a gated band update is. The browser has the raw signal the window was made
@@ -93,20 +98,19 @@ export const MAP_SMOOTH = 4;
 
 /**
  * Windows between the two averaged positions a direction is read from: the step is
- * `X(now) - X(now - DIRECTION_LAG)`, two disjoint stretches of windows apart (the
- * module's comment says why).
+ * `X(now) - X(now - DIRECTION_LAG)`.
  */
-export const DIRECTION_LAG = 6;
+export const DIRECTION_LAG = 1;
+
+/** The integrated picture's gain per second when the block sets none (`targets.gain`). */
+export const DEFAULT_GAIN = 0.15;
+/** Seconds for the integrated level to leak 1/e of the way back to 1/2. */
+export const LEAK_S = 10;
 /** How much older than `DIRECTION_LAG` the step's start may be, after gated windows. */
 const DIRECTION_SLACK = 2;
 
 /** A baseline-set threshold is never below this closeness: "anywhere" is no target. */
 export const MIN_THRESHOLD = 0.05;
-/**
- * Under `direction` and `navigation`, a baseline-set threshold is never below sideways (cos 0): only
- * heading towards the target is rewarded, never drifting past it or away.
- */
-export const MIN_DIRECTION_THRESHOLD = 0.5;
 /** ...nor above this one: a target nobody can stay in teaches nothing. */
 export const MAX_THRESHOLD = 0.9;
 
@@ -427,6 +431,11 @@ export class LandscapeEngine {
     return this.picture.brightness;
   }
 
+  /** The integrated picture's gain per second (`direction`, `navigation`). */
+  get gain(): number {
+    return this.targets.gain ?? DEFAULT_GAIN;
+  }
+
   /** The lambda the navigation reward is computed with. */
   get lambda(): number {
     return this.targets.lambda ?? DEFAULT_LAMBDA;
@@ -539,6 +548,15 @@ export class LandscapeEngine {
       if (unread) this.baselineUnread += 1;
       else if (smoothed !== null) this.baselineValues.push(smoothed);
       this.picture.step("neutral", dt);
+    } else if (
+      this.headsSomewhere &&
+      smoothed !== null &&
+      this.threshold !== null
+    ) {
+      // cos - c0 = 2 (value - threshold); a still step says nothing: only the leak
+      const push = unread ? 0 : 2 * this.gain * (smoothed - this.threshold);
+      if (!unread) inTarget = smoothed > this.threshold;
+      this.picture.drive(push * dt, dt, LEAK_S);
     } else if (smoothed !== null && this.threshold !== null) {
       inTarget = smoothed > this.threshold;
       this.picture.step(inTarget ? 1 : 0, dt);
@@ -645,14 +663,19 @@ export class LandscapeEngine {
     ];
     if (this.config.threshold.mode !== "fixed") {
       const previous = this.threshold;
-      const q = quantile(
-        this.baselineValues,
-        1 - this.config.threshold.target_fraction
-      );
-      const floor = this.headsSomewhere
-        ? MIN_DIRECTION_THRESHOLD
-        : MIN_THRESHOLD;
-      this.threshold = Math.min(MAX_THRESHOLD, Math.max(floor, q));
+      // a direction's threshold is the baseline's mean (c0): what the integration
+      // takes away; the closeness keeps the quantile and its floor
+      const q = this.headsSomewhere
+        ? this.baselineValues.reduce((a, v) => a + v, 0) /
+          this.baselineValues.length
+        : Math.max(
+            MIN_THRESHOLD,
+            quantile(
+              this.baselineValues,
+              1 - this.config.threshold.target_fraction
+            )
+          );
+      this.threshold = Math.min(MAX_THRESHOLD, q);
       out.push({
         type: "threshold",
         threshold: this.threshold,

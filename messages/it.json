@@ -1359,6 +1359,10 @@
         "targets/lambda": {
           "label": "Girare intorno alle altre buche",
           "help": "Solo per la navigazione. 0 va dritto al bersaglio; più alto rende più costoso attraversare le buche che non sono quella del bersaglio, così la strada premiata le aggira e, da dentro una di esse, esce oltre il bordo. Se vuoto: 4."
+        },
+        "targets/gain": {
+          "label": "Quanto in fretta segue l'immagine",
+          "help": "Solo per navigazione e direzione. Ogni secondo l'immagine si sposta di tanto per quanto il passo è andato meglio che nella misura iniziale, e torna verso il centro in circa 10 s. Più alto reagisce prima e oscilla di più. Se vuoto: 0,15."
         }
       }
     }
@@ -4482,7 +4486,9 @@
       "directionHelp": "Vengono premiati i passi dritti verso il bersaglio più vicino, anche attraverso altre conche.",
       "blendHelp": "Da lontano conta andare verso il bersaglio, da vicino starci.",
       "lambda": "Girare intorno alle altre conche: {value}",
-      "lambdaHelp": "0 va dritto al bersaglio; più alto rende più costoso attraversare le conche che non sono quella del tuo bersaglio."
+      "lambdaHelp": "0 va dritto al bersaglio; più alto rende più costoso attraversare le conche che non sono quella del tuo bersaglio.",
+      "gain": "Quanto in fretta segue l'immagine: {value}",
+      "gainHelp": "Ogni secondo l'immagine si sposta di tanto per quanto meglio del solito sei andato nella direzione giusta. Più alto reagisce prima e oscilla di più."
     },
     "long": {
       "title": "Quanto dura",

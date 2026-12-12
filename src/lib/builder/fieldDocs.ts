@@ -159,6 +159,7 @@ const BY_KIND: Record<string, Record<string, FieldDoc>> = {
     // identity until there is a study to learn it from
     "targets.reward": { shownIf: onLandscape },
     "targets.lambda": { shownIf: onLandscape, advanced: true },
+    "targets.gain": { shownIf: onLandscape, advanced: true },
     "targets.spring": { hidden: true },
     direction: {},
     channels: { advanced: true },
