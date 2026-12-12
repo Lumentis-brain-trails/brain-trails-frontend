@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Button, Field, Input, Select, cn } from "@/components/ui";
 import {
+  COVERS,
   ENCODE_MODELS,
   FITS,
   KINDS,
@@ -261,12 +262,53 @@ function StepCard({
         )}
         {step.kind === "graph" && (
           <>
-            <NumberField
-              label={t("epsilon")}
-              value={step.epsilon}
-              placeholder={t("auto")}
-              onChange={(v) => onChange({ epsilon: v })}
-            />
+            <Field label={t("cover")}>
+              <Select
+                value={step.method ?? "fixed"}
+                onChange={(e) =>
+                  // each cover has its own radius parameter: start the new one automatic
+                  onChange({
+                    method: e.target.value,
+                    epsilon: null,
+                    delta: null,
+                  })
+                }
+              >
+                {COVERS.map((c) => (
+                  <option key={c} value={c}>
+                    {t(`covers.${c}`)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            {(step.method ?? "fixed") === "fixed" ? (
+              <NumberField
+                label={t("epsilon")}
+                value={step.epsilon}
+                placeholder={t("auto")}
+                onChange={(v) => onChange({ epsilon: v })}
+              />
+            ) : (
+              <>
+                <NumberField
+                  label={t("delta")}
+                  value={step.delta}
+                  placeholder={t("auto")}
+                  min={0.01}
+                  max={100}
+                  step={0.1}
+                  onChange={(v) => onChange({ delta: v })}
+                />
+                <NumberField
+                  label={t("k")}
+                  value={step.k}
+                  min={2}
+                  max={50}
+                  step={1}
+                  onChange={(v) => onChange({ k: v ?? 10 })}
+                />
+              </>
+            )}
             <NumberField
               label={t("scale")}
               value={step.scale}
@@ -275,6 +317,11 @@ function StepCard({
               step={0.05}
               onChange={(v) => onChange({ scale: v ?? 1 })}
             />
+            {(step.method ?? "fixed") !== "fixed" && (
+              <p className="text-[13px] text-ink-3 sm:col-span-2">
+                {t("coverHint")}
+              </p>
+            )}
           </>
         )}
         {step.kind === "neurometrics" && (

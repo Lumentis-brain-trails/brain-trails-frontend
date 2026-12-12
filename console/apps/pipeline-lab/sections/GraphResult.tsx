@@ -19,7 +19,9 @@ import {
   anotherOne,
   coverDrawing,
   coverFor,
+  coverRows,
   fieldDrawing,
+  graphSteps,
   probeTargets,
   sampleColour,
   toProbe,
@@ -341,6 +343,87 @@ function Checks({ variant }: { variant: LabVariant }) {
   );
 }
 
+/**
+ * Every graph step's cover side by side (backend OPS-0006 amendment (e)): method,
+ * nodes, components, Betti-1, radius and how much the radii vary, with the run-wide
+ * cover drawn below when bt-ops drew it.
+ */
+export function Covers({
+  variant,
+  config,
+  labels,
+}: {
+  variant: LabVariant;
+  config: LabGraphExperiment;
+  labels: readonly string[];
+}) {
+  const t = useTranslations("console.pipelineLab");
+  const rows = coverRows(variant, config);
+  const columns = [
+    "nodes",
+    "components",
+    "betti1",
+    "betti1PerNode",
+    "radius",
+    "spread",
+    "delta",
+  ] as const;
+  const drawn = rows.filter((r) => r.graph);
+  return (
+    <div className="grid gap-3">
+      <p className="text-[13px] text-ink-3">{t("graphRun.coversHint")}</p>
+      <div className="overflow-x-auto">
+        <table className="w-full text-[14px]">
+          <thead>
+            <tr className="text-left text-[13px] text-ink-3">
+              <th className="pr-4 font-medium">{t("graphRun.cover")}</th>
+              <th className="pr-4 font-medium">{t("graphRun.method")}</th>
+              {columns.map((c) => (
+                <th key={c} className="pr-4 text-right font-medium">
+                  {t(`graphRun.${c}`)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.step} className="border-t border-hairline">
+                <td className="pr-4 font-mono">{r.step}</td>
+                <td className="pr-4">
+                  {t(`editor.covers.${r.method}`)}
+                  {r.k !== null && (
+                    <span className="text-ink-3">
+                      {t("graphRun.withK", { k: r.k })}
+                    </span>
+                  )}
+                </td>
+                {columns.map((c) => (
+                  <td key={c} className="pr-4 text-right tabular-nums">
+                    {r[c] === null ? "–" : metric(r[c])}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {drawn.length > 0 && (
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {drawn.map((r) => (
+            <figure key={r.step} className="grid gap-1">
+              <figcaption className="text-[13px] text-ink-3">
+                <span className="font-mono">{r.step}</span> ·{" "}
+                {t(`editor.covers.${r.method}`)}
+              </figcaption>
+              <CoverView graph={r.graph!} labels={labels} marks={new Map()} />
+            </figure>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** The output table: one row per unit, one column per output value (first rows). */
 function Table({ variant }: { variant: LabVariant }) {
   const t = useTranslations("console.pipelineLab.graphRun");
@@ -494,6 +577,11 @@ export function GraphResult({
             list: (variant.warnings ?? []).join(", "),
           })}
         </p>
+      )}
+      {graphSteps(config).length > 0 && (
+        <Section title={t("graphRun.covers")}>
+          <Covers variant={variant} config={config} labels={labels} />
+        </Section>
       )}
       <Section title={t("graphRun.checks")}>
         <Checks variant={variant} />

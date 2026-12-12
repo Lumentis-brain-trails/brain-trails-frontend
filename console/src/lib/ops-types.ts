@@ -2049,6 +2049,8 @@ export interface components {
          *     and another's have different units), so it is what a probe slides by default.
          */
         LabGraphStep: {
+            /** Delta */
+            delta?: number | null;
             /** Epsilon */
             epsilon?: number | null;
             /** Id */
@@ -2056,10 +2058,21 @@ export interface components {
             /** Input */
             input: string;
             /**
+             * K
+             * @default 10
+             */
+            k: number;
+            /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
              */
             kind: "graph";
+            /**
+             * Method
+             * @default fixed
+             * @enum {string}
+             */
+            method: "fixed" | "variable" | "cknn";
             /**
              * Scale
              * @default 1
@@ -2371,7 +2384,7 @@ export interface components {
              * Param
              * @enum {string}
              */
-            param: "epsilon" | "scale" | "variance" | "alpha" | "lam";
+            param: "epsilon" | "delta" | "scale" | "variance" | "alpha" | "lam";
             /** Probe */
             probe?: string | null;
             /** Step */
@@ -2403,7 +2416,7 @@ export interface components {
              * @default scale
              * @enum {string}
              */
-            param: "epsilon" | "scale" | "variance" | "alpha" | "lam";
+            param: "epsilon" | "delta" | "scale" | "variance" | "alpha" | "lam";
             /**
              * Parent
              * Format: uuid

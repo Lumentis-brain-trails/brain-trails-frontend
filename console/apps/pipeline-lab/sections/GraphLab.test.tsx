@@ -278,6 +278,9 @@ test("a graph run follows one window step by step, and another one on request", 
     <RunView runId={RUN_ID} onBack={vi.fn()} onOpen={onOpen} onCopy={onCopy} />
   );
   expect(await screen.findByText("Followed samples")).toBeTruthy();
+  // every graph step's cover stands in the comparison, a stored step without a method fixed
+  expect(screen.getByText("Covers side by side")).toBeTruthy();
+  expect(screen.getAllByText("fixed radius").length).toBeGreaterThan(0);
   expect(
     screen
       .getByRole("button", { name: "W00000A1" })
