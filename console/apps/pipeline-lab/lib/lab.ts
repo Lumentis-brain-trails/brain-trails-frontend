@@ -1,4 +1,6 @@
+import { type Step, TEMPLATES, stepProblems } from "./steps";
 import type {
+  LabGraphExperiment,
   LabExperiment,
   LabLabelSource,
   LabMetric,
@@ -79,11 +81,19 @@ export interface LabForm {
   project: string;
   /** Windows followed through every step of a graph run. */
   pool: number;
-  /** Add the learned neurofeedback target to a graph run. */
-  nf: boolean;
-  /** Add the navigation potential step (lambda as a probe slider). */
-  navigation: boolean;
+  /** A graph run's steps, from a template or edited (`steps.ts`). */
+  steps: Step[];
+  /** What one row of a graph run's table stands for. */
+  unit: "recording_block" | "person_label";
+  /** What a copied graph run kept that the editor does not show (routes, expectations, pins). */
+  graphExtras: GraphExtras;
 }
+
+/** The parts of a stored graph the editor carries over untouched. */
+export type GraphExtras = Pick<
+  LabGraphExperiment,
+  "routes" | "expectations" | "pins"
+>;
 
 export function defaultForm(): LabForm {
   return {
@@ -113,8 +123,9 @@ export function defaultForm(): LabForm {
     asGraph: false,
     project: "",
     pool: 8,
-    nf: false,
-    navigation: false,
+    steps: structuredClone(TEMPLATES[0].steps),
+    unit: "recording_block",
+    graphExtras: {},
   };
 }
 
@@ -132,7 +143,8 @@ export type Problem =
   | "perplexity"
   | "maxRecordings"
   | "metrics"
-  | "pool";
+  | "pool"
+  | "steps";
 
 export function problems(form: LabForm, maxRecordings = 200): Problem[] {
   const out: Problem[] = [];
@@ -186,6 +198,12 @@ export function problems(form: LabForm, maxRecordings = 200): Problem[] {
     !(Number.isInteger(form.pool) && form.pool >= 0 && form.pool <= 24)
   )
     out.push("pool");
+  if (
+    form.asGraph &&
+    form.kind !== "retest" &&
+    stepProblems(form.steps, form.kind).length > 0
+  )
+    out.push("steps");
   return out;
 }
 

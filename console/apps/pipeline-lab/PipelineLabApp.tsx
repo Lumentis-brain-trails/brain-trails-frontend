@@ -6,6 +6,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Segmented, Skeleton } from "@/components/ui";
 import { useOpsEnv } from "@console/components/env";
 import type { AppPageProps } from "@console/lib/manifest";
+import { fromGraph, isGraphConfig } from "./lib/graph";
 import { type LabForm, defaultForm, fromExperiment } from "./lib/lab";
 import { ExperimentForm } from "./sections/ExperimentForm";
 import { RunList } from "./sections/RunList";
@@ -76,7 +77,12 @@ function Lab() {
         }}
         onOpen={open}
         onCopy={(config) => {
-          setStart((s) => ({ key: s.key + 1, form: fromExperiment(config) }));
+          setStart((s) => ({
+            key: s.key + 1,
+            form: isGraphConfig(config)
+              ? fromGraph(config)
+              : fromExperiment(config),
+          }));
           setTab("new");
           open(null);
         }}

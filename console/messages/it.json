@@ -902,15 +902,11 @@
       },
       "asGraph": {
         "toggle": "Esegui come grafo di step e segui dei campioni",
-        "hint": "La stessa pipeline come grafo di step: alcune finestre estratte a caso vengono seguite attraverso ogni step, ciascuna con il suo id e il suo colore, e la run si può esplorare con gli slider.",
+        "hint": "Costruisci la pipeline come grafo di step, da un modello o step per step. Alcune finestre estratte a caso vengono seguite attraverso ogni step, ciascuna con il suo id e il suo colore, e la run si può esplorare con gli slider.",
         "project": "Progetto",
         "projectHint": "Raggruppa questa run, le sue sonde e le run con valori fissati nell'elenco.",
         "pool": "Finestre da seguire",
-        "poolHint": "Estratte a caso tra persone ed etichette, fino a {max}.",
-        "nf": "Aggiungi il target di neurofeedback appreso",
-        "nfHint": "Impara il punteggio medio (d′) di ogni pallina dai blocchi di compito con punteggio che la run carica, quindi il compito deve essere A o B.",
-        "navigation": "Aggiungi il potenziale di navigazione (il neurofeedback predefinito del prodotto)",
-        "navigationHint": "Disegna ogni mappa, punta dove si raccolgono le finestre di A e dà a ogni passo un punteggio per quanto segue la strada più economica fin lì, intorno alle altre buche. Sonda lambda per vedere le frecce piegarsi."
+        "poolHint": "Estratte a caso tra persone ed etichette, fino a {max}."
       },
       "graphRun": {
         "variants": "Varianti",
@@ -966,6 +962,155 @@
         "pinText": "Riesegue l'esperimento originale con {param} = {value}.",
         "tuned": "L'ho scelto guardando quanto si separano A e B",
         "pin": "Esegui con questo valore"
+      },
+      "editor": {
+        "title": "Step",
+        "templates": "Parti da un modello",
+        "template": {
+          "standard": {
+            "title": "Catena standard",
+            "text": "Petrus, una PCA per tutti, una copertura, le sue NeuroMetrics: la pipeline del modulo."
+          },
+          "joined": {
+            "title": "Petrus accanto alla potenza per banda",
+            "text": "Le due codifiche unite prima della mappa, i marcatori classici accanto e un classificatore su ciascuna, così vedi cosa aggiunge Petrus."
+          },
+          "radius": {
+            "title": "Tre raggi",
+            "text": "La stessa catena con il raggio della copertura a 0,7, 1 e 1,4 volte quello automatico, come tre varianti."
+          },
+          "trails": {
+            "title": "Statistiche dei sentieri",
+            "text": "Ogni registrazione sulla sua mappa, come il sentiero è disegnato sul paesaggio della sua sessione."
+          },
+          "landscape": {
+            "title": "Statistiche del paesaggio, personalizzate",
+            "text": "La mappa di ogni persona adattata sulle sessioni precedenti e la successiva collocata sopra; anche il classificatore si allena sulle sessioni precedenti."
+          },
+          "nfTarget": {
+            "title": "Target NF appreso",
+            "text": "Il punteggio medio di ogni pallina appreso sulla mappa di ogni persona. Servono blocchi di compito con un d′ tra i dati caricati."
+          },
+          "classical": {
+            "title": "Riferimento classico",
+            "text": "Solo la potenza per banda: i marcatori e un classificatore che ogni codifica dovrebbe battere."
+          },
+          "navigation": {
+            "title": "Potenziale di navigazione",
+            "text": "La ricompensa di neurofeedback sulla mappa di ogni persona. Dopo la run, sonda lambda per vedere le frecce piegarsi intorno alle altre buche."
+          },
+          "pcaTsne": {
+            "title": "PCA contro t-SNE",
+            "text": "La stessa copertura e le stesse NeuroMetrics sullo spazio PCA di ogni persona e su un layout t-SNE 2-D dello stesso, fianco a fianco."
+          }
+        },
+        "abOnly": "Il suo classificatore richiede una domanda A/B; altrimenti viene tolto.",
+        "unit": "Una riga della tabella è",
+        "units": {
+          "recording_block": "il blocco di una registrazione",
+          "person_label": "l'etichetta di una persona, tutte le sessioni insieme"
+        },
+        "add": "Aggiungi uno step…",
+        "variants": "{n} varianti su un massimo di {max}",
+        "stepLabel": "Step {id}, {kind}",
+        "kinds": {
+          "encode": "Codifica",
+          "join": "Unione",
+          "reduce": "Riduzione",
+          "graph": "Grafo",
+          "neurometrics": "NeuroMetrics",
+          "classical": "Marcatori classici",
+          "classify": "Classificatore A/B",
+          "nf_target": "Target NF appreso",
+          "navigation": "Potenziale di navigazione"
+        },
+        "makes": "produce {what}",
+        "carries": {
+          "features": "caratteristiche",
+          "reduced": "uno spazio ridotto",
+          "graph": "una copertura",
+          "measures": "valori"
+        },
+        "remove": "Rimuovi",
+        "help": {
+          "encode": "Le finestre come vettori: Petrus (il nostro encoder, oggi REVE), la potenza per banda o le sue colonne alfa.",
+          "join": "Da due a quattro step di caratteristiche affiancati, ciascuno standardizzato prima.",
+          "reduce": "Standardizza e PCA, adattate su tutti (run), su ogni persona (il suo paesaggio) o su ogni registrazione (il suo sentiero).",
+          "graph": "Una copertura Ball Mapper in ogni spazio ridotto. Raggio vuoto: quello automatico, per la scala.",
+          "neurometrics": "Misure del cammino di ogni unità sulla copertura. Forward riadatta la mappa di ogni persona solo sulle sessioni precedenti (serve una riduzione per persona).",
+          "classical": "Potenza per banda e alfa relativa, da una codifica di potenza per banda.",
+          "classify": "A contro B con regressione logistica: su persone nuove e personalizzata sulle sessioni successive di ogni persona.",
+          "nf_target": "Il punteggio medio di compito (d′) di ogni pallina, appreso dai blocchi di compito con punteggio; alfa lo tira verso la media.",
+          "navigation": "La ricompensa di neurofeedback del prodotto: ogni mappa disegnata, un target dove si raccolgono le finestre di A (o la buca più profonda), e ogni passo valutato per quanto segue la strada più economica fin lì, intorno alle altre buche. Lambda dà il prezzo a quelle buche."
+        },
+        "id": "Id",
+        "reads": "Legge",
+        "chooseInput": "Scegli uno step",
+        "model": "Codifica",
+        "models": {
+          "petrus": "Petrus",
+          "band_power": "Potenza per banda",
+          "alpha": "Solo alfa"
+        },
+        "scope": "Adattata su",
+        "scopes": {
+          "run": "tutti (run)",
+          "person": "ogni persona",
+          "recording": "ogni registrazione"
+        },
+        "variance": "Varianza mantenuta",
+        "epsilon": "Raggio",
+        "auto": "automatico",
+        "scale": "Scala del raggio automatico",
+        "fit": "Mappa",
+        "fits": {
+          "full": "tutte le sessioni",
+          "forward": "sessioni precedenti (forward)"
+        },
+        "alpha": "Spinta verso la media (alfa)",
+        "measures": "Misure",
+        "neuro": {
+          "entropy": "Entropia",
+          "recurrence": "Ricorrenza",
+          "diameter": "Diametro",
+          "stretching": "Allungamento",
+          "occupancy_entropy": "Entropia di occupazione",
+          "surprisal": "Sorpresa"
+        },
+        "validation": "Validazione",
+        "validations": {
+          "new_person": "persone nuove",
+          "personalized": "personalizzata"
+        },
+        "sweep": "Varia {param}",
+        "sweepHint": "Valori separati da virgole; ciascuno è una variante.",
+        "noSweep": "nessuna variazione",
+        "problems": {
+          "empty": "Aggiungi almeno uno step.",
+          "tooMany": "Un grafo contiene al massimo 24 step.",
+          "badId": "Un id inizia con una lettera minuscola e usa lettere minuscole, cifre e _.",
+          "duplicateId": "Due step hanno questo id.",
+          "missingInput": "Questo step legge uno step che non esiste.",
+          "wrongInput": "Questo step legge uno step che produce altro.",
+          "cycle": "Questi step si leggono a vicenda in cerchio.",
+          "badSweep": "Una variazione ha da 1 a 6 valori validi di un parametro che si può variare.",
+          "tooManyVariants": "Le variazioni producono più di 6 varianti.",
+          "classifyNeedsAb": "Un classificatore richiede una domanda A/B.",
+          "classicalNeedsBands": "I marcatori classici leggono una codifica di potenza per banda o alfa.",
+          "forwardNeedsPerson": "Una mappa forward richiede una riduzione PCA adattata su ogni persona, non variata."
+        },
+        "method": "Metodo",
+        "methods": {
+          "pca": "PCA",
+          "tsne": "t-SNE (2-D, dopo la PCA)"
+        },
+        "perplexity": "Perplessità",
+        "lam": "Lambda (costo delle altre buche)",
+        "target": "Target",
+        "targets": {
+          "a": "dove si raccoglie A",
+          "deepest": "la buca più profonda"
+        }
       }
     }
   },

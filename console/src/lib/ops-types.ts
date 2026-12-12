@@ -2471,6 +2471,11 @@ export interface components {
          * LabReduceStep
          * @description Standardise + PCA to `variance` of the variance, fitted per `scope`.
          *
+         *     `method: tsne` then embeds each group's PCA space in 2-D with t-SNE (`perplexity`,
+         *     lowered to what a small group allows), as the form's map does; a group of more than
+         *     `steps.TSNE_LIMIT` windows is refused, and t-SNE places no new window, so a forward
+         *     fit needs PCA.
+         *
          *     `run`: on every window, so a radius means the same for everyone; `person`: on each
          *     person's windows (the Brain Landscape); `recording`: on each recording's (the trail
          *     on its own session's landscape).
@@ -2485,6 +2490,17 @@ export interface components {
              * @enum {string}
              */
             kind: "reduce";
+            /**
+             * Method
+             * @default pca
+             * @enum {string}
+             */
+            method: "pca" | "tsne";
+            /**
+             * Perplexity
+             * @default 30
+             */
+            perplexity: number;
             /**
              * Scope
              * @default run
