@@ -6,6 +6,7 @@ import {
   colourOfId,
   coverDrawing,
   coverFor,
+  fromGraph,
   isFormConfig,
   isGraphConfig,
   isProbeConfig,
@@ -17,6 +18,7 @@ import {
   viewRows,
 } from "./graph";
 import { defaultForm, toExperiment } from "./lab";
+import { TEMPLATES } from "./steps";
 
 const sample = (id: string): LabSample => ({
   id,
@@ -30,7 +32,7 @@ const sample = (id: string): LabSample => ({
   steps: {},
 });
 
-test("the form becomes a straight graph that follows windows", () => {
+test("the form becomes a graph with its steps, unit, project and pool", () => {
   const form = {
     ...defaultForm(),
     title: "Go vs no-go",
@@ -38,45 +40,43 @@ test("the form becomes a straight graph that follows windows", () => {
     label: "trial" as const,
     a: "go",
     b: "nogo",
-    eps: "2.5",
+    asGraph: true,
+    project: " Alpha ",
+    pool: 30,
+    unit: "person_label" as const,
+    graphExtras: { routes: { "nm.entropy": "observe" as const } },
   };
-  const graph = toGraph(form, { project: " Alpha ", pool: 30, nf: true });
+  const graph = toGraph(form);
   expect(graph.version).toBe(2);
   expect(graph.project).toBe("Alpha");
   expect(graph.trace).toEqual({ pool: 24, seed: 0 });
-  expect(graph.unit).toBe("recording_block");
-  expect(graph.steps.map((s) => s.kind)).toEqual([
-    "encode",
-    "reduce",
-    "graph",
-    "neurometrics",
-    "classify",
-    "nf_target",
-  ]);
-  const cover = graph.steps.find((s) => s.kind === "graph");
-  expect(cover).toMatchObject({ epsilon: 2.5, input: "reduce" });
-  const nm = graph.steps.find((s) => s.kind === "neurometrics");
-  expect(nm).toMatchObject({
-    measures: expect.not.arrayContaining(["modularity"]),
-  });
-  expect(graph.question).toEqual(toExperiment(form).question);
-  const explore = toGraph(
-    { ...defaultForm(), title: "x" },
-    { project: "", pool: 0, nf: false }
-  );
-  expect(explore.steps.map((s) => s.id)).toEqual([
+  expect(graph.unit).toBe("person_label");
+  expect(graph.routes).toEqual({ "nm.entropy": "observe" });
+  expect(graph.steps.map((s) => s.id)).toEqual([
     "petrus",
     "reduce",
     "graph",
     "nm",
   ]);
+  expect(graph.steps).not.toBe(form.steps);
+  expect(graph.question).toEqual(toExperiment(form).question);
+  // and back, to edit a copy
+  const back = fromGraph(graph);
+  expect(back).toMatchObject({
+    title: "Go vs no-go",
+    kind: "ab",
+    a: "go",
+    asGraph: true,
+    project: "Alpha",
+    pool: 24,
+    unit: "person_label",
+    graphExtras: { routes: { "nm.entropy": "observe" } },
+  });
+  expect(back.steps).toEqual(graph.steps);
 });
 
 test("stored configurations are told apart", () => {
-  const graph = toGraph(
-    { ...defaultForm(), title: "x" },
-    { project: "", pool: 8, nf: false }
-  );
+  const graph = toGraph({ ...defaultForm(), title: "x" });
   const form = toExperiment({ ...defaultForm(), title: "x" });
   const probe = {
     kind: "probe" as const,
@@ -139,10 +139,8 @@ test("a step's view becomes rows", () => {
 });
 
 test("a graph run offers its cheap parameters to probe", () => {
-  const graph = toGraph(
-    { ...defaultForm(), title: "x" },
-    { project: "", pool: 8, nf: true }
-  );
+  const nf = TEMPLATES.find((t) => t.key === "nfTarget");
+  const graph = toGraph({ ...defaultForm(), title: "x", steps: nf!.steps });
   expect(probeTargets(graph as LabGraphExperiment)).toEqual([
     { step: "reduce", param: "variance" },
     { step: "graph", param: "scale" },

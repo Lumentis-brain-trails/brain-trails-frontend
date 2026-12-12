@@ -902,13 +902,11 @@
       },
       "asGraph": {
         "toggle": "Run as a step graph and follow samples",
-        "hint": "The same pipeline as a graph of steps: a few windows drawn at random are followed through every step, each with its own id and colour, and the run can be probed with sliders.",
+        "hint": "Build the pipeline as a graph of steps, from a template or step by step. A few windows drawn at random are followed through every step, each with its own id and colour, and the run can be probed with sliders.",
         "project": "Project",
         "projectHint": "Groups this run, its probes and pinned reruns in the run list.",
         "pool": "Windows to follow",
-        "poolHint": "Drawn at random across people and labels, up to {max}.",
-        "nf": "Add the learned neurofeedback target",
-        "nfHint": "Learns each ball's mean task score (d′) from the scored task blocks the run loads, so the task must be A or B."
+        "poolHint": "Drawn at random across people and labels, up to {max}."
       },
       "graphRun": {
         "variants": "Variants",
@@ -959,6 +957,133 @@
         "pinText": "Runs the original experiment again with {param} = {value}.",
         "tuned": "I chose it by looking at how well A and B separate",
         "pin": "Run with this value"
+      },
+      "editor": {
+        "title": "Steps",
+        "templates": "Start from a template",
+        "template": {
+          "standard": {
+            "title": "Standard chain",
+            "text": "Petrus, one PCA for everyone, one cover, its NeuroMetrics: the form's pipeline."
+          },
+          "joined": {
+            "title": "Petrus beside band power",
+            "text": "Both encodings joined before the map, classical markers alongside, and a classifier on each so you can see what Petrus adds."
+          },
+          "radius": {
+            "title": "Three radii",
+            "text": "The same chain with the cover's radius at 0.7, 1 and 1.4 times the automatic one, as three variants."
+          },
+          "trails": {
+            "title": "Trails statistics",
+            "text": "Each recording on its own map, as the trail is drawn on its session's landscape."
+          },
+          "landscape": {
+            "title": "Landscape statistics, personalised",
+            "text": "Each person's map fitted on their earlier sessions and the next one placed on it; the classifier trains on earlier sessions too."
+          },
+          "nfTarget": {
+            "title": "Learned NF target",
+            "text": "Each ball's mean task score learned on each person's map. Needs task blocks with a d′ among the loaded data."
+          },
+          "classical": {
+            "title": "Classical baseline",
+            "text": "Band power alone: the markers and a classifier any encoder should beat."
+          }
+        },
+        "abOnly": "Its classifier needs an A/B question; it is left out otherwise.",
+        "unit": "One row of the table is",
+        "units": {
+          "recording_block": "a recording's block",
+          "person_label": "a person's label, every session together"
+        },
+        "add": "Add a step…",
+        "variants": "{n} of at most {max} variants",
+        "stepLabel": "Step {id}, {kind}",
+        "kinds": {
+          "encode": "Encode",
+          "join": "Join",
+          "reduce": "Reduce",
+          "graph": "Graph",
+          "neurometrics": "NeuroMetrics",
+          "classical": "Classical markers",
+          "classify": "A/B classifier",
+          "nf_target": "Learned NF target"
+        },
+        "makes": "makes {what}",
+        "carries": {
+          "features": "features",
+          "reduced": "a reduced space",
+          "graph": "a cover",
+          "measures": "values"
+        },
+        "remove": "Remove",
+        "help": {
+          "encode": "The windows as vectors: Petrus (our encoder, REVE today), band power, or its alpha columns.",
+          "join": "Two to four feature steps side by side, each standardised first.",
+          "reduce": "Standardise and PCA, fitted on everyone (run), on each person (their landscape) or on each recording (its trail).",
+          "graph": "A Ball Mapper cover in each reduced space. Empty radius: the automatic one, times the scale.",
+          "neurometrics": "Measures of each unit's walk over the cover. Forward refits each person's map on earlier sessions only (needs a person-scope reduce).",
+          "classical": "Band power per band and relative alpha, from a band-power encode.",
+          "classify": "A against B by logistic regression: on new people, and personalised on each person's later sessions.",
+          "nf_target": "Each ball's mean task score (d′), learned from the scored task blocks; alpha pulls it toward the mean."
+        },
+        "id": "Id",
+        "reads": "Reads",
+        "chooseInput": "Choose a step",
+        "model": "Encoding",
+        "models": {
+          "petrus": "Petrus",
+          "band_power": "Band power",
+          "alpha": "Alpha only"
+        },
+        "scope": "Fitted on",
+        "scopes": {
+          "run": "everyone (run)",
+          "person": "each person",
+          "recording": "each recording"
+        },
+        "variance": "Variance kept",
+        "epsilon": "Radius",
+        "auto": "automatic",
+        "scale": "Scale of the automatic radius",
+        "fit": "Map",
+        "fits": {
+          "full": "every session",
+          "forward": "earlier sessions (forward)"
+        },
+        "alpha": "Pull toward the mean (alpha)",
+        "measures": "Measures",
+        "neuro": {
+          "entropy": "Entropy",
+          "recurrence": "Recurrence",
+          "diameter": "Diameter",
+          "stretching": "Stretching",
+          "occupancy_entropy": "Occupancy entropy",
+          "surprisal": "Surprisal"
+        },
+        "validation": "Validation",
+        "validations": {
+          "new_person": "new people",
+          "personalized": "personalised"
+        },
+        "sweep": "Sweep {param}",
+        "sweepHint": "Values separated by commas; each one is a variant.",
+        "noSweep": "no sweep",
+        "problems": {
+          "empty": "Add at least one step.",
+          "tooMany": "A graph holds at most 24 steps.",
+          "badId": "An id starts with a lowercase letter and uses lowercase letters, digits and _.",
+          "duplicateId": "Two steps share this id.",
+          "missingInput": "This step reads a step that does not exist.",
+          "wrongInput": "This step reads a step that makes something else.",
+          "cycle": "These steps read each other in a circle.",
+          "badSweep": "A sweep has 1 to 6 valid values of a parameter that can be swept.",
+          "tooManyVariants": "The sweeps make more than 6 variants.",
+          "classifyNeedsAb": "A classifier needs an A/B question.",
+          "classicalNeedsBands": "Classical markers read a band-power or alpha encode.",
+          "forwardNeedsPerson": "A forward map needs a reduce fitted on each person, not swept."
+        }
       }
     }
   },

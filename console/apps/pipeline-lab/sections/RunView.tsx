@@ -15,6 +15,7 @@ import { useOps, useOpsEnv } from "@console/components/env";
 import { useErrorText } from "@console/components/useErrorText";
 import {
   type LabExperiment,
+  type LabGraphExperiment,
   type LabMetric,
   type LabResult,
   type LabRun,
@@ -555,7 +556,7 @@ export function RunView({
   runId: string;
   onBack: () => void;
   onOpen: (id: string) => void;
-  onCopy: (config: LabExperiment) => void;
+  onCopy: (config: LabExperiment | LabGraphExperiment) => void;
 }) {
   const t = useTranslations("console.pipelineLab");
   const tEnv = useTranslations("console.env");
@@ -647,11 +648,11 @@ export function RunView({
           >
             {t("run.rerun")}
           </Button>
-          {isFormConfig(r.config) && (
+          {!isProbeConfig(r.config) && (
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => isFormConfig(r.config) && onCopy(r.config)}
+              onClick={() => !isProbeConfig(r.config) && onCopy(r.config)}
             >
               {t("run.copy")}
             </Button>

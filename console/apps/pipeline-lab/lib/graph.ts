@@ -11,7 +11,7 @@ import type {
   LabSample,
   LabStop,
 } from "@console/lib/client";
-import { type LabForm, METRICS, fit, metric, toExperiment } from "./lab";
+import { type LabForm, fit, fromExperiment, metric, toExperiment } from "./lab";
 
 /**
  * The lab's step graphs, probes and traced windows (backend OPS-0006, amendments of
@@ -47,82 +47,53 @@ export function isFormResult(result: LabAnyResult): result is LabResult {
   return !isGraphResult(result) && !isProbeResult(result);
 }
 
-/** What the form adds when it runs as a graph: a project, traced windows, the NF target. */
-export interface GraphOptions {
-  project: string;
-  /** Windows followed through every step (0-24). */
-  pool: number;
-  /** Add the learned neurofeedback target on the graph. */
-  nf: boolean;
-}
-
 /** The largest pool of traced windows bt-ops accepts. */
 export const MAX_POOL = 24;
 
 /**
- * The form as a step graph (backend `graph.from_form`, unit `recording_block`): Petrus,
- * a run-wide PCA, one cover at the form's radius, its NeuroMetrics, a new-person
- * classifier for an A/B question, and the NF target when asked. A test-retest question
- * stays the form's: the graph does not run it.
+ * The form as a step graph: its question and filters with the editor's steps, unit,
+ * project and traced windows, and whatever a copied run kept (routes, expectations,
+ * pins). A test-retest question stays the form's: the graph does not run it.
  */
-export function toGraph(
-  form: LabForm,
-  options: GraphOptions
-): LabGraphExperiment {
+export function toGraph(form: LabForm): LabGraphExperiment {
   const experiment = toExperiment(form);
-  const measures = METRICS.filter(
-    (m) => m !== "modularity" && form.metrics.includes(m)
-  );
-  const steps: LabGraphExperiment["steps"] = [
-    { id: "petrus", kind: "encode", model: "petrus" },
-    {
-      id: "reduce",
-      kind: "reduce",
-      input: "petrus",
-      scope: "run",
-      variance: 0.9,
-    },
-    {
-      id: "graph",
-      kind: "graph",
-      input: "reduce",
-      epsilon: experiment.graph?.eps ?? null,
-      scale: 1,
-    },
-    {
-      id: "nm",
-      kind: "neurometrics",
-      input: "graph",
-      measures: measures.length ? measures : ["entropy"],
-      fit: "full",
-    },
-  ] as LabGraphExperiment["steps"];
-  if (form.kind === "ab")
-    steps.push({
-      id: "ab",
-      kind: "classify",
-      input: "petrus",
-      validation: ["new_person"],
-    } as LabGraphExperiment["steps"][number]);
-  if (options.nf)
-    steps.push({
-      id: "nf",
-      kind: "nf_target",
-      input: "graph",
-      score: "d_prime",
-      alpha: 1,
-    } as LabGraphExperiment["steps"][number]);
   return {
+    ...form.graphExtras,
     version: 2,
     title: experiment.title,
-    project: options.project.trim(),
+    project: form.project.trim(),
     question: experiment.question,
     filters: experiment.filters,
-    unit: "recording_block",
-    steps,
+    unit: form.unit,
+    steps: structuredClone(form.steps),
     trace: {
-      pool: Math.max(0, Math.min(MAX_POOL, Math.round(options.pool))),
+      pool: Math.max(0, Math.min(MAX_POOL, Math.round(form.pool))),
       seed: 0,
+    },
+  };
+}
+
+/** A stored graph back in the form, to edit a copy of it (traced ids are drawn anew). */
+export function fromGraph(config: LabGraphExperiment): LabForm {
+  const form = fromExperiment({
+    title: config.title,
+    question: config.question,
+    filters: config.filters,
+    preprocessing: "standard",
+    artefacts: "standard",
+    encoding: "standard",
+  } as LabExperiment);
+  return {
+    ...form,
+    asGraph: true,
+    project: config.project ?? "",
+    pool: config.trace?.pool ?? form.pool,
+    steps: structuredClone(config.steps),
+    unit: config.unit,
+    graphExtras: {
+      routes: config.routes,
+      expectations: config.expectations,
+      pins: config.pins,
     },
   };
 }
