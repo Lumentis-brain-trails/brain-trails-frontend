@@ -182,6 +182,37 @@ const PROBE_RESULT: LabProbeResult = {
   ],
 };
 
+const OPTIONS = {
+  env: "dev",
+  available: true,
+  reason: null,
+  recordings: 10,
+  people: 4,
+  research_recordings: 10,
+  date_first: null,
+  date_last: null,
+  protocols: [],
+  block_kinds: [],
+  block_labels: [],
+  trial_labels: [],
+  task_labels: [],
+  context_items: [],
+  devices: [],
+  sexes: [],
+  age_bands: [],
+  qualities: [],
+  reductions: ["pca"],
+  unavailable_reductions: [],
+  caps: {
+    max_recordings: 200,
+    max_windows: 1000,
+    max_windows_per_person: 100,
+    points: 1000,
+    max_nodes: 300,
+    time_limit_s: 600,
+  },
+};
+
 function run(extra: Partial<LabRun> = {}): LabRun {
   return {
     id: RUN_ID,
@@ -242,8 +273,9 @@ afterEach(() => {
 
 test("a graph run follows one window step by step, and another one on request", async () => {
   const onOpen = vi.fn();
+  const onCopy = vi.fn();
   renderIn(
-    <RunView runId={RUN_ID} onBack={vi.fn()} onOpen={onOpen} onCopy={vi.fn()} />
+    <RunView runId={RUN_ID} onBack={vi.fn()} onOpen={onOpen} onCopy={onCopy} />
   );
   expect(await screen.findByText("Followed samples")).toBeTruthy();
   expect(
@@ -269,8 +301,9 @@ test("a graph run follows one window step by step, and another one on request", 
   ).toHaveProperty("disabled", true);
   expect(screen.getByText("ab.auc_new_person")).toBeTruthy();
   expect(screen.getByText("0.810")).toBeTruthy();
-  // a graph run is not copied back into the form
-  expect(screen.queryByRole("button", { name: "Edit a copy" })).toBeNull();
+  // a graph run is copied back into the form, steps and all
+  fireEvent.click(screen.getByRole("button", { name: "Edit a copy" }));
+  expect(onCopy).toHaveBeenCalledWith(GRAPH_CONFIG);
 
   post.mockResolvedValue(PROBE_RUN);
   fireEvent.click(screen.getByRole("button", { name: "Open sliders" }));
@@ -348,36 +381,7 @@ test("the run list filters by project", async () => {
 });
 
 test("the form can run as a step graph that follows windows", async () => {
-  get.mockResolvedValue({
-    env: "dev",
-    available: true,
-    reason: null,
-    recordings: 10,
-    people: 4,
-    research_recordings: 10,
-    date_first: null,
-    date_last: null,
-    protocols: [],
-    block_kinds: [],
-    block_labels: [],
-    trial_labels: [],
-    task_labels: [],
-    context_items: [],
-    devices: [],
-    sexes: [],
-    age_bands: [],
-    qualities: [],
-    reductions: ["pca"],
-    unavailable_reductions: [],
-    caps: {
-      max_recordings: 200,
-      max_windows: 1000,
-      max_windows_per_person: 100,
-      points: 1000,
-      max_nodes: 300,
-      time_limit_s: 600,
-    },
-  });
+  get.mockResolvedValue(OPTIONS);
   post.mockResolvedValue(run({ status: "queued", result: null }));
   const onStarted = vi.fn();
   renderIn(
@@ -408,5 +412,79 @@ test("the form can run as a step graph that follows windows", async () => {
     version: 2,
     project: "Alpha",
     trace: { pool: 5 },
+  });
+});
+
+test("the editor starts from a template, adds and wires steps, and sends them", async () => {
+  get.mockResolvedValue(OPTIONS);
+  post.mockResolvedValue(run({ status: "queued", result: null }));
+  const onStarted = vi.fn();
+  renderIn(
+    <ExperimentForm
+      initial={{
+        ...defaultForm(),
+        title: "Joined",
+        kind: "ab",
+        label: "block_kind",
+        a: "rest",
+        b: "task",
+        asGraph: true,
+      }}
+      onStarted={onStarted}
+    />
+  );
+  // the form's own reduction, graph and metrics give way to the steps
+  await screen.findByText("Start from a template");
+  expect(screen.queryByText("Graph radius")).toBeNull();
+  fireEvent.click(
+    screen.getByRole("button", { name: /Petrus beside band power/ })
+  );
+  expect(
+    screen.getByRole("listitem", { name: "Step join, Join" })
+  ).toBeTruthy();
+  fireEvent.change(screen.getByRole("combobox", { name: "Add a step…" }), {
+    target: { value: "graph" },
+  });
+  const added = screen.getByRole("listitem", { name: "Step graph2, Graph" });
+  expect(added).toBeTruthy();
+  // a bad id is refused before sending
+  const ids = screen.getAllByLabelText("Id");
+  fireEvent.change(ids[ids.length - 1], { target: { value: "Graph 2" } });
+  fireEvent.click(screen.getByRole("button", { name: "Run the experiment" }));
+  expect(
+    screen.getByText(
+      "An id starts with a lowercase letter and uses lowercase letters, digits and _."
+    )
+  ).toBeTruthy();
+  expect(post).not.toHaveBeenCalled();
+  fireEvent.change(screen.getAllByLabelText("Id").at(-1)!, {
+    target: { value: "graph_wide" },
+  });
+  fireEvent.change(
+    screen.getAllByLabelText("Scale of the automatic radius").at(-1)!,
+    {
+      target: { value: "2" },
+    }
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Run the experiment" }));
+  await waitFor(() => expect(onStarted).toHaveBeenCalled());
+  const [, body] = post.mock.calls[0];
+  expect(body.version).toBe(2);
+  expect(body.steps.map((s: { id: string }) => s.id)).toEqual([
+    "petrus",
+    "bands",
+    "join",
+    "reduce",
+    "graph",
+    "nm",
+    "classical",
+    "ab_petrus",
+    "ab_joined",
+    "graph_wide",
+  ]);
+  expect(body.steps.at(-1)).toMatchObject({
+    kind: "graph",
+    input: "reduce",
+    scale: 2,
   });
 });
