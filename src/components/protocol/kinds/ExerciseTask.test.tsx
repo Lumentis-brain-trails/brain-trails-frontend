@@ -11,7 +11,7 @@ import messages from "../../../../messages/en.json";
 import "./index";
 import { api } from "@/lib/api";
 import type { ExerciseDetail } from "@/lib/exercises/host";
-import { controlCorner } from "./ExerciseTask";
+import { controlCorner, mountsAsObject } from "./ExerciseTask";
 import { envelope } from "@/lib/exercises/protocol";
 import type { MarkerDraft } from "@/lib/protocol/marker";
 import { getTaskKind } from "@/lib/protocol/registry";
@@ -385,4 +385,15 @@ test("the pause control stands in the corner the exercise keeps for Frank", () =
     right: "max(12px, 0%)",
     top: "max(12px, 0%)",
   });
+});
+
+test("an object instead of the sandboxed frame only in a local build that asks for it", () => {
+  expect(mountsAsObject("object", undefined)).toBe(true);
+  expect(mountsAsObject("object", "local")).toBe(true);
+  // never on a deployed environment, whatever its settings say
+  expect(mountsAsObject("object", "dev")).toBe(false);
+  expect(mountsAsObject("object", "beta")).toBe(false);
+  expect(mountsAsObject("object", "prod")).toBe(false);
+  expect(mountsAsObject(undefined, undefined)).toBe(false);
+  expect(mountsAsObject("iframe", "local")).toBe(false);
 });
