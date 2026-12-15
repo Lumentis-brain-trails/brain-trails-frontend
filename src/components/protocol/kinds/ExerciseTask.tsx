@@ -45,6 +45,21 @@ import {
 import type { TaskContext, TaskKind } from "@/lib/protocol/types";
 import { Stage, useFinish, useLatest } from "./shared";
 
+/**
+ * Local development only: mount the exercise in an `<object>` instead of the sandboxed
+ * `<iframe>`, for a browser that blocks every embedded frame but loads objects (the
+ * browser inside Claude). An object cannot be sandboxed: the exercise keeps its own
+ * origin and loses the sandbox's other limits, so this is refused anywhere but a local
+ * build (`NEXT_PUBLIC_APP_ENV` absent or `local`). Set `NEXT_PUBLIC_EXERCISE_MOUNT=object`
+ * in `.env.local` to use it.
+ */
+export function mountsAsObject(
+  mount: string | undefined = process.env.NEXT_PUBLIC_EXERCISE_MOUNT,
+  appEnv: string | undefined = process.env.NEXT_PUBLIC_APP_ENV
+): boolean {
+  return mount === "object" && (appEnv === undefined || appEnv === "local");
+}
+
 /** The origin every message of a frame sandboxed without `allow-same-origin` carries. */
 const SANDBOX_ORIGIN = "null";
 
@@ -84,7 +99,9 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
   const { slug, version } = exerciseRef(exercise);
   const finish = useFinish(ctx, "exercise");
   const emit = useLatest(ctx.emit);
-  const frame = useRef<HTMLIFrameElement>(null);
+  // the sandboxed iframe, or, in a local build that asks for it, an object (see above)
+  const frame = useRef<HTMLIFrameElement & HTMLObjectElement>(null);
+  const asObject = mountsAsObject();
   const [detail, setDetail] = useState<ExerciseDetail | null>(null);
   const [phase, setPhase] = useState<Phase>("loading");
   // the person's pause (only where `pausable`): what the frame is told, and its counts
@@ -127,6 +144,8 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
   useEffect(() => {
     if (phase !== "running" || !detail?.base_url) return;
     const init = settings.current;
+    // an object keeps the package's own origin (local builds only, see `mountsAsObject`)
+    const origin = new URL(detail.base_url).origin;
     const seconds = Math.min(
       detail.manifest.round.max_s,
       Math.max(detail.manifest.round.min_s, init.round_s)
@@ -175,7 +194,7 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
       if (
         over.current ||
         event.source !== frame.current?.contentWindow ||
-        event.origin !== SANDBOX_ORIGIN
+        event.origin !== (asObject ? origin : SANDBOX_ORIGIN)
       )
         return;
       for (const effect of session.receive(event.data)) {
@@ -212,7 +231,17 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
       window.clearTimeout(deadline);
       hold.current = null;
     };
-  }, [phase, detail, settings, emit, finish, exercise, slug, heldNow]);
+  }, [
+    phase,
+    detail,
+    settings,
+    emit,
+    finish,
+    exercise,
+    slug,
+    heldNow,
+    asObject,
+  ]);
 
   const running = phase === "running" && Boolean(detail?.base_url);
   const pausable = ctx.pausable === true;
@@ -245,18 +274,30 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
     const light = (ctx.appearance ?? "dark") === "light";
     return (
       <div className="relative h-full w-full">
-        <iframe
-          ref={frame}
-          title={t("frame")}
-          src={new URL(detail.entry, detail.base_url).toString()}
-          sandbox="allow-scripts"
-          allow="autoplay"
-          referrerPolicy="no-referrer"
-          // while paused the frame is out of reach of the keyboard and of a reader
-          inert={held}
-          tabIndex={held ? -1 : undefined}
-          className={`h-full w-full border-0 ${light ? "bg-[#F4EEE3]" : "bg-black"}`}
-        />
+        {asObject ? (
+          <object
+            ref={frame}
+            title={t("frame")}
+            data={new URL(detail.entry, detail.base_url).toString()}
+            type="text/html"
+            inert={held}
+            tabIndex={held ? -1 : undefined}
+            className={`block h-full w-full border-0 ${light ? "bg-[#F4EEE3]" : "bg-black"}`}
+          />
+        ) : (
+          <iframe
+            ref={frame}
+            title={t("frame")}
+            src={new URL(detail.entry, detail.base_url).toString()}
+            sandbox="allow-scripts"
+            allow="autoplay"
+            referrerPolicy="no-referrer"
+            // while paused the frame is out of reach of the keyboard and of a reader
+            inert={held}
+            tabIndex={held ? -1 : undefined}
+            className={`h-full w-full border-0 ${light ? "bg-[#F4EEE3]" : "bg-black"}`}
+          />
+        )}
         {pausable && !held && (
           <PauseControl
             label={t("pause")}
