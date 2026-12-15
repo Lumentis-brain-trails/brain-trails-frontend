@@ -96,6 +96,12 @@ export interface TaskContext<C = unknown> {
    */
   leaveLabel?: string;
   /**
+   * What an exercise's button after a round says when the host opens something next
+   * (today's next game on the trail: "Avanti: Il pranzo per dodici"). Only `exercise`
+   * reads it; the exercise's own way back when absent.
+   */
+  nextLabel?: string;
+  /**
    * The live EEG; absent when no headband streams. Only `neurofeedback` reads it: no
    * other kind may show anything derived from the signal during a run (V3-0007).
    */

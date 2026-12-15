@@ -1807,6 +1807,48 @@
       "proNow": "Il tuo percorso è pronto.",
       "start": "Inizia la sessione di oggi",
       "play": "Gioca a {title}"
+    },
+    "trail": {
+      "sign": "Brain Trails",
+      "todayLabel": "I giochi di oggi",
+      "say": {
+        "none": "Oggi ti aspettano {n} giochi.",
+        "some": "Fatto {done, plural, one {# gioco} other {# giochi}} su {n}.",
+        "all": "Per oggi hai finito. A domani!"
+      },
+      "doneSr": "fatto",
+      "start": "Comincia",
+      "continue": "Continua",
+      "next": "Avanti: {name}",
+      "empty": "Ancora nessun gioco",
+      "emptyText": "Compariranno qui appena saranno pronti.",
+      "week": {
+        "title": "Questa settimana",
+        "none": "Questa settimana ancora nessun timbro. L'obiettivo è giocare {goal} giorni su 7.",
+        "reached": "Questa settimana hai giocato {days} giorni: obiettivo dei {goal} giorni raggiunto.",
+        "some": "Questa settimana hai giocato {days, plural, one {1 giorno} other {# giorni}} su {goal}.",
+        "missing": "{n, plural, one {Ne manca uno entro domenica.} other {Ne mancano # entro domenica.}}",
+        "explain": "Un timbro per ogni giorno in cui giochi. Timbro dorato: hai fatto tutti e tre i giochi del giorno.",
+        "today": "oggi",
+        "stamps": "Giorni con un timbro: {days}.",
+        "noStamps": "Nessun timbro.",
+        "gold": "{day} con il timbro dorato",
+        "showPast": "Vedi le settimane passate",
+        "hidePast": "Nascondi le settimane passate",
+        "pastWhen": "Dal {from} al {to}: {days, plural, one {1 giorno} other {# giorni}}"
+      },
+      "path": {
+        "title": "Il percorso",
+        "intro": "Tocca una tappa per giocare quando vuoi.",
+        "level": "Livello {level} di {levels}",
+        "stars": "{stars} stelle su 5",
+        "saved": "I tuoi giri sono salvati nel tuo account: li ritrovi anche da un altro dispositivo.",
+        "stage1": "Tappa 1 · La partenza",
+        "stage2": "Tappa 2 · In città",
+        "stage3": "Tappa 3 · La casa degli amici",
+        "stage4": "Tappa 4 · La grande cena",
+        "stage5": "Tappa 5 · L'esplorazione"
+      }
     }
   },
   "frank": {

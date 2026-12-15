@@ -45,6 +45,19 @@ export type HostToExercise =
       voice?: boolean;
       /** The person's text size: 1, 1.15 or 1.3. Optional, default 1. */
       text_scale?: number;
+      /**
+       * The person's earlier rounds of this exercise, oldest first, as the exercise
+       * recorded them (its `round_result` records): a threshold game draws its stamps,
+       * records and charts from them. Optional within SDK 1; absent (or no rounds yet)
+       * is an empty history. Only the person's own results, never who they are.
+       */
+      history?: Array<Record<string, number | string | boolean>>;
+      /**
+       * What the button after a round says when the host has something next for the
+       * person ("Avanti: Il pranzo per dodici"). Optional; absent, the exercise says its
+       * own way back.
+       */
+      next?: string;
     }
   | { type: "clock_pong"; id: number; exercise_ms: number; host_ms: number }
   | { type: "pause" }

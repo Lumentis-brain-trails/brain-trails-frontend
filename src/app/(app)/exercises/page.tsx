@@ -2,13 +2,13 @@
 
 /**
  * The exercises (plan V5 C3): every published exercise, to play freely, for every
- * tier. Behind the flag `exercises` alone: playing freely needs neither tiers nor
+ * tier, on the picture-book games' trail (APK 0.2, 2026-12-15). Behind the flag `exercises` alone: playing freely needs neither tiers nor
  * programs, so the page opens wherever exercises are published, before the Free and
  * Pro screens are (the rail's entry comes with those).
  */
 import { useTranslations } from "next-intl";
 import { Card, EmptyState } from "@/components/ui";
-import { ExerciseGrid } from "@/components/training/ExerciseGrid";
+import { Trail } from "@/components/training/Trail";
 import { useAppConfig } from "@/lib/features";
 
 export default function ExercisesPage() {
@@ -25,7 +25,7 @@ export default function ExercisesPage() {
       </h1>
       <p className="mt-2 mb-8 text-[18px] text-ink-2">{t("intro")}</p>
       {on === null ? null : on ? (
-        <ExerciseGrid base="/exercises" />
+        <Trail />
       ) : (
         <Card inset>
           <EmptyState title={t("closed")} />

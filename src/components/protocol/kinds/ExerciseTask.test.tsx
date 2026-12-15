@@ -397,3 +397,125 @@ test("an object instead of the sandboxed frame only in a local build that asks f
   expect(mountsAsObject(undefined, undefined)).toBe(false);
   expect(mountsAsObject("iframe", "local")).toBe(false);
 });
+
+test("a threshold game gets the person's rounds at init and each new round is kept", async () => {
+  const kept = [
+    {
+      slug: "garden-gate",
+      id: "r-1",
+      level: 2,
+      stars: 3,
+      at: "2026-12-14T09:00:00.000Z",
+      cond: "larga",
+      ms: 512,
+      right: 18,
+      total: 24,
+      trials: [800, 560],
+      oks: "10",
+    },
+  ];
+  const detail = {
+    ...DETAIL,
+    manifest: {
+      ...DETAIL.manifest,
+      trial_events: [{ type: "round_result" }],
+    },
+  };
+  vi.spyOn(api, "get").mockImplementation(async (path: string) =>
+    path.startsWith("me/exercise-rounds") ? kept : detail
+  );
+  const post = vi.spyOn(api, "post").mockResolvedValue({});
+  vi.spyOn(api, "put").mockResolvedValue({});
+  const { Renderer, configSchema } = getTaskKind("exercise");
+  render(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <Renderer
+        config={configSchema.parse({ exercise: "garden-gate@1.0.0" }) as never}
+        stepId="s1"
+        phase="s1"
+        seed={1}
+        emit={() => undefined}
+        onComplete={() => undefined}
+        reducedMotion={false}
+        nextLabel="Next: The lunch for twelve"
+      />
+    </NextIntlClientProvider>
+  );
+  await act(async () => {});
+  expect(api.get).toHaveBeenCalledWith("me/exercise-rounds?slug=garden-gate");
+  const frame = screen.getByTitle("Exercise") as HTMLIFrameElement;
+  const posted = vi.spyOn(frame.contentWindow!, "postMessage");
+  fromExercise(frame, { type: "ready", sdk: 1 });
+  expect(posted).toHaveBeenCalledWith(
+    expect.objectContaining({
+      message: expect.objectContaining({
+        type: "init",
+        next: "Next: The lunch for twelve",
+        history: [
+          expect.objectContaining({ id: "r-1", trials: "800,560", oks: "10" }),
+        ],
+      }),
+    }),
+    "*"
+  );
+  const now = performance.timeOrigin + performance.now();
+  fromExercise(frame, {
+    type: "event",
+    event: {
+      t_host_ms: now,
+      type: "round_result",
+      payload: {
+        round: 1,
+        id: "r-2",
+        level: 2,
+        stars: 4,
+        cond: "larga",
+        ms: 480,
+        right: 20,
+        total: 24,
+        at: "2026-12-15T09:00:00.000Z",
+        trials: "800,560,392",
+        oks: "111",
+      },
+    },
+  });
+  expect(post).toHaveBeenCalledWith("me/exercise-rounds/garden-gate", {
+    id: "r-2",
+    level: 2,
+    stars: 4,
+    cond: "larga",
+    ms: 480,
+    right: 20,
+    total: 24,
+    at: "2026-12-15T09:00:00.000Z",
+    trials: [800, 560, 392],
+    oks: "111",
+  });
+});
+
+test("a fixed level hands the game no history and keeps none of its rounds", async () => {
+  const get = vi.spyOn(api, "get").mockResolvedValue(DETAIL);
+  const post = vi.spyOn(api, "post").mockResolvedValue({});
+  const { Renderer, configSchema } = getTaskKind("exercise");
+  render(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <Renderer
+        config={
+          configSchema.parse({
+            exercise: "garden-gate@1.0.0",
+            level: 2,
+          }) as never
+        }
+        stepId="s1"
+        phase="s1"
+        seed={1}
+        emit={() => undefined}
+        onComplete={() => undefined}
+        reducedMotion={false}
+      />
+    </NextIntlClientProvider>
+  );
+  await act(async () => {});
+  expect(get).toHaveBeenCalledTimes(1);
+  expect(post).not.toHaveBeenCalled();
+});

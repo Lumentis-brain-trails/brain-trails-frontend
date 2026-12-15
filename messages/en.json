@@ -1807,6 +1807,48 @@
       "proNow": "Your path is ready.",
       "start": "Start today's session",
       "play": "Play {title}"
+    },
+    "trail": {
+      "sign": "Brain Trails",
+      "todayLabel": "Today's games",
+      "say": {
+        "none": "Today, {n} games are waiting for you.",
+        "some": "{done, plural, one {# game} other {# games}} of {n} done.",
+        "all": "You're done for today. See you tomorrow!"
+      },
+      "doneSr": "done",
+      "start": "Start",
+      "continue": "Continue",
+      "next": "Next: {name}",
+      "empty": "No games yet",
+      "emptyText": "They will appear here as soon as they are ready.",
+      "week": {
+        "title": "This week",
+        "none": "No stamps yet this week. The goal is to play {goal} days out of 7.",
+        "reached": "You played {days} days this week: the {goal}-day goal is reached.",
+        "some": "This week you played {days, plural, one {1 day} other {# days}} of {goal}.",
+        "missing": "{n, plural, one {One more by Sunday.} other {# more by Sunday.}}",
+        "explain": "A stamp for every day you play. A golden stamp: you played all three of the day's games.",
+        "today": "today",
+        "stamps": "Days with a stamp: {days}.",
+        "noStamps": "No stamps.",
+        "gold": "{day} with the golden stamp",
+        "showPast": "See past weeks",
+        "hidePast": "Hide past weeks",
+        "pastWhen": "{from} to {to}: {days, plural, one {1 day} other {# days}}"
+      },
+      "path": {
+        "title": "The trail",
+        "intro": "Tap a stop to play whenever you like.",
+        "level": "Level {level} of {levels}",
+        "stars": "{stars} stars out of 5",
+        "saved": "Your rounds are saved in your account: you will find them on another device too.",
+        "stage1": "Stage 1 · Setting off",
+        "stage2": "Stage 2 · In town",
+        "stage3": "Stage 3 · At friends' house",
+        "stage4": "Stage 4 · The big dinner",
+        "stage5": "Stage 5 · Exploring"
+      }
     }
   },
   "frank": {

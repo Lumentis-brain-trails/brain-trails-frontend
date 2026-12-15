@@ -182,22 +182,23 @@ function backend(
   });
 }
 
-test("Free: today's suggestion, the exercises and what Pro adds; no history asked", async () => {
+test("Free: the games' trail and what Pro adds; no history asked", async () => {
   state.workspace = { id: "w0", kind: "personal" };
   state.config = { isPending: false, data: { features: {} } };
   backend("free", await tierRequired());
   renderHome();
+  // the APK's trail: today's games with one button, the week's card, every stop
   expect(
-    await screen.findByText(messages.training.suggestion.eyebrow)
+    await screen.findByRole("list", {
+      name: messages.training.trail.todayLabel,
+    })
   ).toBeTruthy();
   expect(
-    screen
-      .getByRole("link", { name: messages.training.suggestion.play })
-      .getAttribute("href")
-  ).toBe("/exercises/garden-gate?v=1.0.0");
-  expect(
-    await screen.findByRole("link", { name: "Play The garden gate" })
+    screen.getByRole("button", { name: messages.training.trail.start })
   ).toBeTruthy();
+  expect(screen.getByText(messages.training.trail.week.title)).toBeTruthy();
+  expect(screen.getByRole("button", { name: /The garden gate/ })).toBeTruthy();
+  expect(get).toHaveBeenCalledWith("me/exercise-rounds");
   expect(screen.getByText(messages.training.pro.title)).toBeTruthy();
   expect(
     screen.getByRole("button", { name: messages.training.pro.trial })

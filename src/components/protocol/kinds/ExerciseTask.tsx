@@ -8,7 +8,9 @@
  * cannot read the app's cookie or storage, no forms, no popups, no top navigation. It
  * talks to the host only by `postMessage`, through `ExerciseSession`, which stamps its
  * events on the runner's clock. The level the round ends on is kept for the person
- * (`PUT /me/exercise-levels/{slug}`) unless the block fixes one.
+ * (`PUT /me/exercise-levels/{slug}`) unless the block fixes one; so, for a threshold
+ * game, are its rounds (`round_result` markers, `POST /me/exercise-rounds/{slug}`), which
+ * it is handed back at `init` (`history`) to draw its stamps, records and charts.
  *
  * Without `allow-same-origin` the browser gives the frame's document an opaque origin,
  * whatever URL it was loaded from: its messages arrive with `origin === "null"`, and a
@@ -37,6 +39,12 @@ import { Button } from "@/components/ui";
 import { api } from "@/lib/api";
 import { type ExerciseDetail, ExerciseSession } from "@/lib/exercises/host";
 import { type HostToExercise, envelope } from "@/lib/exercises/protocol";
+import {
+  type HistoryEntry,
+  fetchRounds,
+  historyOf,
+  roundFromMarker,
+} from "@/lib/exercises/rounds";
 import {
   type ExerciseConfig,
   exerciseConfigSchema,
@@ -103,6 +111,7 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
   const frame = useRef<HTMLIFrameElement & HTMLObjectElement>(null);
   const asObject = mountsAsObject();
   const [detail, setDetail] = useState<ExerciseDetail | null>(null);
+  const [history, setHistory] = useState<HistoryEntry[] | undefined>();
   const [phase, setPhase] = useState<Phase>("loading");
   // the person's pause (only where `pausable`): what the frame is told, and its counts
   const [held, setHeld] = useState(false);
@@ -124,22 +133,34 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
     locale,
     reducedMotion: ctx.reducedMotion,
     appearance: ctx.appearance,
+    next: ctx.nextLabel,
   });
 
   useEffect(() => {
     let cancelled = false;
-    api
-      .get<ExerciseDetail>(`exercises/${slug}/${version}`)
-      .then((d) => {
+    // the person's own rounds go with their own level: none where the block fixes one
+    // (a carer's target), and a round runs without them when they cannot be read
+    const rounds =
+      fixedLevel === undefined
+        ? fetchRounds(slug)
+            .then((kept) => (Array.isArray(kept) ? historyOf(kept) : undefined))
+            .catch(() => undefined)
+        : Promise.resolve(undefined);
+    Promise.all([
+      api.get<ExerciseDetail>(`exercises/${slug}/${version}`),
+      rounds,
+    ])
+      .then(([d, kept]) => {
         if (cancelled) return;
         setDetail(d);
+        setHistory(kept);
         setPhase(d.base_url ? "running" : "unavailable");
       })
       .catch(() => !cancelled && setPhase("failed"));
     return () => {
       cancelled = true;
     };
-  }, [slug, version]);
+  }, [slug, version, fixedLevel]);
 
   useEffect(() => {
     if (phase !== "running" || !detail?.base_url) return;
@@ -157,6 +178,8 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
       locale: init.locale,
       reducedMotion: init.reducedMotion,
       appearance: init.appearance ?? "dark",
+      history,
+      next: init.next,
     });
     over.current = false;
     counts.current = () => session.counts;
@@ -207,6 +230,16 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
           }
         } else if (effect.kind === "marker") {
           emit.current(effect.draft, effect.atHostMs);
+          const round =
+            init.fixedLevel === undefined &&
+            effect.draft.label === "round_result"
+              ? roundFromMarker(effect.draft.meta ?? {})
+              : null;
+          if (round)
+            // the game keeps showing it; the trail reads the rounds again when it closes
+            void api
+              .post(`me/exercise-rounds/${slug}`, round)
+              .catch(() => undefined);
         } else if (effect.kind === "round_start") {
           waitFor(seconds + GRACE_S, "round");
         } else if (effect.kind === "incompatible") {
@@ -234,6 +267,7 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
   }, [
     phase,
     detail,
+    history,
     settings,
     emit,
     finish,
