@@ -23,8 +23,11 @@ test("explored ground is coloured, darker when deeper, and the plateau left clea
       ],
     },
   };
-  const { width, height, data } = wellPixels(ground);
+  const { width, height, data } = wellPixels(ground, 1);
   expect([width, height]).toEqual([3, 2]);
+  // drawn sharp: each cell is upsampled, not stretched by the browser
+  const big = wellPixels(ground, 4);
+  expect([big.width, big.height]).toEqual([9, 5]);
   const px = (i: number, j: number) => {
     const o = ((1 - j) * 3 + i) * 4; // row 0 of the image is the grid's top row
     return Array.from(data.slice(o, o + 4));

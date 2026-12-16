@@ -339,6 +339,12 @@ export const neurofeedbackConfigSchema = z
          * goes around wrong holes. `DEFAULT_LAMBDA` when left out.
          */
         lambda: z.number().min(0).max(20).optional(),
+        /**
+         * The direction rewards' integrated picture (Andrea, 2026-12-12): each second
+         * the level moves by `gain * (cos - c0)`, `c0` the baseline's mean cosine.
+         * `DEFAULT_GAIN` (0.15) when left out.
+         */
+        gain: z.number().min(0.02).max(1).optional(),
       })
       .refine((t) => t.spring === undefined || isSpring(t.spring), {
         message:

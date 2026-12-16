@@ -75,12 +75,13 @@ export function TargetPicker({
         mode: "lines+markers",
         x,
         y,
-        line: { color: "rgba(255,255,255,0.55)", width: 1 },
+        // dark ink: the page's map is light, and the unexplored plateau is its paper
+        line: { color: "rgba(17,17,17,0.85)", width: 1.5 },
         marker: {
           symbol: "triangle-up",
-          size: x.map((_, i) => (i % 3 === 1 ? 5 : 0)),
+          size: x.map((_, i) => (i % 3 === 1 ? 7 : 0)),
           angleref: "previous",
-          color: "rgba(255,255,255,0.75)",
+          color: "rgba(17,17,17,0.9)",
         },
         hoverinfo: "none",
         connectgaps: false,

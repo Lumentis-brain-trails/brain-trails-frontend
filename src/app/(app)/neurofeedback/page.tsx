@@ -52,6 +52,7 @@ import {
   navigationField,
 } from "@/lib/neurofeedback/navigation";
 import { DEFAULT_REWARD, NF_REWARDS } from "@/lib/protocol/blocks";
+import { DEFAULT_GAIN } from "@/lib/neurofeedback/landscape";
 import type { ProtocolDetail } from "@/lib/protocol/catalog";
 import { useRelief } from "@/lib/relief";
 import { useCurrentWorkspace, useEdition } from "@/lib/workspace";
@@ -104,6 +105,8 @@ export default function NeurofeedbackPage() {
   const [reward, setReward] =
     useState<(typeof NF_REWARDS)[number]>(DEFAULT_REWARD);
   const [lambda, setLambda] = useState<number>(DEFAULT_LAMBDA);
+  const [gain, setGain] = useState<number>(DEFAULT_GAIN);
+  const integrates = reward === "navigation" || reward === "direction";
 
   const radius = useMemo(() => {
     if (focus) return focus.radius;
@@ -134,6 +137,7 @@ export default function NeurofeedbackPage() {
             preset: shownWhere === "focus" && focus ? "focus" : "custom",
             reward,
             ...(reward === "navigation" ? { lambda } : {}),
+            ...(integrates ? { gain } : {}),
           },
           feedback,
           minutes,
@@ -313,6 +317,23 @@ export default function NeurofeedbackPage() {
                   />
                   <span className="type-caption text-ink-3">
                     {t("reward.lambdaHelp")}
+                  </span>
+                </label>
+              )}
+              {integrates && (
+                <label className="mt-3 block text-[14px] text-ink-2">
+                  {t("reward.gain", { value: gain })}
+                  <input
+                    type="range"
+                    min={0.05}
+                    max={0.5}
+                    step={0.05}
+                    value={gain}
+                    onChange={(e) => setGain(Number(e.target.value))}
+                    className="mt-1 block w-full accent-[var(--color-accent)]"
+                  />
+                  <span className="type-caption text-ink-3">
+                    {t("reward.gainHelp")}
                   </span>
                 </label>
               )}

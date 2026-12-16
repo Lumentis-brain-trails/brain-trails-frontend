@@ -145,6 +145,11 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
         reward: targets.reward ?? "closeness",
         spring: targets.spring ?? IDENTITY_SPRING,
         lambda: targets.reward === "navigation" ? engine.lambda : null,
+        // the direction rewards integrate into the picture (landscape.ts)
+        gain:
+          targets.reward === "navigation" || targets.reward === "direction"
+            ? engine.gain
+            : null,
         step_s: STEP_S,
         smooth_windows: MAP_SMOOTH,
         threshold_mode: config.threshold.mode,
@@ -229,8 +234,12 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
       points: targets.points,
       radius: targets.radius,
       arrows,
+      notes: {
+        amplitude: t("neurofeedback.held.amplitude"),
+        no_map: t("neurofeedback.held.no_map"),
+      },
     }),
-    [arrows, ground, targets]
+    [arrows, ground, t, targets]
   );
 
   // the raw EEG, for the artefact gate only
@@ -243,6 +252,10 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
     if (!position) return;
     let last = performance.now();
     let lost = false;
+    // the map picture's point: the last MAP_SMOOTH windows as placed, held or not, so
+    // the person always sees where they are (a held window only scores nothing)
+    const seen: { x: number; y: number }[] = [];
+    let held: string | null = null;
     const handle = (output: LandscapeOutput) => {
       switch (output.type) {
         case "update": {
@@ -250,6 +263,7 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
           tally.current.updates += 1;
           if (u.inTarget) tally.current.inTarget += 1;
           if (u.gated) tally.current.gated += 1;
+          held = u.gated;
           game.onUpdate(u);
           frameRef.current = {
             level: u.level,
@@ -361,6 +375,14 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
         emit.current({ label: "nf_signal_back", kind: "system" });
       }
       for (const output of engine.push(point)) handle(output);
+      seen.push({ x: point.x, y: point.y });
+      if (seen.length > MAP_SMOOTH) seen.shift();
+      frameRef.current = {
+        ...frameRef.current,
+        x: seen.reduce((a, p) => a + p.x, 0) / seen.length,
+        y: seen.reduce((a, p) => a + p.y, 0) / seen.length,
+        held,
+      };
     });
     const watchdog = setInterval(() => {
       // a block that ran its length (a game's card standing) has nothing to lose
