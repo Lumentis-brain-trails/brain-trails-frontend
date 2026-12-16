@@ -41,6 +41,7 @@ export function FeedbackStage({
     points: readonly (readonly number[])[];
     radius: number;
     arrows: readonly number[][] | null;
+    notes?: Record<string, string>;
   };
   /** A game's round (V4-0013); inert for the video and the animations. */
   game?: GameRound;

@@ -400,6 +400,10 @@
       "baselineFailed": "The signal was too noisy to start this part. Let's move on.",
       "timeout": "The headband signal did not come through. Let's move on.",
       "needsLive": "This part follows where you are on your brain landscape, and the live service is not on for this session. It will be skipped.",
+      "held": {
+        "amplitude": "Your signal is noisy right now: keep your face and jaw relaxed and still.",
+        "no_map": "Your map was redrawn since you chose this place: choose it again on the Neurofeedback page."
+      },
       "baselineFailedMap": "Your landscape did not come through clearly enough to start this part. Let's move on.",
       "soundOn": "Turn the sound on",
       "lantern": {

@@ -400,6 +400,10 @@
       "baselineFailed": "Il segnale era troppo disturbato per iniziare questa parte. Andiamo avanti.",
       "timeout": "Il segnale della fascia non è arrivato. Andiamo avanti.",
       "needsLive": "Questa parte segue dove ti trovi nel tuo brain landscape, e il servizio live non è attivo per questa sessione. La saltiamo.",
+      "held": {
+        "amplitude": "Il segnale ora è disturbato: tieni viso e mascella rilassati e fermi.",
+        "no_map": "La tua mappa è stata ridisegnata da quando hai scelto questo posto: sceglilo di nuovo nella pagina Neurofeedback."
+      },
       "baselineFailedMap": "Il tuo landscape non è arrivato abbastanza chiaro per iniziare questa parte. Andiamo avanti.",
       "soundOn": "Attiva il suono",
       "lantern": {

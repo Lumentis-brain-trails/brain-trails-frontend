@@ -37,6 +37,7 @@ export function MapFeedback({
   points,
   radius,
   arrows,
+  notes,
 }: {
   frameRef: RefObject<FeedbackFrame>;
   /** The stored map; null until it loads (or when there is none). */
@@ -45,6 +46,8 @@ export function MapFeedback({
   radius: number;
   /** `[x, y, ux, uy]` unit arrows of the navigation field, when the reward has one. */
   arrows: readonly number[][] | null;
+  /** What to say under the map while windows are held, by `held` reason. */
+  notes?: Record<string, string>;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const image = useRef<HTMLCanvasElement | null>(null);
@@ -152,6 +155,16 @@ export function MapFeedback({
     }
     s.glow = ease(s.glow, f.phase === "baseline" ? 0.3 : f.level, dt, 0.8);
     s.light = ease(s.light, f.brightness, dt, 0.3);
+    // why the windows are held: the point still moves, the reward waits
+    const note = f.held ? notes?.[f.held] : undefined;
+    if (note) {
+      ctx.save();
+      ctx.font = "14px system-ui, sans-serif";
+      ctx.fillStyle = "rgba(255,255,255,0.7)";
+      ctx.textAlign = "center";
+      ctx.fillText(note, w / 2, h - 18);
+      ctx.restore();
+    }
     if (!s.at) return;
 
     ctx.save();

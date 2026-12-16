@@ -80,29 +80,67 @@ function ramp(t: number): [number, number, number] {
 }
 
 /**
- * The wells as `nx x ny` RGBA pixels, row 0 at the top (the grid's last row): explored
- * ground coloured by its height on the wells' scale (`wellsOf`: deep is dark), the
- * plateau never reached transparent, so the black stage shows through.
+ * The wells as RGBA pixels, `scale` times the grid's resolution, row 0 at the top (the
+ * grid's last row): explored ground coloured by its height on the wells' scale
+ * (`wellsOf`: deep is dark), the plateau never reached transparent, so the black stage
+ * shows through.
+ *
+ * Drawn at the grid's own 160 x 160 and stretched over a screen, the map came out soft
+ * all over (Andrea, 2026-12-15: "the whole image is blurred"). So the heights and the
+ * explored mask are interpolated bilinearly here, at `scale` times the grid, and the
+ * edge of the explored ground is cut where the interpolated mask crosses one half, with
+ * a one-pixel ramp: smooth slopes, crisp shores.
  */
-export function wellPixels(ground: MapGround): {
+export function wellPixels(
+  ground: MapGround,
+  scale = 4
+): {
   width: number;
   height: number;
   data: Uint8ClampedArray<ArrayBuffer>;
 } {
   const { nx, ny } = ground.grid;
   const wells = wellsOf(ground.grid.z);
-  const data = new Uint8ClampedArray(new ArrayBuffer(nx * ny * 4));
-  for (let j = 0; j < ny; j += 1)
-    for (let i = 0; i < nx; i += 1) {
-      const o = ((ny - 1 - j) * nx + i) * 4;
-      if (!wells.explored[j]?.[i]) continue;
-      const [r, g, b] = ramp(wells.z[j][i]);
+  const k = Math.max(1, Math.round(scale));
+  const width = (nx - 1) * k + 1;
+  const height = (ny - 1) * k + 1;
+  const data = new Uint8ClampedArray(new ArrayBuffer(width * height * 4));
+  const known = (j: number, i: number) => (wells.explored[j]?.[i] ? 1 : 0);
+  const zAt = (j: number, i: number) => wells.z[j]?.[i] ?? 1;
+  for (let py = 0; py < height; py += 1) {
+    const gy = py / k;
+    const j0 = Math.min(ny - 2, Math.floor(gy));
+    const fy = gy - j0;
+    for (let px = 0; px < width; px += 1) {
+      const gx = px / k;
+      const i0 = Math.min(nx - 2, Math.floor(gx));
+      const fx = gx - i0;
+      const w00 = (1 - fx) * (1 - fy);
+      const w10 = fx * (1 - fy);
+      const w01 = (1 - fx) * fy;
+      const w11 = fx * fy;
+      const m =
+        w00 * known(j0, i0) +
+        w10 * known(j0, i0 + 1) +
+        w01 * known(j0 + 1, i0) +
+        w11 * known(j0 + 1, i0 + 1);
+      if (m < 0.35) continue;
+      // the height of the explored corners only: the plateau's 1 would pale the shore
+      const wz =
+        w00 * known(j0, i0) * zAt(j0, i0) +
+        w10 * known(j0, i0 + 1) * zAt(j0, i0 + 1) +
+        w01 * known(j0 + 1, i0) * zAt(j0 + 1, i0) +
+        w11 * known(j0 + 1, i0 + 1) * zAt(j0 + 1, i0 + 1);
+      const [r, g, b] = ramp(wz / m);
+      // the row of grid row gy, counted from the top
+      const o = ((height - 1 - py) * width + px) * 4;
       data[o] = r;
       data[o + 1] = g;
       data[o + 2] = b;
-      data[o + 3] = 255;
+      data[o + 3] = Math.round(255 * Math.min(1, (m - 0.35) / 0.3));
     }
-  return { width: nx, height: ny, data };
+  }
+  return { width, height, data };
 }
 
 /** Seconds for the drawn point to cover most of the way to a new position. */

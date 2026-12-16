@@ -20,6 +20,11 @@ export interface FeedbackFrame {
   /** Where the person is on their map (the averaged position), for the map picture. */
   x?: number | null;
   y?: number | null;
+  /**
+   * Why the last window was held (`amplitude`: a noisy second; `no_map`: placed on
+   * another drawing of the map), for the map picture's note; null when it was read.
+   */
+  held?: string | null;
 }
 
 export function restingFrame(brightness: number): FeedbackFrame {
