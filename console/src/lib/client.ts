@@ -239,7 +239,7 @@ export const session = {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password }),
-    }).then((r) => parse<{ next: "enroll" | "verify" }>(r)),
+    }).then((r) => parse<{ next: "enroll" | "verify" | "none" }>(r)),
   enroll: () =>
     fetch("/api/session/totp/enroll", { method: "POST" }).then((r) =>
       parse<Schemas["EnrollOut"]>(r)
