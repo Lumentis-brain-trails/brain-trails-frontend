@@ -113,8 +113,9 @@ export function MapFeedback({
 
     if (arrows) {
       const len = frame.size / 48;
-      ctx.strokeStyle = "rgba(255,255,255,0.16)";
-      ctx.lineWidth = 1;
+      // the run's stage is black: light strokes, clearly visible over wells and plateau
+      ctx.strokeStyle = "rgba(255,255,255,0.45)";
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
       for (const [x, y, ux, uy] of arrows) {
         const [cx, cy] = frame.toPx(x, y);
