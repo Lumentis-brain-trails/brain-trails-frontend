@@ -37,6 +37,7 @@ export const config = {
     "/protocols/:path*",
     "/exercises",
     "/exercises/:path*",
+    "/today",
     "/admin/:path*",
     "/console/:path*",
     "/live/:path*",
