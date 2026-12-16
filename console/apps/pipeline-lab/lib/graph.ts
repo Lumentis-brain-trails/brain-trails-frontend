@@ -11,6 +11,7 @@ import type {
   LabResult,
   LabSample,
   LabStop,
+  LabVariant,
 } from "@console/lib/client";
 import { type LabForm, fit, fromExperiment, metric, toExperiment } from "./lab";
 
@@ -168,7 +169,7 @@ export function viewRows(view: Record<string, unknown>): [string, string][] {
 
 /** What a probe may slide, per step kind (backend `graph.PROBE_PARAMS`), first = default. */
 export const PROBE_PARAMS: Record<string, readonly LabProbe["param"][]> = {
-  graph: ["scale", "epsilon"],
+  graph: ["scale", "delta", "epsilon"],
   reduce: ["variance"],
   nf_target: ["alpha"],
   navigation: ["lam"],
@@ -177,6 +178,7 @@ export const PROBE_PARAMS: Record<string, readonly LabProbe["param"][]> = {
 /** Parameters whose stops bt-ops picks (backend `graph.DEFAULT_STOPS`). */
 export const DEFAULT_STOPS: readonly LabProbe["param"][] = [
   "scale",
+  "delta",
   "variance",
   "alpha",
   "lam",
@@ -189,6 +191,15 @@ export function probeTargets(
   return config.steps.flatMap((s) =>
     (PROBE_PARAMS[s.kind] ?? [])
       .filter((p) => DEFAULT_STOPS.includes(p))
+      // delta is the adaptive covers' multiplier: a fixed cover has none to slide
+      .filter(
+        (p) =>
+          !(
+            p === "delta" &&
+            s.kind === "graph" &&
+            (s.method ?? "fixed") === "fixed"
+          )
+      )
       .map((param) => ({ step: s.id, param }))
   );
 }
@@ -298,4 +309,63 @@ export function fieldDrawing(
     arrows,
     target: { x: px(field.target[0]), y: py(field.target[1]) },
   };
+}
+
+/** One cover of a run, for the side-by-side comparison of cover methods. */
+export interface CoverRow {
+  step: string;
+  method: "fixed" | "variable" | "cknn";
+  /** `k` of an adaptive cover; null for a fixed one. */
+  k: number | null;
+  nodes: number | null;
+  components: number | null;
+  betti1: number | null;
+  betti1PerNode: number | null;
+  /** The fixed radius, or delta times the median centre scale. */
+  radius: number | null;
+  /** 90th over 10th percentile of the balls' radii: 1 when fixed. */
+  spread: number | null;
+  delta: number | null;
+  /** The run-wide cover's drawing, when bt-ops drew one. */
+  graph: LabGroupGraph | null;
+}
+
+/**
+ * Every graph step of a variant with its shape (backend OPS-0006 amendment (e)): node
+ * count, components and Betti-1, read from the step's observations, so fixed, variable
+ * and CkNN covers stand side by side. A value routed off reads null.
+ */
+export function coverRows(
+  variant: LabVariant,
+  config: LabGraphExperiment
+): CoverRow[] {
+  const values = new Map(variant.observations.map((o) => [o.name, o.value]));
+  const read = (step: string, name: string): number | null =>
+    values.get(`${step}.${name}`) ?? null;
+  const swept = variant.overrides ?? {};
+  return config.steps.flatMap((s) => {
+    if (s.kind !== "graph") return [];
+    const method = (swept[`${s.id}.method`] ??
+      s.method ??
+      "fixed") as CoverRow["method"];
+    const k = (swept[`${s.id}.k`] ?? s.k ?? 10) as number;
+    return [
+      {
+        step: s.id,
+        method,
+        k: method === "fixed" ? null : k,
+        nodes: read(s.id, "n_nodes"),
+        components: read(s.id, "n_components"),
+        betti1: read(s.id, "betti1"),
+        betti1PerNode: read(s.id, "betti1_per_node"),
+        radius: read(s.id, "epsilon"),
+        spread: read(s.id, "radius_spread"),
+        delta: read(s.id, "delta"),
+        graph:
+          (variant.graphs ?? []).find(
+            (g) => g.step === s.id && g.group === "run"
+          ) ?? null,
+      },
+    ];
+  });
 }

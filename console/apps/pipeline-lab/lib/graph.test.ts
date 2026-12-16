@@ -1,11 +1,16 @@
 import { expect, test } from "vitest";
-import type { LabGraphExperiment, LabSample } from "@console/lib/client";
+import type {
+  LabGraphExperiment,
+  LabSample,
+  LabVariant,
+} from "@console/lib/client";
 import {
   SAMPLE_COLOURS,
   anotherOne,
   colourOfId,
   coverDrawing,
   coverFor,
+  coverRows,
   fromGraph,
   fieldDrawing,
   isFormConfig,
@@ -221,4 +226,71 @@ test("a navigation field is drawn y up: deeper cells darker, arrows centred on t
   expect(d.cells[1]).toMatchObject({ x: 0, y: 0, depth: 0.5 });
   expect(d.arrows[0]).toEqual({ x1: 20, y1: 75, x2: 30, y2: 75 });
   expect(d.target).toEqual({ x: 100, y: 0 });
+});
+
+test("the cover comparison offers delta on adaptive covers and reads each cover's shape", () => {
+  const covers = TEMPLATES.find((t) => t.key === "covers");
+  const graph = toGraph({
+    ...defaultForm(),
+    title: "x",
+    steps: covers!.steps,
+  }) as LabGraphExperiment;
+  const graphProbes = probeTargets(graph).filter((p) =>
+    ["fixed", "variable", "cknn"].includes(p.step)
+  );
+  expect(graphProbes).toEqual([
+    { step: "fixed", param: "scale" },
+    { step: "variable", param: "scale" },
+    { step: "variable", param: "delta" },
+    { step: "cknn", param: "scale" },
+    { step: "cknn", param: "delta" },
+  ]);
+  const obs = (name: string, value: number | null) => ({
+    name,
+    value,
+    status: "info",
+  });
+  const drawing = {
+    step: "cknn",
+    group: "run",
+    epsilon: 1,
+    x: [0],
+    y: [0],
+    mass: [3],
+    labels: [{}],
+    edges: [],
+  };
+  const variant = {
+    name: "",
+    overrides: { "cknn.k": 6 },
+    columns: [],
+    rows: [],
+    scores: [],
+    view: null,
+    observations: [
+      obs("fixed.n_nodes", 30),
+      obs("fixed.n_components", 2),
+      obs("fixed.betti1", 4),
+      obs("fixed.radius_spread", 1),
+      obs("cknn.n_nodes", 28),
+      obs("cknn.delta", 1.4),
+    ],
+    graphs: [drawing],
+  } as unknown as LabVariant;
+  const rows = coverRows(variant, graph);
+  expect(rows.map((r) => [r.step, r.method, r.k])).toEqual([
+    ["fixed", "fixed", null],
+    ["variable", "variable", 10],
+    ["cknn", "cknn", 6],
+  ]);
+  expect(rows[0]).toMatchObject({
+    nodes: 30,
+    components: 2,
+    betti1: 4,
+    spread: 1,
+    delta: null,
+    graph: null,
+  });
+  expect(rows[1].nodes).toBeNull();
+  expect(rows[2]).toMatchObject({ nodes: 28, delta: 1.4, graph: drawing });
 });

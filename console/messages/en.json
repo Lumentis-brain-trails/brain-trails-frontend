@@ -927,7 +927,19 @@
         "session": "Session",
         "block": "Block",
         "label": "Label",
-        "rowsShown": "Showing {shown} of {total} rows."
+        "rowsShown": "Showing {shown} of {total} rows.",
+        "covers": "Covers side by side",
+        "withK": " \u00b7 k={k}",
+        "coversHint": "Each graph step's cover. Betti-1 counts independent loops; radius spread is how much ball sizes vary (1 = all equal).",
+        "cover": "Step",
+        "method": "Cover",
+        "nodes": "Nodes",
+        "components": "Components",
+        "betti1": "Betti-1",
+        "betti1PerNode": "Betti-1 per node",
+        "radius": "Typical radius",
+        "spread": "Radius spread",
+        "delta": "Delta"
       },
       "trace": {
         "title": "Followed samples",
@@ -978,6 +990,10 @@
           "radius": {
             "title": "Three radii",
             "text": "The same chain with the cover's radius at 0.7, 1 and 1.4 times the automatic one, as three variants."
+          },
+          "covers": {
+            "title": "Cover comparison",
+            "text": "One reduction covered three ways: equal balls (fixed), balls sized by each centre's k-th neighbour (variable) and the CkNN rule. Nodes, components and Betti-1 side by side."
           },
           "trails": {
             "title": "Trails statistics",
@@ -1105,6 +1121,15 @@
           "tsne": "t-SNE (2-D, after PCA)"
         },
         "perplexity": "Perplexity",
+        "cover": "Cover",
+        "delta": "Delta (times the local scale)",
+        "k": "Neighbour k",
+        "coverHint": "Variable: a ball's radius is delta times its centre's distance to its k-th neighbour. CkNN: a window is in a ball when its distance to the centre is below delta × √(d_k(window) · d_k(centre)).",
+        "covers": {
+          "fixed": "fixed radius",
+          "variable": "variable radius",
+          "cknn": "CkNN"
+        },
         "lam": "Lambda (cost of other holes)",
         "target": "Target",
         "targets": {

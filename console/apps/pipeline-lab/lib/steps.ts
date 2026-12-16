@@ -53,6 +53,8 @@ export const KINDS: readonly StepKind[] = [
 export const ENCODE_MODELS = ["petrus", "band_power", "alpha"] as const;
 export const SCOPES = ["run", "person", "recording"] as const;
 export const METHODS = ["pca", "tsne"] as const;
+/** Who belongs to a ball (backend `ballmapper`, OPS-0006 amendment (e)). */
+export const COVERS = ["fixed", "variable", "cknn"] as const;
 export const NAV_TARGETS = ["a", "deepest"] as const;
 export const NEURO_MEASURES = [
   "entropy",
@@ -69,7 +71,7 @@ export const VALIDATIONS = ["new_person", "personalized"] as const;
 export const SWEEPABLE: Partial<Record<StepKind, readonly string[]>> = {
   encode: ["model"],
   reduce: ["scope", "variance", "method", "perplexity"],
-  graph: ["epsilon", "scale"],
+  graph: ["method", "epsilon", "delta", "k", "scale"],
   neurometrics: ["fit"],
   nf_target: ["alpha"],
   navigation: ["lam"],
@@ -140,7 +142,7 @@ export function newStep(steps: readonly Step[], kind: StepKind): Step {
         perplexity: 30,
       };
     case "graph":
-      return { id, kind, input: last, epsilon: null, scale: 1 };
+      return graphStep(id, last);
     case "neurometrics":
       return {
         id,
@@ -203,7 +205,7 @@ export function sweepText(values: readonly unknown[] | undefined): string {
 
 /**
  * A sweep typed in the editor: numbers for numeric parameters (`auto` = null for
- * epsilon), names for the others. Empty text, no sweep.
+ * epsilon and delta), names for the others. Empty text, no sweep.
  */
 export function parseSweep(param: string, text: string): unknown[] {
   const parts = text
@@ -213,13 +215,16 @@ export function parseSweep(param: string, text: string): unknown[] {
   const numeric = [
     "variance",
     "epsilon",
+    "delta",
+    "k",
     "scale",
     "alpha",
     "perplexity",
     "lam",
   ].includes(param);
+  const auto = param === "epsilon" || param === "delta";
   return parts.map((p) =>
-    numeric ? (p === "auto" && param === "epsilon" ? null : Number(p)) : p
+    numeric ? (p === "auto" && auto ? null : Number(p)) : p
   );
 }
 
@@ -328,6 +333,7 @@ export interface Template {
     | "standard"
     | "joined"
     | "radius"
+    | "covers"
     | "trails"
     | "landscape"
     | "nfTarget"
@@ -359,10 +365,31 @@ const reduce = (
   perplexity: 30,
 });
 
+/** A graph step in full: the backend's defaults, a fixed cover unless `method` says. */
+export function graphStep(
+  id: string,
+  input: string,
+  method: (typeof COVERS)[number] = "fixed",
+  extra: Partial<Extract<Step, { kind: "graph" }>> = {}
+): Step {
+  return {
+    id,
+    kind: "graph",
+    input,
+    method,
+    epsilon: null,
+    delta: null,
+    k: 10,
+    scale: 1,
+    ...extra,
+  };
+}
+
 /**
  * Starters that read reasonably, each a known question of the lab:
  * `standard` the form's chain; `joined` Petrus beside band power; `radius` the cover at
- * three radii; `trails` statistics of each recording on its own map; `landscape` each
+ * three radii; `covers` the fixed, variable-radius and CkNN covers of one reduction side
+ * by side (nodes, components, Betti-1); `trails` statistics of each recording on its own map; `landscape` each
  * person's map fitted on earlier sessions (forward) with personalised validation;
  * `nfTarget` the learned neurofeedback target on each person's map; `classical` band
  * power alone, the baseline any encoder should beat; `navigation` the product's
@@ -377,7 +404,7 @@ export const TEMPLATES: readonly Template[] = [
     steps: [
       PETRUS,
       reduce("reduce", "petrus", "run"),
-      { id: "graph", kind: "graph", input: "reduce", epsilon: null, scale: 1 },
+      graphStep("graph", "reduce"),
       {
         id: "nm",
         kind: "neurometrics",
@@ -396,7 +423,7 @@ export const TEMPLATES: readonly Template[] = [
       BANDS,
       { id: "join", kind: "join", input: ["petrus", "bands"] },
       reduce("reduce", "join", "run"),
-      { id: "graph", kind: "graph", input: "reduce", epsilon: null, scale: 1 },
+      graphStep("graph", "reduce"),
       {
         id: "nm",
         kind: "neurometrics",
@@ -426,14 +453,9 @@ export const TEMPLATES: readonly Template[] = [
     steps: [
       PETRUS,
       reduce("reduce", "petrus", "run"),
-      {
-        id: "graph",
-        kind: "graph",
-        input: "reduce",
-        epsilon: null,
-        scale: 1,
+      graphStep("graph", "reduce", "fixed", {
         sweep: { scale: [0.7, 1, 1.4] },
-      },
+      }),
       {
         id: "nm",
         kind: "neurometrics",
@@ -444,13 +466,32 @@ export const TEMPLATES: readonly Template[] = [
     ],
   },
   {
+    key: "covers",
+    unit: "recording_block",
+    ab: false,
+    steps: [
+      PETRUS,
+      reduce("reduce", "petrus", "run"),
+      graphStep("fixed", "reduce", "fixed"),
+      graphStep("variable", "reduce", "variable"),
+      graphStep("cknn", "reduce", "cknn"),
+      ...(["fixed", "variable", "cknn"] as const).map((cover): Step => ({
+        id: `nm_${cover}`,
+        kind: "neurometrics",
+        input: cover,
+        measures: NM_ALL,
+        fit: "full",
+      })),
+    ],
+  },
+  {
     key: "trails",
     unit: "recording_block",
     ab: false,
     steps: [
       PETRUS,
       reduce("reduce", "petrus", "recording"),
-      { id: "graph", kind: "graph", input: "reduce", epsilon: null, scale: 1 },
+      graphStep("graph", "reduce"),
       {
         id: "nm",
         kind: "neurometrics",
@@ -467,7 +508,7 @@ export const TEMPLATES: readonly Template[] = [
     steps: [
       PETRUS,
       reduce("reduce", "petrus", "person"),
-      { id: "graph", kind: "graph", input: "reduce", epsilon: null, scale: 1 },
+      graphStep("graph", "reduce"),
       {
         id: "nm",
         kind: "neurometrics",
@@ -490,7 +531,7 @@ export const TEMPLATES: readonly Template[] = [
     steps: [
       PETRUS,
       reduce("reduce", "petrus", "person"),
-      { id: "graph", kind: "graph", input: "reduce", epsilon: null, scale: 1 },
+      graphStep("graph", "reduce"),
       {
         id: "nf",
         kind: "nf_target",
@@ -529,7 +570,7 @@ export const TEMPLATES: readonly Template[] = [
     steps: [
       PETRUS,
       reduce("reduce", "petrus", "person"),
-      { id: "graph", kind: "graph", input: "reduce", epsilon: null, scale: 1 },
+      graphStep("graph", "reduce"),
       { id: "nav", kind: "navigation", input: "graph", lam: 4, target: "a" },
     ],
   },
@@ -541,20 +582,8 @@ export const TEMPLATES: readonly Template[] = [
       PETRUS,
       reduce("reduce_pca", "petrus", "person"),
       reduce("reduce_tsne", "petrus", "person", "tsne"),
-      {
-        id: "graph_pca",
-        kind: "graph",
-        input: "reduce_pca",
-        epsilon: null,
-        scale: 1,
-      },
-      {
-        id: "graph_tsne",
-        kind: "graph",
-        input: "reduce_tsne",
-        epsilon: null,
-        scale: 1,
-      },
+      graphStep("graph_pca", "reduce_pca"),
+      graphStep("graph_tsne", "reduce_tsne"),
       {
         id: "nm_pca",
         kind: "neurometrics",

@@ -159,3 +159,30 @@ test("PCA vs t-SNE runs the same chain on both layouts", () => {
     expect.arrayContaining(["nm_pca", "nm_tsne"])
   );
 });
+
+test("a graph step chooses its cover; delta and k sweep, auto is null", () => {
+  const steps = [
+    newStep([], "encode"),
+    newStep([newStep([], "encode")], "reduce"),
+  ];
+  const graph = newStep(steps, "graph");
+  expect(graph).toMatchObject({
+    kind: "graph",
+    method: "fixed",
+    epsilon: null,
+    delta: null,
+    k: 10,
+  });
+  expect(parseSweep("delta", "auto, 1.5")).toEqual([null, 1.5]);
+  expect(parseSweep("k", "5, 10")).toEqual([5, 10]);
+  expect(parseSweep("method", "fixed, cknn")).toEqual(["fixed", "cknn"]);
+  const swept = [
+    ...steps,
+    { ...graph, method: "cknn", sweep: { k: [5, 10], delta: [1, 2] } } as Step,
+  ];
+  expect(codes(swept, "explore")).toEqual([]);
+  const covers = TEMPLATES.find((t) => t.key === "covers")!;
+  expect(
+    covers.steps.filter((s) => s.kind === "graph").map((s) => s.method)
+  ).toEqual(["fixed", "variable", "cknn"]);
+});
