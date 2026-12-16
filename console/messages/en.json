@@ -470,6 +470,12 @@
         "active": "Active in a week or month: finished at least one session in it.",
         "retained": "Retained at week N: active in the N-th week after the week of the first finished session (week 0 is that week). The table shows weeks 0 to {last}; a dash is a week not reached yet.",
         "weeks": "Weeks start on Monday, Rome time. A period of N weeks ends with the current week, which is still running.",
+        "tier": "Tier: the one written on the act's usage event when it happened, never the person's tier today (it is not stored, and a change must not rewrite history). A session has the tier of the person who ran it when they started it; a message has the recipient's when it was scheduled (email) or sent (push). Unknown: acts with no tier on record, from before tiers or with entitlements off.",
+        "sessionsPerWeek": "Sessions per person per week: an active person's finished sessions in the period, divided by the period's weeks they had an account in (the current week counts); the tier's figure is the mean of its people. A person is in the tier of their last finished session in the period.",
+        "weeksActive": "Weeks active: the period's weeks in which a person finished at least one session; the tier's figure is the mean.",
+        "retainedDays": "Retained at day N ({days}): of the people whose first finished session ever is in the period and at least N days old, the share who finished another session N or more days after it, by the tier of that first session. A dash: nobody has reached that day yet.",
+        "message": "A message is one of Frank's that went out: a push sent, or an email the provider took, due in the period and at least {hours} hours ago, so each one has had its whole window.",
+        "followed": "Followed by a session: the person started a session (any outcome, running it or being recorded) within {hours} hours after the message was due. Computed by the report, never stored. Clicked: the message's link was followed; there is no open-tracking pixel.",
         "verified": "Verified: the person proved their email address. The acceptance sends the link, so this step comes after it. Environments that do not ask for verification leave it empty, so the step reads 0 there.",
         "accepted": "Accepted: the beta application was decided 'accepted'.",
         "sessionsSteps": "The funnel counts the people who registered in the period; the session steps count their first and second finished sessions, whenever they happened.",
@@ -481,6 +487,36 @@
         "lastWeek": "week of {week}",
         "sessions": "Finished sessions per week",
         "active": "Active people per week"
+      },
+      "byTier": {
+        "title": "By tier",
+        "refresh": "This snapshot was taken before the tiers were counted: refresh it.",
+        "noSessions": "Nobody finished a session in this period.",
+        "tier": "Tier",
+        "people": "People",
+        "sessionsPerWeek": "Sessions per person per week",
+        "weeksActive": "Weeks active",
+        "retention": "Retention at day N, by the tier of the first session",
+        "noFirst": "Nobody finished a first session in this period.",
+        "firstSessions": "First sessions",
+        "dayN": "Day {n}",
+        "messages": "Frank's messages followed by a session, by tier and channel",
+        "noMessages": "No message went out in this period.",
+        "channel": "Channel",
+        "sent": "Messages",
+        "followed": "Followed by a session",
+        "clicked": "Clicked"
+      },
+      "tiers": {
+        "all": "Everyone",
+        "free": "Free",
+        "pro": "Pro",
+        "premium": "Premium",
+        "unknown": "Unknown"
+      },
+      "channels": {
+        "email": "Email",
+        "push": "Push"
       }
     },
     "env": {
