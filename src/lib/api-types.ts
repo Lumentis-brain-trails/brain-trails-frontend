@@ -4307,6 +4307,8 @@ export interface components {
                 engagement: boolean;
                 /** @description Tiers Free/Pro/Premium gate a person's own data (V5-0004). */
                 entitlements: boolean;
+                /** @description Programs of exercise sessions, enrolment, targets, adherence (V5-0006, C2); out of order until regenerated, beside the other V5 flags. */
+                programs: boolean;
                 /** @description Exercises as packages: CI publication, catalogue, levels (V5-0003, B1). */
                 exercises: boolean;
                 /** @description BIDS exports (S25). */

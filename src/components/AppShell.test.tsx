@@ -243,3 +243,22 @@ test("a private user who is also a patient gets a way to /my", async () => {
   features.mockResolvedValue({ features: {} });
   me.mockResolvedValue({ email: "ada@lab.org", role: "user" });
 });
+
+test("with the Free and Pro screens on, the personal rail follows the tier (V5 C3)", () => {
+  const keys = (
+    training: "free" | "pro" | "premium" | null,
+    e: Parameters<typeof sectionsFor>[0] = "personal"
+  ) => sectionsFor(e, { training }).map((s) => s.key);
+  // off: as before
+  expect(keys(null)).not.toContain("exercises");
+  // Exercises right after home, for every tier
+  expect(keys("premium").slice(0, 2)).toEqual(["home", "exercises"]);
+  expect(keys("premium")).toContain("landscape");
+  // Free sees no history and no Brain Landscape; Pro no Brain Landscape
+  expect(keys("free")).not.toContain("recordings");
+  expect(keys("free")).not.toContain("landscape");
+  expect(keys("pro")).toContain("recordings");
+  expect(keys("pro")).not.toContain("landscape");
+  // an organisation's rail is about other people's data: tiers never gate it
+  expect(keys("free", "therapy")).toEqual(keys(null, "therapy"));
+});

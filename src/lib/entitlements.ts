@@ -36,12 +36,13 @@ export function atLeast(tier: Tier, needed: Tier): boolean {
   return RANK[tier] >= RANK[needed];
 }
 
-/** The caller's tier and grants. */
-export function useEntitlements() {
+/** The caller's tier and grants; asks nothing while `enabled` is false. */
+export function useEntitlements(enabled = true) {
   return useQuery({
     queryKey: ENTITLEMENTS_QUERY_KEY,
     queryFn: () => api.get<MyEntitlements>("me/entitlements"),
     staleTime: 60_000,
+    enabled,
   });
 }
 
