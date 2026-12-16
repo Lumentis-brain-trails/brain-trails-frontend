@@ -50,7 +50,41 @@ export const KINDS: readonly StepKind[] = [
   "navigation",
 ];
 
-export const ENCODE_MODELS = ["petrus", "band_power", "alpha"] as const;
+/** The encodings stored by the product: REVE (Petrus) and the band-power table. */
+export const STORED_MODELS = ["petrus", "band_power", "alpha"] as const;
+/** The encodings `classical` may read. */
+export const BAND_MODELS: readonly string[] = ["band_power", "alpha"];
+/**
+ * The lab's model zoo (backend `pipeline/embedders/zoo.py`, OPS-0006 amendment
+ * 2026-12-16): pretrained encoders the worker embeds recordings with beforehand
+ * (`POST /admin/zoo/embed`). Each has a random-weights twin, `<id>~random`, its control.
+ * Names are the models' own, shown as they are.
+ */
+export const ZOO_MODELS: readonly { id: string; name: string }[] = [
+  { id: "luna-base", name: "LUNA base" },
+  { id: "labram-base", name: "LaBraM base" },
+  { id: "cbramod", name: "CBraMod" },
+  { id: "ubm-tiny", name: "Universal Brain tiny" },
+  { id: "ubm-small", name: "Universal Brain small" },
+  { id: "ubm-base", name: "Universal Brain base" },
+];
+export const RANDOM_SUFFIX = "~random";
+/** Every encoding an encode step may name, in the editor's order. */
+export const ENCODE_MODELS: readonly string[] = [
+  ...STORED_MODELS,
+  ...ZOO_MODELS.map((m) => m.id),
+  ...ZOO_MODELS.map((m) => m.id + RANDOM_SUFFIX),
+];
+
+/** The zoo model behind an encoding and whether it is the random twin; null if stored. */
+export function zooModel(
+  model: string
+): { name: string; random: boolean } | null {
+  const random = model.endsWith(RANDOM_SUFFIX);
+  const id = random ? model.slice(0, -RANDOM_SUFFIX.length) : model;
+  const found = ZOO_MODELS.find((m) => m.id === id);
+  return found ? { name: found.name, random } : null;
+}
 export const SCOPES = ["run", "person", "recording"] as const;
 export const METHODS = ["pca", "tsne"] as const;
 /** Who belongs to a ball (backend `ballmapper`, OPS-0006 amendment (e)). */
@@ -153,7 +187,7 @@ export function newStep(steps: readonly Step[], kind: StepKind): Step {
       };
     case "classical": {
       const bands = steps.find(
-        (s) => s.kind === "encode" && s.model !== "petrus"
+        (s) => s.kind === "encode" && BAND_MODELS.includes(s.model ?? "")
       );
       return { id, kind, input: bands?.id ?? last };
     }
@@ -289,7 +323,10 @@ export function stepProblems(
       out.push(["classifyNeedsAb", s.id]);
     if (s.kind === "classical") {
       const from = byId.get(inputsOf(s)[0] ?? "");
-      if (from && !(from.kind === "encode" && from.model !== "petrus"))
+      if (
+        from &&
+        !(from.kind === "encode" && BAND_MODELS.includes(from.model ?? ""))
+      )
         out.push(["classicalNeedsBands", s.id]);
     }
     if (

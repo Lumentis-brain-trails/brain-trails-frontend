@@ -5,6 +5,8 @@ import { Button, Field, Input, Select, cn } from "@/components/ui";
 import {
   COVERS,
   ENCODE_MODELS,
+  STORED_MODELS,
+  zooModel,
   FITS,
   KINDS,
   MAX_STEPS,
@@ -206,11 +208,18 @@ function StepCard({
               value={step.model}
               onChange={(e) => onChange({ model: e.target.value })}
             >
-              {ENCODE_MODELS.map((m) => (
-                <option key={m} value={m}>
-                  {t(`models.${m}`)}
-                </option>
-              ))}
+              {ENCODE_MODELS.map((m) => {
+                const zoo = zooModel(m);
+                return (
+                  <option key={m} value={m}>
+                    {zoo === null
+                      ? t(`models.${m as (typeof STORED_MODELS)[number]}`)
+                      : t(zoo.random ? "models.zooRandom" : "models.zoo", {
+                          name: zoo.name,
+                        })}
+                  </option>
+                );
+              })}
             </Select>
           </Field>
         )}

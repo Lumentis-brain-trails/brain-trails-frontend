@@ -1,7 +1,9 @@
 import { expect, test } from "vitest";
 import {
+  ENCODE_MODELS,
   KINDS,
   TEMPLATES,
+  zooModel,
   type Step,
   freeId,
   newStep,
@@ -185,4 +187,27 @@ test("a graph step chooses its cover; delta and k sweep, auto is null", () => {
   expect(
     covers.steps.filter((s) => s.kind === "graph").map((s) => s.method)
   ).toEqual(["fixed", "variable", "cknn"]);
+});
+
+test("the zoo's models and their random twins can be picked, and are named", () => {
+  expect(ENCODE_MODELS).toContain("luna-base");
+  expect(ENCODE_MODELS).toContain("luna-base~random");
+  expect(zooModel("ubm-base~random")).toEqual({
+    name: "Universal Brain base",
+    random: true,
+  });
+  expect(zooModel("petrus")).toBeNull();
+});
+
+test("classical markers refuse a zoo encoding: they read band power", () => {
+  const steps: Step[] = [
+    { id: "luna", kind: "encode", model: "luna-base" },
+    { id: "classical", kind: "classical", input: "luna" },
+  ];
+  expect(codes(steps)).toContain("classicalNeedsBands:classical");
+  const bands: Step[] = [
+    { id: "bands", kind: "encode", model: "band_power" },
+    { id: "classical", kind: "classical", input: "bands" },
+  ];
+  expect(codes(bands)).not.toContain("classicalNeedsBands:classical");
 });
