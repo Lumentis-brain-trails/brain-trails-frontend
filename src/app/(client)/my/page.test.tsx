@@ -6,7 +6,10 @@ import messages from "../../../../messages/en.json";
 import MyPage from "./page";
 
 const get = vi.fn();
-vi.mock("@/lib/api", () => ({ api: { get: (p: string) => get(p) } }));
+vi.mock("@/lib/api", async (orig) => ({
+  ...(await orig<typeof import("@/lib/api")>()),
+  api: { get: (p: string) => get(p) },
+}));
 
 afterEach(() => {
   cleanup();
@@ -77,4 +80,127 @@ test("nothing assigned says so", async () => {
   renderPage();
   expect(await screen.findByText("Nothing to do right now")).toBeTruthy();
   expect(await screen.findByText("None yet.")).toBeTruthy();
+});
+
+// --- the Free and Pro screens (plan V5 C3) ---------------------------------------------
+
+const PROGRAM = {
+  enrolment_id: "e1",
+  program: "calm-path",
+  program_title: { en: "The calm path" },
+  source: "carer",
+  starts_on: "2026-12-01",
+  stage: "core",
+  week: 1,
+  weeks_total: 8,
+  rhythm: { due: 2, done: 0, days: [] },
+  week_complete: false,
+  weeks_trained: 0,
+  sessions_done: 0,
+  last_session_on: null,
+  next_booster_week: null,
+  path: [{ week: 1, stage: "core", starts_on: "2026-12-01", due: 2, done: 0 }],
+  organisation: "Clinica Sole",
+  today: {
+    index: 0,
+    minutes: 10,
+    slots: [
+      {
+        exercise: "flock",
+        role: "core",
+        minutes: 10,
+        available: true,
+        version: "2.0.0",
+        title: { en: "The flock" },
+        level: 5,
+        level_source: "target",
+      },
+    ],
+  },
+  messages: [
+    {
+      id: "m1",
+      organisation: "Clinica Sole",
+      body: "See you on Thursday.",
+      created_at: "2026-12-07T10:00:00Z",
+    },
+  ],
+};
+
+async function backend(
+  tier: "free" | "pro",
+  program: unknown | { status: number; code: string }
+) {
+  const { ApiRequestError } = await import("@/lib/api");
+  get.mockImplementation(async (path: string) => {
+    if (path === "config")
+      return {
+        features: { exercises: true, entitlements: true, programs: true },
+      };
+    if (path === "me/entitlements")
+      return { enabled: true, tier, grants: [], trial_available: false };
+    if (path === "me/program") {
+      const p = program as { status?: number; code?: string };
+      if (p.status)
+        throw new ApiRequestError(p.status, {
+          code: p.code!,
+          message: p.code!,
+        });
+      return program;
+    }
+    if (path.startsWith("me/sessions"))
+      return [
+        {
+          id: "s1",
+          title: "Breathe",
+          slug: "breathe",
+          visibility: "workspace",
+          status: "done",
+          started_at: "2019-12-02T10:00:00Z",
+          ended_at: null,
+        },
+      ];
+    return [];
+  });
+}
+
+test("a clinic's patient on Free gets their carer's program and no history", async () => {
+  await backend("free", PROGRAM);
+  renderPage();
+  expect(await screen.findByText("From Clinica Sole")).toBeTruthy();
+  expect(screen.getByText("See you on Thursday.")).toBeTruthy();
+  // the carer's target starts the exercise; said in words, carried in the link
+  expect(screen.getByText(/starts where your carer chose/)).toBeTruthy();
+  expect(
+    screen
+      .getByRole("link", { name: "Start with The flock" })
+      .getAttribute("href")
+  ).toBe("/my/exercises/flock?v=2.0.0&level=5");
+  expect(screen.queryByText(messages.my.past)).toBeNull();
+  expect(get).not.toHaveBeenCalledWith("me/sessions?limit=50");
+});
+
+test("a clinic's patient on Pro gets the program and their past sessions", async () => {
+  await backend("pro", PROGRAM);
+  renderPage();
+  expect(await screen.findByText("From Clinica Sole")).toBeTruthy();
+  expect(await screen.findByText(messages.my.past)).toBeTruthy();
+  expect(await screen.findByText("Completed")).toBeTruthy();
+});
+
+test("a client not enrolled yet is told their carer will set it up", async () => {
+  await backend("pro", { status: 404, code: "no_program" });
+  renderPage();
+  expect(await screen.findByText(messages.my.programWaiting)).toBeTruthy();
+  expect(screen.queryByText(messages.training.program.today)).toBeNull();
+});
+
+test("Free without a carer's program: assignments as before, no history", async () => {
+  await backend("free", { status: 403, code: "tier_required" });
+  renderPage();
+  expect(await screen.findByText(messages.my.empty)).toBeTruthy();
+  await new Promise((r) => setTimeout(r, 0));
+  expect(screen.queryByText(messages.training.program.today)).toBeNull();
+  expect(screen.queryByText(messages.my.past)).toBeNull();
+  expect(get).not.toHaveBeenCalledWith("me/sessions?limit=50");
 });
