@@ -12,7 +12,9 @@ import {
   readSeenEpoch,
   subscribeSeenEpoch,
 } from "@/lib/landscapeStatus";
+import { type Tier, isPremiumPath, useOwnTier } from "@/lib/entitlements";
 import { useFeature } from "@/lib/features";
+import { useTrainingScreens } from "@/lib/programs";
 import { heldRedirect, taughtSchools } from "@/lib/schools";
 import { ClassGameCall } from "@/components/classgame/ClassGameCall";
 import { useSignOut } from "@/lib/signOut";
@@ -33,6 +35,7 @@ import { WorkspaceSwitcher } from "@/components/WorkspaceSwitcher";
 /** A section's name, as a key of `shell.nav` in the message catalogue. */
 type SectionKey =
   | "home"
+  | "exercises"
   | "protocols"
   | "neurofeedback"
   | "media"
@@ -90,15 +93,44 @@ const NEUROFEEDBACK: Section = {
   icon: "target",
 };
 
-/** The sections an edition shows, in order (one place decides, V4-0006). */
+/** The exercises, to play freely (plan V5 C3), right after home. */
+const EXERCISES: Section = {
+  href: "/exercises",
+  key: "exercises",
+  icon: "flag",
+};
+
+/**
+ * The sections an edition shows, in order (one place decides, V4-0006).
+ *
+ * `exercises` adds Exercises right after home once the Free and Pro screens are on
+ * (plan V5 C3). `tier` is the person's own (`useOwnTier`; null while asked, when the
+ * rail stays as it was): below Premium the personal rail loses every headband section
+ * (decision of 2026-12-09), Protocols, My media, Recordings, the Brain Landscape and
+ * Neurofeedback, so Free and Pro keep home and Exercises; Pro's program and history
+ * live on home. An organisation's rail is about other people's data, which tiers
+ * never gate.
+ */
 export function sectionsFor(
   edition: Edition,
-  { neurofeedback = false }: { neurofeedback?: boolean } = {}
+  {
+    neurofeedback = false,
+    exercises = false,
+    tier = null,
+  }: { neurofeedback?: boolean; exercises?: boolean; tier?: Tier | null } = {}
 ): Section[] {
   if (edition !== "personal") return organisation(edition);
-  if (!neurofeedback) return MAIN;
-  const at = MAIN.findIndex((s) => s.key === "protocols") + 1;
-  return [...MAIN.slice(0, at), NEUROFEEDBACK, ...MAIN.slice(at)];
+  let sections = MAIN;
+  if (neurofeedback) {
+    const at = sections.findIndex((s) => s.key === "protocols") + 1;
+    sections = [...sections.slice(0, at), NEUROFEEDBACK, ...sections.slice(at)];
+  }
+  if (exercises) {
+    const at = sections.findIndex((s) => s.key === "home") + 1;
+    sections = [...sections.slice(0, at), EXERCISES, ...sections.slice(at)];
+  }
+  if (tier === null || tier === "premium") return sections;
+  return sections.filter((s) => !isPremiumPath(s.href));
 }
 
 /**
@@ -260,6 +292,8 @@ function Sidebar({ pathname, open }: { pathname: string; open: boolean }) {
   const nfFlag = useFeature("neurofeedback");
   const liveFlag = useFeature("live");
   const neurofeedback = nfFlag && liveFlag;
+  const exercises = useTrainingScreens() === true;
+  const tier = useOwnTier();
   const secondary: Section[] = [
     // a private user or a therapist who is also somebody's patient (V4 question A8)
     ...(assignments && me.data?.is_client
@@ -300,21 +334,23 @@ function Sidebar({ pathname, open }: { pathname: string; open: boolean }) {
       {multi && <WorkspaceSwitcher />}
 
       <nav className="flex flex-col items-center gap-1">
-        {sectionsFor(multi ? edition : "personal", { neurofeedback }).map(
-          (s) => (
-            <RailLink
-              key={s.href}
-              section={s}
-              label={t(`nav.${s.key}`)}
-              current={isCurrentSection(pathname, s.href)}
-              mark={
-                s.href === "/landscape" && redrawn
-                  ? tLandscape("sidebarRedrawn")
-                  : null
-              }
-            />
-          )
-        )}
+        {sectionsFor(multi ? edition : "personal", {
+          neurofeedback,
+          exercises,
+          tier,
+        }).map((s) => (
+          <RailLink
+            key={s.href}
+            section={s}
+            label={t(`nav.${s.key}`)}
+            current={isCurrentSection(pathname, s.href)}
+            mark={
+              s.href === "/landscape" && redrawn
+                ? tLandscape("sidebarRedrawn")
+                : null
+            }
+          />
+        ))}
       </nav>
 
       <div className="my-2 h-px w-8 bg-hairline" aria-hidden />
