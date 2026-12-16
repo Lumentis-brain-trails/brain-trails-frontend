@@ -795,6 +795,7 @@
           "too_few_pairs": "Meno di 5 persone hanno due registrazioni di uno stesso protocollo in questo intervallo. Allarga i giorni o i filtri.",
           "no_units": "Nessuna finestra cade in un blocco, quindi la tabella non ha righe.",
           "no_band_power": "Uno step legge la potenza per banda, ma queste registrazioni non ce l'hanno.",
+          "no_model_vectors": "Uno step legge un modello con cui il worker non ha ancora elaborato queste registrazioni. Mettilo in coda nello zoo dei modelli dell'admin, poi rilancia.",
           "no_parent": "La run da cui parte questa manca, non è finita o non è un grafo di step."
         },
         "parent": "Apri la run da cui viene",
@@ -821,9 +822,29 @@
           "unreadable": "embedding illeggibili",
           "no_band_power": "senza tabella di potenza per banda"
         },
+        "noModel": "non ancora elaborate con {model}",
         "skipLine": "{reason}: {n}",
         "labels": "Etichette",
         "labelLine": "{windows} finestre, {people, plural, one {# persona} other {# persone}}"
+      },
+      "licence": {
+        "title": "Licenza",
+        "terms": "Condizioni",
+        "summaries": {
+          "nonCommercial": "Solo uso non commerciale",
+          "internalDerivatives": "I modelli modificati restano interni",
+          "responsibleUse": "Uso responsabile",
+          "permissive": "Permissiva"
+        },
+        "licences": "Licenze",
+        "commercial": "Uso commerciale",
+        "shareDerivatives": "Condividere modelli modificati",
+        "yes": "consentito",
+        "no": "non consentito",
+        "attribution": "Citazione",
+        "restrictions": "Restrizioni",
+        "notes": "I limiti dei modelli stessi",
+        "inherited": "Ereditata da ogni modello letto da questa esecuzione: valgono le condizioni più restrittive, anche per qualsiasi cosa addestrata dai suoi risultati."
       },
       "classifier": {
         "title": "A contro B",
@@ -1066,7 +1087,9 @@
         "models": {
           "petrus": "Petrus",
           "band_power": "Potenza per banda",
-          "alpha": "Solo alfa"
+          "alpha": "Solo alfa",
+          "zoo": "{name}",
+          "zooRandom": "{name}, pesi casuali"
         },
         "scope": "Adattata su",
         "scopes": {

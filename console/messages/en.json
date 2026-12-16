@@ -795,6 +795,7 @@
           "too_few_pairs": "Fewer than 5 people have two recordings of one protocol in this span. Widen the days or the filters.",
           "no_units": "No window falls in a block, so the table has no rows.",
           "no_band_power": "A step reads band power, but these recordings have none.",
+          "no_model_vectors": "A step reads a model the worker has not embedded these recordings with yet. Queue it in the admin's model zoo, then run again.",
           "no_parent": "The run this one starts from is missing, unfinished, or not a step graph."
         },
         "parent": "Open the run it came from",
@@ -821,9 +822,29 @@
           "unreadable": "unreadable embeddings",
           "no_band_power": "no band-power table"
         },
+        "noModel": "not embedded with {model} yet",
         "skipLine": "{reason}: {n}",
         "labels": "Labels",
         "labelLine": "{windows} windows, {people, plural, one {# person} other {# people}}"
+      },
+      "licence": {
+        "title": "Licence",
+        "terms": "Terms",
+        "summaries": {
+          "nonCommercial": "Non-commercial only",
+          "internalDerivatives": "Modified models stay internal",
+          "responsibleUse": "Responsible use",
+          "permissive": "Permissive"
+        },
+        "licences": "Licences",
+        "commercial": "Commercial use",
+        "shareDerivatives": "Share modified models",
+        "yes": "allowed",
+        "no": "not allowed",
+        "attribution": "Credit",
+        "restrictions": "Restrictions",
+        "notes": "The models' own limits",
+        "inherited": "Inherited from every model this run read; the strictest terms apply, also to anything trained from its results."
       },
       "classifier": {
         "title": "A against B",
@@ -1066,7 +1087,9 @@
         "models": {
           "petrus": "Petrus",
           "band_power": "Band power",
-          "alpha": "Alpha only"
+          "alpha": "Alpha only",
+          "zoo": "{name}",
+          "zooRandom": "{name}, random weights"
         },
         "scope": "Fitted on",
         "scopes": {

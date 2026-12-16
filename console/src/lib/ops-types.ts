@@ -1934,9 +1934,8 @@ export interface components {
             /**
              * Model
              * @default petrus
-             * @enum {string}
              */
-            model: "petrus" | "band_power" | "alpha";
+            model: string;
             /** Sweep */
             sweep?: {
                 [key: string]: unknown[];
@@ -2021,6 +2020,10 @@ export interface components {
          * @description Everything a finished graph run answers: what was read, and each variant.
          */
         LabGraphResultOut: {
+            /** Licence */
+            licence?: {
+                [key: string]: unknown;
+            } | null;
             summary: components["schemas"]["SummaryOut"];
             /** Timing */
             timing: {

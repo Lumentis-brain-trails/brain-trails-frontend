@@ -28,7 +28,7 @@ import {
   viewRows,
 } from "../lib/graph";
 import { GREY, dominant, metric } from "../lib/lab";
-import { Section, Summary } from "./RunView";
+import { Licence, type LicenceLabel, Section, Summary } from "./RunView";
 
 const ROWS_SHOWN = 60;
 
@@ -557,6 +557,9 @@ export function GraphResult({
   const seconds = Object.values(result.timing).reduce((a, b) => a + b, 0);
   return (
     <div className="grid gap-4">
+      {result.licence && (
+        <Licence licence={result.licence as unknown as LicenceLabel} />
+      )}
       <Summary result={result} />
       {result.variants.length > 1 && (
         <div className="overflow-x-auto">

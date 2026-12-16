@@ -42,6 +42,7 @@ import {
   isProbeConfig,
   isProbeResult,
 } from "../lib/graph";
+import { zooModel } from "../lib/steps";
 import { GraphView, Legend, Scatter } from "./charts";
 import { GraphResult } from "./GraphResult";
 import { ProbeResult } from "./ProbeResult";
@@ -69,6 +70,7 @@ export function Summary({
   result: { summary: LabResult["summary"] };
 }) {
   const t = useTranslations("console.pipelineLab.summary");
+  const models = useTranslations("console.pipelineLab.editor.models");
   const format = useFormatter();
   const s = result.summary;
   const day = (iso: string | null) =>
@@ -82,10 +84,18 @@ export function Summary({
     "person_cap",
     "unreadable",
   ] as const;
-  const reason = (key: string) =>
-    (known as readonly string[]).includes(key)
-      ? t(`skip.${key as (typeof known)[number]}`)
-      : key;
+  const reason = (key: string) => {
+    if ((known as readonly string[]).includes(key))
+      return t(`skip.${key as (typeof known)[number]}`);
+    const zoo = key.startsWith("no_") ? zooModel(key.slice(3)) : null;
+    if (zoo !== null)
+      return t("noModel", {
+        model: zoo.random
+          ? models("zooRandom", { name: zoo.name })
+          : models("zoo", { name: zoo.name }),
+      });
+    return key;
+  };
   return (
     <Section title={t("title")}>
       <div className="grid gap-x-8 sm:grid-cols-2">
@@ -145,6 +155,66 @@ export function Summary({
 }
 
 /** A against B: the AUC on the embeddings and on the 2-D view, with its people. */
+/** A run's licence label (backend `LicenceLabel.as_dict`), as the result stores it. */
+export type LicenceLabel = {
+  summary: string;
+  licences: string[];
+  commercial: boolean;
+  share_derivatives: boolean;
+  attribution: string[];
+  restrictions: string[];
+  notes: string[];
+};
+
+const SUMMARY_KEYS = {
+  "non-commercial": "nonCommercial",
+  "internal derivatives only": "internalDerivatives",
+  "responsible use": "responsibleUse",
+  permissive: "permissive",
+} as const;
+
+/**
+ * The licence a run inherited from the models it read (Andrea's rule, backend OPS-0006
+ * amendment 2026-12-16): the strictest terms of every model, carried to anything made
+ * from the run. Licence names, restrictions and the models' notes are the licences' own
+ * words, shown as stored.
+ */
+export function Licence({ licence }: { licence: LicenceLabel }) {
+  const t = useTranslations("console.pipelineLab.licence");
+  const key =
+    SUMMARY_KEYS[licence.summary as keyof typeof SUMMARY_KEYS] ?? "permissive";
+  const allowed = (yes: boolean) => (yes ? t("yes") : t("no"));
+  return (
+    <Section title={t("title")}>
+      <p className="text-[14px] text-ink-2">{t("inherited")}</p>
+      <div className="grid gap-x-8 sm:grid-cols-2">
+        <KeyValue label={t("terms")} value={t(`summaries.${key}`)} />
+        <KeyValue label={t("licences")} value={licence.licences.join(", ")} />
+        <KeyValue label={t("commercial")} value={allowed(licence.commercial)} />
+        <KeyValue
+          label={t("shareDerivatives")}
+          value={allowed(licence.share_derivatives)}
+        />
+        {licence.attribution.length > 0 && (
+          <KeyValue
+            label={t("attribution")}
+            value={licence.attribution.join(", ")}
+          />
+        )}
+        {licence.restrictions.length > 0 && (
+          <KeyValue
+            label={t("restrictions")}
+            value={licence.restrictions.join("; ")}
+          />
+        )}
+        {licence.notes.length > 0 && (
+          <KeyValue label={t("notes")} value={licence.notes.join("; ")} />
+        )}
+      </div>
+    </Section>
+  );
+}
+
 function Classifier({
   classifier,
   a,
