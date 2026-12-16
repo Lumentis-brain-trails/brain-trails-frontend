@@ -411,7 +411,7 @@ export interface PaletteItem {
   group: "element" | "task";
   config: Record<string, unknown>;
   /** Offered only where this flag is on (`GET /config`): a kind still behind one. */
-  flag?: "neurofeedback";
+  flag?: "neurofeedback" | "exercises";
   /**
    * Its video is chosen in the inspector after the block is placed: until then the block
    * is incomplete, and validation says so.
@@ -582,6 +582,15 @@ export const ELEMENTS: PaletteItem[] = [
     group: "task",
     label: "Symbol coding",
     config: { duration_s: 90, pairs: 9 },
+  },
+  {
+    id: "exercise",
+    kind: "exercise",
+    group: "task",
+    label: "Exercise",
+    hint: "A published exercise, pinned to its version; each person starts at their own level.",
+    config: { exercise: "garden-gate@1.0.0", round_s: 180 },
+    flag: "exercises",
   },
   {
     id: "heartbeat",
