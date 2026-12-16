@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { api, ApiRequestError } from "./api";
+import { api, ApiRequestError, isSignInLost, stayOnLostSignIn } from "./api";
 
 /** Build a minimal fetch mock returning the given status/body. */
 function mockFetch(status: number, body: unknown, json = true) {
@@ -95,6 +95,64 @@ describe("api client", () => {
     expect(assign).toHaveBeenCalledWith(
       "/login?from=%2Fprotocols%2Fp1%2Fedit%3Ftab%3Dmedia"
     );
+  });
+
+  test("a caller that asked to be told keeps the page: no redirect, the error says the sign-in is gone", async () => {
+    const assign = vi.fn();
+    vi.stubGlobal("location", { pathname: "/today", search: "", assign });
+    mockFetch(401, {
+      error: { code: "unauthorized", message: "missing bearer token" },
+    });
+    const error = await api
+      .post("sessions/s1/finish", {}, { lostSignIn: "throw" })
+      .catch((e: unknown) => e);
+    expect(isSignInLost(error)).toBe(true);
+    expect(assign).not.toHaveBeenCalled();
+    // every other call still sends the visitor to sign in
+    await expect(api.get("me/program")).rejects.toMatchObject({ status: 401 });
+    expect(assign).toHaveBeenCalledTimes(1);
+    // other failures are not a lost sign-in
+    expect(isSignInLost(new TypeError("Failed to fetch"))).toBe(false);
+    expect(
+      isSignInLost(
+        new ApiRequestError(401, { code: "invalid_credentials", message: "" })
+      )
+    ).toBe(false);
+  });
+
+  test("a page that asked to stay is not left, whatever call finds the sign-in gone, until it lets go", async () => {
+    const assign = vi.fn();
+    vi.stubGlobal("location", { pathname: "/today", search: "", assign });
+    mockFetch(401, {
+      error: { code: "unauthorized", message: "missing bearer token" },
+    });
+    const session = stayOnLostSignIn();
+    const another = stayOnLostSignIn();
+    // not its own writes only: the next exercise's files, a query asked again
+    await expect(api.get("exercises/garden-gate/0.2.0")).rejects.toMatchObject({
+      status: 401,
+    });
+    await expect(api.post("usage", {})).rejects.toMatchObject({ status: 401 });
+    expect(assign).not.toHaveBeenCalled();
+    // every holder must let go, and letting go twice counts once
+    session();
+    session();
+    await expect(api.get("me/program")).rejects.toMatchObject({ status: 401 });
+    expect(assign).not.toHaveBeenCalled();
+    another();
+    await expect(api.get("me/program")).rejects.toMatchObject({ status: 401 });
+    expect(assign).toHaveBeenCalledTimes(1);
+  });
+
+  test("a call can carry a deadline and outlive the page", async () => {
+    const spy = mockFetch(200, { ok: true });
+    const signal = new AbortController().signal;
+    await api.post("sessions/s1/finish", {}, { signal, keepalive: true });
+    expect(spy.mock.calls[0][1].signal).toBe(signal);
+    expect(spy.mock.calls[0][1].keepalive).toBe(true);
+    await api.post("sessions/s1/finish", {});
+    expect(spy.mock.calls[1][1]).not.toHaveProperty("signal");
+    expect(spy.mock.calls[1][1]).not.toHaveProperty("keepalive");
   });
 
   test("a wrong password is the caller's error, not a lost session", async () => {

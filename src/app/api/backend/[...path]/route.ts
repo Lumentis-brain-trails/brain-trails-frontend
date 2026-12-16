@@ -41,6 +41,9 @@ const ALLOWED_PREFIXES = [
   // an admin's own recordings between environments: peers, links, imports (backend
   // app.transfers); the manifest is fetched server to server, never through here
   "transfers/peers",
+  // the exercises' catalogue (backend V5-0003); publishing is the CI's, straight to the
+  // API with a publish token, and refuses a session's JWT anyway
+  "exercises",
   "transfers/exports",
   "transfers/imports",
 ];
