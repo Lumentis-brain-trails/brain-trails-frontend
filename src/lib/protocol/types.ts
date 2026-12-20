@@ -16,7 +16,7 @@ import type { EegPacket } from "@/lib/neurofeedback/engine";
 import type { LandscapePoint } from "@/lib/neurofeedback/landscape";
 import type { RunCarry } from "@/lib/neurofeedback/rounds";
 import type { MotionSample } from "@/lib/neurofeedback/stillness";
-import type { MarkerDraft, MarkerMeta } from "./marker";
+import type { Marker, MarkerDraft, MarkerMeta } from "./marker";
 import type { TrialRecord } from "./metrics";
 
 /**
@@ -66,9 +66,10 @@ export interface AdjustmentPort {
  *
  * `atHostMs` lets a task offer the timestamp it actually observed - a rAF frame time or
  * an input event's `timeStamp` - rather than the moment the handler happened to run. The
- * runner converts it; a task never reads a clock itself (decision V2-0002).
+ * runner converts it and returns the stamped `Marker` (unit tests may pass a mock that
+ * returns void); a task never reads a clock itself (decision V2-0002).
  */
-export type Emit = (draft: MarkerDraft, atHostMs?: number) => void;
+export type Emit = (draft: MarkerDraft, atHostMs?: number) => Marker | void;
 
 export interface TaskResult {
   stepId: string;
@@ -90,8 +91,9 @@ export interface TaskContext<C = unknown> {
   /** True when the participant asked for less motion, or the OS did. */
   reducedMotion: boolean;
   /**
-   * The live EEG; absent when no headband streams. Only `neurofeedback` reads it: no
-   * other kind may show anything derived from the signal during a run (V3-0007).
+   * The live EEG; absent when no headband streams. Handed only to `neurofeedback` and
+   * `artefact-check`: cognitive task kinds never show anything derived from the signal
+   * during a run (V3-0007).
    */
   signal?: EegFeed;
   /**
@@ -101,7 +103,7 @@ export interface TaskContext<C = unknown> {
   position?: PositionFeed;
   /** The operator's adjustments of this step; absent without a console. */
   adjustments?: AdjustmentPort;
-  /** The head's movement (V4-0013); absent without motion packets. `neurofeedback` only. */
+  /** The head's movement (V4-0013); absent without motion packets (`neurofeedback`, `artefact-check`). */
   motion?: MotionFeed;
   /**
    * What the run's earlier neurofeedback blocks leave the next one: a carried threshold,

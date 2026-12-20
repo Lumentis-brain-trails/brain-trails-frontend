@@ -54,6 +54,7 @@ const SELF_PACED = new Set([
   "text",
   "questionnaire",
   "quiz",
+  "artefact-check",
 ]);
 
 function num(value: unknown, fallback: number): number {
@@ -145,6 +146,9 @@ export function clipSeconds(
       15;
   else if (TRIAL_KINDS.has(node.kind))
     seconds = trialBlockSeconds(node.kind, config);
+  else if (node.kind === "artefact-check")
+    seconds =
+      2 * num(config.eye_span_s, 60) + 6 * (num(config.countdown_s, 3) + 4);
   else if (SELF_PACED.has(node.kind)) seconds = 20;
   return (
     seconds +
@@ -599,6 +603,13 @@ export const ELEMENTS: PaletteItem[] = [
     config: { signal: "alpha", duration_s: 300, baseline_s: 60 },
     flag: "neurofeedback",
     picksVideo: true,
+  },
+  {
+    id: "artefact-check",
+    kind: "artefact-check",
+    group: "task",
+    label: "Artefact check",
+    config: { countdown_s: 3, eye_span_s: 60, end_tone: true },
   },
 ];
 

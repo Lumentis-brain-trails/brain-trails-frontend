@@ -1,6 +1,28 @@
 {
   "schema_version": 1,
   "kinds": {
+    "artefact-check": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "countdown_s": {
+          "default": 3,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "eye_span_s": {
+          "default": 60,
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 300
+        },
+        "end_tone": {
+          "default": true,
+          "type": "boolean"
+        }
+      }
+    },
     "audio": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",

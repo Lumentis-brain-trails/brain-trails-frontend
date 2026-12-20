@@ -101,6 +101,12 @@ export const KIND_IDENTITY: Record<string, KindIdentity> = {
     tone: "#8b7cf6",
     family: "task",
   },
+  "artefact-check": {
+    label: "Artefact check",
+    hint: "Timed eyes-closed/open baselines and countdown-cued blinks, jaw, eye and head movements, with millisecond export.",
+    tone: "#38bdf8",
+    family: "task",
+  },
   baseline: {
     label: "Resting baseline",
     hint: "Sitting still, eyes open or closed: what every other block is compared to.",

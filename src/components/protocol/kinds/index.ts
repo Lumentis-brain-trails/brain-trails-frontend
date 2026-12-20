@@ -25,6 +25,7 @@ import { flankerTaskKind } from "./FlankerTask";
 import { heartbeatTaskKind } from "./HeartbeatTask";
 import { nBackTaskKind } from "./NBackTask";
 import { neurofeedbackTaskKind } from "./NeurofeedbackTask";
+import { artefactCheckTaskKind } from "./ArtefactCheckTask";
 import type { TaskKind } from "@/lib/protocol/types";
 import type { PromptConfig } from "./PromptTask";
 
@@ -68,6 +69,8 @@ export function registerBuiltInKinds(): void {
   if (!hasTaskKind(heartbeatTaskKind.name)) registerTaskKind(heartbeatTaskKind);
   if (!hasTaskKind(neurofeedbackTaskKind.name))
     registerTaskKind(neurofeedbackTaskKind);
+  if (!hasTaskKind(artefactCheckTaskKind.name))
+    registerTaskKind(artefactCheckTaskKind);
 }
 
 registerBuiltInKinds();

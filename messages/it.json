@@ -197,7 +197,11 @@
       "falseDocks": "Agganci sbagliati",
       "medianRt": "TR mediano",
       "rtVariability": "Variabilità del TR",
-      "criterion": "Criterio"
+      "criterion": "Criterio",
+      "artefactTitle": "Sequenza temporale degli artefatti",
+      "artefactBody": "{count} istanti in millisecondi registrati sull’orologio della sessione per la verifica del preprocessing.",
+      "downloadCsv": "Scarica CSV (ms)",
+      "downloadJson": "Scarica JSON (ms)"
     }
   },
   "signals": {
@@ -246,10 +250,12 @@
     "preview": {
       "stage": "Fase del segnale",
       "cleaned": "Pulito",
-      "standardized": "Standardizzato",
+      "standardized": "Grezzo (pre-pulizia)",
       "range": "{start}–{end} s",
       "windowStart": "Inizio della finestra",
-      "unavailable": "Segnale non disponibile."
+      "unavailable": "Segnale non disponibile.",
+      "overlay": "Sovrapposto (Grezzo + Pulito)",
+      "rawShort": "grezzo"
     }
   },
   "kinds": {
@@ -404,7 +410,16 @@
       "needsLive": "Questa parte segue dove ti trovi nel tuo brain landscape, e il servizio live non è attivo per questa sessione. La saltiamo.",
       "held": {
         "amplitude": "Il segnale ora è disturbato: tieni viso e mascella rilassati e fermi.",
+        "muscle": "Tensione a mascella o fronte rilevata: rilassa fronte e mascella.",
+        "flat": "Contatto dell'elettrodo perso: premi leggermente la fascia sulla pelle.",
+        "gap": "Pacchetti Bluetooth persi: tieni la fascia vicina al dispositivo.",
         "no_map": "La tua mappa è stata ridisegnata da quando hai scelto questo posto: sceglilo di nuovo nella pagina Neurofeedback."
+      },
+      "status": {
+        "connecting": "Connessione al tuo landscape in tempo reale…",
+        "calibrating": "Calibrazione di base",
+        "extended": "Estensione della calibrazione per un segnale più pulito",
+        "onCourse": "Nella zona bersaglio"
       },
       "baselineFailedMap": "Il tuo landscape non è arrivato abbastanza chiaro per iniziare questa parte. Andiamo avanti.",
       "soundOn": "Attiva il suono",
@@ -418,6 +433,106 @@
           "levelUp": "Livello {level} → {next}: i bivi arrivano più in fretta.",
           "levelDown": "Livello {level} → {next}: i bivi arrivano più piano.",
           "levelSame": "Ancora livello {level}."
+        }
+      }
+    },
+    "artefactCheck": {
+      "title": "Verifica artefatti e baseline",
+      "subtitle": "Clicca qualsiasi pulsante qui sotto nell’ordine che preferisci. Le baseline da un minuto registrano i segni di inizio e fine con un segnale acustico; le azioni brevi avviano un conto alla rovescia e registrano l’istante esatto quando compare ORA.",
+      "actions": {
+        "eyes_closed": "Occhi chiusi",
+        "eyes_open": "Occhi aperti",
+        "blink": "Battito di ciglia",
+        "eye_movement_lr": "Movimento oculare sinistra–destra",
+        "jaw_clench": "Stringere la mascella",
+        "nod_head": "Annuire con la testa",
+        "turn_head": "Girare la testa",
+        "adjust_headband": "Sistemare la fascia"
+      },
+      "modeSpan": "{seconds} s · inizio/fine + tono",
+      "modeSpanSilent": "{seconds} s · inizio/fine",
+      "modeCountdown": "Conto alla rovescia {seconds} s → segno alla fine",
+      "countBadge": "×{count}",
+      "shortcutKey": "Tasto {key}",
+      "codeBadge": "{code})",
+      "getReady": "Preparati — esegui l’azione alla fine del conto alla rovescia:",
+      "doItNow": "ORA — {action}!",
+      "stampedAt": "Segno registrato a {ms} ms ({clock})",
+      "spanEyesClosed": "Tieni gli occhi chiusi e rilassati fino al segnale acustico",
+      "spanEyesClosedSilent": "Tieni gli occhi chiusi e rilassati fino allo scadere del tempo",
+      "spanEyesOpen": "Posa lo sguardo sulla croce senza sforzo",
+      "secondsRemaining": "{seconds} s",
+      "stopSpanEarly": "Ferma ora",
+      "cancelCountdown": "Annulla",
+      "logTitle": "Sequenza temporale registrata ({count})",
+      "logEmpty": "Nessun segno registrato. Clicca un’azione qui sopra (o premi i tasti 1–8) per iniziare.",
+      "colIndex": "#",
+      "colAction": "Azione",
+      "colMarker": "Segno",
+      "colTimeMs": "Tempo (ms)",
+      "colClock": "Orologio",
+      "colDurationMs": "Durata (ms)",
+      "edge": {
+        "start": "INIZIO",
+        "stop": "FINE",
+        "stopEarly": "FINE (anticipata)",
+        "mark": "SEGNO"
+      },
+      "clock": {
+        "eeg": "EEG",
+        "run": "Sessione"
+      },
+      "msCell": "{ms} ms",
+      "emptyCell": "—",
+      "downloadCsv": "Scarica CSV (ms)",
+      "downloadJson": "Scarica JSON (ms)",
+      "finish": "Termina calibrazione",
+      "colDetected": "Preprocessing live",
+      "monitor": {
+        "title": "Monitor EEG live e gestione preprocessing",
+        "scaleHint": "±{uv} µV · finestra {seconds} s",
+        "gyroReadout": "Giroscopio {dps} °/s",
+        "viewModeLabel": "Stadio della traccia EEG",
+        "canvasAria": "Monitor EEG in tempo reale a quattro canali",
+        "modes": {
+          "raw": "EEG grezzo",
+          "cleaned": "Pulito (1–45 Hz)",
+          "overlay": "Sovrapposto (Grezzo + Pulito)"
+        },
+        "chRaw": "{ptp} µV ptp",
+        "chBand": "{ptp} µV · EMG {emg} µV",
+        "handlingLabel": "Gestione live:",
+        "cleanPill": "EEG pulito — mantenuto per spettri, REVE e Brain Landscape",
+        "cleanShort": "Pulito",
+        "flags": {
+          "blink": {
+            "pill": "Battito di ciglia (AF7+AF8)",
+            "handling": "→ sottratto via template in batch (BLINK_CORRECTED); finestra tenuta"
+          },
+          "eye_movement": {
+            "pill": "Occhi S–D (AF8−AF7)",
+            "handling": "→ segnato EYE_MOVEMENT; escluso dal landscape pulito"
+          },
+          "muscle_jaw": {
+            "pill": "EMG mascella (TP9/TP10)",
+            "handling": "→ bloccato live e segnato MUSCLE_JAW; escluso dal landscape"
+          },
+          "muscle_forehead": {
+            "pill": "EMG fronte (AF7/AF8)",
+            "handling": "→ bloccato live e segnato MUSCLE_FOREHEAD; escluso dal landscape"
+          },
+          "motion": {
+            "pill": "Movimento testa (IMU)",
+            "handling": "→ segnato MOTION; escluso dal landscape pulito"
+          },
+          "contact": {
+            "pill": "Contatto / saturazione",
+            "handling": "→ interpolato e segnato CONTACT; escluso dal landscape"
+          },
+          "mains_hum": {
+            "pill": "Ronzio di rete 50/60 Hz",
+            "handling": "→ rimosso da notch + filtro 1–45 Hz (resta PULITO)"
+          }
         }
       }
     }
@@ -669,6 +784,10 @@
       "neurofeedback": {
         "label": "Neurofeedback",
         "hint": "Un video che si illumina quando il ritmo cerebrale scelto è nella sua zona bersaglio."
+      },
+      "artefact-check": {
+        "label": "Verifica artefatti",
+        "hint": "Baseline a occhi chiusi/aperti e battiti di ciglia, movimenti oculari, mascella e testa con conto alla rovescia ed esportazione in millisecondi."
       }
     },
     "palette": {
@@ -727,6 +846,9 @@
       "neurofeedback": {
         "label": "Neurofeedback",
         "hint": "Scegli il video nelle impostazioni. Prima c'è una baseline che fissa la soglia."
+      },
+      "artefact-check": {
+        "label": "Verifica artefatti"
       }
     },
     "fields": {
@@ -1377,6 +1499,20 @@
         "targets/gain": {
           "label": "Quanto in fretta segue l'immagine",
           "help": "Solo per navigazione e direzione. Ogni secondo l'immagine si sposta di tanto per quanto il passo è andato meglio che nella misura iniziale, e torna verso il centro in circa 10 s. Più alto reagisce prima e oscilla di più. Se vuoto: 0,15."
+        }
+      },
+      "artefact-check": {
+        "countdown_s": {
+          "label": "Conto alla rovescia prima delle azioni brevi (secondi)",
+          "help": "Quanti secondi scorrono prima che compaia ORA e venga registrato il segno del movimento."
+        },
+        "eye_span_s": {
+          "label": "Durata occhi aperti / chiusi (secondi)",
+          "help": "Durata di ciascuna baseline a occhi chiusi o aperti tra i segni di inizio e fine."
+        },
+        "end_tone": {
+          "label": "Suona un tono alla fine della baseline",
+          "help": "Riproduce un breve segnale acustico al termine delle baseline a occhi chiusi e aperti per avvisarti quando riaprire gli occhi."
         }
       }
     }
@@ -2122,13 +2258,13 @@
         }
       },
       "focus": {
-        "label": "Quanto riesci a concentrarti?",
+        "label": "Quanto ti senti concentrato?",
         "points": {
-          "1": "Per niente",
-          "2": "Poco",
-          "3": "Abbastanza",
-          "4": "Molto",
-          "5": "Moltissimo"
+          "1": "Molto distratto",
+          "2": "Distratto",
+          "3": "Neutro",
+          "4": "Concentrato",
+          "5": "Molto concentrato"
         }
       },
       "sleep": {
@@ -2156,13 +2292,13 @@
         }
       },
       "stress": {
-        "label": "Quanto stress senti?",
+        "label": "Quanto ti senti calmo o stressato?",
         "points": {
-          "1": "Moltissimo",
-          "2": "Molto",
-          "3": "Né poco né tanto",
-          "4": "Poco",
-          "5": "Relax totale"
+          "1": "Molto stressato",
+          "2": "Stressato",
+          "3": "Neutro",
+          "4": "Calmo",
+          "5": "Molto calmo"
         }
       },
       "last_2h": {
@@ -2173,14 +2309,18 @@
           "meal": "Mangiato un pasto",
           "exercise": "Fatto attività fisica",
           "meditation": "Meditato",
-          "nap": "Fatto un pisolino"
+          "nap": "Fatto un pisolino",
+          "water": "Bevuto acqua",
+          "screen": "Lavoro intenso allo schermo"
         }
       },
       "last_24h": {
         "label": "Nelle ultime 24 ore ho…",
         "options": {
           "alcohol": "Bevuto alcol",
-          "cannabis": "Usato cannabis"
+          "cannabis": "Usato cannabis",
+          "caffeine_6h": "Caffeina tra 2 e 8 ore fa",
+          "jetlag": "Notte tarda o cambio di fuso orario"
         }
       },
       "medication": {
@@ -2194,6 +2334,17 @@
       },
       "hours_awake": {
         "label": "Ore dal risveglio"
+      },
+      "physical": {
+        "label": "Stato fisico in questo momento",
+        "options": {
+          "headache": "Mal di testa o emicrania",
+          "eye_strain": "Occhi secchi o affaticati",
+          "jaw_tension": "Tensione a mascella o collo",
+          "congestion": "Raffreddore, congestione o allergia",
+          "hungry": "Affamato",
+          "dehydrated": "Assetato o disidratato"
+        }
       }
     },
     "settings": {
@@ -3840,6 +3991,35 @@
       "blocks": {
         "free_recording": {
           "label": "Registrazione libera"
+        }
+      }
+    },
+    "artefact-calibration": {
+      "title": "Calibrazione artefatti",
+      "summary": "Baseline interattive e controlli guidati di battiti di ciglia, occhi, mascella, testa e fascia, con esportazione in millisecondi.",
+      "description": "Clicca uno qualsiasi degli otto controlli nell’ordine che preferisci: baseline da un minuto a occhi chiusi e aperti con tono finale, più battito di ciglia, movimento oculare sinistra-destra, mascella, annuire, girare la testa e sistemazione della fascia con conto alla rovescia e sequenza esatta in millisecondi per verificare il preprocessing.",
+      "blocks": {
+        "intro": {
+          "label": "Come funziona",
+          "config": {
+            "lines": {
+              "0": {
+                "text": "Attiva baseline e movimenti controllati per verificare il preprocessing EEG."
+              },
+              "1": {
+                "text": "Occhi chiusi e Occhi aperti durano un minuto, registrano inizio e fine e terminano con un tono."
+              },
+              "2": {
+                "text": "Per le azioni con conto alla rovescia, esegui il movimento esattamente quando compare ORA.\nPuoi scaricare in ogni momento la sequenza esatta in millisecondi in CSV o JSON."
+              }
+            },
+            "advance": {
+              "label": "Apri pannello"
+            }
+          }
+        },
+        "calibration": {
+          "label": "Verifica artefatti"
         }
       }
     }
