@@ -192,6 +192,7 @@ test("a graph step chooses its cover; delta and k sweep, auto is null", () => {
 test("the zoo's models and their random twins can be picked, and are named", () => {
   expect(ENCODE_MODELS).toContain("luna-base");
   expect(ENCODE_MODELS).toContain("luna-base~random");
+  expect(ENCODE_MODELS).toContain("mind-base~random");
   expect(zooModel("ubm-base~random")).toEqual({
     name: "Universal Brain base",
     random: true,
