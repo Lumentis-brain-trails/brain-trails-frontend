@@ -53,8 +53,8 @@ import {
   flowLines,
   navigationField,
 } from "@/lib/neurofeedback/navigation";
-import { DEFAULT_REWARD, NF_REWARDS } from "@/lib/protocol/blocks";
-import { DEFAULT_GAIN } from "@/lib/neurofeedback/landscape";
+import { DEFAULT_REWARD, MAX_LAG } from "@/lib/protocol/blocks";
+import { DEFAULT_GAIN, DIRECTION_LAG } from "@/lib/neurofeedback/landscape";
 import type { ProtocolDetail } from "@/lib/protocol/catalog";
 import { useRelief } from "@/lib/relief";
 import { useCurrentWorkspace, useEdition } from "@/lib/workspace";
@@ -107,19 +107,22 @@ export default function NeurofeedbackPage() {
   const [relief, setRelief] = useRelief("neurofeedback", "wells");
   const tr = useTranslations("landscape.relief");
   const [minutes, setMinutes] = useState<number>(10);
-  const [reward, setReward] =
-    useState<(typeof NF_REWARDS)[number]>(DEFAULT_REWARD);
+  // one mode (Andrea, 2026-12-22): heading there, then being there
+  const reward = DEFAULT_REWARD;
+  const [reach, setReach] = useState<number>(1);
+  const [lag, setLag] = useState<number>(DIRECTION_LAG);
   const [lambda, setLambda] = useState<number>(DEFAULT_LAMBDA);
   const [temperature, setTemperature] = useState<number>(DEFAULT_TEMPERATURE);
   const [gain, setGain] = useState<number>(DEFAULT_GAIN);
-  const integrates = reward === "navigation" || reward === "direction";
 
-  const radius = useMemo(() => {
+  const baseRadius = useMemo(() => {
     if (focus) return focus.radius;
     if (map?.sigma) return RADIUS_SIGMAS * map.sigma;
     if (!map) return 1;
     return (map.bounds[1] - map.bounds[0]) * 0.06;
   }, [focus, map]);
+  // "being there": the reward turns from heading to closeness around this distance
+  const radius = baseRadius * reach;
   const points = useMemo<Point[]>(
     () =>
       shownWhere === "focus" && focus
@@ -131,7 +134,7 @@ export default function NeurofeedbackPage() {
   // (the soft potential takes about half a second: wait for the sliders to settle)
   const [lines, setLines] = useState<number[][][] | null>(null);
   useEffect(() => {
-    const shown = map && reward === "navigation" && points.length > 0;
+    const shown = map && points.length > 0;
     const timer = window.setTimeout(
       () => {
         const nav = shown
@@ -142,7 +145,7 @@ export default function NeurofeedbackPage() {
       shown ? 300 : 0
     );
     return () => window.clearTimeout(timer);
-  }, [lambda, map, points, reward, temperature]);
+  }, [lambda, map, points, temperature]);
 
   const start = useMutation({
     mutationFn: async () => {
@@ -155,8 +158,10 @@ export default function NeurofeedbackPage() {
             epoch: map.epoch,
             preset: shownWhere === "focus" && focus ? "focus" : "custom",
             reward,
-            ...(reward === "navigation" ? { lambda, temperature } : {}),
-            ...(integrates ? { gain } : {}),
+            lambda,
+            temperature,
+            lag,
+            gain,
           },
           feedback,
           minutes,
@@ -305,74 +310,84 @@ export default function NeurofeedbackPage() {
               <h2 id="nf-reward" className="type-heading mb-2">
                 {t("reward.title")}
               </h2>
-              <div
-                role="radiogroup"
-                aria-labelledby="nf-reward"
-                className="flex flex-wrap gap-2"
-              >
-                {NF_REWARDS.map((r) => (
-                  <Choice
-                    key={r}
-                    checked={reward === r}
-                    onClick={() => setReward(r)}
-                    label={t(`reward.${r}`)}
-                  />
-                ))}
-              </div>
-              <p className="type-caption mt-2 text-ink-3">
-                {t(`reward.${reward}Help`)}
+              <p className="type-caption text-ink-3">
+                {t("reward.navigationHelp")}
               </p>
-              {reward === "navigation" && (
-                <label className="mt-3 block text-[14px] text-ink-2">
-                  {t("reward.lambda", { value: lambda })}
-                  <input
-                    type="range"
-                    min={0}
-                    max={MAX_LAMBDA}
-                    step={0.5}
-                    value={lambda}
-                    onChange={(e) => setLambda(Number(e.target.value))}
-                    className="mt-1 block w-full accent-[var(--color-accent)]"
-                  />
-                  <span className="type-caption text-ink-3">
-                    {t("reward.lambdaHelp")}
-                  </span>
-                </label>
-              )}
-              {reward === "navigation" && (
-                <label className="mt-3 block text-[14px] text-ink-2">
-                  {t("reward.temperature", { value: temperature })}
-                  <input
-                    type="range"
-                    min={0}
-                    max={MAX_TEMPERATURE}
-                    step={0.01}
-                    value={temperature}
-                    onChange={(e) => setTemperature(Number(e.target.value))}
-                    className="mt-1 block w-full accent-[var(--color-accent)]"
-                  />
-                  <span className="type-caption text-ink-3">
-                    {t("reward.temperatureHelp")}
-                  </span>
-                </label>
-              )}
-              {integrates && (
-                <label className="mt-3 block text-[14px] text-ink-2">
-                  {t("reward.gain", { value: gain })}
-                  <input
-                    type="range"
-                    min={0.05}
-                    max={0.5}
-                    step={0.05}
-                    value={gain}
-                    onChange={(e) => setGain(Number(e.target.value))}
-                    className="mt-1 block w-full accent-[var(--color-accent)]"
-                  />
-                  <span className="type-caption text-ink-3">
-                    {t("reward.gainHelp")}
-                  </span>
-                </label>
-              )}
+              <label className="mt-3 block text-[14px] text-ink-2">
+                {t("reward.reach", { value: reach })}
+                <input
+                  type="range"
+                  min={0.5}
+                  max={3}
+                  step={0.1}
+                  value={reach}
+                  onChange={(e) => setReach(Number(e.target.value))}
+                  className="mt-1 block w-full accent-[var(--color-accent)]"
+                />
+                <span className="type-caption text-ink-3">
+                  {t("reward.reachHelp")}
+                </span>
+              </label>
+              <label className="mt-3 block text-[14px] text-ink-2">
+                {t("reward.lag", { value: lag })}
+                <input
+                  type="range"
+                  min={1}
+                  max={MAX_LAG}
+                  step={1}
+                  value={lag}
+                  onChange={(e) => setLag(Number(e.target.value))}
+                  className="mt-1 block w-full accent-[var(--color-accent)]"
+                />
+                <span className="type-caption text-ink-3">
+                  {t("reward.lagHelp")}
+                </span>
+              </label>
+              <label className="mt-3 block text-[14px] text-ink-2">
+                {t("reward.lambda", { value: lambda })}
+                <input
+                  type="range"
+                  min={0}
+                  max={MAX_LAMBDA}
+                  step={0.5}
+                  value={lambda}
+                  onChange={(e) => setLambda(Number(e.target.value))}
+                  className="mt-1 block w-full accent-[var(--color-accent)]"
+                />
+                <span className="type-caption text-ink-3">
+                  {t("reward.lambdaHelp")}
+                </span>
+              </label>
+              <label className="mt-3 block text-[14px] text-ink-2">
+                {t("reward.temperature", { value: temperature })}
+                <input
+                  type="range"
+                  min={0}
+                  max={MAX_TEMPERATURE}
+                  step={0.01}
+                  value={temperature}
+                  onChange={(e) => setTemperature(Number(e.target.value))}
+                  className="mt-1 block w-full accent-[var(--color-accent)]"
+                />
+                <span className="type-caption text-ink-3">
+                  {t("reward.temperatureHelp")}
+                </span>
+              </label>
+              <label className="mt-3 block text-[14px] text-ink-2">
+                {t("reward.gain", { value: gain })}
+                <input
+                  type="range"
+                  min={0.05}
+                  max={0.5}
+                  step={0.05}
+                  value={gain}
+                  onChange={(e) => setGain(Number(e.target.value))}
+                  className="mt-1 block w-full accent-[var(--color-accent)]"
+                />
+                <span className="type-caption text-ink-3">
+                  {t("reward.gainHelp")}
+                </span>
+              </label>
             </section>
 
             <section aria-labelledby="nf-long">

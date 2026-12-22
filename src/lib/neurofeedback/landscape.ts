@@ -24,8 +24,11 @@
  * weighs the two by the closeness itself, `alpha = 1 - closeness`, so the direction
  * leads far away and the closeness near (`rewardAt`).
  *
- * Or (`navigation`, the default for new targets since 2026-12-12) the direction down the
- * navigation potential: `cos(X' - X, -grad Phi(X))`, with `Phi` the cheapest way to the
+ * Or (`navigation`, the default for new targets since 2026-12-12, and since 2026-12-22 the
+ * only mode the page offers: "heading there, then being there") the direction down the
+ * navigation potential, `cos(X' - X, -grad Phi(X))`, blended with the closeness as
+ * `blend` does (`alpha = 1 - closeness`: the direction far away, the closeness inside
+ * the radius, a still step inside the radius read as being there), with with `Phi` the cheapest way to the
  * targets on the person's map, where crossing a hole that is not the target's costs
  * `1 + lambda * depth` (`navigation.ts`). It is read as `direction` is (still steps, on
  * the target, the threshold's floor); `Phi` needs the map, which the block loads at its
@@ -268,9 +271,16 @@ export function rewardAt(
     } else cos = directionCos(previous, at, targets);
     if (cos !== null) direction = (1 + cos) / 2;
   }
-  const read = onTarget || cos !== null;
-  if (reward === "direction" || reward === "navigation")
+  if (reward === "direction") {
+    const read = onTarget || cos !== null;
     return { ...base, value: direction, cos, read };
+  }
+  // navigation (Andrea, 2026-12-22): heading there, then being there - the closeness
+  // takes over as it rises, so inside the radius standing still still pays
+  const read =
+    onTarget ||
+    cos !== null ||
+    (reward === "navigation" && near.closeness >= 0.5);
   const alpha = 1 - near.closeness;
   return {
     ...base,
@@ -446,6 +456,14 @@ export class LandscapeEngine {
     return this.targets.lambda ?? DEFAULT_LAMBDA;
   }
 
+  /**
+   * Windows (seconds) between the two averaged positions a step is read from
+   * (`targets.lag`, Andrea 2026-12-22); `DIRECTION_LAG` when the block sets none.
+   */
+  get lag(): number {
+    return this.targets.lag ?? DIRECTION_LAG;
+  }
+
   /** The softening the navigation potential is computed with. */
   get temperature(): number {
     return this.targets.temperature ?? DEFAULT_TEMPERATURE;
@@ -540,7 +558,7 @@ export class LandscapeEngine {
           from !== null &&
           navigationCos(this.navigation, from, at) !== null;
       this.history.push({ i: point.i, at });
-      if (this.history.length > DIRECTION_LAG + DIRECTION_SLACK + 1)
+      if (this.history.length > this.lag + DIRECTION_SLACK + 1)
         this.history.shift();
       smoothed = r.value;
       near = r.closeness;
@@ -630,10 +648,8 @@ export class LandscapeEngine {
   private stepFrom(i: number): Point | null {
     for (let k = this.history.length - 1; k >= 0; k -= 1) {
       const back = i - this.history[k].i;
-      if (back < DIRECTION_LAG) continue;
-      return back <= DIRECTION_LAG + DIRECTION_SLACK
-        ? this.history[k].at
-        : null;
+      if (back < this.lag) continue;
+      return back <= this.lag + DIRECTION_SLACK ? this.history[k].at : null;
     }
     return null;
   }

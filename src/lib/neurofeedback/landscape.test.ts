@@ -605,8 +605,8 @@ describe("the navigation reward", () => {
     const targets = { points: [[0, 0]], radius: 1 };
     const from = { x: -3, y: 0 };
     const to = { x: -2.5, y: 0.5 };
-    expect(rewardAt("navigation", from, to, targets).value).toBeCloseTo(
-      rewardAt("direction", from, to, targets).value,
+    expect(rewardAt("navigation", from, to, targets).cos).toBeCloseTo(
+      rewardAt("direction", from, to, targets).cos!,
       12
     );
     const nav = navigationField(map, targets.points, 0)!;
@@ -614,6 +614,34 @@ describe("the navigation reward", () => {
       rewardAt("direction", from, to, targets).cos!,
       1
     );
+  });
+
+  test("heading there, then being there: closeness takes over near the target", () => {
+    const targets = { points: [[0, 0]], radius: 1 };
+    // far away the direction is all of it
+    const far = rewardAt(
+      "navigation",
+      { x: -9, y: 0 },
+      { x: -8.5, y: 0 },
+      targets
+    );
+    expect(far.value).toBeCloseTo(
+      rewardAt("direction", { x: -9, y: 0 }, { x: -8.5, y: 0 }, targets).value,
+      6
+    );
+    // standing still inside the radius is read, and pays its closeness
+    const still = rewardAt(
+      "navigation",
+      { x: 0.2, y: 0 },
+      { x: 0.2, y: 0 },
+      targets
+    );
+    expect(still.read).toBe(true);
+    expect(still.value).toBeGreaterThan(0.9);
+    // standing still far away is not read
+    expect(
+      rewardAt("navigation", { x: -5, y: 0 }, { x: -5, y: 0 }, targets).read
+    ).toBe(false);
   });
 
   test("on the map it rewards the way around a hollow in the way", () => {

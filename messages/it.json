@@ -1366,6 +1366,10 @@
           "label": "Girare intorno alle altre buche",
           "help": "Solo per la navigazione. 0 va dritto al bersaglio; più alto rende più costoso attraversare le buche che non sono quella del bersaglio, così la strada premiata le aggira e, da dentro una di esse, esce oltre il bordo. Se vuoto: 4."
         },
+        "targets/lag": {
+          "label": "Passo misurato su (secondi)",
+          "help": "Da quanto indietro si prende la direzione di ogni passo, in secondi. 1 segue da vicino; più lungo è più stabile ma in ritardo. Se vuoto: 1."
+        },
         "targets/temperature": {
           "label": "Morbidezza della strada",
           "help": "Solo per la navigazione, una frazione della larghezza della mappa. 0 premia solo la strada più economica, che costeggia i bordi delle buche che aggira; più alto fa la media su tutte le strade, pesate dal loro costo, così la direzione premiata è più morbida. Se vuoto: 0,08."
@@ -4491,12 +4495,16 @@
       "closeness": "Esserci",
       "direction": "Andarci",
       "blend": "Andarci, poi restarci",
-      "navigationHelp": "Vengono premiati i passi lungo la strada più economica verso il bersaglio. La strada gira intorno alle altre conche della tua mappa invece di attraversarle, e ti porta fuori da una se ci sei dentro. Le linee di flusso la mostrano.",
+      "navigationHelp": "Andarci, poi restarci. Lontano dal bersaglio vengono premiati i passi lungo la strada più facile; la strada gira intorno alle altre conche della tua mappa e ti porta fuori da una se ci sei dentro, come mostrano le linee di flusso. Vicino al bersaglio conta esserci vicino, anche restando fermo.",
       "closenessHelp": "Più sei vicino a un bersaglio, più l'immagine si illumina.",
       "directionHelp": "Vengono premiati i passi dritti verso il bersaglio più vicino, anche attraverso altre conche.",
       "blendHelp": "Da lontano conta andare verso il bersaglio, da vicino starci.",
       "lambda": "Girare intorno alle altre conche: {value}",
       "lambdaHelp": "0 va dritto al bersaglio; più alto rende più costoso attraversare le conche che non sono quella del tuo bersaglio.",
+      "reach": "Ampiezza di \"esserci\": {value}×",
+      "reachHelp": "A questa distanza circa dal bersaglio il premio passa dall'andarci all'esserci. Più grande premia prima la vicinanza.",
+      "lag": "Passo misurato su: {value} s",
+      "lagHelp": "Da quanto indietro si prende la direzione di ogni passo. 1 s ti segue da vicino; più lungo è più stabile ma in ritardo.",
       "temperature": "Morbidezza della strada: {value}",
       "temperatureHelp": "0 premia solo la strada più economica, che costeggia il bordo di ogni conca; più alto distribuisce le strade premiate sul fianco della conca, così il flusso è più morbido.",
       "gain": "Quanto in fretta segue l'immagine: {value}",

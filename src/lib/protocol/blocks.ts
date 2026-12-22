@@ -262,8 +262,16 @@ export const NF_REWARDS = [
   "blend",
 ] as const;
 
-/** The reward a new landscape target gets (the Neurofeedback page, the builder). */
+/**
+ * The reward a new landscape target gets (the Neurofeedback page, the builder). Since
+ * 2026-12-22 it is the only one offered (Andrea: "always heading there, then being
+ * there"): navigation blends heading down the potential with the closeness; the others
+ * stay for stored blocks.
+ */
 export const DEFAULT_REWARD = "navigation" as const;
+
+/** The longest step lag offered, in windows (seconds). */
+export const MAX_LAG = 8;
 
 /** The spring `K` when a block sets none: every direction of the map pulls alike. */
 export const IDENTITY_SPRING: [[number, number], [number, number]] = [
@@ -346,6 +354,12 @@ export const neurofeedbackConfigSchema = z
          * `DEFAULT_TEMPERATURE` (0.08) when left out.
          */
         temperature: z.number().min(0).max(0.25).optional(),
+        /**
+         * Seconds between the two averaged positions a step is read from (Andrea,
+         * 2026-12-22): 1 is the second's own step, more is a steadier, later one.
+         * `DIRECTION_LAG` (1) when left out.
+         */
+        lag: z.number().int().min(1).max(8).optional(),
         /**
          * The direction rewards' integrated picture (Andrea, 2026-12-12): each second
          * the level moves by `gain * (cos - c0)`, `c0` the baseline's mean cosine.

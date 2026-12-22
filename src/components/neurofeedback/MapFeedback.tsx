@@ -97,8 +97,8 @@ export function MapFeedback({
       lines && ground
         ? flowImage(lines, ground.bounds, {
             ink: [255, 255, 255],
-            alpha: 0.16,
-            width: 1.2,
+            alpha: 0.28,
+            width: 2,
             glow: true,
           })
         : null;

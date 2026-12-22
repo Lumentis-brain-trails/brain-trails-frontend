@@ -540,7 +540,7 @@ export function navigationCos(
  * `[[x, y], ...]` in map units, each ordered downhill from its seed.
  *
  * One line starts from every seed of a lattice `spacing` apart (jittered by a fixed
- * hash, so the lattice does not show) on explored ground, and runs unbroken
+ * hash, so the lattice does not show) wherever the field is known, and runs unbroken
  * down to where it ends: a target, a ridge where the field turns back on itself, the
  * grid's edge, or ground the field does not reach. Lines are never cut where they meet
  * others, so they gather into channels as they converge, the way the reward funnels
@@ -595,8 +595,9 @@ export function flowLines(nav: Navigation, spacing?: number): number[][][] {
     for (let i = 0; i < cols; i += 1) {
       const sx = x0 + ((i + 0.5 + jitter(i, j, 1)) / cols) * (x1 - x0);
       const sy = y0 + ((j + 0.5 + jitter(i, j, 2)) / rows) * (y1 - y0);
-      // seeds on ground the person has been; their lines may cross the plateau
-      if (nav.basin[cellOf(nav, sx, sy)] < 0 || !unit(sx, sy)) continue;
+      // every place the field reaches: the person can stand on the plateau too, and a
+      // map explored only in a few spots would otherwise draw almost nothing
+      if (!unit(sx, sy)) continue;
       const line = trace(sx, sy);
       if (line.length > 2) lines.push(line);
     }

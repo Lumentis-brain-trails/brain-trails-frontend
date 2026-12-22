@@ -221,24 +221,9 @@ describe("a neurofeedback block's reward", () => {
     targets: { points: [[1, 2]], radius: 0.5, epoch: 3, preset: "focus" },
   };
 
-  test("a landscape block offers it, explained, left to its default at first", () => {
-    const seen = renderForm(schema, landscape, "neurofeedback");
-    const select = screen.getByLabelText(new RegExp(`^${words.label}`));
-    expect(select.tagName).toBe("SELECT");
-    // unset: the schema's default, closeness, the first of the choices
-    expect((select as HTMLSelectElement).value).toBe("");
-    expect(
-      [...(select as HTMLSelectElement).options].map((o) => o.value)
-    ).toEqual(["", "navigation", "closeness", "direction", "blend"]);
-    expect(
-      screen.getByRole("button", { name: `About: ${words.label}` })
-    ).toBeInTheDocument();
-    expect(screen.getByText(words.options.direction)).toBeInTheDocument();
-    fireEvent.change(select, { target: { value: "direction" } });
-    // the targets the Neurofeedback page chose are kept around it
-    expect(seen.value).toMatchObject({
-      targets: { ...landscape.targets, reward: "direction" },
-    });
+  test("a landscape block no longer offers a choice: one mode, its lag in the advanced", () => {
+    renderForm(schema, landscape, "neurofeedback");
+    expect(screen.queryByLabelText(new RegExp(`^${words.label}`))).toBeNull();
   });
 
   test("a band block has no such setting, and the spring is never drawn", () => {

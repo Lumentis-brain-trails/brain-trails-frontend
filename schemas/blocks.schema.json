@@ -1161,6 +1161,11 @@
               "minimum": 0,
               "maximum": 0.25
             },
+            "lag": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
             "gain": {
               "type": "number",
               "minimum": 0.02,
