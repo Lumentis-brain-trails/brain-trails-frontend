@@ -1154,6 +1154,7 @@
           "cknn": "CkNN"
         },
         "lam": "Lambda (costo delle altre buche)",
+        "temperature": "Temperatura (morbidezza della strada, frazione della mappa)",
         "target": "Target",
         "targets": {
           "a": "dove si raccoglie A",

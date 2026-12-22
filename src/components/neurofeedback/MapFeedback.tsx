@@ -2,7 +2,7 @@
 
 /**
  * The map (Andrea, 2026-12-12): the person's brain landscape seen from above, filling
- * the stage, with the targets ringed, the navigation field's arrows drawn faintly, and
+ * the stage, with the targets ringed, the navigation field's flow lines drawn faintly, and
  * one point - where they are, the mean of the last four windows - gliding from window
  * to window and leaving a fading trail. The point glows as the engine's level rises and
  * dims as it falls; its light follows the luminance the engine allows (H4), as every
@@ -19,6 +19,7 @@
  */
 
 import { type RefObject, useEffect, useMemo, useRef } from "react";
+import { flowImage } from "@/lib/neurofeedback/flowImage";
 import {
   type MapGround,
   TrailBuffer,
@@ -36,7 +37,7 @@ export function MapFeedback({
   ground,
   points,
   radius,
-  arrows,
+  lines,
   notes,
 }: {
   frameRef: RefObject<FeedbackFrame>;
@@ -44,8 +45,8 @@ export function MapFeedback({
   ground: MapGround | null;
   points: readonly (readonly number[])[];
   radius: number;
-  /** `[x, y, ux, uy]` unit arrows of the navigation field, when the reward has one. */
-  arrows: readonly number[][] | null;
+  /** The navigation field's flow lines (`flowLines`, ordered downhill), when the reward has one. */
+  lines: readonly (readonly (readonly number[])[])[] | null;
   /** What to say under the map while windows are held, by `held` reason. */
   notes?: Record<string, string>;
 }) {
@@ -89,6 +90,20 @@ export function MapFeedback({
     image.current = canvas;
   }, [ground]);
 
+  // the flow lines, drawn once per field: faint white strokes that add up where they gather
+  const flow = useRef<HTMLCanvasElement | null>(null);
+  useEffect(() => {
+    flow.current =
+      lines && ground
+        ? flowImage(lines, ground.bounds, {
+            ink: [255, 255, 255],
+            alpha: 0.16,
+            width: 1.2,
+            glow: true,
+          })
+        : null;
+  }, [ground, lines]);
+
   useFeedbackCanvas(canvasRef, (ctx, w, h, dt, time) => {
     const f = frameRef.current;
     const s = state.current;
@@ -114,22 +129,15 @@ export function MapFeedback({
       ctx.restore();
     }
 
-    if (arrows) {
-      const len = frame.size / 48;
-      // the run's stage is black: light strokes, clearly visible over wells and plateau
-      ctx.strokeStyle = "rgba(255,255,255,0.45)";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      for (const [x, y, ux, uy] of arrows) {
-        const [cx, cy] = frame.toPx(x, y);
-        const dx = (ux * len) / 2;
-        const dy = (-uy * len) / 2;
-        ctx.moveTo(cx - dx, cy - dy);
-        ctx.lineTo(cx + dx, cy + dy);
-        // the head: a short tick back from the tip
-        ctx.lineTo(cx + dx * 0.4 - dy * 0.35, cy + dy * 0.4 + dx * 0.35);
-      }
-      ctx.stroke();
+    if (flow.current && ground) {
+      const [x0, x1, y0, y1] = ground.bounds;
+      const [px0, py1] = frame.toPx(x0, y1);
+      const [px1, py0] = frame.toPx(x1, y0);
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(flow.current, px0, py1, px1 - px0, py0 - py1);
+      ctx.restore();
     }
 
     // the targets: a ring at the radius, where the reward is half its best

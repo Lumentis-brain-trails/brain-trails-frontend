@@ -3,7 +3,7 @@ import path from "node:path";
 import { expect, test } from "vitest";
 import {
   type NavigationMap,
-  arrows,
+  flowLines,
   descent,
   navigationCos,
   navigationField,
@@ -35,8 +35,8 @@ function twoHollows(n = 41): NavigationMap {
 const TARGET = [[1.2, 0]];
 
 test("lambda 0 is the distance to the target: the spring's direction", () => {
-  const nav = navigationField(twoHollows(), TARGET, 0)!;
-  // within the 16-neighbour stencil's error of the straight distance
+  const nav = navigationField(twoHollows(), TARGET, 0, 0)!;
+  // within fast marching's error of the straight distance
   expect(phiAt(nav, -1.5, 0)!).toBeCloseTo(2.7, 1);
   expect(phiAt(nav, 1.2, 1.5)!).toBeCloseTo(1.5, 1);
   const g = descent(nav, -1.5, 0.3)!;
@@ -104,12 +104,47 @@ test("no grid or no target: no field; off the grid: no direction", () => {
   expect(navigationCos(nav, { x: 0, y: 1 }, { x: 0, y: 1 })).toBeNull();
 });
 
-test("arrows are unit vectors on the lattice", () => {
+test("a small temperature is the cheapest way; a larger one softens it", () => {
+  // a fine grid: the five-point solve needs cells well below T
+  const hard = navigationField(twoHollows(161), TARGET, 4, 0)!;
+  const cold = navigationField(twoHollows(161), TARGET, 4, 0.01)!;
+  const warm = navigationField(twoHollows(), TARGET, 4, 0.08)!;
+  expect(warm.temperature).toBe(0.08);
+  // Varadhan: as T goes to 0 the soft potential is the eikonal's
+  for (const [x, y] of [
+    [-1.5, 0],
+    [0, 1.2],
+    [0.6, -0.4],
+  ]) {
+    const h = phiAt(hard, x, y)!;
+    expect(Math.abs(phiAt(cold, x, y)! - h) / h).toBeLessThan(0.08);
+  }
+  // still a single way down: the far side is dearer than the near side
+  expect(phiAt(warm, -1.5, 0)!).toBeGreaterThan(phiAt(warm, 0.6, 0)!);
+  expect(descent(warm, -1.5, 0.3)![0]).toBeGreaterThan(0);
+  // a negative temperature is read as 0
+  expect(navigationField(twoHollows(), TARGET, 4, -1)!.temperature).toBe(0);
+});
+
+test("flow lines run unbroken downhill, most of them to the target", () => {
   const nav = navigationField(twoHollows(), TARGET, 4)!;
-  const field = arrows(nav, 12);
-  expect(field.length).toBeGreaterThan(100);
-  for (const [, , ux, uy] of field)
-    expect(Math.hypot(ux, uy)).toBeCloseTo(1, 9);
+  const lines = flowLines(nav, 4 / 24);
+  expect(lines.length).toBeGreaterThan(200);
+  let ending = 0;
+  for (const line of lines) {
+    // ordered downhill: Phi never rises along a line (up to interpolation noise)
+    for (let k = 1; k < line.length; k += 1)
+      expect(phiAt(nav, line[k][0], line[k][1])!).toBeLessThanOrEqual(
+        phiAt(nav, line[k - 1][0], line[k - 1][1])! + 1e-6
+      );
+    const [ex, ey] = line[line.length - 1];
+    if (Math.hypot(ex - TARGET[0][0], ey - TARGET[0][1]) < 0.3) ending += 1;
+  }
+  // nothing cuts a line short: every one that starts on reachable ground reaches the target
+  expect(ending / lines.length).toBeGreaterThan(0.9);
+  // the same map draws the same lines
+  expect(flowLines(nav, 4 / 24)).toEqual(lines);
+  expect(flowLines(nav, 0)).toEqual([]);
 });
 
 /**
@@ -134,10 +169,18 @@ function golden() {
     version: 1,
     map,
     points: TARGET,
-    cases: [0, 1, 4, 8].map((lambda) => {
-      const nav = navigationField(map, TARGET, lambda)!;
+    cases: [
+      [0, 0],
+      [4, 0],
+      [8, 0],
+      [0, 0.08],
+      [4, 0.08],
+      [8, 0.2],
+    ].map(([lambda, temperature]) => {
+      const nav = navigationField(map, TARGET, lambda, temperature)!;
       return {
         lambda,
+        temperature,
         basins: [...new Set(nav.basin)].filter((b) => b >= 0).length,
         target_basins: nav.targetBasins,
         depth_sum: r(nav.depth.reduce((s, v) => s + v, 0)),

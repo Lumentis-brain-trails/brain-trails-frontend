@@ -12,7 +12,7 @@
  * cheapest cost to travel from `x` to the nearest target, and the reward of a step is
  * the cosine between the step and `-grad Phi`: the way that costs least. With
  * `lambda = 0`, `Phi` is the distance to the target and the reward is the spring's
- * (`directionCos` with the identity); as `lambda` grows, the arrows bend around holes
+ * (`directionCos` with the identity); as `lambda` grows, the flow lines bend around holes
  * that are not the target's, and from inside one they point out over its rim. `Phi`
  * has a single minimum, at the targets, so rolling into a wrong hole that is on the way
  * is never rewarded (a "navigation function").
@@ -24,9 +24,11 @@
  * of the basin it spilled into. The deepest basin's rim is the plateau, 1.
  *
  * `Phi` is computed once a map, a target set and a lambda (milliseconds on the 160 x 160
- * grid): Dijkstra over a 16-neighbour grid (the 8 neighbours and the knight's moves, so
- * a straight line is off by under 3% in any direction), each edge its length times the
- * mean cost of its two ends. The gradient is read by central differences of the
+ * grid) by fast marching: the eikonal equation `|grad Phi| = c`, solved upwind from
+ * the targets (Sethian, 1996), the cells within `SOURCE_CELLS` of a target starting
+ * from the straight distance times their cost. Its level sets are round, so its flow
+ * lines fan out smoothly; Dijkstra on a grid (used until 2026-12-22) gives polygons, and
+ * its flow lines bunched onto the polygon's corners. The gradient is read by central differences of the
  * bilinear `Phi`, one cell either way.
  *
  * Pure. Its Python twin is `pipeline/neurometrics/navigation.py` (backend), pinned by
@@ -43,6 +45,16 @@ export const DEFAULT_LAMBDA = 4;
 
 /** The largest lambda offered: past it, the plane is all that is ever crossed. */
 export const MAX_LAMBDA = 20;
+
+/**
+ * The default softening of `Phi` (Andrea, 2026-12-22), as a share of the map's wider
+ * side: enough that the ways around a hole spread over its flank instead of all taking
+ * its rim.
+ */
+export const DEFAULT_TEMPERATURE = 0.08;
+
+/** The largest softening offered: past it, holes barely bend the way at all. */
+export const MAX_TEMPERATURE = 0.25;
 
 /** A map's ground as the API sends it: bounds `[x0, x1, y0, y1]`, `z[row][column]`. */
 export interface NavigationMap {
@@ -66,6 +78,8 @@ export interface Navigation {
   /** The basins the targets sit in. */
   targetBasins: number[];
   lambda: number;
+  /** The softening, a share of the map's wider side; 0 = the cheapest path alone. */
+  temperature: number;
 }
 
 const NEIGHBOURS_8: readonly [number, number][] = [
@@ -79,17 +93,11 @@ const NEIGHBOURS_8: readonly [number, number][] = [
   [1, 1],
 ];
 
-const STENCIL_16: readonly [number, number][] = [
-  ...NEIGHBOURS_8,
-  [-2, -1],
-  [2, -1],
-  [-2, 1],
-  [2, 1],
-  [-1, -2],
-  [1, -2],
-  [-1, 2],
-  [1, 2],
-];
+/** Cells around a target, in grid steps, that start from the straight distance. */
+const SOURCE_CELLS = 6;
+
+/** The same for the soft potential: the target's own cell and its neighbours. */
+const SOFT_SOURCE_CELLS = 1;
 
 /**
  * Each explored cell's basin and rim, by flooding the wells from the bottom (elder
@@ -191,7 +199,7 @@ function cellOf(
   return j * nav.nx + i;
 }
 
-/** A min-heap of `[cost, cell]`, enough for Dijkstra on a grid. */
+/** A min-heap of `[cost, cell]`, enough for fast marching on a grid. */
 class Heap {
   private readonly items: [number, number][] = [];
   get size(): number {
@@ -231,13 +239,103 @@ class Heap {
 }
 
 /**
- * The navigation potential of a map toward `points` with this `lambda`; null when the
- * map has no grid or there is no target.
+ * The soft potential in place: `Phi_T = -T log u`, where `u` solves the screened
+ * Poisson equation `laplacian u = (c / T)^2 u` with `u = exp(-Phi / T)` on the cells
+ * `phi` already holds (the targets' discs) and no flux through the grid's edge. By
+ * Varadhan's formula this is a soft minimum over every way to the target, each weighed
+ * by `exp(-cost / T)`: as `T` goes to 0 it is the cheapest way alone (the eikonal's
+ * `Phi`), and a larger `T` spreads the ways around a hole over its flank instead of all
+ * taking the rim. Equivalently `|grad Phi|^2 - T laplacian Phi = c^2`, the eikonal with
+ * viscosity `T`.
+ *
+ * Five-point Laplacian, solved exactly by banded Cholesky (bandwidth `nx`, row-major):
+ * the far values are exponentially small, and an iterative solver would lose them.
+ * `T` here is in map units. Cells where `u` underflows stay at Infinity.
+ */
+function softPhi(
+  phi: Float64Array,
+  cost: Float64Array,
+  nx: number,
+  ny: number,
+  hx: number,
+  hy: number,
+  t: number
+): void {
+  const n = nx * ny;
+  const b = nx;
+  const w = b + 1;
+  const wx = 1 / (hx * hx);
+  const wy = 1 / (hy * hy);
+  const fixed = new Uint8Array(n);
+  const rhs = new Float64Array(n);
+  for (let c = 0; c < n; c += 1)
+    if (Number.isFinite(phi[c])) {
+      fixed[c] = 1;
+      rhs[c] = Math.exp(-phi[c] / t);
+    }
+  // the band, lower part: L[c * w + (k - c + b)] for k in [c - b, c]
+  const L = new Float64Array(n * w);
+  for (let c = 0; c < n; c += 1) {
+    const at = c * w + b;
+    if (fixed[c]) {
+      L[at] = 1;
+      continue;
+    }
+    const i = c % nx;
+    const j = (c - i) / nx;
+    let diag = (cost[c] / t) ** 2;
+    const link = (m: number, weight: number) => {
+      diag += weight;
+      if (fixed[m]) rhs[c] += weight * rhs[m];
+      else if (m < c) L[at - (c - m)] = -weight;
+    };
+    if (i > 0) link(c - 1, wx);
+    if (i < nx - 1) link(c + 1, wx);
+    if (j > 0) link(c - nx, wy);
+    if (j < ny - 1) link(c + nx, wy);
+    L[at] = diag;
+  }
+  // fixed cells' right-hand sides are their values; their rows are the identity
+  for (let c = 0; c < n; c += 1) {
+    // row c's band entry for column m sits at pc + m; row k's at pk + m
+    const pc = c * w + b - c;
+    const lo = c > b ? c - b : 0;
+    for (let k = lo; k <= c; k += 1) {
+      const pk = k * w + b - k;
+      let sum = L[pc + k];
+      for (let m = lo > k - b ? lo : k - b; m < k; m += 1)
+        sum -= L[pc + m] * L[pk + m];
+      L[pc + k] = k < c ? sum / L[pk + k] : Math.sqrt(sum);
+    }
+  }
+  const y = new Float64Array(n);
+  for (let c = 0; c < n; c += 1) {
+    let s = rhs[c];
+    const lo = Math.max(0, c - b);
+    for (let m = lo; m < c; m += 1) s -= L[c * w + (m - c + b)] * y[m];
+    y[c] = s / L[c * w + b];
+  }
+  const u = new Float64Array(n);
+  for (let c = n - 1; c >= 0; c -= 1) {
+    let s = y[c];
+    const hi = Math.min(n - 1, c + b);
+    for (let m = c + 1; m <= hi; m += 1) s -= L[m * w + (c - m + b)] * u[m];
+    u[c] = s / L[c * w + b];
+  }
+  for (let c = 0; c < n; c += 1)
+    phi[c] = u[c] > 0 ? -t * Math.log(u[c]) : Infinity;
+}
+
+/**
+ * The navigation potential of a map toward `points` with this `lambda` and
+ * `temperature` (a share of the map's wider side; 0 = fast marching, the cheapest path
+ * alone); null when the map has no grid or there is no target.
  */
 export function navigationField(
   map: NavigationMap,
   points: readonly (readonly number[])[],
   lambda: number,
+  temperature: number = DEFAULT_TEMPERATURE,
   epsilon: number = DEFAULT_EPSILON,
   explored: number = EXPLORED_SHARE
 ): Navigation | null {
@@ -278,42 +376,103 @@ export function navigationField(
 
   const hx = (bounds[1] - bounds[0]) / (nx - 1);
   const hy = (bounds[3] - bounds[2]) / (ny - 1);
+  const temp = Math.max(0, temperature);
+  // the soft solve takes a point source as it is; the march needs a disc to start round
+  const disc = temp > 0 ? SOFT_SOURCE_CELLS : SOURCE_CELLS;
   const phi = new Float64Array(n).fill(Infinity);
   const heap = new Heap();
+  // the cells near a target start from the straight distance, so the first-order march
+  // does not carry the grid's error out from a single point
   for (const p of points) {
     const c = cellOf(shell, p[0], p[1]);
     const ci = c % nx;
     const cj = (c - ci) / nx;
-    const d =
-      Math.hypot(bounds[0] + ci * hx - p[0], bounds[2] + cj * hy - p[1]) *
-      cost[c];
-    if (d < phi[c]) {
-      phi[c] = d;
-      heap.push([d, c]);
-    }
+    for (let dj = -disc; dj <= disc; dj += 1)
+      for (let di = -disc; di <= disc; di += 1) {
+        const i = ci + di;
+        const j = cj + dj;
+        if (i < 0 || j < 0 || i >= nx || j >= ny) continue;
+        if (di * di + dj * dj > disc * disc) continue;
+        const m = j * nx + i;
+        const d =
+          Math.hypot(bounds[0] + i * hx - p[0], bounds[2] + j * hy - p[1]) *
+          cost[m];
+        if (d < phi[m]) {
+          phi[m] = d;
+          heap.push([d, m]);
+        }
+      }
   }
-  const lengths = STENCIL_16.map(([dx, dy]) => Math.hypot(dx * hx, dy * hy));
-  const done = new Uint8Array(n);
-  while (heap.size > 0) {
-    const [d, c] = heap.pop();
-    if (done[c]) continue;
-    done[c] = 1;
-    const ci = c % nx;
-    const cj = (c - ci) / nx;
-    for (let k = 0; k < STENCIL_16.length; k += 1) {
-      const x = ci + STENCIL_16[k][0];
-      const y = cj + STENCIL_16[k][1];
-      if (x < 0 || y < 0 || x >= nx || y >= ny) continue;
-      const m = y * nx + x;
-      if (done[m]) continue;
-      const next = d + (lengths[k] * (cost[c] + cost[m])) / 2;
-      if (next < phi[m]) {
-        phi[m] = next;
-        heap.push([next, m]);
+  if (temp > 0)
+    softPhi(
+      phi,
+      cost,
+      nx,
+      ny,
+      hx,
+      hy,
+      temp * Math.max(bounds[1] - bounds[0], bounds[3] - bounds[2])
+    );
+  else {
+    // fast marching: each cell solves the eikonal |grad Phi| = cost from its accepted
+    // neighbours (Godunov upwind), so the level sets are round, not the grid's polygon
+    const done = new Uint8Array(n);
+    const ix = 1 / (hx * hx);
+    const iy = 1 / (hy * hy);
+    const solve = (m: number): number => {
+      const i = m % nx;
+      const j = (m - i) / nx;
+      let a = Infinity;
+      if (i > 0 && done[m - 1]) a = phi[m - 1];
+      if (i < nx - 1 && done[m + 1] && phi[m + 1] < a) a = phi[m + 1];
+      let b = Infinity;
+      if (j > 0 && done[m - nx]) b = phi[m - nx];
+      if (j < ny - 1 && done[m + nx] && phi[m + nx] < b) b = phi[m + nx];
+      const f = cost[m];
+      const one = Math.min(a + hx * f, b + hy * f);
+      if (a === Infinity || b === Infinity) return one;
+      const qa = ix + iy;
+      const qb = -2 * (a * ix + b * iy);
+      const qc = a * a * ix + b * b * iy - f * f;
+      const root = qb * qb - 4 * qa * qc;
+      if (root < 0) return one;
+      const u = (-qb + Math.sqrt(root)) / (2 * qa);
+      return u >= Math.max(a, b) ? Math.min(u, one) : one;
+    };
+    while (heap.size > 0) {
+      const [d, c] = heap.pop();
+      if (done[c] || d > phi[c]) continue;
+      done[c] = 1;
+      const ci = c % nx;
+      const cj = (c - ci) / nx;
+      const around = [
+        ci > 0 ? c - 1 : -1,
+        ci < nx - 1 ? c + 1 : -1,
+        cj > 0 ? c - nx : -1,
+        cj < ny - 1 ? c + nx : -1,
+      ];
+      for (const m of around) {
+        if (m < 0 || done[m]) continue;
+        const next = solve(m);
+        if (next < phi[m]) {
+          phi[m] = next;
+          heap.push([next, m]);
+        }
       }
     }
   }
-  return { nx, ny, bounds, z, basin, depth, phi, targetBasins, lambda: lam };
+  return {
+    nx,
+    ny,
+    bounds,
+    z,
+    basin,
+    depth,
+    phi,
+    targetBasins,
+    lambda: lam,
+    temperature: temp,
+  };
 }
 
 /** `Phi` at `(x, y)`, bilinear; null outside the grid. */
@@ -377,20 +536,77 @@ export function navigationCos(
 }
 
 /**
- * Arrows of `-grad Phi` on a `count x count` lattice of the explored ground, unit
- * length, for a view that draws the field: `[x, y, ux, uy]` each.
+ * The flow lines of `-grad Phi`: the paths the navigation reward pays for, as polylines
+ * `[[x, y], ...]` in map units, each ordered downhill from its seed.
+ *
+ * One line starts from every seed of a lattice `spacing` apart (jittered by a fixed
+ * hash, so the lattice does not show) on explored ground, and runs unbroken
+ * down to where it ends: a target, a ridge where the field turns back on itself, the
+ * grid's edge, or ground the field does not reach. Lines are never cut where they meet
+ * others, so they gather into channels as they converge, the way the reward funnels
+ * the trail; a view draws them faint so the gathering reads as brightness.
+ * Integration is RK4 on the unit direction, half a grid cell per step. `spacing`
+ * defaults to 1/30 of the map's wider side.
  */
-export function arrows(nav: Navigation, count = 24): number[][] {
-  const out: number[][] = [];
+export function flowLines(nav: Navigation, spacing?: number): number[][][] {
   const [x0, x1, y0, y1] = nav.bounds;
-  for (let j = 0; j < count; j += 1)
-    for (let i = 0; i < count; i += 1) {
-      const x = x0 + ((i + 0.5) / count) * (x1 - x0);
-      const y = y0 + ((j + 0.5) / count) * (y1 - y0);
-      const g = descent(nav, x, y);
-      if (!g) continue;
-      const len = Math.hypot(g[0], g[1]);
-      out.push([x, y, g[0] / len, g[1] / len]);
+  const sep = spacing ?? Math.max(x1 - x0, y1 - y0) / 30;
+  if (!(sep > 0)) return [];
+  const step = Math.min((x1 - x0) / (nav.nx - 1), (y1 - y0) / (nav.ny - 1)) / 2;
+  const unit = (x: number, y: number): [number, number] | null => {
+    const g = descent(nav, x, y);
+    if (!g) return null;
+    const n = Math.hypot(g[0], g[1]);
+    return [g[0] / n, g[1] / n];
+  };
+  const maxSteps = Math.ceil((2 * (x1 - x0 + (y1 - y0))) / step);
+  const trace = (sx: number, sy: number): number[][] => {
+    const out: number[][] = [[sx, sy]];
+    let x = sx;
+    let y = sy;
+    let prev = unit(x, y);
+    for (let n = 0; n < maxSteps && prev; n += 1) {
+      const k1 = prev;
+      const k2 = unit(x + (k1[0] * step) / 2, y + (k1[1] * step) / 2);
+      if (!k2) break;
+      const k3 = unit(x + (k2[0] * step) / 2, y + (k2[1] * step) / 2);
+      if (!k3) break;
+      const k4 = unit(x + k3[0] * step, y + k3[1] * step);
+      if (!k4) break;
+      const dx = (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]) / 6;
+      const dy = (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]) / 6;
+      // at a sink (the target) or a ridge the stages disagree: the line is done
+      if (k1[0] * k4[0] + k1[1] * k4[1] < 0 || Math.hypot(dx, dy) < 0.5) break;
+      const nx = x + dx * step;
+      const ny = y + dy * step;
+      if (nx < x0 || nx > x1 || ny < y0 || ny > y1) break;
+      out.push([nx, ny]);
+      x = nx;
+      y = ny;
+      prev = unit(x, y);
+      if (prev && prev[0] * dx + prev[1] * dy < 0) break;
     }
-  return out;
+    return out;
+  };
+  const lines: number[][][] = [];
+  const cols = Math.max(2, Math.round((x1 - x0) / sep));
+  const rows = Math.max(2, Math.round((y1 - y0) / sep));
+  for (let j = 0; j < rows; j += 1)
+    for (let i = 0; i < cols; i += 1) {
+      const sx = x0 + ((i + 0.5 + jitter(i, j, 1)) / cols) * (x1 - x0);
+      const sy = y0 + ((j + 0.5 + jitter(i, j, 2)) / rows) * (y1 - y0);
+      // seeds on ground the person has been; their lines may cross the plateau
+      if (nav.basin[cellOf(nav, sx, sy)] < 0 || !unit(sx, sy)) continue;
+      const line = trace(sx, sy);
+      if (line.length > 2) lines.push(line);
+    }
+  return lines;
+}
+
+/** A fixed offset in [-0.4, 0.4] for lattice cell `(i, j)`: the same map, the same lines. */
+function jitter(i: number, j: number, salt: number): number {
+  let h = (i * 374761393 + j * 668265263 + salt * 2147483647) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h ^= h >>> 16;
+  return ((h >>> 0) / 4294967296 - 0.5) * 0.8;
 }

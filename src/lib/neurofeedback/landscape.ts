@@ -88,7 +88,12 @@ import {
   quantile,
 } from "./engine";
 import { Picture } from "./picture";
-import { DEFAULT_LAMBDA, type Navigation, navigationCos } from "./navigation";
+import {
+  DEFAULT_LAMBDA,
+  DEFAULT_TEMPERATURE,
+  type Navigation,
+  navigationCos,
+} from "./navigation";
 
 /** Seconds between two live windows (the live service's step). */
 export const STEP_S = 1;
@@ -439,6 +444,11 @@ export class LandscapeEngine {
   /** The lambda the navigation reward is computed with. */
   get lambda(): number {
     return this.targets.lambda ?? DEFAULT_LAMBDA;
+  }
+
+  /** The softening the navigation potential is computed with. */
+  get temperature(): number {
+    return this.targets.temperature ?? DEFAULT_TEMPERATURE;
   }
 
   /**

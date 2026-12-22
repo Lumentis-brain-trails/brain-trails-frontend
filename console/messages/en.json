@@ -1154,6 +1154,7 @@
           "cknn": "CkNN"
         },
         "lam": "Lambda (cost of other holes)",
+        "temperature": "Temperature (softness of the way, share of the map)",
         "target": "Target",
         "targets": {
           "a": "where A gathers",

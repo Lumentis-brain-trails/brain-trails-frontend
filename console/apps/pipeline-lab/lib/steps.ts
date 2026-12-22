@@ -197,7 +197,7 @@ export function newStep(steps: readonly Step[], kind: StepKind): Step {
     case "nf_target":
       return { id, kind, input: last, score: "d_prime", alpha: 1 };
     case "navigation":
-      return { id, kind, input: last, lam: 4, target: "a" };
+      return { id, kind, input: last, lam: 4, temperature: 0.08, target: "a" };
   }
 }
 
@@ -609,7 +609,14 @@ export const TEMPLATES: readonly Template[] = [
       PETRUS,
       reduce("reduce", "petrus", "person"),
       graphStep("graph", "reduce"),
-      { id: "nav", kind: "navigation", input: "graph", lam: 4, target: "a" },
+      {
+        id: "nav",
+        kind: "navigation",
+        input: "graph",
+        lam: 4,
+        temperature: 0.08,
+        target: "a",
+      },
     ],
   },
   {

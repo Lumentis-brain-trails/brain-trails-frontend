@@ -366,6 +366,14 @@ function StepCard({
               step={0.5}
               onChange={(v) => onChange({ lam: v ?? 4 })}
             />
+            <NumberField
+              label={t("temperature")}
+              value={step.temperature}
+              min={0}
+              max={0.25}
+              step={0.01}
+              onChange={(v) => onChange({ temperature: v ?? 0.08 })}
+            />
             <Field label={t("target")}>
               <Select
                 value={step.target}
