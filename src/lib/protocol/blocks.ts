@@ -340,6 +340,13 @@ export const neurofeedbackConfigSchema = z
          */
         lambda: z.number().min(0).max(20).optional(),
         /**
+         * The navigation potential's softening (Andrea, 2026-12-22), a share of the
+         * map's wider side: 0 is the cheapest way alone, more spreads the ways around a
+         * hole over its flank instead of all along its rim (`navigation.ts`).
+         * `DEFAULT_TEMPERATURE` (0.08) when left out.
+         */
+        temperature: z.number().min(0).max(0.25).optional(),
+        /**
          * The direction rewards' integrated picture (Andrea, 2026-12-12): each second
          * the level moves by `gain * (cos - c0)`, `c0` the baseline's mean cosine.
          * `DEFAULT_GAIN` (0.15) when left out.

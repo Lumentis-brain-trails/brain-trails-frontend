@@ -46,6 +46,16 @@ export const DEFAULT_LAMBDA = 4;
 /** The largest lambda offered: past it, the plane is all that is ever crossed. */
 export const MAX_LAMBDA = 20;
 
+/**
+ * The default softening of `Phi` (Andrea, 2026-12-22), as a share of the map's wider
+ * side: enough that the ways around a hole spread over its flank instead of all taking
+ * its rim.
+ */
+export const DEFAULT_TEMPERATURE = 0.08;
+
+/** The largest softening offered: past it, holes barely bend the way at all. */
+export const MAX_TEMPERATURE = 0.25;
+
 /** A map's ground as the API sends it: bounds `[x0, x1, y0, y1]`, `z[row][column]`. */
 export interface NavigationMap {
   bounds: readonly number[];
@@ -68,6 +78,8 @@ export interface Navigation {
   /** The basins the targets sit in. */
   targetBasins: number[];
   lambda: number;
+  /** The softening, a share of the map's wider side; 0 = the cheapest path alone. */
+  temperature: number;
 }
 
 const NEIGHBOURS_8: readonly [number, number][] = [
@@ -83,6 +95,9 @@ const NEIGHBOURS_8: readonly [number, number][] = [
 
 /** Cells around a target, in grid steps, that start from the straight distance. */
 const SOURCE_CELLS = 6;
+
+/** The same for the soft potential: the target's own cell and its neighbours. */
+const SOFT_SOURCE_CELLS = 1;
 
 /**
  * Each explored cell's basin and rim, by flooding the wells from the bottom (elder
@@ -224,13 +239,103 @@ class Heap {
 }
 
 /**
- * The navigation potential of a map toward `points` with this `lambda`; null when the
- * map has no grid or there is no target.
+ * The soft potential in place: `Phi_T = -T log u`, where `u` solves the screened
+ * Poisson equation `laplacian u = (c / T)^2 u` with `u = exp(-Phi / T)` on the cells
+ * `phi` already holds (the targets' discs) and no flux through the grid's edge. By
+ * Varadhan's formula this is a soft minimum over every way to the target, each weighed
+ * by `exp(-cost / T)`: as `T` goes to 0 it is the cheapest way alone (the eikonal's
+ * `Phi`), and a larger `T` spreads the ways around a hole over its flank instead of all
+ * taking the rim. Equivalently `|grad Phi|^2 - T laplacian Phi = c^2`, the eikonal with
+ * viscosity `T`.
+ *
+ * Five-point Laplacian, solved exactly by banded Cholesky (bandwidth `nx`, row-major):
+ * the far values are exponentially small, and an iterative solver would lose them.
+ * `T` here is in map units. Cells where `u` underflows stay at Infinity.
+ */
+function softPhi(
+  phi: Float64Array,
+  cost: Float64Array,
+  nx: number,
+  ny: number,
+  hx: number,
+  hy: number,
+  t: number
+): void {
+  const n = nx * ny;
+  const b = nx;
+  const w = b + 1;
+  const wx = 1 / (hx * hx);
+  const wy = 1 / (hy * hy);
+  const fixed = new Uint8Array(n);
+  const rhs = new Float64Array(n);
+  for (let c = 0; c < n; c += 1)
+    if (Number.isFinite(phi[c])) {
+      fixed[c] = 1;
+      rhs[c] = Math.exp(-phi[c] / t);
+    }
+  // the band, lower part: L[c * w + (k - c + b)] for k in [c - b, c]
+  const L = new Float64Array(n * w);
+  for (let c = 0; c < n; c += 1) {
+    const at = c * w + b;
+    if (fixed[c]) {
+      L[at] = 1;
+      continue;
+    }
+    const i = c % nx;
+    const j = (c - i) / nx;
+    let diag = (cost[c] / t) ** 2;
+    const link = (m: number, weight: number) => {
+      diag += weight;
+      if (fixed[m]) rhs[c] += weight * rhs[m];
+      else if (m < c) L[at - (c - m)] = -weight;
+    };
+    if (i > 0) link(c - 1, wx);
+    if (i < nx - 1) link(c + 1, wx);
+    if (j > 0) link(c - nx, wy);
+    if (j < ny - 1) link(c + nx, wy);
+    L[at] = diag;
+  }
+  // fixed cells' right-hand sides are their values; their rows are the identity
+  for (let c = 0; c < n; c += 1) {
+    // row c's band entry for column m sits at pc + m; row k's at pk + m
+    const pc = c * w + b - c;
+    const lo = c > b ? c - b : 0;
+    for (let k = lo; k <= c; k += 1) {
+      const pk = k * w + b - k;
+      let sum = L[pc + k];
+      for (let m = lo > k - b ? lo : k - b; m < k; m += 1)
+        sum -= L[pc + m] * L[pk + m];
+      L[pc + k] = k < c ? sum / L[pk + k] : Math.sqrt(sum);
+    }
+  }
+  const y = new Float64Array(n);
+  for (let c = 0; c < n; c += 1) {
+    let s = rhs[c];
+    const lo = Math.max(0, c - b);
+    for (let m = lo; m < c; m += 1) s -= L[c * w + (m - c + b)] * y[m];
+    y[c] = s / L[c * w + b];
+  }
+  const u = new Float64Array(n);
+  for (let c = n - 1; c >= 0; c -= 1) {
+    let s = y[c];
+    const hi = Math.min(n - 1, c + b);
+    for (let m = c + 1; m <= hi; m += 1) s -= L[m * w + (c - m + b)] * u[m];
+    u[c] = s / L[c * w + b];
+  }
+  for (let c = 0; c < n; c += 1)
+    phi[c] = u[c] > 0 ? -t * Math.log(u[c]) : Infinity;
+}
+
+/**
+ * The navigation potential of a map toward `points` with this `lambda` and
+ * `temperature` (a share of the map's wider side; 0 = fast marching, the cheapest path
+ * alone); null when the map has no grid or there is no target.
  */
 export function navigationField(
   map: NavigationMap,
   points: readonly (readonly number[])[],
   lambda: number,
+  temperature: number = DEFAULT_TEMPERATURE,
   epsilon: number = DEFAULT_EPSILON,
   explored: number = EXPLORED_SHARE
 ): Navigation | null {
@@ -271,6 +376,9 @@ export function navigationField(
 
   const hx = (bounds[1] - bounds[0]) / (nx - 1);
   const hy = (bounds[3] - bounds[2]) / (ny - 1);
+  const temp = Math.max(0, temperature);
+  // the soft solve takes a point source as it is; the march needs a disc to start round
+  const disc = temp > 0 ? SOFT_SOURCE_CELLS : SOURCE_CELLS;
   const phi = new Float64Array(n).fill(Infinity);
   const heap = new Heap();
   // the cells near a target start from the straight distance, so the first-order march
@@ -279,12 +387,12 @@ export function navigationField(
     const c = cellOf(shell, p[0], p[1]);
     const ci = c % nx;
     const cj = (c - ci) / nx;
-    for (let dj = -SOURCE_CELLS; dj <= SOURCE_CELLS; dj += 1)
-      for (let di = -SOURCE_CELLS; di <= SOURCE_CELLS; di += 1) {
+    for (let dj = -disc; dj <= disc; dj += 1)
+      for (let di = -disc; di <= disc; di += 1) {
         const i = ci + di;
         const j = cj + dj;
         if (i < 0 || j < 0 || i >= nx || j >= ny) continue;
-        if (di * di + dj * dj > SOURCE_CELLS * SOURCE_CELLS) continue;
+        if (di * di + dj * dj > disc * disc) continue;
         const m = j * nx + i;
         const d =
           Math.hypot(bounds[0] + i * hx - p[0], bounds[2] + j * hy - p[1]) *
@@ -295,53 +403,76 @@ export function navigationField(
         }
       }
   }
-  // fast marching: each cell solves the eikonal |grad Phi| = cost from its accepted
-  // neighbours (Godunov upwind), so the level sets are round, not the grid's polygon
-  const done = new Uint8Array(n);
-  const ix = 1 / (hx * hx);
-  const iy = 1 / (hy * hy);
-  const solve = (m: number): number => {
-    const i = m % nx;
-    const j = (m - i) / nx;
-    let a = Infinity;
-    if (i > 0 && done[m - 1]) a = phi[m - 1];
-    if (i < nx - 1 && done[m + 1] && phi[m + 1] < a) a = phi[m + 1];
-    let b = Infinity;
-    if (j > 0 && done[m - nx]) b = phi[m - nx];
-    if (j < ny - 1 && done[m + nx] && phi[m + nx] < b) b = phi[m + nx];
-    const f = cost[m];
-    const one = Math.min(a + hx * f, b + hy * f);
-    if (a === Infinity || b === Infinity) return one;
-    const qa = ix + iy;
-    const qb = -2 * (a * ix + b * iy);
-    const qc = a * a * ix + b * b * iy - f * f;
-    const disc = qb * qb - 4 * qa * qc;
-    if (disc < 0) return one;
-    const u = (-qb + Math.sqrt(disc)) / (2 * qa);
-    return u >= Math.max(a, b) ? Math.min(u, one) : one;
-  };
-  while (heap.size > 0) {
-    const [d, c] = heap.pop();
-    if (done[c] || d > phi[c]) continue;
-    done[c] = 1;
-    const ci = c % nx;
-    const cj = (c - ci) / nx;
-    const around = [
-      ci > 0 ? c - 1 : -1,
-      ci < nx - 1 ? c + 1 : -1,
-      cj > 0 ? c - nx : -1,
-      cj < ny - 1 ? c + nx : -1,
-    ];
-    for (const m of around) {
-      if (m < 0 || done[m]) continue;
-      const next = solve(m);
-      if (next < phi[m]) {
-        phi[m] = next;
-        heap.push([next, m]);
+  if (temp > 0)
+    softPhi(
+      phi,
+      cost,
+      nx,
+      ny,
+      hx,
+      hy,
+      temp * Math.max(bounds[1] - bounds[0], bounds[3] - bounds[2])
+    );
+  else {
+    // fast marching: each cell solves the eikonal |grad Phi| = cost from its accepted
+    // neighbours (Godunov upwind), so the level sets are round, not the grid's polygon
+    const done = new Uint8Array(n);
+    const ix = 1 / (hx * hx);
+    const iy = 1 / (hy * hy);
+    const solve = (m: number): number => {
+      const i = m % nx;
+      const j = (m - i) / nx;
+      let a = Infinity;
+      if (i > 0 && done[m - 1]) a = phi[m - 1];
+      if (i < nx - 1 && done[m + 1] && phi[m + 1] < a) a = phi[m + 1];
+      let b = Infinity;
+      if (j > 0 && done[m - nx]) b = phi[m - nx];
+      if (j < ny - 1 && done[m + nx] && phi[m + nx] < b) b = phi[m + nx];
+      const f = cost[m];
+      const one = Math.min(a + hx * f, b + hy * f);
+      if (a === Infinity || b === Infinity) return one;
+      const qa = ix + iy;
+      const qb = -2 * (a * ix + b * iy);
+      const qc = a * a * ix + b * b * iy - f * f;
+      const root = qb * qb - 4 * qa * qc;
+      if (root < 0) return one;
+      const u = (-qb + Math.sqrt(root)) / (2 * qa);
+      return u >= Math.max(a, b) ? Math.min(u, one) : one;
+    };
+    while (heap.size > 0) {
+      const [d, c] = heap.pop();
+      if (done[c] || d > phi[c]) continue;
+      done[c] = 1;
+      const ci = c % nx;
+      const cj = (c - ci) / nx;
+      const around = [
+        ci > 0 ? c - 1 : -1,
+        ci < nx - 1 ? c + 1 : -1,
+        cj > 0 ? c - nx : -1,
+        cj < ny - 1 ? c + nx : -1,
+      ];
+      for (const m of around) {
+        if (m < 0 || done[m]) continue;
+        const next = solve(m);
+        if (next < phi[m]) {
+          phi[m] = next;
+          heap.push([next, m]);
+        }
       }
     }
   }
-  return { nx, ny, bounds, z, basin, depth, phi, targetBasins, lambda: lam };
+  return {
+    nx,
+    ny,
+    bounds,
+    z,
+    basin,
+    depth,
+    phi,
+    targetBasins,
+    lambda: lam,
+    temperature: temp,
+  };
 }
 
 /** `Phi` at `(x, y)`, bilinear; null outside the grid. */

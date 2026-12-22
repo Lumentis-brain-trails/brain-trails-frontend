@@ -1156,6 +1156,11 @@
               "minimum": 0,
               "maximum": 20
             },
+            "temperature": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.25
+            },
             "gain": {
               "type": "number",
               "minimum": 0.02,

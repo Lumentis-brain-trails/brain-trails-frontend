@@ -2221,6 +2221,11 @@ export interface components {
              * @enum {string}
              */
             target: "a" | "deepest";
+            /**
+             * Temperature
+             * @default 0.08
+             */
+            temperature: number;
         };
         /**
          * LabNeuroStep

@@ -19,7 +19,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { TargetPicker } from "@/components/neurofeedback/TargetPicker";
 import {
   Button,
@@ -48,6 +48,8 @@ import {
 import {
   DEFAULT_LAMBDA,
   MAX_LAMBDA,
+  MAX_TEMPERATURE,
+  DEFAULT_TEMPERATURE,
   flowLines,
   navigationField,
 } from "@/lib/neurofeedback/navigation";
@@ -94,7 +96,10 @@ export default function NeurofeedbackPage() {
     epoch: 0,
     points: [],
   });
-  const custom = map && chosen.epoch === map.epoch ? chosen.points : [];
+  const custom = useMemo<Point[]>(
+    () => (map && chosen.epoch === map.epoch ? chosen.points : []),
+    [chosen, map]
+  );
   const setCustom = (points: Point[]) =>
     setChosen({ epoch: map?.epoch ?? 0, points });
   const [feedback, setFeedback] = useState<Feedback>("map");
@@ -105,6 +110,7 @@ export default function NeurofeedbackPage() {
   const [reward, setReward] =
     useState<(typeof NF_REWARDS)[number]>(DEFAULT_REWARD);
   const [lambda, setLambda] = useState<number>(DEFAULT_LAMBDA);
+  const [temperature, setTemperature] = useState<number>(DEFAULT_TEMPERATURE);
   const [gain, setGain] = useState<number>(DEFAULT_GAIN);
   const integrates = reward === "navigation" || reward === "direction";
 
@@ -114,16 +120,29 @@ export default function NeurofeedbackPage() {
     if (!map) return 1;
     return (map.bounds[1] - map.bounds[0]) * 0.06;
   }, [focus, map]);
-  const points: Point[] =
-    shownWhere === "focus" && focus
-      ? focus.points.map(([x, y]) => [x, y] as Point)
-      : custom;
+  const points = useMemo<Point[]>(
+    () =>
+      shownWhere === "focus" && focus
+        ? focus.points.map(([x, y]) => [x, y] as Point)
+        : custom,
+    [custom, focus, shownWhere]
+  );
   // the navigation reward's flow lines, drawn on the map: the paths it pays for
-  const lines = useMemo(() => {
-    if (!map || reward !== "navigation" || points.length === 0) return null;
-    const nav = navigationField(map, points, lambda);
-    return nav ? flowLines(nav) : null;
-  }, [lambda, map, points, reward]);
+  // (the soft potential takes about half a second: wait for the sliders to settle)
+  const [lines, setLines] = useState<number[][][] | null>(null);
+  useEffect(() => {
+    const shown = map && reward === "navigation" && points.length > 0;
+    const timer = window.setTimeout(
+      () => {
+        const nav = shown
+          ? navigationField(map, points, lambda, temperature)
+          : null;
+        setLines(nav ? flowLines(nav) : null);
+      },
+      shown ? 300 : 0
+    );
+    return () => window.clearTimeout(timer);
+  }, [lambda, map, points, reward, temperature]);
 
   const start = useMutation({
     mutationFn: async () => {
@@ -136,7 +155,7 @@ export default function NeurofeedbackPage() {
             epoch: map.epoch,
             preset: shownWhere === "focus" && focus ? "focus" : "custom",
             reward,
-            ...(reward === "navigation" ? { lambda } : {}),
+            ...(reward === "navigation" ? { lambda, temperature } : {}),
             ...(integrates ? { gain } : {}),
           },
           feedback,
@@ -317,6 +336,23 @@ export default function NeurofeedbackPage() {
                   />
                   <span className="type-caption text-ink-3">
                     {t("reward.lambdaHelp")}
+                  </span>
+                </label>
+              )}
+              {reward === "navigation" && (
+                <label className="mt-3 block text-[14px] text-ink-2">
+                  {t("reward.temperature", { value: temperature })}
+                  <input
+                    type="range"
+                    min={0}
+                    max={MAX_TEMPERATURE}
+                    step={0.01}
+                    value={temperature}
+                    onChange={(e) => setTemperature(Number(e.target.value))}
+                    className="mt-1 block w-full accent-[var(--color-accent)]"
+                  />
+                  <span className="type-caption text-ink-3">
+                    {t("reward.temperatureHelp")}
                   </span>
                 </label>
               )}

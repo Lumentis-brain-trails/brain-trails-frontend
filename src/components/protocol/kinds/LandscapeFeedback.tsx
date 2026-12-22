@@ -142,6 +142,8 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
         reward: targets.reward ?? "closeness",
         spring: targets.spring ?? IDENTITY_SPRING,
         lambda: targets.reward === "navigation" ? engine.lambda : null,
+        temperature:
+          targets.reward === "navigation" ? engine.temperature : null,
         // the direction rewards integrate into the picture (landscape.ts)
         gain:
           targets.reward === "navigation" || targets.reward === "direction"
@@ -191,7 +193,12 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
         if (same) setGround(map);
         if (!navigates) return;
         const nav = same
-          ? navigationField(map, targets.points, engine.lambda)
+          ? navigationField(
+              map,
+              targets.points,
+              engine.lambda,
+              engine.temperature
+            )
           : null;
         engine.setNavigation(nav);
         if (nav && showsMap) setLines(flowLines(nav));
@@ -203,6 +210,7 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
             map_epoch: map.epoch,
             epoch: targets.epoch,
             lambda: engine.lambda,
+            temperature: engine.temperature,
             basins: nav
               ? new Set(nav.basin).size - (nav.basin.includes(-1) ? 1 : 0)
               : null,
