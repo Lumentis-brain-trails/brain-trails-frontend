@@ -12,8 +12,8 @@
  * little reads apart from ground never reached, which fades into the page.
  *
  * `lines` (`navigation.ts` `flowLines`: polylines ordered downhill) draws the
- * navigation reward's flow lines: the paths it pays for, a chevron on each showing
- * which way.
+ * navigation reward's flow lines: the paths it pays for, gathering where it funnels
+ * (`flowImage`, laid over the plot as one image).
  */
 
 import dynamic from "next/dynamic";
@@ -27,6 +27,7 @@ import {
   wellsColorscale,
 } from "@/lib/brainLandscape";
 import { NF_MAX_TARGETS } from "@/lib/protocol/blocks";
+import { flowImage } from "@/lib/neurofeedback/flowImage";
 import { useChartTheme } from "@/lib/theme";
 
 const Plot = dynamic(() => import("react-plotly.js"), { ssr: false });
@@ -60,42 +61,31 @@ export function TargetPicker({
     () => groundOf(landscape, relief).colour,
     [landscape, relief]
   );
-  const field = useMemo<Data[]>(() => {
-    if (!lines || lines.length === 0) return [];
-    const x: (number | null)[] = [];
-    const y: (number | null)[] = [];
-    // a chevron halfway along each line, turned along the segment that reaches it
-    const size: number[] = [];
-    for (const line of lines) {
-      const mid = Math.max(1, Math.floor(line.length / 2));
-      line.forEach(([px, py], k) => {
-        x.push(px);
-        y.push(py);
-        size.push(k === mid ? 8 : 0);
-      });
-      x.push(null);
-      y.push(null);
-      size.push(0);
-    }
-    return [
-      {
-        type: "scatter",
-        mode: "lines+markers",
-        x,
-        y,
-        // dark ink: the page's map is light, and the unexplored plateau is its paper
-        line: { color: "rgba(17,17,17,0.85)", width: 1.5 },
-        marker: {
-          symbol: "triangle-up",
-          size,
-          angleref: "previous",
-          color: "rgba(17,17,17,0.9)",
-        },
-        hoverinfo: "none",
-        connectgaps: false,
-      } as unknown as Data,
-    ];
-  }, [lines]);
+  // the flow lines as one image over the map: dark ink, faint per line, darker where they gather
+  const flow = useMemo(() => {
+    if (!lines || lines.length === 0) return null;
+    const image = flowImage(lines, landscape.bounds, {
+      ink: [17, 17, 17],
+      alpha: 0.2,
+      width: 1.2,
+      glow: false,
+    });
+    if (!image) return null;
+    const [x0, x1, y0, y1] = landscape.bounds;
+    return {
+      source: image.toDataURL("image/png"),
+      xref: "x",
+      yref: "y",
+      x: x0,
+      y: y1,
+      sizex: x1 - x0,
+      sizey: y1 - y0,
+      xanchor: "left",
+      yanchor: "top",
+      sizing: "stretch",
+      layer: "above",
+    };
+  }, [landscape, lines]);
   const data = useMemo<Data[]>(
     () => [
       {
@@ -117,7 +107,6 @@ export function TargetPicker({
         hoverinfo: "none",
         zsmooth: "best",
       },
-      ...field,
       {
         type: "scatter",
         mode: "markers",
@@ -131,7 +120,7 @@ export function TargetPicker({
         hoverinfo: "none",
       },
     ],
-    [colour, field, landscape, points, theme, xs, ys]
+    [colour, landscape, points, theme, xs, ys]
   );
   const layout = useMemo(
     () =>
@@ -144,6 +133,7 @@ export function TargetPicker({
         yaxis: { visible: false, fixedrange: true, scaleanchor: "x" },
         showlegend: false,
         dragmode: false,
+        images: flow ? [flow] : [],
         shapes: points.map(([x, y]) => ({
           type: "circle",
           xref: "x",
@@ -156,7 +146,7 @@ export function TargetPicker({
         })),
         // plotly's types spell axis ids as patterns; "x" and "y" are what it takes
       }) as unknown as Partial<Layout>,
-    [height, points, radius]
+    [flow, height, points, radius]
   );
 
   const click = (x: number, y: number) => {

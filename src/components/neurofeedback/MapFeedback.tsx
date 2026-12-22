@@ -19,6 +19,7 @@
  */
 
 import { type RefObject, useEffect, useMemo, useRef } from "react";
+import { flowImage } from "@/lib/neurofeedback/flowImage";
 import {
   type MapGround,
   TrailBuffer,
@@ -89,6 +90,20 @@ export function MapFeedback({
     image.current = canvas;
   }, [ground]);
 
+  // the flow lines, drawn once per field: faint white strokes that add up where they gather
+  const flow = useRef<HTMLCanvasElement | null>(null);
+  useEffect(() => {
+    flow.current =
+      lines && ground
+        ? flowImage(lines, ground.bounds, {
+            ink: [255, 255, 255],
+            alpha: 0.16,
+            width: 1.2,
+            glow: true,
+          })
+        : null;
+  }, [ground, lines]);
+
   useFeedbackCanvas(canvasRef, (ctx, w, h, dt, time) => {
     const f = frameRef.current;
     const s = state.current;
@@ -114,34 +129,15 @@ export function MapFeedback({
       ctx.restore();
     }
 
-    if (lines) {
-      const head = Math.max(4, frame.size / 90);
-      // the run's stage is black: light strokes, clearly visible over wells and plateau
-      ctx.strokeStyle = "rgba(255,255,255,0.45)";
-      ctx.lineWidth = 1.5;
-      ctx.lineJoin = "round";
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      for (const line of lines) {
-        line.forEach(([x, y], k) => {
-          const [cx, cy] = frame.toPx(x, y);
-          if (k === 0) ctx.moveTo(cx, cy);
-          else ctx.lineTo(cx, cy);
-        });
-        // a chevron halfway along, pointing downhill (the way the reward pays)
-        const mid = Math.max(1, Math.floor(line.length / 2));
-        const [ax, ay] = frame.toPx(line[mid - 1][0], line[mid - 1][1]);
-        const [bx, by] = frame.toPx(line[mid][0], line[mid][1]);
-        const n = Math.hypot(bx - ax, by - ay);
-        if (n > 0) {
-          const ux = (bx - ax) / n;
-          const uy = (by - ay) / n;
-          ctx.moveTo(bx - head * (ux - uy * 0.7), by - head * (uy + ux * 0.7));
-          ctx.lineTo(bx, by);
-          ctx.lineTo(bx - head * (ux + uy * 0.7), by - head * (uy - ux * 0.7));
-        }
-      }
-      ctx.stroke();
+    if (flow.current && ground) {
+      const [x0, x1, y0, y1] = ground.bounds;
+      const [px0, py1] = frame.toPx(x0, y1);
+      const [px1, py0] = frame.toPx(x1, y0);
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(flow.current, px0, py1, px1 - px0, py0 - py1);
+      ctx.restore();
     }
 
     // the targets: a ring at the radius, where the reward is half its best

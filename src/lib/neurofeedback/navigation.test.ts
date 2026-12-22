@@ -104,27 +104,24 @@ test("no grid or no target: no field; off the grid: no direction", () => {
   expect(navigationCos(nav, { x: 0, y: 1 }, { x: 0, y: 1 })).toBeNull();
 });
 
-test("flow lines run downhill to the target, evenly apart", () => {
+test("flow lines run unbroken downhill, most of them to the target", () => {
   const nav = navigationField(twoHollows(), TARGET, 4)!;
-  const sep = 4 / 24;
-  const lines = flowLines(nav, sep);
-  expect(lines.length).toBeGreaterThan(10);
+  const lines = flowLines(nav, 4 / 24);
+  expect(lines.length).toBeGreaterThan(200);
   let ending = 0;
   for (const line of lines) {
-    expect(line.length).toBeGreaterThan(2);
     // ordered downhill: Phi never rises along a line (up to interpolation noise)
     for (let k = 1; k < line.length; k += 1)
       expect(phiAt(nav, line[k][0], line[k][1])!).toBeLessThanOrEqual(
         phiAt(nav, line[k - 1][0], line[k - 1][1])! + 1e-6
       );
     const [ex, ey] = line[line.length - 1];
-    if (Math.hypot(ex - TARGET[0][0], ey - TARGET[0][1]) < 0.5) ending += 1;
+    if (Math.hypot(ex - TARGET[0][0], ey - TARGET[0][1]) < 0.3) ending += 1;
   }
-  // some lines reach the target; the rest stop where they meet another
-  expect(ending).toBeGreaterThan(0);
-  // no two lines' seeds sit closer than the spacing: distinct starts
-  const starts = lines.map((l) => l[Math.floor(l.length / 2)]);
-  expect(new Set(starts.map((p) => p.join())).size).toBe(starts.length);
+  // nothing cuts a line short: every one that starts on reachable ground reaches the target
+  expect(ending / lines.length).toBeGreaterThan(0.9);
+  // the same map draws the same lines
+  expect(flowLines(nav, 4 / 24)).toEqual(lines);
   expect(flowLines(nav, 0)).toEqual([]);
 });
 

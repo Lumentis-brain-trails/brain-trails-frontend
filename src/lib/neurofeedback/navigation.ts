@@ -24,9 +24,11 @@
  * of the basin it spilled into. The deepest basin's rim is the plateau, 1.
  *
  * `Phi` is computed once a map, a target set and a lambda (milliseconds on the 160 x 160
- * grid): Dijkstra over a 16-neighbour grid (the 8 neighbours and the knight's moves, so
- * a straight line is off by under 3% in any direction), each edge its length times the
- * mean cost of its two ends. The gradient is read by central differences of the
+ * grid) by fast marching: the eikonal equation `|grad Phi| = c`, solved upwind from
+ * the targets (Sethian, 1996), the cells within `SOURCE_CELLS` of a target starting
+ * from the straight distance times their cost. Its level sets are round, so its flow
+ * lines fan out smoothly; Dijkstra on a grid (used until 2026-12-22) gives polygons, and
+ * its flow lines bunched onto the polygon's corners. The gradient is read by central differences of the
  * bilinear `Phi`, one cell either way.
  *
  * Pure. Its Python twin is `pipeline/neurometrics/navigation.py` (backend), pinned by
@@ -79,17 +81,8 @@ const NEIGHBOURS_8: readonly [number, number][] = [
   [1, 1],
 ];
 
-const STENCIL_16: readonly [number, number][] = [
-  ...NEIGHBOURS_8,
-  [-2, -1],
-  [2, -1],
-  [-2, 1],
-  [2, 1],
-  [-1, -2],
-  [1, -2],
-  [-1, 2],
-  [1, 2],
-];
+/** Cells around a target, in grid steps, that start from the straight distance. */
+const SOURCE_CELLS = 6;
 
 /**
  * Each explored cell's basin and rim, by flooding the wells from the bottom (elder
@@ -191,7 +184,7 @@ function cellOf(
   return j * nav.nx + i;
 }
 
-/** A min-heap of `[cost, cell]`, enough for Dijkstra on a grid. */
+/** A min-heap of `[cost, cell]`, enough for fast marching on a grid. */
 class Heap {
   private readonly items: [number, number][] = [];
   get size(): number {
@@ -280,33 +273,68 @@ export function navigationField(
   const hy = (bounds[3] - bounds[2]) / (ny - 1);
   const phi = new Float64Array(n).fill(Infinity);
   const heap = new Heap();
+  // the cells near a target start from the straight distance, so the first-order march
+  // does not carry the grid's error out from a single point
   for (const p of points) {
     const c = cellOf(shell, p[0], p[1]);
     const ci = c % nx;
     const cj = (c - ci) / nx;
-    const d =
-      Math.hypot(bounds[0] + ci * hx - p[0], bounds[2] + cj * hy - p[1]) *
-      cost[c];
-    if (d < phi[c]) {
-      phi[c] = d;
-      heap.push([d, c]);
-    }
+    for (let dj = -SOURCE_CELLS; dj <= SOURCE_CELLS; dj += 1)
+      for (let di = -SOURCE_CELLS; di <= SOURCE_CELLS; di += 1) {
+        const i = ci + di;
+        const j = cj + dj;
+        if (i < 0 || j < 0 || i >= nx || j >= ny) continue;
+        if (di * di + dj * dj > SOURCE_CELLS * SOURCE_CELLS) continue;
+        const m = j * nx + i;
+        const d =
+          Math.hypot(bounds[0] + i * hx - p[0], bounds[2] + j * hy - p[1]) *
+          cost[m];
+        if (d < phi[m]) {
+          phi[m] = d;
+          heap.push([d, m]);
+        }
+      }
   }
-  const lengths = STENCIL_16.map(([dx, dy]) => Math.hypot(dx * hx, dy * hy));
+  // fast marching: each cell solves the eikonal |grad Phi| = cost from its accepted
+  // neighbours (Godunov upwind), so the level sets are round, not the grid's polygon
   const done = new Uint8Array(n);
+  const ix = 1 / (hx * hx);
+  const iy = 1 / (hy * hy);
+  const solve = (m: number): number => {
+    const i = m % nx;
+    const j = (m - i) / nx;
+    let a = Infinity;
+    if (i > 0 && done[m - 1]) a = phi[m - 1];
+    if (i < nx - 1 && done[m + 1] && phi[m + 1] < a) a = phi[m + 1];
+    let b = Infinity;
+    if (j > 0 && done[m - nx]) b = phi[m - nx];
+    if (j < ny - 1 && done[m + nx] && phi[m + nx] < b) b = phi[m + nx];
+    const f = cost[m];
+    const one = Math.min(a + hx * f, b + hy * f);
+    if (a === Infinity || b === Infinity) return one;
+    const qa = ix + iy;
+    const qb = -2 * (a * ix + b * iy);
+    const qc = a * a * ix + b * b * iy - f * f;
+    const disc = qb * qb - 4 * qa * qc;
+    if (disc < 0) return one;
+    const u = (-qb + Math.sqrt(disc)) / (2 * qa);
+    return u >= Math.max(a, b) ? Math.min(u, one) : one;
+  };
   while (heap.size > 0) {
     const [d, c] = heap.pop();
-    if (done[c]) continue;
+    if (done[c] || d > phi[c]) continue;
     done[c] = 1;
     const ci = c % nx;
     const cj = (c - ci) / nx;
-    for (let k = 0; k < STENCIL_16.length; k += 1) {
-      const x = ci + STENCIL_16[k][0];
-      const y = cj + STENCIL_16[k][1];
-      if (x < 0 || y < 0 || x >= nx || y >= ny) continue;
-      const m = y * nx + x;
-      if (done[m]) continue;
-      const next = d + (lengths[k] * (cost[c] + cost[m])) / 2;
+    const around = [
+      ci > 0 ? c - 1 : -1,
+      ci < nx - 1 ? c + 1 : -1,
+      cj > 0 ? c - nx : -1,
+      cj < ny - 1 ? c + nx : -1,
+    ];
+    for (const m of around) {
+      if (m < 0 || done[m]) continue;
+      const next = solve(m);
       if (next < phi[m]) {
         phi[m] = next;
         heap.push([next, m]);
@@ -377,105 +405,77 @@ export function navigationCos(
 }
 
 /**
- * The flow lines of `-grad Phi`: the paths the navigation reward pays for, each traced
- * from a seed down to the target and back up to where it starts, as polylines
- * `[[x, y], ...]` in map units, ordered downhill (the last point is nearest a target).
+ * The flow lines of `-grad Phi`: the paths the navigation reward pays for, as polylines
+ * `[[x, y], ...]` in map units, each ordered downhill from its seed.
  *
- * Evenly spaced (Jobard and Lefer, 1997): seeds are tried on a lattice `spacing` apart,
- * one is skipped when a drawn line passes within `spacing` of it, and a line stops
- * where it comes within half of `spacing` of another, so the lines thin out as they
- * converge on a target instead of piling up. Integration is midpoint (RK2) on the unit
- * direction, a quarter of `spacing` per step, and stops off the grid, where the field is
- * flat or unknown (`descent` null), or where it turns back on itself. Lines shorter than
- * `spacing` are dropped. `spacing` defaults to 1/24 of the map's wider side.
+ * One line starts from every seed of a lattice `spacing` apart (jittered by a fixed
+ * hash, so the lattice does not show) on explored ground, and runs unbroken
+ * down to where it ends: a target, a ridge where the field turns back on itself, the
+ * grid's edge, or ground the field does not reach. Lines are never cut where they meet
+ * others, so they gather into channels as they converge, the way the reward funnels
+ * the trail; a view draws them faint so the gathering reads as brightness.
+ * Integration is RK4 on the unit direction, half a grid cell per step. `spacing`
+ * defaults to 1/30 of the map's wider side.
  */
 export function flowLines(nav: Navigation, spacing?: number): number[][][] {
   const [x0, x1, y0, y1] = nav.bounds;
-  const sep = spacing ?? Math.max(x1 - x0, y1 - y0) / 24;
+  const sep = spacing ?? Math.max(x1 - x0, y1 - y0) / 30;
   if (!(sep > 0)) return [];
-  const step = sep / 4;
-  const stopAt = sep / 2;
-  // drawn points, hashed on cells `sep` wide: a neighbour test reads 3x3 cells
-  const cols = Math.max(1, Math.ceil((x1 - x0) / sep));
-  const rows = Math.max(1, Math.ceil((y1 - y0) / sep));
-  const cells: number[][] = Array.from({ length: cols * rows }, () => []);
-  const cellOf = (x: number, y: number) => {
-    const ci = Math.min(cols - 1, Math.max(0, Math.floor((x - x0) / sep)));
-    const cj = Math.min(rows - 1, Math.max(0, Math.floor((y - y0) / sep)));
-    return [ci, cj];
-  };
-  const near = (x: number, y: number, d: number) => {
-    const [ci, cj] = cellOf(x, y);
-    for (let b = Math.max(0, cj - 1); b <= Math.min(rows - 1, cj + 1); b += 1)
-      for (
-        let a = Math.max(0, ci - 1);
-        a <= Math.min(cols - 1, ci + 1);
-        a += 1
-      ) {
-        const pts = cells[b * cols + a];
-        for (let k = 0; k < pts.length; k += 2)
-          if (Math.hypot(pts[k] - x, pts[k + 1] - y) < d) return true;
-      }
-    return false;
-  };
+  const step = Math.min((x1 - x0) / (nav.nx - 1), (y1 - y0) / (nav.ny - 1)) / 2;
   const unit = (x: number, y: number): [number, number] | null => {
     const g = descent(nav, x, y);
     if (!g) return null;
     const n = Math.hypot(g[0], g[1]);
     return [g[0] / n, g[1] / n];
   };
-  const maxSteps = Math.ceil((4 * (x1 - x0 + (y1 - y0))) / step);
-  // one direction from the seed: +1 downhill, -1 uphill; the seed itself excluded
-  const trace = (sx: number, sy: number, sign: number): number[][] => {
-    const out: number[][] = [];
+  const maxSteps = Math.ceil((2 * (x1 - x0 + (y1 - y0))) / step);
+  const trace = (sx: number, sy: number): number[][] => {
+    const out: number[][] = [[sx, sy]];
     let x = sx;
     let y = sy;
-    let prev: [number, number] | null = null;
-    for (let n = 0; n < maxSteps; n += 1) {
-      const d0 = unit(x, y);
-      if (!d0) break;
-      const mx = x + (sign * d0[0] * step) / 2;
-      const my = y + (sign * d0[1] * step) / 2;
-      const d1 = unit(mx, my);
-      if (!d1) break;
-      // a sink (the target) or a ridge: the field turns back on itself
-      if (prev && prev[0] * d1[0] + prev[1] * d1[1] < 0) break;
-      if (d0[0] * d1[0] + d0[1] * d1[1] < 0) break;
-      const nx = x + sign * d1[0] * step;
-      const ny = y + sign * d1[1] * step;
+    let prev = unit(x, y);
+    for (let n = 0; n < maxSteps && prev; n += 1) {
+      const k1 = prev;
+      const k2 = unit(x + (k1[0] * step) / 2, y + (k1[1] * step) / 2);
+      if (!k2) break;
+      const k3 = unit(x + (k2[0] * step) / 2, y + (k2[1] * step) / 2);
+      if (!k3) break;
+      const k4 = unit(x + k3[0] * step, y + k3[1] * step);
+      if (!k4) break;
+      const dx = (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]) / 6;
+      const dy = (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]) / 6;
+      // at a sink (the target) or a ridge the stages disagree: the line is done
+      if (k1[0] * k4[0] + k1[1] * k4[1] < 0 || Math.hypot(dx, dy) < 0.5) break;
+      const nx = x + dx * step;
+      const ny = y + dy * step;
       if (nx < x0 || nx > x1 || ny < y0 || ny > y1) break;
-      if (near(nx, ny, stopAt)) break;
       out.push([nx, ny]);
-      prev = d1;
       x = nx;
       y = ny;
+      prev = unit(x, y);
+      if (prev && prev[0] * dx + prev[1] * dy < 0) break;
     }
     return out;
   };
   const lines: number[][][] = [];
-  const seeds = Math.max(2, Math.round(Math.max(x1 - x0, y1 - y0) / sep));
-  for (let j = 0; j < seeds; j += 1)
-    for (let i = 0; i < seeds; i += 1) {
-      const sx = x0 + ((i + 0.5) / seeds) * (x1 - x0);
-      const sy = y0 + ((j + 0.5) / seeds) * (y1 - y0);
-      if (!unit(sx, sy) || near(sx, sy, sep)) continue;
-      const line = [
-        ...trace(sx, sy, -1).reverse(),
-        [sx, sy],
-        ...trace(sx, sy, 1),
-      ];
-      let length = 0;
-      for (let k = 1; k < line.length; k += 1)
-        length += Math.hypot(
-          line[k][0] - line[k - 1][0],
-          line[k][1] - line[k - 1][1]
-        );
-      if (length < sep) continue;
-      for (const [px, py] of line) {
-        const [ci, cj] = cellOf(px, py);
-        cells[cj * cols + ci].push(px, py);
-      }
-      lines.push(line);
+  const cols = Math.max(2, Math.round((x1 - x0) / sep));
+  const rows = Math.max(2, Math.round((y1 - y0) / sep));
+  for (let j = 0; j < rows; j += 1)
+    for (let i = 0; i < cols; i += 1) {
+      const sx = x0 + ((i + 0.5 + jitter(i, j, 1)) / cols) * (x1 - x0);
+      const sy = y0 + ((j + 0.5 + jitter(i, j, 2)) / rows) * (y1 - y0);
+      // seeds on ground the person has been; their lines may cross the plateau
+      if (nav.basin[cellOf(nav, sx, sy)] < 0 || !unit(sx, sy)) continue;
+      const line = trace(sx, sy);
+      if (line.length > 2) lines.push(line);
     }
   return lines;
+}
+
+/** A fixed offset in [-0.4, 0.4] for lattice cell `(i, j)`: the same map, the same lines. */
+function jitter(i: number, j: number, salt: number): number {
+  let h = (i * 374761393 + j * 668265263 + salt * 2147483647) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h ^= h >>> 16;
+  return ((h >>> 0) / 4294967296 - 0.5) * 0.8;
 }
