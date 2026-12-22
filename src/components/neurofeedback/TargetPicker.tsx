@@ -66,8 +66,8 @@ export function TargetPicker({
     if (!lines || lines.length === 0) return null;
     const image = flowImage(lines, landscape.bounds, {
       ink: [17, 17, 17],
-      alpha: 0.2,
-      width: 1.2,
+      alpha: 0.3,
+      width: 2,
       glow: false,
     });
     if (!image) return null;

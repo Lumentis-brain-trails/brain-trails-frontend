@@ -144,6 +144,7 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
         lambda: targets.reward === "navigation" ? engine.lambda : null,
         temperature:
           targets.reward === "navigation" ? engine.temperature : null,
+        lag: engine.lag,
         // the direction rewards integrate into the picture (landscape.ts)
         gain:
           targets.reward === "navigation" || targets.reward === "direction"

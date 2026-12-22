@@ -1366,6 +1366,10 @@
           "label": "Going around other holes",
           "help": "Navigation only. 0 heads straight for the target; higher makes the holes that are not the target's costlier to cross, so the rewarded way goes around them and, from inside one, out over its rim. Left empty: 4."
         },
+        "targets/lag": {
+          "label": "Step measured over (seconds)",
+          "help": "How far back the direction of each step is taken from, in seconds. 1 follows closely; longer is steadier but later. Left empty: 1."
+        },
         "targets/temperature": {
           "label": "Softness of the way",
           "help": "Navigation only, a share of the map's width. 0 rewards only the cheapest way, which hugs the rims of the holes it goes around; higher averages over every way, weighed by its cost, so the rewarded direction is smoother. Left empty: 0.08."
@@ -4491,12 +4495,16 @@
       "closeness": "Being there",
       "direction": "Heading there",
       "blend": "Heading, then being there",
-      "navigationHelp": "Steps along the cheapest way to your target are rewarded. The way goes around the other hollows of your map rather than through them, and out of one if you are in it. The flow lines show it.",
+      "navigationHelp": "Heading there, then being there. Far from your target, steps along the easiest way to it are rewarded; the way goes around the other hollows of your map and out of one if you are in it, as the flow lines show. Near the target, being close is what pays, even standing still.",
       "closenessHelp": "The closer you are to a target, the more the picture lights up.",
       "directionHelp": "Steps straight towards the nearest target are rewarded, even through other hollows.",
       "blendHelp": "Heading towards the target far away, being near it close by.",
       "lambda": "Going around other hollows: {value}",
       "lambdaHelp": "0 heads straight for the target; higher makes the hollows that are not your target's costlier to cross.",
+      "reach": "Size of \"being there\": {value}×",
+      "reachHelp": "Around this distance from the target the reward turns from heading there to being there. Larger starts rewarding closeness sooner.",
+      "lag": "Step measured over: {value} s",
+      "lagHelp": "How far back the direction of each step is taken from. 1 s follows you closely; longer is steadier but later.",
       "temperature": "Softness of the way: {value}",
       "temperatureHelp": "0 rewards only the single cheapest way, which hugs the rim of each hollow; higher spreads the rewarded ways over the hollow's flank, so the flow is smoother.",
       "gain": "How fast the picture follows: {value}",

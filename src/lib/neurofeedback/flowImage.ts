@@ -42,7 +42,7 @@ export function flowImage(
   lines: readonly (readonly (readonly number[])[])[],
   bounds: readonly [number, number, number, number] | readonly number[],
   style: FlowStyle,
-  pixels = 1600
+  pixels = 1200
 ): HTMLCanvasElement | null {
   const [x0, x1, y0, y1] = bounds;
   if (lines.length === 0 || !(x1 > x0) || !(y1 > y0)) return null;

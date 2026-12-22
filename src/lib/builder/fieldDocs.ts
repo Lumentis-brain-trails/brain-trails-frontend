@@ -157,9 +157,11 @@ const BY_KIND: Record<string, Record<string, FieldDoc>> = {
     "targets.preset": { hidden: true },
     // what a landscape block rewards: a choice for the author; the spring stays the
     // identity until there is a study to learn it from
-    "targets.reward": { shownIf: onLandscape },
+    // one mode is offered (navigation); older blocks keep theirs
+    "targets.reward": { hidden: true },
     "targets.lambda": { shownIf: onLandscape, advanced: true },
     "targets.temperature": { shownIf: onLandscape, advanced: true },
+    "targets.lag": { shownIf: onLandscape, advanced: true },
     "targets.gain": { shownIf: onLandscape, advanced: true },
     "targets.spring": { hidden: true },
     direction: {},
