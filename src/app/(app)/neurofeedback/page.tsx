@@ -48,7 +48,7 @@ import {
 import {
   DEFAULT_LAMBDA,
   MAX_LAMBDA,
-  arrows as fieldArrows,
+  flowLines,
   navigationField,
 } from "@/lib/neurofeedback/navigation";
 import { DEFAULT_REWARD, NF_REWARDS } from "@/lib/protocol/blocks";
@@ -118,11 +118,11 @@ export default function NeurofeedbackPage() {
     shownWhere === "focus" && focus
       ? focus.points.map(([x, y]) => [x, y] as Point)
       : custom;
-  // the navigation reward's field, drawn on the map: which way pays from each place
-  const arrows = useMemo(() => {
+  // the navigation reward's flow lines, drawn on the map: the paths it pays for
+  const lines = useMemo(() => {
     if (!map || reward !== "navigation" || points.length === 0) return null;
     const nav = navigationField(map, points, lambda);
-    return nav ? fieldArrows(nav) : null;
+    return nav ? flowLines(nav) : null;
   }, [lambda, map, points, reward]);
 
   const start = useMutation({
@@ -230,7 +230,7 @@ export default function NeurofeedbackPage() {
                 onChange={setCustom}
                 title={t("where.map")}
                 relief={relief}
-                arrows={arrows}
+                lines={lines}
               />
               <div className="flex flex-wrap items-center gap-3 px-2 pt-2 pb-1">
                 <Segmented

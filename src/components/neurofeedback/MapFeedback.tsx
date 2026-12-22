@@ -2,7 +2,7 @@
 
 /**
  * The map (Andrea, 2026-12-12): the person's brain landscape seen from above, filling
- * the stage, with the targets ringed, the navigation field's arrows drawn faintly, and
+ * the stage, with the targets ringed, the navigation field's flow lines drawn faintly, and
  * one point - where they are, the mean of the last four windows - gliding from window
  * to window and leaving a fading trail. The point glows as the engine's level rises and
  * dims as it falls; its light follows the luminance the engine allows (H4), as every
@@ -36,7 +36,7 @@ export function MapFeedback({
   ground,
   points,
   radius,
-  arrows,
+  lines,
   notes,
 }: {
   frameRef: RefObject<FeedbackFrame>;
@@ -44,8 +44,8 @@ export function MapFeedback({
   ground: MapGround | null;
   points: readonly (readonly number[])[];
   radius: number;
-  /** `[x, y, ux, uy]` unit arrows of the navigation field, when the reward has one. */
-  arrows: readonly number[][] | null;
+  /** The navigation field's flow lines (`flowLines`, ordered downhill), when the reward has one. */
+  lines: readonly (readonly (readonly number[])[])[] | null;
   /** What to say under the map while windows are held, by `held` reason. */
   notes?: Record<string, string>;
 }) {
@@ -114,20 +114,32 @@ export function MapFeedback({
       ctx.restore();
     }
 
-    if (arrows) {
-      const len = frame.size / 48;
+    if (lines) {
+      const head = Math.max(4, frame.size / 90);
       // the run's stage is black: light strokes, clearly visible over wells and plateau
       ctx.strokeStyle = "rgba(255,255,255,0.45)";
       ctx.lineWidth = 1.5;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
       ctx.beginPath();
-      for (const [x, y, ux, uy] of arrows) {
-        const [cx, cy] = frame.toPx(x, y);
-        const dx = (ux * len) / 2;
-        const dy = (-uy * len) / 2;
-        ctx.moveTo(cx - dx, cy - dy);
-        ctx.lineTo(cx + dx, cy + dy);
-        // the head: a short tick back from the tip
-        ctx.lineTo(cx + dx * 0.4 - dy * 0.35, cy + dy * 0.4 + dx * 0.35);
+      for (const line of lines) {
+        line.forEach(([x, y], k) => {
+          const [cx, cy] = frame.toPx(x, y);
+          if (k === 0) ctx.moveTo(cx, cy);
+          else ctx.lineTo(cx, cy);
+        });
+        // a chevron halfway along, pointing downhill (the way the reward pays)
+        const mid = Math.max(1, Math.floor(line.length / 2));
+        const [ax, ay] = frame.toPx(line[mid - 1][0], line[mid - 1][1]);
+        const [bx, by] = frame.toPx(line[mid][0], line[mid][1]);
+        const n = Math.hypot(bx - ax, by - ay);
+        if (n > 0) {
+          const ux = (bx - ax) / n;
+          const uy = (by - ay) / n;
+          ctx.moveTo(bx - head * (ux - uy * 0.7), by - head * (uy + ux * 0.7));
+          ctx.lineTo(bx, by);
+          ctx.lineTo(bx - head * (ux + uy * 0.7), by - head * (uy - ux * 0.7));
+        }
       }
       ctx.stroke();
     }

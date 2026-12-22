@@ -46,10 +46,7 @@ import {
 import { FRAME_MS, timingMeta } from "@/lib/protocol/marker";
 import { api } from "@/lib/api";
 import type { BrainLandscape } from "@/lib/brainLandscape";
-import {
-  arrows as fieldArrows,
-  navigationField,
-} from "@/lib/neurofeedback/navigation";
+import { flowLines, navigationField } from "@/lib/neurofeedback/navigation";
 import type { TaskContext } from "@/lib/protocol/types";
 import { Stage, useFinish, useLatest } from "./shared";
 
@@ -180,7 +177,7 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
   // map picture's
   const showsMap = config.feedback === "map";
   const [ground, setGround] = useState<BrainLandscape | null>(null);
-  const [arrows, setArrows] = useState<number[][] | null>(null);
+  const [lines, setLines] = useState<number[][][] | null>(null);
   useEffect(() => {
     const navigates = targets.reward === "navigation";
     if (!navigates && !showsMap) return;
@@ -197,7 +194,7 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
           ? navigationField(map, targets.points, engine.lambda)
           : null;
         engine.setNavigation(nav);
-        if (nav && showsMap) setArrows(fieldArrows(nav, 32));
+        if (nav && showsMap) setLines(flowLines(nav));
         emit.current({
           label: "nf_navigation",
           kind: "stage",
@@ -233,13 +230,13 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
       ground,
       points: targets.points,
       radius: targets.radius,
-      arrows,
+      lines,
       notes: {
         amplitude: t("neurofeedback.held.amplitude"),
         no_map: t("neurofeedback.held.no_map"),
       },
     }),
-    [arrows, ground, t, targets]
+    [ground, lines, t, targets]
   );
 
   // the raw EEG, for the artefact gate only

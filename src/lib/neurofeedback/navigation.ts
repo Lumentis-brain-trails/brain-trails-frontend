@@ -12,7 +12,7 @@
  * cheapest cost to travel from `x` to the nearest target, and the reward of a step is
  * the cosine between the step and `-grad Phi`: the way that costs least. With
  * `lambda = 0`, `Phi` is the distance to the target and the reward is the spring's
- * (`directionCos` with the identity); as `lambda` grows, the arrows bend around holes
+ * (`directionCos` with the identity); as `lambda` grows, the flow lines bend around holes
  * that are not the target's, and from inside one they point out over its rim. `Phi`
  * has a single minimum, at the targets, so rolling into a wrong hole that is on the way
  * is never rewarded (a "navigation function").
@@ -377,20 +377,105 @@ export function navigationCos(
 }
 
 /**
- * Arrows of `-grad Phi` on a `count x count` lattice of the explored ground, unit
- * length, for a view that draws the field: `[x, y, ux, uy]` each.
+ * The flow lines of `-grad Phi`: the paths the navigation reward pays for, each traced
+ * from a seed down to the target and back up to where it starts, as polylines
+ * `[[x, y], ...]` in map units, ordered downhill (the last point is nearest a target).
+ *
+ * Evenly spaced (Jobard and Lefer, 1997): seeds are tried on a lattice `spacing` apart,
+ * one is skipped when a drawn line passes within `spacing` of it, and a line stops
+ * where it comes within half of `spacing` of another, so the lines thin out as they
+ * converge on a target instead of piling up. Integration is midpoint (RK2) on the unit
+ * direction, a quarter of `spacing` per step, and stops off the grid, where the field is
+ * flat or unknown (`descent` null), or where it turns back on itself. Lines shorter than
+ * `spacing` are dropped. `spacing` defaults to 1/24 of the map's wider side.
  */
-export function arrows(nav: Navigation, count = 24): number[][] {
-  const out: number[][] = [];
+export function flowLines(nav: Navigation, spacing?: number): number[][][] {
   const [x0, x1, y0, y1] = nav.bounds;
-  for (let j = 0; j < count; j += 1)
-    for (let i = 0; i < count; i += 1) {
-      const x = x0 + ((i + 0.5) / count) * (x1 - x0);
-      const y = y0 + ((j + 0.5) / count) * (y1 - y0);
-      const g = descent(nav, x, y);
-      if (!g) continue;
-      const len = Math.hypot(g[0], g[1]);
-      out.push([x, y, g[0] / len, g[1] / len]);
+  const sep = spacing ?? Math.max(x1 - x0, y1 - y0) / 24;
+  if (!(sep > 0)) return [];
+  const step = sep / 4;
+  const stopAt = sep / 2;
+  // drawn points, hashed on cells `sep` wide: a neighbour test reads 3x3 cells
+  const cols = Math.max(1, Math.ceil((x1 - x0) / sep));
+  const rows = Math.max(1, Math.ceil((y1 - y0) / sep));
+  const cells: number[][] = Array.from({ length: cols * rows }, () => []);
+  const cellOf = (x: number, y: number) => {
+    const ci = Math.min(cols - 1, Math.max(0, Math.floor((x - x0) / sep)));
+    const cj = Math.min(rows - 1, Math.max(0, Math.floor((y - y0) / sep)));
+    return [ci, cj];
+  };
+  const near = (x: number, y: number, d: number) => {
+    const [ci, cj] = cellOf(x, y);
+    for (let b = Math.max(0, cj - 1); b <= Math.min(rows - 1, cj + 1); b += 1)
+      for (
+        let a = Math.max(0, ci - 1);
+        a <= Math.min(cols - 1, ci + 1);
+        a += 1
+      ) {
+        const pts = cells[b * cols + a];
+        for (let k = 0; k < pts.length; k += 2)
+          if (Math.hypot(pts[k] - x, pts[k + 1] - y) < d) return true;
+      }
+    return false;
+  };
+  const unit = (x: number, y: number): [number, number] | null => {
+    const g = descent(nav, x, y);
+    if (!g) return null;
+    const n = Math.hypot(g[0], g[1]);
+    return [g[0] / n, g[1] / n];
+  };
+  const maxSteps = Math.ceil((4 * (x1 - x0 + (y1 - y0))) / step);
+  // one direction from the seed: +1 downhill, -1 uphill; the seed itself excluded
+  const trace = (sx: number, sy: number, sign: number): number[][] => {
+    const out: number[][] = [];
+    let x = sx;
+    let y = sy;
+    let prev: [number, number] | null = null;
+    for (let n = 0; n < maxSteps; n += 1) {
+      const d0 = unit(x, y);
+      if (!d0) break;
+      const mx = x + (sign * d0[0] * step) / 2;
+      const my = y + (sign * d0[1] * step) / 2;
+      const d1 = unit(mx, my);
+      if (!d1) break;
+      // a sink (the target) or a ridge: the field turns back on itself
+      if (prev && prev[0] * d1[0] + prev[1] * d1[1] < 0) break;
+      if (d0[0] * d1[0] + d0[1] * d1[1] < 0) break;
+      const nx = x + sign * d1[0] * step;
+      const ny = y + sign * d1[1] * step;
+      if (nx < x0 || nx > x1 || ny < y0 || ny > y1) break;
+      if (near(nx, ny, stopAt)) break;
+      out.push([nx, ny]);
+      prev = d1;
+      x = nx;
+      y = ny;
     }
-  return out;
+    return out;
+  };
+  const lines: number[][][] = [];
+  const seeds = Math.max(2, Math.round(Math.max(x1 - x0, y1 - y0) / sep));
+  for (let j = 0; j < seeds; j += 1)
+    for (let i = 0; i < seeds; i += 1) {
+      const sx = x0 + ((i + 0.5) / seeds) * (x1 - x0);
+      const sy = y0 + ((j + 0.5) / seeds) * (y1 - y0);
+      if (!unit(sx, sy) || near(sx, sy, sep)) continue;
+      const line = [
+        ...trace(sx, sy, -1).reverse(),
+        [sx, sy],
+        ...trace(sx, sy, 1),
+      ];
+      let length = 0;
+      for (let k = 1; k < line.length; k += 1)
+        length += Math.hypot(
+          line[k][0] - line[k - 1][0],
+          line[k][1] - line[k - 1][1]
+        );
+      if (length < sep) continue;
+      for (const [px, py] of line) {
+        const [ci, cj] = cellOf(px, py);
+        cells[cj * cols + ci].push(px, py);
+      }
+      lines.push(line);
+    }
+  return lines;
 }

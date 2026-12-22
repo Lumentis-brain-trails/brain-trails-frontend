@@ -11,8 +11,9 @@
  * (`groundOf`): the same places, on the log scale of `U = -log p`, so ground visited a
  * little reads apart from ground never reached, which fades into the page.
  *
- * `arrows` (`navigation.ts` `arrows`: `[x, y, ux, uy]`, unit length) draws the
- * navigation reward's field: which way is rewarded from each place of the map.
+ * `lines` (`navigation.ts` `flowLines`: polylines ordered downhill) draws the
+ * navigation reward's flow lines: the paths it pays for, a chevron on each showing
+ * which way.
  */
 
 import dynamic from "next/dynamic";
@@ -41,7 +42,7 @@ export function TargetPicker({
   title,
   height = 420,
   relief = "hills",
-  arrows = null,
+  lines = null,
 }: {
   landscape: BrainLandscape;
   points: readonly Point[];
@@ -51,7 +52,7 @@ export function TargetPicker({
   title: string;
   height?: number;
   relief?: Relief;
-  arrows?: readonly number[][] | null;
+  lines?: readonly (readonly (readonly number[])[])[] | null;
 }) {
   const theme = useChartTheme();
   const { xs, ys } = useMemo(() => axes(landscape), [landscape]);
@@ -60,14 +61,21 @@ export function TargetPicker({
     [landscape, relief]
   );
   const field = useMemo<Data[]>(() => {
-    if (!arrows || arrows.length === 0) return [];
-    // a lattice cell is 1/24 of the map: arrows a third of it long
-    const length = ((xs[xs.length - 1] - xs[0]) / 24) * 0.75;
+    if (!lines || lines.length === 0) return [];
     const x: (number | null)[] = [];
     const y: (number | null)[] = [];
-    for (const [ax, ay, ux, uy] of arrows) {
-      x.push(ax - (ux * length) / 2, ax + (ux * length) / 2, null);
-      y.push(ay - (uy * length) / 2, ay + (uy * length) / 2, null);
+    // a chevron halfway along each line, turned along the segment that reaches it
+    const size: number[] = [];
+    for (const line of lines) {
+      const mid = Math.max(1, Math.floor(line.length / 2));
+      line.forEach(([px, py], k) => {
+        x.push(px);
+        y.push(py);
+        size.push(k === mid ? 8 : 0);
+      });
+      x.push(null);
+      y.push(null);
+      size.push(0);
     }
     return [
       {
@@ -79,7 +87,7 @@ export function TargetPicker({
         line: { color: "rgba(17,17,17,0.85)", width: 1.5 },
         marker: {
           symbol: "triangle-up",
-          size: x.map((_, i) => (i % 3 === 1 ? 7 : 0)),
+          size,
           angleref: "previous",
           color: "rgba(17,17,17,0.9)",
         },
@@ -87,7 +95,7 @@ export function TargetPicker({
         connectgaps: false,
       } as unknown as Data,
     ];
-  }, [arrows, xs]);
+  }, [lines]);
   const data = useMemo<Data[]>(
     () => [
       {
