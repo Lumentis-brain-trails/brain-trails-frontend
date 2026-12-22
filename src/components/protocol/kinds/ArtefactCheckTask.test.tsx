@@ -20,6 +20,7 @@ function memorySink(): MarkerSink & { items: Marker[] } {
   const items: Marker[] = [];
   return {
     items,
+    pending: 0,
     push: (m) => items.push(m),
     all: () => items,
     unacknowledged: () => items,
@@ -174,10 +175,10 @@ describe("ArtefactCheckTask in ProtocolRunner", () => {
     const sink = memorySink();
     const listeners = new Set<
       (packet: {
-        samples: number[][];
-        sfreq: number;
-        endSampleIndex: number;
-        receivedAtMs: number;
+        channel: "TP9" | "AF7" | "AF8" | "TP10";
+        sampleIndex: number;
+        samples: number[];
+        hostMs: number;
       }) => void
     >();
     const signal = {
@@ -226,13 +227,22 @@ describe("ArtefactCheckTask in ProtocolRunner", () => {
       (_, i) => quiet[i] + 24 * Math.sin((2 * Math.PI * 34 * i) / 256)
     );
     act(() => {
+      const now = performance.now();
+      const channels = [
+        ["TP9", jaw],
+        ["AF7", quiet],
+        ["AF8", quiet],
+        ["TP10", jaw],
+      ] as const;
       for (const fn of listeners) {
-        fn({
-          samples: [jaw, quiet, quiet, jaw],
-          sfreq: 256,
-          endSampleIndex: 256,
-          receivedAtMs: performance.now(),
-        });
+        for (const [channel, samples] of channels) {
+          fn({
+            channel,
+            sampleIndex: 0,
+            samples,
+            hostMs: now,
+          });
+        }
       }
       vi.advanceTimersByTime(250);
     });

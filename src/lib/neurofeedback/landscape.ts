@@ -694,7 +694,8 @@ export class LandscapeEngine {
       // rather than leaking back to 1/2 or dropping on small jitter around the minimum.
       const dirPush = unread ? 0 : 2 * this.gain * (smoothed - this.threshold);
       const inWell = near !== null && near >= 0.5;
-      const wellPush = inWell ? this.gain * ((near - 0.5) / 0.5) : 0;
+      const wellPush =
+        near !== null && near >= 0.5 ? this.gain * ((near - 0.5) / 0.5) : 0;
       const push = inWell ? Math.max(dirPush, wellPush) : dirPush;
       if (inWell) inTarget = push > 0;
       else if (!unread) inTarget = smoothed > this.threshold;

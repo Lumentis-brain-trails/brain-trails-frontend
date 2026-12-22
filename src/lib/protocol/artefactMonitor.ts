@@ -288,8 +288,8 @@ export class LiveArtefactBuffer {
     { length: 4 },
     () => new Float64Array(this.capacity)
   );
-  private writePos = 0;
-  private totalSamples = 0;
+  private writePos = [0, 0, 0, 0];
+  private channelSamples = [0, 0, 0, 0];
   private lastPacketHostMs = 0;
   private gyro: { hostMs: number; dps: number }[] = [];
   private ticks: MonitorMarkerTick[] = [];
@@ -298,32 +298,24 @@ export class LiveArtefactBuffer {
     null;
 
   pushEeg(packet: EegPacket, nowHostMs = performance.now()): void {
-    if (packet.sfreq > 0 && packet.sfreq !== this.sfreq) {
-      this.sfreq = packet.sfreq;
-      this.capacity = Math.max(512, Math.round(packet.sfreq * BUFFER_S));
-      this.raw = Array.from(
-        { length: 4 },
-        () => new Float64Array(this.capacity)
-      );
-      this.writePos = 0;
-      this.totalSamples = 0;
-      this.cleanedCache = null;
-    }
-    const len = packet.samples[0]?.length ?? 0;
+    const ch = MONITOR_CHANNELS.indexOf(packet.channel);
+    if (ch < 0) return;
+    const len = packet.samples.length;
     if (len === 0) return;
+    const buf = this.raw[ch];
+    let pos = this.writePos[ch];
     for (let s = 0; s < len; s++) {
-      for (let ch = 0; ch < 4; ch++) {
-        this.raw[ch][this.writePos] = packet.samples[ch]?.[s] ?? 0;
-      }
-      this.writePos = (this.writePos + 1) % this.capacity;
-      this.totalSamples += 1;
+      buf[pos] = packet.samples[s] ?? 0;
+      pos = (pos + 1) % this.capacity;
     }
-    this.lastPacketHostMs = packet.receivedAtMs || nowHostMs;
+    this.writePos[ch] = pos;
+    this.channelSamples[ch] += len;
+    this.lastPacketHostMs = packet.hostMs || nowHostMs;
   }
 
   pushMotion(sample: MotionSample): void {
-    this.gyro.push({ hostMs: sample.tMs, dps: sample.dps });
-    const cutoff = sample.tMs - BUFFER_S * 1000;
+    this.gyro.push({ hostMs: sample.hostMs, dps: sample.dps });
+    const cutoff = sample.hostMs - BUFFER_S * 1000;
     while (this.gyro.length > 0 && this.gyro[0].hostMs < cutoff) {
       this.gyro.shift();
     }
@@ -338,7 +330,7 @@ export class LiveArtefactBuffer {
   }
 
   get sampleCount(): number {
-    return this.totalSamples;
+    return Math.min(...this.channelSamples);
   }
 
   get rate(): number {
@@ -347,11 +339,11 @@ export class LiveArtefactBuffer {
 
   /** Read the trailing `count` raw samples for all 4 channels in chronological order. */
   readRecentRaw(count: number): Float64Array[] {
-    const available = Math.min(count, this.totalSamples, this.capacity);
-    return this.raw.map((buf) => {
+    const available = Math.min(count, this.sampleCount, this.capacity);
+    return this.raw.map((buf, ch) => {
       const out = new Float64Array(available);
       const start =
-        (this.writePos - available + this.capacity * 2) % this.capacity;
+        (this.writePos[ch] - available + this.capacity * 2) % this.capacity;
       for (let i = 0; i < available; i++) {
         out[i] = buf[(start + i) % this.capacity];
       }
@@ -384,7 +376,7 @@ export class LiveArtefactBuffer {
 
     if (
       this.cleanedCache &&
-      this.totalSamples - this.cleanedCache.atSample < 16 &&
+      this.sampleCount - this.cleanedCache.atSample < 16 &&
       this.cleanedCache.traces[0]?.length === n
     ) {
       return {
@@ -451,7 +443,7 @@ export class LiveArtefactBuffer {
       return acc;
     });
 
-    this.cleanedCache = { atSample: this.totalSamples, traces: cleaned };
+    this.cleanedCache = { atSample: this.sampleCount, traces: cleaned };
     return {
       rawCentred,
       cleaned,

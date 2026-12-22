@@ -108,15 +108,18 @@ describe("artefactMonitor", () => {
   test("LiveArtefactBuffer streams packets, markers, and overlap-cleaned display traces", () => {
     const buf = new LiveArtefactBuffer();
     const alpha = Array.from(sine(10, 15));
+    const channels = ["TP9", "AF7", "AF8", "TP10"] as const;
     for (let k = 0; k < 3; k++) {
-      buf.pushEeg({
-        samples: [alpha, alpha, alpha, alpha],
-        sfreq: 256,
-        endSampleIndex: (k + 1) * 256,
-        receivedAtMs: 1000 + k * 1000,
-      });
+      for (const channel of channels) {
+        buf.pushEeg({
+          channel,
+          sampleIndex: k * 256,
+          samples: alpha,
+          hostMs: 1000 + k * 1000,
+        });
+      }
     }
-    buf.pushMotion({ tMs: 2800, dps: 3.2 });
+    buf.pushMotion({ hostMs: 2800, dps: 3.2 });
     buf.addTick({ hostMs: 2900, label: "MARK blink", edge: "mark" });
 
     const disp = buf.readDisplayTraces();
