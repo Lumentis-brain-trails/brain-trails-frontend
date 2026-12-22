@@ -536,6 +536,12 @@ export function navigationCos(
 }
 
 /**
+ * How many flow lines cross the explored part of the map by default (the page's
+ * density knob, 10-80): the seed spacing is that part's wider side over this.
+ */
+export const DEFAULT_FLOW_DENSITY = 30;
+
+/**
  * The flow lines of `-grad Phi`: the paths the navigation reward pays for, as polylines
  * `[[x, y], ...]` in map units, each ordered downhill from its seed.
  *
@@ -548,9 +554,23 @@ export function navigationCos(
  * Integration is RK4 on the unit direction, half a grid cell per step. `spacing`
  * defaults to 1/30 of the map's wider side.
  */
-export function flowLines(nav: Navigation, spacing?: number): number[][][] {
+export function flowLines(
+  nav: Navigation,
+  spacing?: number,
+  region?: readonly number[]
+): number[][][] {
   const [x0, x1, y0, y1] = nav.bounds;
   const sep = spacing ?? Math.max(x1 - x0, y1 - y0) / 30;
+  // where the seeds go: the part of the map shown (lines still run out of it)
+  const [rx0, rx1, ry0, ry1] = region
+    ? [
+        Math.max(x0, region[0]),
+        Math.min(x1, region[1]),
+        Math.max(y0, region[2]),
+        Math.min(y1, region[3]),
+      ]
+    : [x0, x1, y0, y1];
+  if (!(rx1 > rx0) || !(ry1 > ry0)) return [];
   if (!(sep > 0)) return [];
   const step = Math.min((x1 - x0) / (nav.nx - 1), (y1 - y0) / (nav.ny - 1)) / 2;
   const unit = (x: number, y: number): [number, number] | null => {
@@ -589,12 +609,12 @@ export function flowLines(nav: Navigation, spacing?: number): number[][][] {
     return out;
   };
   const lines: number[][][] = [];
-  const cols = Math.max(2, Math.round((x1 - x0) / sep));
-  const rows = Math.max(2, Math.round((y1 - y0) / sep));
+  const cols = Math.max(2, Math.round((rx1 - rx0) / sep));
+  const rows = Math.max(2, Math.round((ry1 - ry0) / sep));
   for (let j = 0; j < rows; j += 1)
     for (let i = 0; i < cols; i += 1) {
-      const sx = x0 + ((i + 0.5 + jitter(i, j, 1)) / cols) * (x1 - x0);
-      const sy = y0 + ((j + 0.5 + jitter(i, j, 2)) / rows) * (y1 - y0);
+      const sx = rx0 + ((i + 0.5 + jitter(i, j, 1)) / cols) * (rx1 - rx0);
+      const sy = ry0 + ((j + 0.5 + jitter(i, j, 2)) / rows) * (ry1 - ry0);
       // every place the field reaches: the person can stand on the plateau too, and a
       // map explored only in a few spots would otherwise draw almost nothing
       if (!unit(sx, sy)) continue;

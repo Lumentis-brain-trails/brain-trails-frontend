@@ -19,7 +19,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { TargetPicker } from "@/components/neurofeedback/TargetPicker";
 import {
   Button,
@@ -50,10 +50,12 @@ import {
   MAX_LAMBDA,
   MAX_TEMPERATURE,
   DEFAULT_TEMPERATURE,
+  DEFAULT_FLOW_DENSITY,
   flowLines,
   navigationField,
 } from "@/lib/neurofeedback/navigation";
 import { DEFAULT_REWARD, MAX_LAG } from "@/lib/protocol/blocks";
+import { exploredBounds } from "@/lib/neurofeedback/mapView";
 import { DEFAULT_GAIN, DIRECTION_LAG } from "@/lib/neurofeedback/landscape";
 import type { ProtocolDetail } from "@/lib/protocol/catalog";
 import { useRelief } from "@/lib/relief";
@@ -130,22 +132,56 @@ export default function NeurofeedbackPage() {
         : custom,
     [custom, focus, shownWhere]
   );
-  // the navigation reward's flow lines, drawn on the map: the paths it pays for
-  // (the soft potential takes about half a second: wait for the sliders to settle)
-  const [lines, setLines] = useState<number[][][] | null>(null);
-  useEffect(() => {
-    const shown = map && points.length > 0;
-    const timer = window.setTimeout(
-      () => {
-        const nav = shown
+  // the navigation reward's flow lines, drawn on the map: the paths it pays for. They
+  // are drawn once when the map and its targets arrive, then only on "Redraw" (Andrea,
+  // 2026-12-22): the soft potential takes about half a second, and the reader should
+  // know which settings the lines show.
+  const [density, setDensity] = useState<number>(DEFAULT_FLOW_DENSITY);
+  const [drawn, setDrawn] = useState<{
+    key: string;
+    epoch: number;
+    lines: number[][][] | null;
+  } | null>(null);
+  const [drawing, setDrawing] = useState(false);
+  const flowKey = JSON.stringify([
+    map?.epoch,
+    points,
+    lambda,
+    temperature,
+    density,
+  ]);
+  const redraw = useCallback(() => {
+    if (!map) return;
+    setDrawing(true);
+    // let the button show it is working before the half-second solve
+    window.setTimeout(() => {
+      const nav =
+        points.length > 0
           ? navigationField(map, points, lambda, temperature)
           : null;
-        setLines(nav ? flowLines(nav) : null);
-      },
-      shown ? 300 : 0
-    );
+      const frame = exploredBounds(map, points, radius);
+      const [x0, x1, y0, y1] = frame;
+      const spacing = Math.max(x1 - x0, y1 - y0) / density;
+      setDrawn({
+        key: flowKey,
+        epoch: map.epoch,
+        lines: nav ? flowLines(nav, spacing, frame) : null,
+      });
+      setDrawing(false);
+    }, 20);
+  }, [density, flowKey, lambda, map, points, radius, temperature]);
+  // the first drawing of a map comes by itself, once it has targets
+  const firstDraw = map && points.length > 0 && drawn?.epoch !== map.epoch;
+  useEffect(() => {
+    if (!firstDraw) return;
+    const timer = window.setTimeout(redraw, 0);
     return () => window.clearTimeout(timer);
-  }, [lambda, map, points, temperature]);
+    // only when a map first needs its lines, not on every setting
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [firstDraw]);
+  const lines =
+    map && points.length > 0 && drawn?.epoch === map.epoch ? drawn.lines : null;
+  const stale = lines !== null && drawn?.key !== flowKey;
 
   const start = useMutation({
     mutationFn: async () => {
@@ -255,7 +291,38 @@ export default function NeurofeedbackPage() {
                 title={t("where.map")}
                 relief={relief}
                 lines={lines}
+                // denser lines each lighter, so the picture keeps its tone
+                lineAlpha={0.3 * Math.sqrt(DEFAULT_FLOW_DENSITY / density)}
               />
+              <div className="flex flex-wrap items-center gap-3 px-2 pt-2">
+                <label className="flex items-center gap-2 text-[14px] text-ink-2">
+                  {t("flow.density", { value: density })}
+                  <input
+                    type="range"
+                    min={10}
+                    max={80}
+                    step={5}
+                    value={density}
+                    onChange={(e) => setDensity(Number(e.target.value))}
+                    className="w-32 accent-[var(--color-accent)]"
+                  />
+                </label>
+                <Button
+                  size="sm"
+                  variant={stale ? "primary" : "secondary"}
+                  onClick={redraw}
+                  disabled={drawing || points.length === 0}
+                >
+                  {drawing ? t("flow.drawing") : t("flow.redraw")}
+                </Button>
+                <p className="type-caption text-ink-3" aria-live="polite">
+                  {points.length === 0
+                    ? t("flow.noTarget")
+                    : stale
+                      ? t("flow.stale")
+                      : t("flow.current")}
+                </p>
+              </div>
               <div className="flex flex-wrap items-center gap-3 px-2 pt-2 pb-1">
                 <Segmented
                   label={tr("label")}

@@ -46,7 +46,12 @@ import {
 import { FRAME_MS, timingMeta } from "@/lib/protocol/marker";
 import { api } from "@/lib/api";
 import type { BrainLandscape } from "@/lib/brainLandscape";
-import { flowLines, navigationField } from "@/lib/neurofeedback/navigation";
+import {
+  DEFAULT_FLOW_DENSITY,
+  flowLines,
+  navigationField,
+} from "@/lib/neurofeedback/navigation";
+import { exploredBounds } from "@/lib/neurofeedback/mapView";
 import type { TaskContext } from "@/lib/protocol/types";
 import { Stage, useFinish, useLatest } from "./shared";
 
@@ -202,7 +207,18 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
             )
           : null;
         engine.setNavigation(nav);
-        if (nav && showsMap) setLines(flowLines(nav));
+        if (nav && showsMap) {
+          // as dense over the part of the map the stage frames as the page draws them
+          const frame = exploredBounds(map, targets.points, targets.radius);
+          const [x0, x1, y0, y1] = frame;
+          setLines(
+            flowLines(
+              nav,
+              Math.max(x1 - x0, y1 - y0) / DEFAULT_FLOW_DENSITY,
+              frame
+            )
+          );
+        }
         emit.current({
           label: "nf_navigation",
           kind: "stage",

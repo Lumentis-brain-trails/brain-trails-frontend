@@ -13,7 +13,9 @@
  * Before the map loads, or without one, the stage shows the point on black around the
  * targets.
  *
- * The frame only ever widens: a window the live service places beyond the stored map's
+ * It opens on the explored part of the map and the targets (`exploredBounds`, Andrea
+ * 2026-12-22: the whole stored map left the person's ground small). The frame only
+ * ever widens: a window the live service places beyond the stored map's
  * bounds (the map grows during the session) widens it, eased over a second or two, so
  * the point never leaves the picture and the picture never re-frames back and forth.
  */
@@ -23,6 +25,7 @@ import { flowImage } from "@/lib/neurofeedback/flowImage";
 import {
   type MapGround,
   TrailBuffer,
+  exploredBounds,
   fitMap,
   glide,
   wellPixels,
@@ -52,9 +55,10 @@ export function MapFeedback({
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const image = useRef<HTMLCanvasElement | null>(null);
-  // without a map, frame the targets with room around them
+  // frame the explored ground and the targets (not the stored map's whole extent);
+  // without a map, the targets with room around them
   const bounds = useMemo(() => {
-    if (ground) return ground.bounds;
+    if (ground) return exploredBounds(ground, points, radius);
     const xs = points.map((p) => p[0]);
     const ys = points.map((p) => p[1]);
     const r = radius * 6;
