@@ -67,6 +67,7 @@ export const ZOO_MODELS: readonly { id: string; name: string }[] = [
   { id: "ubm-tiny", name: "Universal Brain tiny" },
   { id: "ubm-small", name: "Universal Brain small" },
   { id: "ubm-base", name: "Universal Brain base" },
+  { id: "mind-base", name: "MIND-EEG base" },
 ];
 export const RANDOM_SUFFIX = "~random";
 /** Every encoding an encode step may name, in the editor's order. */
