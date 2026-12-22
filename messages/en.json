@@ -4462,6 +4462,11 @@
       "focus": "Focus (ADHD)",
       "custom": "My own points",
       "map": "Your brain landscape, seen from above",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "fit": "Fit",
+      "fitHelp": "Back to the explored part of your map",
+      "navigate": "Drag to move the map, scroll or use + and − to zoom.",
       "focusHelp": "The places where your frontal theta/beta ratio was lowest, from {windows} of your own seconds. The dotted circle is where the reward is half.",
       "customHelp": "Click the map to add a point (up to three); click a point to remove it.",
       "noPreset": "There is no focus preset yet: it needs a few minutes of recordings with good contact at the forehead. Click the map to choose your own points (up to three)."
@@ -4488,6 +4493,14 @@
         "label": "Lantern",
         "text": "A game in rounds: your signal is the light on the path, your hands choose each fork. A short rest on the screen between rounds."
       }
+    },
+    "flow": {
+      "density": "Flow lines: {value} across",
+      "redraw": "Redraw flow lines",
+      "drawing": "Drawing…",
+      "stale": "Settings changed: press Redraw to see their flow lines.",
+      "current": "The flow lines show the current settings.",
+      "noTarget": "Choose a target to see its flow lines."
     },
     "reward": {
       "title": "What is rewarded",

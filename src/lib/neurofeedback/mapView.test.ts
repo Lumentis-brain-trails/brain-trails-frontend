@@ -1,6 +1,12 @@
 import { expect, test } from "vitest";
 import { neurofeedbackConfigSchema } from "@/lib/protocol/blocks";
-import { TrailBuffer, fitMap, glide, wellPixels } from "./mapView";
+import {
+  TrailBuffer,
+  exploredBounds,
+  fitMap,
+  glide,
+  wellPixels,
+} from "./mapView";
 
 test("the map fills the largest centred square, y up", () => {
   const frame = fitMap([0, 10, 0, 10], 400, 300, 10);
@@ -70,4 +76,45 @@ test("the map picture is a landscape block's only", () => {
   expect(() =>
     neurofeedbackConfigSchema.parse({ signal: "alpha", feedback: "map" })
   ).toThrow();
+});
+
+// a 41 x 41 map over [-10, 10]^2 with one explored bump around (5, 5)
+function bump(): {
+  bounds: number[];
+  grid: { nx: number; ny: number; z: number[][] };
+} {
+  const n = 41;
+  const z = Array.from({ length: n }, (_, j) =>
+    Array.from({ length: n }, (_, i) => {
+      const x = -10 + i * 0.5;
+      const y = -10 + j * 0.5;
+      return Math.exp(-((x - 5) ** 2 + (y - 5) ** 2) / 2);
+    })
+  );
+  return { bounds: [-10, 10, -10, 10], grid: { nx: n, ny: n, z } };
+}
+
+test("the view frames the explored ground, not the whole map", () => {
+  const [x0, x1, y0, y1] = exploredBounds(bump());
+  expect(x1 - x0).toBeLessThan(12);
+  expect(y1 - y0).toBeLessThan(12);
+  expect(x0).toBeLessThan(5);
+  expect(x1).toBeGreaterThan(5);
+  expect(y0).toBeLessThan(5);
+  expect(y1).toBeGreaterThan(5);
+});
+
+test("the view keeps the targets with their radius in it, clipped to the map", () => {
+  const [x0, , y0] = exploredBounds(bump(), [[-6, -6]], 1);
+  expect(x0).toBeLessThanOrEqual(-7);
+  expect(y0).toBeLessThanOrEqual(-7);
+  const whole = exploredBounds(bump(), [[-9.9, 9.9]], 3);
+  expect(whole[0]).toBe(-10);
+  expect(whole[3]).toBe(10);
+});
+
+test("nothing explored and no target: the whole map", () => {
+  const flat = bump();
+  flat.grid.z = flat.grid.z.map((r) => r.map(() => 0));
+  expect(exploredBounds(flat)).toEqual([-10, 10, -10, 10]);
 });

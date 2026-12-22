@@ -16,6 +16,62 @@ export interface MapGround {
   grid: { nx: number; ny: number; z: readonly (readonly number[])[] };
 }
 
+/**
+ * The part of the map worth looking at (Andrea, 2026-12-22: "the zoom is too wide"):
+ * the explored cells (`wellsOf`, the ground the wells colour) and the targets with
+ * their radius, with `margin` of that span to spare on each side, as `[x0, x1, y0,
+ * y1]`, clipped to the map. The stored map is framed on a fixed share of its own
+ * extent, so a person's few hollows can fill only a corner of it. Falls back to the
+ * whole map when nothing is explored and there is no target.
+ */
+export function exploredBounds(
+  ground: MapGround,
+  targets: readonly (readonly number[])[] = [],
+  radius = 0,
+  margin = 0.15
+): number[] {
+  const [bx0, bx1, by0, by1] = ground.bounds;
+  const { nx, ny, z } = ground.grid;
+  const known = wellsOf(z).explored;
+  let x0 = Infinity;
+  let x1 = -Infinity;
+  let y0 = Infinity;
+  let y1 = -Infinity;
+  const dx = nx > 1 ? (bx1 - bx0) / (nx - 1) : 0;
+  const dy = ny > 1 ? (by1 - by0) / (ny - 1) : 0;
+  for (let j = 0; j < ny; j += 1)
+    for (let i = 0; i < nx; i += 1) {
+      if (!known[j]?.[i]) continue;
+      const x = bx0 + i * dx;
+      const y = by0 + j * dy;
+      x0 = Math.min(x0, x - dx);
+      x1 = Math.max(x1, x + dx);
+      y0 = Math.min(y0, y - dy);
+      y1 = Math.max(y1, y + dy);
+    }
+  for (const [x, y] of targets) {
+    x0 = Math.min(x0, x - radius);
+    x1 = Math.max(x1, x + radius);
+    y0 = Math.min(y0, y - radius);
+    y1 = Math.max(y1, y + radius);
+  }
+  if (!(x1 > x0) || !(y1 > y0)) return [bx0, bx1, by0, by1];
+  // never closer than a tenth of the map: a single explored cell is not a view
+  const least = 0.1 * Math.max(bx1 - bx0, by1 - by0);
+  const span = Math.max(x1 - x0, y1 - y0, least);
+  const m = margin * span;
+  const cx = (x0 + x1) / 2;
+  const cy = (y0 + y1) / 2;
+  const hx = Math.max(x1 - x0, least) / 2 + m;
+  const hy = Math.max(y1 - y0, least) / 2 + m;
+  return [
+    Math.max(bx0, cx - hx),
+    Math.min(bx1, cx + hx),
+    Math.max(by0, cy - hy),
+    Math.min(by1, cy + hy),
+  ];
+}
+
 /** Where the map sits in a `width x height` box, square cells, centred, y up. */
 export interface MapFrame {
   left: number;

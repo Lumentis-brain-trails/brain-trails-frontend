@@ -4462,6 +4462,11 @@
       "focus": "Concentrazione (ADHD)",
       "custom": "I miei punti",
       "map": "Il tuo brain landscape visto dall'alto",
+      "zoomIn": "Ingrandisci",
+      "zoomOut": "Riduci",
+      "fit": "Adatta",
+      "fitHelp": "Torna alla parte esplorata della tua mappa",
+      "navigate": "Trascina per spostare la mappa, usa la rotella o + e − per lo zoom.",
       "focusHelp": "I luoghi dove il tuo rapporto theta/beta frontale era più basso, da {windows} dei tuoi secondi. Il cerchio tratteggiato è dove la ricompensa è a metà.",
       "customHelp": "Clicca sulla mappa per aggiungere un punto (fino a tre); clicca su un punto per toglierlo.",
       "noPreset": "Il preset di concentrazione non c'è ancora: servono alcuni minuti di registrazioni con buon contatto sulla fronte. Clicca sulla mappa per scegliere i tuoi punti (fino a tre)."
@@ -4488,6 +4493,14 @@
         "label": "Lanterna",
         "text": "Un gioco a giri: il tuo segnale è la luce sul sentiero, le tue mani scelgono a ogni bivio. Tra un giro e l'altro un breve riposo con gli occhi sullo schermo."
       }
+    },
+    "flow": {
+      "density": "Linee di flusso: {value} in larghezza",
+      "redraw": "Ridisegna le linee di flusso",
+      "drawing": "Disegno…",
+      "stale": "Impostazioni cambiate: premi Ridisegna per vedere le loro linee di flusso.",
+      "current": "Le linee di flusso mostrano le impostazioni attuali.",
+      "noTarget": "Scegli un bersaglio per vedere le sue linee di flusso."
     },
     "reward": {
       "title": "Cosa viene premiato",
