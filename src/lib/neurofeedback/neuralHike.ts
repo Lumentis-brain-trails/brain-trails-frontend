@@ -1,9 +1,10 @@
 /**
- * How far along the way to the target a person is (Andrea, 2026-12-23): "if I start
+ * Neural hike progress: how far along the way to the target a person is (Andrea,
+ * 2026-12-23; the name is Andrea's, for the protocols that will read it): "if I start
  * from A and want to reach B, the distance from C to B normalised by the distance from
  * A to B ... so I can say I am 70% of the way from A to B".
  *
- *   progress = 1 - T(now) / T(start)
+ *   neural hike progress = 1 - T(now) / T(start)
  *
  * with `T` the travel time to the targets along the navigation field's flow
  * (`flowDistance`, speed `1 / cost`). It has no unit: 0 at the start, 1 on the target,
@@ -12,7 +13,7 @@
  *
  * The start is not one noisy window (Andrea: "taking the distance from the average
  * point we were at" over the baseline): it is the mean of the clean averaged
- * positions the block saw before training, or of its first `START_WINDOWS` clean ones
+ * positions the block saw before training, or of its first `NEURAL_HIKE_START_WINDOWS` clean ones
  * when it has no baseline (a carried threshold), and it is fixed for the run.
  *
  * Both times come from the same measure, so the ratio never mixes the line's time
@@ -29,35 +30,59 @@
 
 import { type Navigation, flowDistance } from "./navigation";
 
+/**
+ * The entry point for a protocol: neural hike progress at `at`, for a run that began
+ * at `start`, on `nav` (`navigationField(map, targets, ...)`, the map the targets were
+ * chosen on) with the targets' `radius` (map units, `targets.radius`).
+ *
+ * Returns a number - 0 at the start, 1 on the target, below 0 further away than the
+ * start (not clipped) - or null with the reason: `start_on_target` (the start is within
+ * the radius: no way to go), `start_stalls` (no flow line leaves the start or its
+ * surroundings), `stalls` (the line from `at` stalls on a ridge: hold the last
+ * reading). A live block uses `NeuralHikeMeter`, which also finds the start as the
+ * baseline's mean; this is the same reading for one start and one point.
+ */
+export function neuralHikeProgress(
+  nav: Navigation,
+  start: { x: number; y: number },
+  at: { x: number; y: number },
+  radius: number
+): NeuralHikeReading {
+  const meter = new NeuralHikeMeter(nav.points, radius);
+  meter.add(start.x, start.y);
+  meter.fix();
+  return meter.read(nav, at.x, at.y);
+}
+
 /** Clean positions the start is the mean of when a block has no baseline. */
-export const START_WINDOWS = 10;
+export const NEURAL_HIKE_START_WINDOWS = 10;
 
 /** Why a run (or an update) has no progress. */
-export type NoProgress =
+export type NoNeuralHikeProgress =
   "no_start" | "no_map" | "start_on_target" | "start_stalls" | "stalls";
 
 /** One reading. */
-export interface ProgressReading {
+export interface NeuralHikeReading {
   progress: number | null;
   /** Why `progress` is null; null when it is a number. */
-  missing: NoProgress | null;
+  missing: NoNeuralHikeProgress | null;
 }
 
 /** The fixed start of a run, once its travel time is known. */
-export interface ProgressStart {
+export interface NeuralHikeStart {
   x: number;
   y: number;
   /** `T(start)`, the flow time to the targets; null when there is none to use. */
   time: number | null;
-  missing: NoProgress | null;
+  missing: NoNeuralHikeProgress | null;
 }
 
 /** Collects the start, fixes it, then reads progress for each averaged position. */
-export class ProgressMeter {
+export class NeuralHikeMeter {
   private readonly xs: number[] = [];
   private readonly ys: number[] = [];
   private fixedAt: { x: number; y: number } | null = null;
-  private resolved: ProgressStart | null = null;
+  private resolved: NeuralHikeStart | null = null;
 
   constructor(
     private readonly targets: readonly (readonly number[])[],
@@ -91,7 +116,7 @@ export class ProgressMeter {
    * The start and its travel time on `nav`, computed once (the first call with a
    * map); null until the start is fixed and the map has arrived.
    */
-  start(nav: Navigation | null): ProgressStart | null {
+  start(nav: Navigation | null): NeuralHikeStart | null {
     if (this.resolved) return this.resolved;
     if (!this.fixedAt || !nav) return null;
     const { x, y } = this.fixedAt;
@@ -131,7 +156,7 @@ export class ProgressMeter {
   }
 
   /** Progress at `(x, y)`: `1 - T(x, y) / T(start)`, or why there is none. */
-  read(nav: Navigation | null, x: number, y: number): ProgressReading {
+  read(nav: Navigation | null, x: number, y: number): NeuralHikeReading {
     if (!nav) return { progress: null, missing: "no_map" };
     const s = this.start(nav);
     if (!s) return { progress: null, missing: "no_start" };

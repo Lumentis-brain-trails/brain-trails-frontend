@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { navigationField } from "./navigation";
-import { ProgressMeter } from "./progress";
+import { NeuralHikeMeter } from "./neuralHike";
 
 // the target's hollow at (1.2, 0) and another one in the way at (0, 0)
 function map(n = 81) {
@@ -24,7 +24,7 @@ const TARGET = [[1.2, 0]];
 
 test("0 at the start, near 1 at the target, negative further away", () => {
   const nav = navigationField(map(), TARGET, 4)!;
-  const meter = new ProgressMeter(TARGET, 0.2);
+  const meter = new NeuralHikeMeter(TARGET, 0.2);
   // a noisy baseline around (-1.5, 0.6): its mean is the start
   for (const [dx, dy] of [
     [0, 0],
@@ -56,14 +56,14 @@ test("0 at the start, near 1 at the target, negative further away", () => {
 
 test("no map, a start on the target, or a stalled line: no progress, and why", () => {
   const nav = navigationField(map(), TARGET, 4)!;
-  const empty = new ProgressMeter(TARGET, 0.2);
+  const empty = new NeuralHikeMeter(TARGET, 0.2);
   empty.fix();
   expect(empty.read(nav, 0, 0).missing).toBe("no_start");
-  const noMap = new ProgressMeter(TARGET, 0.2);
+  const noMap = new NeuralHikeMeter(TARGET, 0.2);
   noMap.add(-1, 0);
   noMap.fix();
   expect(noMap.read(null, 0, 0)).toEqual({ progress: null, missing: "no_map" });
-  const there = new ProgressMeter(TARGET, 0.2);
+  const there = new NeuralHikeMeter(TARGET, 0.2);
   there.add(1.25, 0.05);
   there.fix();
   expect(there.read(nav, 1, 0)).toEqual({
@@ -71,7 +71,7 @@ test("no map, a start on the target, or a stalled line: no progress, and why", (
     missing: "start_on_target",
   });
   // straight behind the hollow is a ridge: the lines around the start stand in
-  const ridge = new ProgressMeter(TARGET, 0.2);
+  const ridge = new NeuralHikeMeter(TARGET, 0.2);
   ridge.add(-1.5, 0);
   ridge.fix();
   expect(ridge.start(nav)!.missing).toBeNull();
@@ -87,7 +87,7 @@ test("several targets: progress runs to whichever is reached, without a jump bet
     [-1.2, 0],
   ];
   const nav = navigationField(map(), two, 0, 0.08)!;
-  const meter = new ProgressMeter(two, 0.2);
+  const meter = new NeuralHikeMeter(two, 0.2);
   meter.add(0, 1.8);
   meter.fix();
   const across = [-0.06, -0.03, 0.03, 0.06].map(

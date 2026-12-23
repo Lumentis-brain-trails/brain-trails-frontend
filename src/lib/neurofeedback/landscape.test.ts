@@ -696,7 +696,7 @@ describe("the navigation reward", () => {
   });
 });
 
-test("progress: the baseline's mean is the start, read from training on", () => {
+test("neural hike progress: the baseline's mean is the start, read from training on", () => {
   const n = 41;
   const z: number[][] = [];
   for (let j = 0; j < n; j += 1) {
@@ -730,14 +730,14 @@ test("progress: the baseline's mean is the start, read from training on", () => 
       ...engine.push(at(i, -3 + 0.1 * Math.cos(i), 1 + 0.1 * Math.sin(i)))
     );
   const baseline = updates(out);
-  expect(baseline.every((u) => u.progress === null)).toBe(true);
-  const start = out.find((o) => o.type === "progress_start");
-  expect(start).toMatchObject({ type: "progress_start", missing: null });
+  expect(baseline.every((u) => u.neuralHikeProgress === null)).toBe(true);
+  const start = out.find((o) => o.type === "neural_hike_start");
+  expect(start).toMatchObject({ type: "neural_hike_start", missing: null });
   // walking to the target: progress rises past a half
   const walk: LandscapeOutput[] = [];
   for (let i = 10; i < 25; i += 1)
     walk.push(...engine.push(at(i, -3 + 0.2 * (i - 9), 0)));
-  const p = updates(walk).map((u) => u.progress!);
+  const p = updates(walk).map((u) => u.neuralHikeProgress!);
   expect(p.every((v) => v !== null)).toBe(true);
   expect(p.at(-1)!).toBeGreaterThan(0.5);
   expect(p.at(-1)!).toBeGreaterThan(p[0]);
