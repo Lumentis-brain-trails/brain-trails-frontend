@@ -36,8 +36,7 @@ export function RibbonsFeedback({
     (ctx, w, h, dt) => {
       const f = frameRef.current;
       const s = state.current;
-      // the baseline's frame holds the neutral level: where training starts
-      s.level = ease(s.level, f.level, dt, 0.8);
+      s.level = ease(s.level, f.phase === "baseline" ? 0.25 : f.level, dt, 0.8);
       s.light = ease(s.light, f.brightness, dt, 0.3);
       // calmer while in target: the drift slows to half
       s.clock += dt * (1 - 0.5 * s.level);

@@ -7,9 +7,7 @@
  * The altitude follows the engine's ramped level, eased between updates; the plane's
  * light follows the luminance the engine allows (H4), so it dims out of target and
  * never brightens faster than the video would. On the black stage, with a horizon and a
- * contrail: nothing else moves. During the baseline it flies level at the height the
- * training starts from (the neutral level, held), so nothing jumps when the feedback
- * begins (Andrea, 2026-12-23).
+ * contrail: nothing else moves. During the baseline it waits on the runway.
  */
 
 import { type RefObject, useRef } from "react";
@@ -39,8 +37,7 @@ export function PlaneFeedback({
   useFeedbackCanvas(canvasRef, (ctx, w, h, dt) => {
     const f = frameRef.current;
     const s = state.current;
-    // the baseline's frame holds the neutral level: the plane flies level there
-    const goal = f.level;
+    const goal = f.phase === "baseline" ? 0 : f.level;
     const before = s.alt;
     s.alt = ease(s.alt, goal, dt, TAU_S);
     s.light = ease(s.light, f.brightness, dt, 0.3);

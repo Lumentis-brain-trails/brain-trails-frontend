@@ -13,10 +13,6 @@
  * Before the map loads, or without one, the stage shows the point on black around the
  * targets.
  *
- * During the baseline the map is shown still, without the point: the person rests
- * their eyes on the picture they will train on while the start is measured (Andrea,
- * 2026-12-23), and the point appears when the feedback begins.
- *
  * It opens on the explored part of the map and the targets (`exploredBounds`, Andrea
  * 2026-12-22: the whole stored map left the person's ground small). The frame only
  * ever widens: a window the live service places beyond the stored map's
@@ -160,10 +156,7 @@ export function MapFeedback({
     }
     ctx.setLineDash([]);
 
-    // during the baseline the map is still: no point, no trail (the start is measured)
-    const resting = f.phase === "baseline";
     if (
-      !resting &&
       f.x !== null &&
       f.y !== null &&
       f.x !== undefined &&

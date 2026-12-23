@@ -422,6 +422,7 @@ export class LandscapeEngine {
   /** How far along the way to the target (`progress.ts`); its start is the baseline's. */
   private readonly meter: ProgressMeter;
   private startAnnounced = false;
+  private startFromBaseline = false;
 
   /** A carried threshold (V4-0013): the block starts training at it, no baseline. */
   private readonly carried: number | null;
@@ -593,8 +594,12 @@ export class LandscapeEngine {
       }
       // the start is where the block sat before training (its baseline, or its first
       // clean seconds without one); progress is read from training on
-      if (this.phase === "baseline") this.meter.add(at.x, at.y);
-      else {
+      if (this.phase === "baseline") {
+        this.meter.add(at.x, at.y);
+        this.startFromBaseline = true;
+      } else {
+        // the baseline's mean is the start; without a baseline, the first clean seconds
+        if (!this.meter.fixed && this.startFromBaseline) this.meter.fix();
         if (!this.meter.fixed) {
           this.meter.add(at.x, at.y);
           if (this.meter.collected >= START_WINDOWS) this.meter.fix();
@@ -665,7 +670,14 @@ export class LandscapeEngine {
         out.push({ type: "done", reason: "duration" });
       }
     }
-    // the start fixed (at the baseline's end) and the map in: say where it is, once
+    // the baseline over: its mean is the start
+    if (
+      this.phase === "training" &&
+      this.startFromBaseline &&
+      !this.meter.fixed
+    )
+      this.meter.fix();
+    // the start fixed and the map in: say where it is, once
     if (!this.startAnnounced) {
       const start = this.meter.start(this.navigation);
       if (start) {
@@ -730,7 +742,6 @@ export class LandscapeEngine {
       ];
     }
     this.phase = "training";
-    this.meter.fix();
     this.trainingEnd = window + 1 + this.config.duration_s / STEP_S;
     const out: LandscapeOutput[] = [
       { type: "baseline_end", updates, clean, extended: this.extended },

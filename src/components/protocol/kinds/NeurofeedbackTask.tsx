@@ -85,10 +85,6 @@ function BandRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
   );
   const pictureRef = useRef<HTMLElement | null>(null);
   // what an animation reads on every frame; the video is written to directly
-  // the baseline: the picture held still, the person told it is not following yet
-  const [resting, setResting] = useState<boolean>(
-    () => engine.currentPhase === "baseline"
-  );
   const frameRef = useRef<FeedbackFrame>(
     restingFrame(engine.restingBrightness)
   );
@@ -223,7 +219,6 @@ function BandRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
           });
           return;
         case "baseline_end":
-          setResting(false);
           emit.current({
             label: "nf_baseline_end",
             kind: "stage",
@@ -242,7 +237,6 @@ function BandRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
           });
           return;
         case "baseline_failed":
-          setResting(false);
           emit.current({
             label: "nf_baseline_failed",
             kind: "system",
@@ -367,7 +361,6 @@ function BandRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
       game={game}
       minLevel={config.min_level}
       reducedMotion={ctx.reducedMotion}
-      resting={resting && !game.lantern ? t("neurofeedback.resting") : null}
     />
   );
 }

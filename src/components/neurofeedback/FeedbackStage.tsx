@@ -29,7 +29,6 @@ export function FeedbackStage({
   game,
   minLevel = 0.4,
   reducedMotion = false,
-  resting = null,
 }: {
   feedback: NeurofeedbackConfig["feedback"];
   src?: string;
@@ -49,11 +48,6 @@ export function FeedbackStage({
   /** The block's `min_level`: the brightness fully out of target. */
   minLevel?: number;
   reducedMotion?: boolean;
-  /**
-   * During the baseline: what to tell the person while the picture is held still at
-   * the level the feedback starts from (Andrea, 2026-12-23); null otherwise.
-   */
-  resting?: string | null;
 }) {
   return (
     <div
@@ -91,14 +85,6 @@ export function FeedbackStage({
         />
       )}
       {game?.card && <RoundCard card={game.card} />}
-      {resting && (
-        <p
-          role="status"
-          className="pointer-events-none absolute inset-x-0 top-6 text-center text-[15px] text-white/75"
-        >
-          {resting}
-        </p>
-      )}
     </div>
   );
 }

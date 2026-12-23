@@ -107,8 +107,7 @@ export function TuningFeedback({
   useFeedbackCanvas(canvasRef, (ctx, w, h, dt) => {
     const f = frameRef.current;
     const s = state.current;
-    // the baseline's frame holds the neutral level: where training starts
-    s.level = ease(s.level, f.level, dt, 0.8);
+    s.level = ease(s.level, f.phase === "baseline" ? 0 : f.level, dt, 0.8);
     s.light = ease(s.light, f.brightness, dt, 0.3);
     const cents = centsFor(s.level);
     const v = voice.current;
