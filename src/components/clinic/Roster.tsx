@@ -63,7 +63,7 @@ export function Roster({ rows }: { rows: Subject[] }) {
           <p className="ml-auto text-[14px] text-ink-2">{t("week", week)}</p>
         )}
       </div>
-      <Card inset className="overflow-x-auto">
+      <Card inset className="relative overflow-x-auto">
         <table className="c-table min-w-[820px]">
           <thead>
             <tr>

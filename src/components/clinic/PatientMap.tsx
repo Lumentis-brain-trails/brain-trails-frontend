@@ -11,7 +11,6 @@ import { api } from "@/lib/api";
 import type { AppConfig } from "@/lib/features";
 import { inWorkspace } from "@/lib/workspace";
 import { TechnicalMap } from "./TechnicalMap";
-import styles from "./technicalMap.module.css";
 
 export function PatientMap({
   subjectId,
@@ -33,9 +32,5 @@ export function PatientMap({
   });
   if (workspaceId && config.isLoading) return <Skeleton className="h-96" />;
   if (config.data?.features?.technical_map !== true) return fallback;
-  return (
-    <div className={styles.wide}>
-      <TechnicalMap subjectId={subjectId} code={code} />
-    </div>
-  );
+  return <TechnicalMap subjectId={subjectId} code={code} />;
 }

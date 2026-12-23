@@ -1,23 +1,12 @@
 /* The carer's map: dense, light whatever the app's appearance, and made to be printed. */
 .sheet {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   padding: 20px;
   border: 1px solid var(--hairline);
   border-radius: var(--radius-card);
   background: var(--surface);
-}
-/* wider than the page's reading column, as far as the window allows */
-.wide {
-  --w: min(1120px, 100vw - 120px);
-  width: var(--w);
-  margin-left: calc(50% - var(--w) / 2);
-}
-@media (max-width: 890px) {
-  .wide {
-    width: auto;
-    margin-left: 0;
-  }
 }
 .controls {
   display: flex;
@@ -29,6 +18,12 @@
   display: grid;
   gap: 4px;
   min-width: 0;
+  max-width: 100%;
+}
+/* a long choice wraps on a phone: nothing to look at is ever out of the window */
+.group > [role="radiogroup"] {
+  flex-wrap: wrap;
+  border-radius: 16px;
 }
 .dates {
   display: flex;
@@ -41,6 +36,7 @@
 }
 .plates {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 .plates[data-two] {
@@ -101,6 +97,9 @@
 .plates[data-two] .spot {
   r: 20px;
 }
+.legend > div {
+  max-width: 100%;
+}
 .legend {
   display: flex;
   flex-wrap: wrap;
@@ -114,7 +113,8 @@
 }
 .scale li {
   display: grid;
-  width: 48px;
+  flex: 0 1 48px;
+  min-width: 0;
 }
 .scale li > i {
   height: 16px;
@@ -157,6 +157,9 @@
 @media (max-width: 700px) {
   .sheet {
     padding: 14px;
+  }
+  .scale {
+    font-size: 12px;
   }
   .plates[data-two] {
     grid-template-columns: minmax(0, 1fr);

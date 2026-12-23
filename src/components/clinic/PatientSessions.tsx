@@ -43,7 +43,7 @@ export function PatientSessions({
     return <Card className="p-4! text-ink-2">{t("none")}</Card>;
   return (
     <>
-      <Card inset className="overflow-x-auto">
+      <Card inset className="relative overflow-x-auto">
         <table className="c-table min-w-[720px]">
           <thead>
             <tr>

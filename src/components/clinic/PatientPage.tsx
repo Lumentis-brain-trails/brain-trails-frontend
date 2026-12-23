@@ -92,7 +92,13 @@ export function PatientPage({
     : null;
 
   return (
-    <main className="c-sheet mx-auto max-w-[1240px] px-4 py-5 md:px-8 print:max-w-none print:p-0">
+    <main
+      className={cn(
+        "mx-auto max-w-[1240px] px-4 py-5 md:px-8 print:max-w-none print:p-0",
+        // the overview fits one sheet; the map prints at its own size
+        tab === "overview" && "c-sheet"
+      )}
+    >
       <Link
         href="/patients"
         className="c-noprint pressable inline-flex min-h-8 items-center gap-1 text-[14px] text-ink-2 hover:text-ink"
