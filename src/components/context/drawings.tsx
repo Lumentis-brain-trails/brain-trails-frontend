@@ -234,6 +234,156 @@ const THINGS: Record<string, React.ReactNode> = {
       <path d="M12 14 V21" stroke="#2F7049" strokeWidth="1.6" />
     </>
   ),
+  water: (
+    <>
+      <path
+        d="M6 3 H18 L16.6 20 Q16.5 21 15.5 21 H8.5 Q7.5 21 7.4 20 Z"
+        fill="#DCEAF3"
+      />
+      <path
+        d="M6.5 9 H17.5 L16.6 20 Q16.5 21 15.5 21 H8.5 Q7.5 21 7.4 20 Z"
+        fill="#3A8FC0"
+      />
+      <path d="M12 9 H17.5 L16.6 20 Q16.5 21 15.5 21 H12 Z" fill="#2A6F99" />
+    </>
+  ),
+  screen: (
+    <>
+      <rect x="4" y="4" width="16" height="11.4" rx="1.6" fill="#4C625D" />
+      <rect x="5.8" y="5.8" width="12.4" height="7.8" rx="0.6" fill="#A9CDE4" />
+      <path d="M12 5.8 H18.2 V13.6 H14.6 Q15.6 9.4 12 5.8 Z" fill="#7FAECB" />
+      <path
+        d="M2 16.6 H22 L20.6 19.4 Q20.4 20 19.6 20 H4.4 Q3.6 20 3.4 19.4 Z"
+        fill="#7FAECB"
+      />
+    </>
+  ),
+  caffeine_6h: (
+    <>
+      <path
+        d="M2.6 10 H13.6 V15 Q13.6 19.6 9.4 19.6 H6.8 Q2.6 19.6 2.6 15 Z"
+        fill="#12695F"
+      />
+      <path
+        d="M9 10 H13.6 V15 Q13.6 19.6 9.4 19.6 H8.4 Q11.6 17.6 9 10 Z"
+        fill="#0B4B44"
+      />
+      <path
+        d="M13.6 12.6 H15 Q16.8 12.6 16.8 14.4 Q16.8 16.4 13.6 16.4"
+        fill="none"
+        stroke="#12695F"
+        strokeWidth="1.6"
+      />
+      <circle
+        cx="17.4"
+        cy="6.6"
+        r="4.4"
+        fill="#FFF8EA"
+        stroke="#C98A3C"
+        strokeWidth="1.5"
+      />
+      <path
+        d="M17.4 4.2 V6.6 L19.2 7.8"
+        fill="none"
+        stroke={INK}
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
+  jetlag: (
+    <>
+      <path d="M21.6 3 L3 10.4 L9.6 13 L12.4 20 Z" fill="#7FAECB" />
+      <path d="M21.6 3 L9.6 13 L12.4 20 Z" fill="#3A8FC0" />
+      <path
+        d="M5.4 14.8 A3.7 3.7 0 1 0 9.4 20.2 A3.1 3.1 0 0 1 5.4 14.8 Z"
+        fill="#F9CB46"
+      />
+    </>
+  ),
+  headache: (
+    <>
+      <Face
+        spec={{
+          ...CORAL,
+          eyes: "shut",
+          mouth: "M9 16.8 Q12 15.2 15 16.8",
+          brows: "M7 7.8 L10 8.8 M17 7.8 L14 8.8",
+        }}
+      />
+      <path
+        d="M12.8 1.6 L10.8 4 H13.4 L11.4 6.6"
+        fill="none"
+        stroke="#F9CB46"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
+  eye_strain: (
+    <>
+      <path d="M2 12 Q12 3.6 22 12 Q12 20.4 2 12 Z" fill="#F1E5CC" />
+      <path d="M2 12 Q12 20.4 22 12 Q12 17.4 2 12 Z" fill="#E2946F" />
+      <circle cx="12" cy="11.6" r="4.2" fill="#3A8FC0" />
+      <circle cx="12" cy="11.6" r="1.8" fill={INK} />
+      <path
+        d="M4.2 11.8 L6.8 11 M19.8 11.8 L17.2 12.4"
+        stroke="#E0604F"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+      />
+    </>
+  ),
+  jaw_tension: (
+    <>
+      <Face
+        spec={{
+          ...PEACH,
+          mouth: "M8 14.6 H16 V17.4 H8 Z M10.7 14.6 V17.4 M13.3 14.6 V17.4",
+          brows: "M7 7.2 L10 8 M17 7.2 L14 8",
+        }}
+      />
+      <path
+        d="M3.6 14.4 L5.6 15.4 M3.8 17.6 L5.6 16.8 M20.4 14.4 L18.4 15.4"
+        stroke="#B8453A"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+    </>
+  ),
+  congestion: (
+    <>
+      <Face
+        spec={{ ...BLUE, eyes: "low", mouth: "M9.4 17.8 Q12 16.6 14.6 17.8" }}
+      />
+      <circle cx="12" cy="13.6" r="2" fill="#E0604F" />
+    </>
+  ),
+  hungry: (
+    <>
+      <circle cx="12" cy="12" r="6.4" fill="#F1E5CC" />
+      <circle cx="12" cy="12" r="3.8" fill="#FFF8EA" />
+      <path
+        d="M2.2 3.6 V8 Q2.2 9.8 3.6 9.8 Q5 9.8 5 8 V3.6 M3.6 3.6 V20.4 M20.4 20.4 V3.6 Q22.6 8 20.4 12"
+        fill="none"
+        stroke="#4C625D"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
+  dehydrated: (
+    <>
+      <path
+        d="M12 2.6 Q19 11 19 15 A7 7 0 0 1 5 15 Q5 11 12 2.6 Z"
+        fill="#DCEAF3"
+      />
+      <path d="M5.3 17 H18.7 A7 7 0 0 1 5.3 17 Z" fill="#3A8FC0" />
+    </>
+  ),
   none: (
     <path
       d="M5.6 5.6 L18.4 18.4 M12 2.6 A9.4 9.4 0 1 0 12.01 2.6"
@@ -327,6 +477,7 @@ const ITEMS: Record<string, React.ReactNode> = {
   emotions: <Face spec={FACES.content} />,
   last_2h: THINGS.caffeine,
   last_24h: THINGS.alcohol,
+  physical: THINGS.headache,
   medication: THINGS.usual,
 };
 
