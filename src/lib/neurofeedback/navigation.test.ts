@@ -125,7 +125,7 @@ test("a small temperature is the cheapest way; a larger one softens it", () => {
   expect(descent(warm, -1.5, 0.3)![0]).toBeGreaterThan(0);
   // a negative temperature is read as 0
   expect(navigationField(twoHollows(), TARGET, 4, -1)!.temperature).toBe(0);
-  // three banded solves on a fine grid: 0.6 s alone, several under coverage in CI
+  // the two solves on the 161-cell grid took 5.8 s on a busy CI runner (default limit 5 s)
 }, 30_000);
 
 test("flow lines run unbroken downhill, most of them to the target", () => {
