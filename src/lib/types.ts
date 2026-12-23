@@ -90,6 +90,11 @@ export interface UserInfo {
    */
   hold?:
     "awaiting_teacher" | "enrolment_refused" | "own_consent_required" | null;
+  /**
+   * The second factor (plan V6): `required` when the account can open other people's
+   * data and can do nothing else until it is on (`src/lib/mfa.ts`).
+   */
+  mfa?: "off" | "on" | "required" | null;
 }
 
 export const TASK_LABELS = [

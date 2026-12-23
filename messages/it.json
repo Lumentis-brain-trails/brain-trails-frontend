@@ -78,7 +78,13 @@
     "no_session_today": "Oggi non c'è una sessione da giocare.",
     "nothing_to_play": "Nessuno di questi giochi è ancora pronto.",
     "capture_required": "Manca la registrazione della fascia.",
-    "plan_fixed": "Questa sessione segue il piano con cui è iniziata."
+    "plan_fixed": "Questa sessione segue il piano con cui è iniziata.",
+    "mfa_code_required": "Inserisci il codice dell'app.",
+    "mfa_code_invalid": "Questo codice è sbagliato o già usato. Aspetta il prossimo e riprova.",
+    "mfa_locked": "Troppi codici sbagliati. Riprova tra un quarto d'ora.",
+    "mfa_setup_required": "Prima aggiungi un codice al tuo accesso.",
+    "mfa_already_on": "Il codice è già attivo.",
+    "mfa_off": "Questo account non ha ancora un codice. Ricomincia dal primo passo."
   },
   "application": {
     "step": "Candidatura",
@@ -2700,7 +2706,18 @@
       "password": "Password",
       "submit": "Accedi",
       "submitting": "Accesso in corso…",
-      "newHere": "Prima volta qui? <link>Crea un account</link>"
+      "newHere": "Prima volta qui? <link>Crea un account</link>",
+      "code": {
+        "title": "Ancora un passo.",
+        "app": "Il codice dell'app",
+        "appHint": "Sei cifre, dall'app sul tuo telefono.",
+        "spare": "Uno dei codici di riserva",
+        "spareHint": "Dieci lettere e cifre, dalla lista che hai messo da parte. Ognuno vale una volta.",
+        "noPhone": "Non ho il telefono",
+        "havePhone": "Ho il telefono",
+        "lost": "Non hai nemmeno i codici di riserva? Chi gestisce la tua clinica può fartelo impostare di nuovo.",
+        "back": "Indietro"
+      }
     },
     "pending": {
       "approved": {
@@ -2892,7 +2909,13 @@
       "remove": "Rimuovi",
       "removeConfirm": "Rimuovere {email}? Il suo posto finisce ora, e con esso l'accesso alle persone che seguiva qui.",
       "leave": "Esci",
-      "leaveConfirm": "Uscire da {name}? Per tornare ti servirà un nuovo invito."
+      "leaveConfirm": "Uscire da {name}? Per tornare ti servirà un nuovo invito.",
+      "lostPhone": "Ha perso il telefono",
+      "lostPhoneTitle": "{email} ha perso il telefono?",
+      "lostPhoneText": "Prima parlaci, di persona o al telefono, per avere la certezza che sia davvero la persona che conosci. Il codice all'accesso viene tolto e la persona riceve un'email. La password resta la stessa, e potrà impostare un nuovo codice quando accede.",
+      "lostPhoneConfirm": "Togli il codice",
+      "lostPhoneCancel": "Annulla",
+      "lostPhoneDone": "Se {email} aveva un codice, è stato tolto."
     },
     "secrecy": {
       "therapy": "Un posto non dà accesso alle registrazioni di un paziente. Le leggono solo i terapeuti che lo seguono, titolari compresi.",
@@ -6509,5 +6532,52 @@
       "unsupportedTitle": "Per la fascia serve un altro browser",
       "unsupportedText": "Si collega da Chrome, su un computer o un telefono Android. Qui puoi fare la stessa sessione senza."
     }
+  },
+  "mfa": {
+    "title": "Un codice all'accesso",
+    "row": "Un codice all'accesso",
+    "state": {
+      "on": "attivo",
+      "off": "non attivo"
+    },
+    "intro": "Dopo la password, Brain Trails può chiedere anche un codice di sei cifre, mostrato da un'app sul tuo telefono. Così la password da sola non basta per aprire il tuo account.",
+    "required": "Il tuo account apre i dati di altre persone. Prima di continuare, aggiungi alla password un codice di sei cifre: lo mostra un'app sul tuo telefono. Bastano due minuti, una volta sola.",
+    "cancel": "Annulla",
+    "signOut": "Esci",
+    "setup": {
+      "password": "La tua password",
+      "passwordHint": "Quella con cui accedi.",
+      "start": "Inizia",
+      "step": "Passo {n} di 3",
+      "app": "Sul telefono apri un'app per i codici di accesso. Se non ne hai una, installala: vanno bene Google Authenticator, Microsoft Authenticator e altre.",
+      "scan": "Nell'app aggiungi un account e inquadra questo quadrato.",
+      "qr": "Codice quadrato da inquadrare con l'app sul telefono",
+      "byHand": "Oppure scrivi nell'app questa chiave:",
+      "first": "Le sei cifre che l'app mostra adesso",
+      "confirm": "Attiva"
+    },
+    "on": {
+      "title": "È attivo",
+      "text": "Dopo la password, l'accesso chiede il codice mostrato dall'app sul tuo telefono.",
+      "newCodes": "Nuovi codici di riserva",
+      "newCodesText": "I codici di riserva che hai adesso smettono di funzionare.",
+      "off": "Disattiva",
+      "offText": "Da quel momento basterà la password per aprire il tuo account.",
+      "offConfirm": "Sì, disattiva",
+      "code": "Il codice che l'app mostra adesso, o uno di riserva"
+    },
+    "codes": {
+      "title": "I tuoi codici di riserva",
+      "text": "Usane uno se non hai il telefono con te. Ognuno vale una volta. Si vedono solo adesso: stampali o copiali, e tienili lontano dal computer.",
+      "print": "Stampa",
+      "copy": "Copia",
+      "copied": "Copiati",
+      "kept": "Li ho messi da parte"
+    }
+  },
+  "support": {
+    "title": "Ti serve una mano?",
+    "call": "Chiama",
+    "write": "Scrivi a"
   }
 }

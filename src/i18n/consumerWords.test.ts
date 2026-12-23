@@ -11,7 +11,15 @@ import it from "../../messages/it.json";
 
 type Catalogue = { [key: string]: string | Catalogue };
 
-const CONSUMER = ["glass", "cast", "app", "training", "join"] as const;
+const CONSUMER = [
+  "glass",
+  "cast",
+  "app",
+  "training",
+  "join",
+  "mfa",
+  "support",
+] as const;
 
 /** Words of a report: not for these pages, whatever they would say. */
 const REPORT = {

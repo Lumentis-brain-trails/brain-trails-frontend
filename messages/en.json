@@ -78,7 +78,13 @@
     "no_session_today": "There is no session to play today.",
     "nothing_to_play": "None of these games is ready yet.",
     "capture_required": "The headband's recording is missing.",
-    "plan_fixed": "This session follows the plan it was started with."
+    "plan_fixed": "This session follows the plan it was started with.",
+    "mfa_code_required": "Enter the code from your app.",
+    "mfa_code_invalid": "This code is wrong or was already used. Wait for the next one and try again.",
+    "mfa_locked": "Too many wrong codes. Try again in a quarter of an hour.",
+    "mfa_setup_required": "First add a code to your sign-in.",
+    "mfa_already_on": "The code is already on.",
+    "mfa_off": "This account has no code yet. Start again from the first step."
   },
   "application": {
     "step": "Application",
@@ -2700,7 +2706,18 @@
       "password": "Password",
       "submit": "Sign in",
       "submitting": "Signing in…",
-      "newHere": "New here? <link>Create an account</link>"
+      "newHere": "New here? <link>Create an account</link>",
+      "code": {
+        "title": "One more step.",
+        "app": "The code from your app",
+        "appHint": "Six digits, from the app on your phone.",
+        "spare": "One of your spare codes",
+        "spareHint": "Ten letters and digits, from the list you kept. Each works once.",
+        "noPhone": "I do not have my phone",
+        "havePhone": "I have my phone",
+        "lost": "No spare codes either? Someone who manages your clinic can let you set it up again.",
+        "back": "Back"
+      }
     },
     "pending": {
       "approved": {
@@ -2892,7 +2909,13 @@
       "remove": "Remove",
       "removeConfirm": "Remove {email}? Their seat ends now, and so does their access to the people they cared for here.",
       "leave": "Leave",
-      "leaveConfirm": "Leave {name}? You will need a new invitation to come back."
+      "leaveConfirm": "Leave {name}? You will need a new invitation to come back.",
+      "lostPhone": "Lost their phone",
+      "lostPhoneTitle": "Has {email} lost their phone?",
+      "lostPhoneText": "Speak to them first, in person or on the phone, to be sure it is them. Their sign-in code is removed and they are told by email. The password stays the same, and they can set a new code up when they sign in.",
+      "lostPhoneConfirm": "Remove the code",
+      "lostPhoneCancel": "Cancel",
+      "lostPhoneDone": "If {email} had a code, it is removed."
     },
     "secrecy": {
       "therapy": "A seat gives no access to a patient's recordings. Only the patient's carers read them, owners included.",
@@ -6509,5 +6532,52 @@
       "unsupportedTitle": "The headband needs another browser",
       "unsupportedText": "It connects from Chrome on a computer or an Android phone. Here you can do the same session without it."
     }
+  },
+  "mfa": {
+    "title": "A code when you sign in",
+    "row": "A code when you sign in",
+    "state": {
+      "on": "on",
+      "off": "off"
+    },
+    "intro": "After the password, Brain Trails can also ask for a six-digit code shown by an app on your phone. A password alone is then not enough to open your account.",
+    "required": "Your account opens other people's data. Before going on, add a six-digit code to the password: an app on your phone shows it. It takes two minutes, once.",
+    "cancel": "Cancel",
+    "signOut": "Sign out",
+    "setup": {
+      "password": "Your password",
+      "passwordHint": "The one you sign in with.",
+      "start": "Start",
+      "step": "Step {n} of 3",
+      "app": "On your phone, open an authenticator app. If you have none, install one: Google Authenticator, Microsoft Authenticator and others work.",
+      "scan": "In the app, add an account and point the camera at this square.",
+      "qr": "Square code to scan with the app on your phone",
+      "byHand": "Or type this key into the app:",
+      "first": "The six digits the app shows now",
+      "confirm": "Turn it on"
+    },
+    "on": {
+      "title": "It is on",
+      "text": "After the password, sign-in asks for the code shown by the app on your phone.",
+      "newCodes": "New spare codes",
+      "newCodesText": "The spare codes you have now stop working.",
+      "off": "Turn it off",
+      "offText": "From then on the password alone will open your account.",
+      "offConfirm": "Yes, turn it off",
+      "code": "The code the app shows now, or a spare one"
+    },
+    "codes": {
+      "title": "Your spare codes",
+      "text": "Use one of these if you do not have your phone with you. Each works once. They are shown only now: print them or copy them, and keep them away from the computer.",
+      "print": "Print",
+      "copy": "Copy",
+      "copied": "Copied",
+      "kept": "I have kept them"
+    }
+  },
+  "support": {
+    "title": "Need a hand?",
+    "call": "Call",
+    "write": "Write to"
   }
 }
