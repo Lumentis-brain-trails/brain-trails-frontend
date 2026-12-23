@@ -98,19 +98,18 @@ export default function RemindersPage() {
         )}
       </Rows>
       <Rows label={t("kinds")}>
-        {data.kinds.map((kind) => (
-          <SwitchRow
-            key={kind}
-            title={
-              tFrank.has(`kind.${kind}` as never)
-                ? tFrank(`kind.${kind}` as never)
-                : kind
-            }
-            checked={!data.unsubscribed.includes(kind)}
-            disabled={busy}
-            onChange={(on) => toggleKind(kind, on)}
-          />
-        ))}
+        {/* one this app has no words for yet is not a switch anybody could understand */}
+        {data.kinds
+          .filter((kind) => tFrank.has(`kind.${kind}` as never))
+          .map((kind) => (
+            <SwitchRow
+              key={kind}
+              title={tFrank(`kind.${kind}` as never)}
+              checked={!data.unsubscribed.includes(kind)}
+              disabled={busy}
+              onChange={(on) => toggleKind(kind, on)}
+            />
+          ))}
       </Rows>
     </SubPage>
   );

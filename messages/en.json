@@ -5944,8 +5944,7 @@
       "normal": "Large",
       "large": "Larger",
       "xlarge": "Largest"
-    },
-    "medal": "Golden stamp"
+    }
   },
   "cast": {
     "who": {
@@ -6322,7 +6321,7 @@
     },
     "progress": {
       "title": "How it is going",
-      "intro": "In words.",
+      "intro": "Told in words.",
       "waiting": "Your clinic is preparing your path. What you play will be told here.",
       "none": "Play a few sessions, and this page will start to tell your story.",
       "state": {
@@ -6466,7 +6465,8 @@
       "write": "Write a message",
       "when": "{name} usually answers within {days, plural, one {# day} other {# days}}.",
       "waiting": "Your message is there. {name} usually answers within {days, plural, one {# day} other {# days}}.",
-      "send": "Send"
+      "send": "Send",
+      "earlier": "Show earlier messages"
     },
     "welcome": {
       "title": "A few minutes a day, in good company",

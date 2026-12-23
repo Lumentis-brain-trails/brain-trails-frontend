@@ -26,6 +26,9 @@ import {
   useSendMyMessage,
 } from "@/lib/messages";
 
+/** How many are open on arrival, so the newest and the box to answer are near the top. */
+const RECENT = 4;
+
 export default function MessagesPage() {
   const t = useTranslations("app.messages");
   const errorMessage = useErrorMessage();
@@ -50,6 +53,7 @@ function Thread({ thread }: { thread: MyThread }) {
   const errorMessage = useErrorMessage();
   const id = useId();
   const [text, setText] = useState("");
+  const [all, setAll] = useState(false);
   const send = useSendMyMessage();
   const body = text.trim();
   return (
@@ -66,22 +70,29 @@ function Thread({ thread }: { thread: MyThread }) {
             </p>
           </Panel>
         )}
+        {!all && thread.messages.length > RECENT && (
+          <BigButton kind="quiet" onClick={() => setAll(true)}>
+            {t("earlier")}
+          </BigButton>
+        )}
         {/* newest first from the server; read top to bottom like a letter */}
-        {[...thread.messages].reverse().map((message) => (
-          <Message
-            key={message.id}
-            mine={message.side === "patient"}
-            by={t("by", {
-              who:
-                message.side === "patient"
-                  ? t("you")
-                  : (message.author ?? thread.organisation),
-              date: formatDate(message.created_at, locale),
-            })}
-          >
-            <span className="whitespace-pre-line">{message.body}</span>
-          </Message>
-        ))}
+        {(all ? [...thread.messages] : thread.messages.slice(0, RECENT))
+          .reverse()
+          .map((message) => (
+            <Message
+              key={message.id}
+              mine={message.side === "patient"}
+              by={t("by", {
+                who:
+                  message.side === "patient"
+                    ? t("you")
+                    : (message.author ?? thread.organisation),
+                date: formatDate(message.created_at, locale),
+              })}
+            >
+              <span className="whitespace-pre-line">{message.body}</span>
+            </Message>
+          ))}
       </section>
       <form
         className="flex flex-col gap-3"

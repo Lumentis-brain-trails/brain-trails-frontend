@@ -5944,8 +5944,7 @@
       "normal": "Grande",
       "large": "Più grande",
       "xlarge": "Grandissimo"
-    },
-    "medal": "Timbro dorato"
+    }
   },
   "cast": {
     "who": {
@@ -6322,7 +6321,7 @@
     },
     "progress": {
       "title": "Come sta andando",
-      "intro": "A parole.",
+      "intro": "Raccontato a parole.",
       "waiting": "La tua clinica sta preparando il tuo percorso. Qui troverai il racconto di come va.",
       "none": "Gioca qualche sessione, e questa pagina comincerà a raccontare.",
       "state": {
@@ -6466,7 +6465,8 @@
       "write": "Scrivi un messaggio",
       "when": "{name} di solito risponde entro {days, plural, one {# giorno} other {# giorni}}.",
       "waiting": "Il tuo messaggio è arrivato. {name} di solito risponde entro {days, plural, one {# giorno} other {# giorni}}.",
-      "send": "Invia"
+      "send": "Invia",
+      "earlier": "Mostra i messaggi precedenti"
     },
     "welcome": {
       "title": "Pochi minuti al giorno, in compagnia",

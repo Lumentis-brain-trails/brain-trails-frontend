@@ -229,6 +229,28 @@ test("messages: both sides in order, the line for emergencies always there, the 
   );
 });
 
+test("messages: a long thread opens on its newest, the earlier ones a tap away", async () => {
+  world = patientWorld();
+  world.answers["me/messages"] = {
+    ...THREAD,
+    messages: [6, 5, 4, 3, 2, 1].map((n) => ({
+      ...THREAD.messages[0],
+      id: String(n),
+      body: `Letter ${n}`,
+    })),
+  };
+  renderApp(<MessagesPage />);
+  expect(await screen.findByText("Letter 6")).toBeTruthy();
+  expect(screen.getByText("Letter 3")).toBeTruthy();
+  expect(screen.queryByText("Letter 2")).toBeNull();
+  fireEvent.click(
+    screen.getByRole("button", { name: en.app.messages.earlier })
+  );
+  expect(screen.getAllByText(/^Letter/).map((e) => e.textContent)).toEqual(
+    [1, 2, 3, 4, 5, 6].map((n) => `Letter ${n}`)
+  );
+});
+
 test("messages switched off: no box to write in", async () => {
   world = patientWorld();
   world.answers["me/messages"] = { ...THREAD, enabled: false, messages: [] };
