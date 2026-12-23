@@ -304,6 +304,17 @@
     /* type */
     .g-title,
     .g-heading,
+    .g-tiles {
+      display: grid;
+      grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(100%, calc(152px * var(--g-scale))), 1fr)
+      );
+      gap: 12px;
+    }
+    .g-game-scene {
+      height: 340px;
+    }
     .g-tile-title {
       font-family: var(--g-serif);
       font-weight: 600;
@@ -801,6 +812,26 @@
       opacity: 0;
       cursor: pointer;
     }
+    /* one of several that can be on together: the days of the week */
+    .g-chip {
+      position: relative;
+      display: inline-flex;
+      min-width: 60px;
+      min-height: var(--g-target);
+      box-sizing: border-box;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+      border-radius: 28px;
+      background: var(--g-line);
+      font-size: var(--g-small);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .g-chip:has(:checked) {
+      background: var(--g-active);
+      color: var(--g-on-active);
+    }
     .g-switch {
       position: relative;
       flex: none;
@@ -908,6 +939,9 @@
 
     /* wide: the bar becomes a column on the left, content gets the width */
     @container g-screen (min-width: 60rem) {
+      .g-narrow {
+        display: none;
+      }
       .g-screen-in[data-bar] {
         --g-bar-room: 0px;
         display: grid;
@@ -972,6 +1006,12 @@
   @media (max-height: 700px) {
     [data-skin="glass"] .g-header:has(.g-header-figure) {
       min-height: 0 !important;
+    }
+    [data-skin="glass"] .g-game-scene {
+      height: 200px;
+    }
+    [data-skin="glass"] .g-moment-figure {
+      zoom: 0.6;
     }
     [data-skin="glass"] .g-header-figure {
       zoom: 0.72;

@@ -4,7 +4,6 @@ import type { MyEntitlements } from "@/lib/entitlements";
 import {
   type MyProgram,
   type ProgramSlot,
-  rhythmCircles,
   sessionOffer,
   trainedToday,
   trainingView,
@@ -51,12 +50,6 @@ test("a client waiting for their carer, and other failures", () => {
   );
   expect(trainingView(ok(ent("pro")), failed(500, "boom")).kind).toBe("error");
   expect(trainingView(failed(500, "boom"), pending).kind).toBe("error");
-});
-
-test("the week's rhythm as circles: done first, extra sessions add circles", () => {
-  expect(rhythmCircles({ due: 3, done: 2 })).toEqual([true, true, false]);
-  expect(rhythmCircles({ due: 3, done: 4 })).toEqual([true, true, true, true]);
-  expect(rhythmCircles({ due: 0, done: 0 })).toEqual([]);
 });
 
 test("trained today: the last session's day is the reader's own calendar day", () => {

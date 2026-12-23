@@ -51,22 +51,27 @@ export function WeekDots({
   );
 }
 
-/** The week's goal as dots in a row beside its words: `done` of `total` days. */
+/**
+ * The week's goal as dots in a row beside its words: `done` of `total` days, or what
+ * `note` says they are (a program counts sessions).
+ */
 export function GoalDots({
   title,
   done,
   total,
+  note,
 }: {
   title: string;
   done: number;
   total: number;
+  note?: string;
 }) {
   const t = useTranslations("glass");
   return (
     <div className="flex flex-wrap items-center gap-3">
       <div className="min-w-0 flex-1">
         <b className="g-body block">{title}</b>
-        <span className="g-small">{t("goal", { done, total })}</span>
+        <span className="g-small">{note ?? t("goal", { done, total })}</span>
       </div>
       <span className="flex gap-2.5" aria-hidden>
         {Array.from({ length: total }, (_, i) => (

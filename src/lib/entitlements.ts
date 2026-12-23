@@ -7,7 +7,7 @@
  * one-time 30-day Pro trial is still available. With the `entitlements` flag off the
  * backend reports everyone as Premium, so the UI never hides anything it should not.
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiRequestError, api } from "@/lib/api";
 import { useAppConfig } from "@/lib/features";
 
@@ -44,6 +44,18 @@ export function useEntitlements(enabled = true) {
     queryFn: () => api.get<MyEntitlements>("me/entitlements"),
     staleTime: 60_000,
     enabled,
+  });
+}
+
+/** Start the one 30-day trial of Pro. Every page that waited for it asks again. */
+export function useStartTrial() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.post<MyEntitlements>("me/entitlements/trial"),
+    onSuccess: (data) => {
+      queryClient.setQueryData(ENTITLEMENTS_QUERY_KEY, data);
+      void queryClient.invalidateQueries();
+    },
   });
 }
 

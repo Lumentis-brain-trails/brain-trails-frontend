@@ -71,13 +71,13 @@ test("no suggestion without anything playable here", () => {
 });
 
 test("an exercise's link carries a pinned version and a carer's level", () => {
-  expect(exerciseHref("/exercises", "flock")).toBe("/exercises/flock");
-  expect(
-    exerciseHref("/my/exercises", "flock", { version: "1.2.0", level: 4 })
-  ).toBe("/my/exercises/flock?v=1.2.0&level=4");
-  expect(
-    exerciseHref("/exercises", "flock", { version: null, level: null })
-  ).toBe("/exercises/flock");
+  expect(exerciseHref("flock")).toBe("/exercises/flock");
+  expect(exerciseHref("flock", { version: "1.2.0", level: 4 })).toBe(
+    "/exercises/flock?v=1.2.0&level=4"
+  );
+  expect(exerciseHref("flock", { version: null, level: null })).toBe(
+    "/exercises/flock"
+  );
 });
 
 test("the level in the link is read back only when it is a level", () => {
