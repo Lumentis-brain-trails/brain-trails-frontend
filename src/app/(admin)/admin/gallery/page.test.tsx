@@ -39,6 +39,8 @@ test.each(["en", "it"] as const)("every piece draws, in %s", (locale) => {
   expect(new Set(ids).size).toBe(ids.length);
 });
 
+// It draws every piece of the glass look five times over: two seconds alone, past the
+// usual 5 s with coverage on.
 test("the switches at the top change the whole page", () => {
   const { container } = show("en");
   const root = container.querySelector<HTMLElement>('[data-skin="glass"]')!;
@@ -58,4 +60,4 @@ test("the switches at the top change the whole page", () => {
     transparency: "off",
     motion: "off",
   });
-});
+}, 20_000);
