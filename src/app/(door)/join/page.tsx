@@ -43,6 +43,7 @@ import { ApiRequestError, api } from "@/lib/api";
 import type { components } from "@/lib/api-types";
 import { unknownSees } from "@/lib/clinic";
 import { useErrorMessage } from "@/lib/errorMessage";
+import { FIRST } from "@/lib/surface";
 import { formatDate } from "@/lib/format";
 import { forgetJoinToken, useJoinToken } from "@/lib/joinToken";
 import { useTextSize } from "@/lib/look";
@@ -86,7 +87,11 @@ function JoinContent() {
       if (!client) selectWorkspace(workspace.id);
       forgetJoinToken();
       // A full load: every list is scoped to the workspace, none may show the old one.
-      window.location.assign(client ? "/today" : "/home");
+      window.location.assign(
+        !client && preview.data?.workspace_kind === "practice"
+          ? FIRST.clinic
+          : FIRST.glass
+      );
     },
   });
 

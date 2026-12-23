@@ -43,7 +43,7 @@ export default function WaitingPage() {
     mutationFn: () => api.post<MyEnrolment>("schools/me/consent", { consent }),
     onSuccess: () => {
       queryClient.clear();
-      router.replace("/home");
+      router.replace("/today");
     },
   });
 
@@ -144,7 +144,7 @@ export default function WaitingPage() {
                 // the shell's cached `me` still holds the old hold: without this it
                 // would send the student straight back here once
                 queryClient.clear();
-                router.replace("/home");
+                router.replace("/today");
               }}
             >
               {t("open.go")}

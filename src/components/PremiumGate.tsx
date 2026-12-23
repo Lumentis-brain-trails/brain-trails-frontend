@@ -85,7 +85,7 @@ export function PremiumRequired() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <Link href="/home" className={buttonClass("primary", "lg")}>
+          <Link href="/today" className={buttonClass("primary", "lg")}>
             {t("home")}
           </Link>
           <Link href="/account" className={buttonClass("secondary", "lg")}>

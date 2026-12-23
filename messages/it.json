@@ -2773,9 +2773,10 @@
   },
   "public": {
     "landing": {
-      "tagline": "Indossa la fascia, scegli uno stimolo, guarda il tuo sentiero prendere forma.",
+      "tagline": "Pochi minuti al giorno di giochi per la mente, con qualcuno che ti accompagna.",
       "signIn": "Accedi",
-      "createAccount": "Crea un account"
+      "createAccount": "Crea un account",
+      "title": "Il gruppo ti aspetta sul sentiero."
     },
     "footer": {
       "nonClinical": "Prototipo non clinico",
@@ -2869,20 +2870,14 @@
   },
   "shell": {
     "nav": {
-      "home": "Home",
-      "exercises": "Esercizi",
-      "protocols": "Protocolli",
-      "media": "I miei media",
-      "recordings": "Registrazioni",
-      "landscape": "Paesaggio cerebrale",
       "account": "Account",
       "admin": "Admin",
       "people": "Persone",
       "patients": "Pazienti",
-      "participants": "Partecipanti",
-      "neurofeedback": "Neurofeedback",
-      "school": "Scuola",
-      "learning": "Impara"
+      "clinicDay": "Oggi",
+      "adminApplications": "Richieste",
+      "adminOrganisations": "Cliniche",
+      "adminExercises": "Giochi"
     },
     "sections": "Sezioni",
     "you": "Tu",
@@ -2919,7 +2914,7 @@
       "kindAndSeat": "{kind} · {seat}",
       "pending": "In attesa di approvazione",
       "rejected": "Non approvata",
-      "request": "Richiedi una clinica o un laboratorio"
+      "request": "Richiedi una clinica"
     },
     "kinds": {
       "personal": "Personale",
@@ -6384,8 +6379,7 @@
       "path": "Percorso",
       "games": "Giochi",
       "progress": "Come va",
-      "me": "Io",
-      "home": "Home"
+      "me": "Io"
     },
     "switch": {
       "work": "Lavora in {name}"
@@ -6539,7 +6533,6 @@
       "likes": "Come preferisci",
       "clinicGroup": "La tua clinica",
       "account": "Il tuo account",
-      "headband": "Con la fascia",
       "others": "Altre pagine",
       "messages": "Messaggi",
       "signOut": "Esci",
@@ -6603,7 +6596,8 @@
         "none": "Ancora nessuna",
         "noneText": "Quelle che finisci compariranno qui.",
         "open": "Vedi la traccia"
-      }
+      },
+      "askClinic": "Apri una clinica"
     },
     "sees": {
       "games": "Quanto spesso giochi, e i tuoi risultati in ogni gioco.",
@@ -6787,7 +6781,6 @@
   },
   "clinic": {
     "roster": {
-      "week": "Questa settimana: {done} sessioni su {due} previste",
       "show": "Mostra",
       "all": "Tutti",
       "stopped": "Nessuna sessione da due settimane",
@@ -6821,7 +6814,15 @@
         "account": "ancora senza account"
       },
       "rosterOnly": "Delle persone che non segui vedi codice, conteggi e date.",
-      "first": "Qui ci sono le prime 200 persone: cerca per trovare le altre."
+      "first": "Qui ci sono le prime 200 persone: cerca per trovare le altre.",
+      "sum": {
+        "people": "Pazienti",
+        "onTrack": "In ritmo questa settimana",
+        "onTrackOf": "su {n} con un percorso",
+        "toLook": "fermi, in attesa di risposta o indietro",
+        "sessions": "Sessioni questa settimana",
+        "sessionsOf": "su {n} previste"
+      }
     },
     "stage": {
       "upcoming": "non iniziato",

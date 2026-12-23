@@ -1126,19 +1126,22 @@
    ========================================================================== */
 [data-skin="clinic"] {
   color-scheme: light;
-  --canvas: #f6f7f8;
+  /* the design's clinic boards (rebuilt 2026-12-23): warm paper, dark green ink */
+  --canvas: #fbf9f3;
   --surface: #ffffff;
-  --surface-2: #f0f2f3;
-  --surface-3: #e2e6e8;
-  --ink: #16201e;
-  --ink-2: #48544f;
-  --ink-3: #5f6b66;
-  --hairline: rgba(22, 32, 30, 0.12);
-  --hairline-strong: rgba(22, 32, 30, 0.26);
-  --accent: #0f6056;
-  --accent-hover: #0a4a42;
-  --accent-soft: rgba(15, 96, 86, 0.1);
+  --surface-2: #f4f1e7;
+  --surface-3: #e2e4da;
+  --ink: #17302c;
+  --ink-2: #4c625d;
+  --ink-3: #566b66;
+  --hairline: #e2e4da;
+  --hairline-strong: #c3c8ba;
+  --accent: #17302c;
+  --accent-hover: #053a34;
+  --accent-soft: rgba(68, 114, 26, 0.12);
   --on-accent: #ffffff;
+  --c-good: #44721a;
+  --c-warn: #8a4505;
   --glass: #ffffff;
   --shadow-card: none;
   --radius-control: 8px;
@@ -1178,17 +1181,18 @@ html[data-focus] [data-skin="clinic"] .c-main {
   font-variant-numeric: tabular-nums;
 }
 [data-skin="clinic"] .c-table th {
-  padding: 8px 12px;
+  padding: 11px 14px;
   text-align: left;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-  color: var(--ink-3);
-  border-bottom: 1px solid var(--hairline-strong);
+  color: var(--ink-2);
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--hairline);
   white-space: nowrap;
 }
 [data-skin="clinic"] .c-table td {
   min-height: var(--c-row);
-  padding: 8px 12px;
+  padding: 12px 14px;
   vertical-align: middle;
   border-bottom: 1px solid var(--hairline);
 }
@@ -1207,8 +1211,8 @@ html[data-focus] [data-skin="clinic"] .c-main {
   border: 2px solid var(--ink-3);
 }
 [data-skin="clinic"] .c-dot[data-done] {
-  border-color: var(--accent);
-  background: var(--accent);
+  border-color: var(--c-good);
+  background: var(--c-good);
 }
 
 @media print {

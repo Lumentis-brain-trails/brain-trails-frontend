@@ -2,14 +2,13 @@
 
 /**
  * Me (plan V6, guide 02 §3): how the person likes the app, who follows them, their
- * plan, their data; and for whoever has the headband or another role, the way to those
+ * plan, their data; and for whoever also works, the way to the clinic or to the admin's
  * pages. A row for something this account does not have is absent (gap L25).
  */
 import { useTranslations } from "next-intl";
 import { Character } from "@/components/cast/Character";
 import { NAME } from "@/components/cast/shapes";
-import { sectionsFor } from "@/components/shell/sections";
-import { ListRow, Rows, SectionTitle, SkyHeader } from "@/components/glass";
+import { ListRow, Rows, SkyHeader } from "@/components/glass";
 import { AppScreen } from "@/components/shell/GlassShell";
 import { useIslandDoor } from "@/components/island/useIslandDoor";
 import { OrgSwitch, useSeats } from "@/components/shell/OrgSwitch";
@@ -22,9 +21,7 @@ import { useTextSize } from "@/lib/look";
 import { useCompanion, useMe } from "@/lib/me";
 import { useMyMessages } from "@/lib/messages";
 import { useTrainingScreens } from "@/lib/programs";
-import { taughtSchools } from "@/lib/schools";
 import { useSignOut } from "@/lib/signOut";
-import { useWorkspaces } from "@/lib/workspace";
 
 export function Me() {
   const t = useTranslations("app.me");
@@ -46,27 +43,20 @@ export function Me() {
   const messages = useMyMessages().data;
   const engagement = useFeature("engagement");
   const reminders = useFrankPrefs(engagement).data;
-  const live = useFeature("live");
-  const neurofeedback = useFeature("neurofeedback") && live;
-  const schools = useFeature("schools");
-  const teaches = taughtSchools(useWorkspaces().data).length > 0 && schools;
+  const organisations = useFeature("workspaces_multi");
   const seats = useSeats();
   const island = useIslandDoor();
   const history = client || (tier !== null && atLeast(tier, "pro"));
 
-  const headband =
-    !client && tier === "premium"
-      ? sectionsFor("personal", { neurofeedback, tier }).filter(
-          (s) => s.key !== "home"
-        )
-      : [];
+  // somebody's patient works nowhere; anybody else may ask for a clinic of their own
   const others = client
     ? []
     : [
-        ...(teaches ? [{ href: "/school", key: "school" } as const] : []),
-        ...(schools ? [{ href: "/learning", key: "learning" } as const] : []),
+        ...(organisations
+          ? [{ href: "/organisations/new", title: t("askClinic") }]
+          : []),
         ...(me?.role === "admin"
-          ? [{ href: "/admin", key: "admin" } as const]
+          ? [{ href: "/admin", title: tNav("admin") }]
           : []),
       ];
 
@@ -138,20 +128,10 @@ export function Me() {
         )}
         <ListRow title={t("data.row")} href="/account/data" />
       </Rows>
-      {headband.length > 0 && (
-        <section className="flex flex-col gap-2">
-          <SectionTitle className="g-on-sky px-1">{t("headband")}</SectionTitle>
-          <Rows label={t("headband")}>
-            {headband.map((s) => (
-              <ListRow key={s.href} title={tNav(s.key)} href={s.href} />
-            ))}
-          </Rows>
-        </section>
-      )}
       {others.length > 0 && (
         <Rows label={t("others")}>
           {others.map((s) => (
-            <ListRow key={s.href} title={tNav(s.key)} href={s.href} />
+            <ListRow key={s.href} title={s.title} href={s.href} />
           ))}
         </Rows>
       )}

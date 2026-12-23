@@ -114,7 +114,7 @@ export default function PeoplePage() {
       queryClient.invalidateQueries({ queryKey: WORKSPACES_QUERY_KEY });
       // A full load: every list is scoped to the workspace, none may show the old one.
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-      window.location.assign("/home");
+      window.location.assign("/today");
     },
   });
   const [lost, setLost] = useState<Member | null>(null);

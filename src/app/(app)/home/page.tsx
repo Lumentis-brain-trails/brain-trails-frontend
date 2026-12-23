@@ -19,7 +19,6 @@ import { TrailThumb } from "@/components/TrailThumb";
 import { UploadDialog } from "@/components/UploadDialog";
 import { PremiumRequired } from "@/components/PremiumGate";
 import { useOwnTier } from "@/lib/entitlements";
-import { useSurface } from "@/lib/surface";
 import {
   Button,
   buttonClass,
@@ -59,10 +58,8 @@ export default function HomePage() {
   const premium = !personal || ownTier === "premium";
   // until it is known that this account has the rail, nothing is asked nor drawn: a
   // person who trains passes by here on their way to Today
-  const surface = useSurface();
   const deciding =
     workspace === undefined ||
-    surface !== "classic" ||
     (practice && workspaceConfig.isPending) ||
     (personal && ownTier === null);
   const clinic = practice && workspaceConfig.data?.features?.therapy === true;

@@ -260,7 +260,8 @@ says the one thing to do now. Never four problems at once.
 
 ## The clinic's area
 
-`data-skin="clinic"` (`ClinicShell`): neutral, light, dense, with the Brain Trails mark.
+`data-skin="clinic"` (`DeskShell`): warm paper and dark green ink, light, dense, with the
+Brain Trails mark; the admin's pages stand on the same desk.
 No landscape, no glass, no characters. Pages print on A4 in grey, so a state is a word
 and a shape before it is a colour. Words name what was measured and when, never whether it
 is good; what is missing says why. Nobody is put beside other people.

@@ -1,115 +1,59 @@
 /**
- * The sections of the working side, and which of them an edition shows: read by the rail
- * (`AppShell`) and by the clinic's column (`ClinicShell`), so the two cannot disagree.
+ * The sections of the desk, the sober column of whoever works (`DeskShell`): a clinic's,
+ * and the admin's. One place decides them, so the column and its tests cannot disagree.
+ *
+ * A clinic has its day, its patients and its own people. What a carer does for a patient
+ * (the program, the messages, the map, the reports) is inside that patient's page, not a
+ * section. Nothing of the first product is here (`lib/retired.ts`).
  */
-import { type Tier, isPremiumPath } from "@/lib/entitlements";
-import type { Edition } from "@/lib/workspace";
 import type { IconName } from "@/components/ui";
 
 /** A section's name, as a key of `shell.nav` in the message catalogue. */
 export type SectionKey =
-  | "home"
-  | "exercises"
-  | "protocols"
-  | "neurofeedback"
-  | "media"
-  | "recordings"
-  | "landscape"
+  | "clinicDay"
   | "patients"
-  | "participants"
   | "people"
-  | "school"
-  | "learning"
   | "account"
-  | "admin";
+  | "admin"
+  | "adminApplications"
+  | "adminOrganisations"
+  | "adminExercises";
 
-/** The words are not here: a module has no locale, so the rail resolves `key`. */
+/** The words are not here: a module has no locale, so the column resolves `key`. */
 export type Section = { href: string; key: SectionKey; icon: IconName };
 
-/** Where the work happens, in the order a session goes: pick, record, read. */
-const MAIN: Section[] = [
-  { href: "/home", key: "home", icon: "home" },
-  { href: "/protocols", key: "protocols", icon: "protocol" },
-  { href: "/media", key: "media", icon: "library" },
-  { href: "/recordings", key: "recordings", icon: "recordings" },
-  { href: "/landscape", key: "landscape", icon: "graph" },
+/** A clinic at work, in the order of a carer's morning: who first, then everybody. */
+export const CLINIC_SECTIONS: Section[] = [
+  { href: "/clinic", key: "clinicDay", icon: "home" },
+  { href: "/patients", key: "patients", icon: "person" },
+  { href: "/people", key: "people", icon: "people" },
+];
+
+/** The admin's pages: who asks to come in, the clinics, the games' catalogue. */
+export const ADMIN_SECTIONS: Section[] = [
+  { href: "/admin", key: "admin", icon: "shield" },
+  { href: "/admin/applications", key: "adminApplications", icon: "people" },
+  { href: "/admin/organisations", key: "adminOrganisations", icon: "home" },
+  { href: "/admin/exercises", key: "adminExercises", icon: "flag" },
 ];
 
 /**
- * An organisation's sections (V4-0006): the people it records first, then the same work
- * and its staff; the Brain Landscape is a person's own map and stays in the personal workspace.
- * The people recorded are patients in a clinic and participants in a laboratory (T3):
- * one page, two words.
+ * Whether `pathname` is the section at `href`. A section owns its page and everything
+ * below it, except where another section starts lower down (`/admin` is not current on
+ * `/admin/exercises`); the next character must be a boundary, so `/patients` is not
+ * current on `/patientsx`.
  */
-function organisation(edition: Edition): Section[] {
-  return [
-    { href: "/home", key: "home", icon: "home" },
-    {
-      href: "/patients",
-      key: edition === "therapy" ? "patients" : "participants",
-      icon: "person",
-    },
-    { href: "/protocols", key: "protocols", icon: "protocol" },
-    { href: "/recordings", key: "recordings", icon: "recordings" },
-    { href: "/media", key: "media", icon: "library" },
-    { href: "/people", key: "people", icon: "people" },
-  ];
-}
-
-/**
- * Neurofeedback on your own landscape (V4-0010), under Protocols: a person's own map,
- * so the personal workspace only, and only with the flags it needs.
- */
-const NEUROFEEDBACK: Section = {
-  href: "/neurofeedback",
-  key: "neurofeedback",
-  icon: "target",
-};
-
-/** The exercises, to play freely (plan V5 C3), right after home. */
-const EXERCISES: Section = {
-  href: "/exercises",
-  key: "exercises",
-  icon: "flag",
-};
-
-/**
- * The sections an edition shows, in order (one place decides, V4-0006).
- *
- * `exercises` adds Exercises right after home once the Free and Pro screens are on
- * (plan V5 C3). `tier` is the person's own (`useOwnTier`; null while asked, when the
- * rail stays as it was): below Premium the personal rail loses every headband section
- * (decision of 2026-12-09), Protocols, My media, Recordings, the Brain Landscape and
- * Neurofeedback, so Free and Pro keep home and Exercises; Pro's program and history
- * live on home. An organisation's rail is about other people's data, which tiers
- * never gate.
- */
-export function sectionsFor(
-  edition: Edition,
-  {
-    neurofeedback = false,
-    exercises = false,
-    tier = null,
-  }: { neurofeedback?: boolean; exercises?: boolean; tier?: Tier | null } = {}
-): Section[] {
-  if (edition !== "personal") return organisation(edition);
-  let sections = MAIN;
-  if (neurofeedback) {
-    const at = sections.findIndex((s) => s.key === "protocols") + 1;
-    sections = [...sections.slice(0, at), NEUROFEEDBACK, ...sections.slice(at)];
-  }
-  if (exercises) {
-    const at = sections.findIndex((s) => s.key === "home") + 1;
-    sections = [...sections.slice(0, at), EXERCISES, ...sections.slice(at)];
-  }
-  if (tier === null || tier === "premium") return sections;
-  return sections.filter((s) => !isPremiumPath(s.href));
-}
-
-/**
- * A section owns its page and everything below it. A prefix match alone would
- * light Record up on /recordings too: the next character must be a boundary.
- */
-export function isCurrentSection(pathname: string, href: string): boolean {
-  return pathname === href || pathname.startsWith(`${href}/`);
+export function isCurrentSection(
+  pathname: string,
+  href: string,
+  among: Section[] = []
+): boolean {
+  if (pathname === href) return true;
+  if (!pathname.startsWith(`${href}/`)) return false;
+  return !among.some(
+    (other) =>
+      other.href !== href &&
+      other.href.startsWith(`${href}/`) &&
+      (pathname === other.href || pathname.startsWith(`${other.href}/`))
+  );
 }

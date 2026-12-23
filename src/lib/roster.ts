@@ -40,6 +40,31 @@ export function weekTotals(rows: readonly Pick<Subject, "program">[]): {
   return { due, done };
 }
 
+/**
+ * The four numbers above the list (board *Clinica-Pazienti*): how many people, how many
+ * of those with a path need nobody's attention today, how many need it, and the week's
+ * sessions. Counts of the rows on the page and nothing else: no average, no ranking.
+ */
+export function rosterSummary(
+  rows: readonly Pick<Subject, "needs" | "program">[]
+): {
+  people: number;
+  withPath: number;
+  onTrack: number;
+  toLook: number;
+  done: number;
+  due: number;
+} {
+  const withPath = rows.filter((r) => r.program);
+  return {
+    people: rows.length,
+    withPath: withPath.length,
+    onTrack: withPath.filter((r) => !r.needs).length,
+    toLook: rows.filter((r) => r.needs).length,
+    ...weekTotals(rows),
+  };
+}
+
 /** Whole days between two calendar days in the reader's own time zone, never negative. */
 export function daysSince(iso: string, now: Date = new Date()): number {
   const day = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());

@@ -7,7 +7,6 @@
  * off the review list.
  */
 import { useQuery } from "@tanstack/react-query";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Fragment, useState } from "react";
 import { Card, ErrorBanner, Icon, Skeleton } from "@/components/ui";
@@ -137,14 +136,6 @@ function Row({
         </button>
       </td>
       <td className="text-right whitespace-nowrap">
-        {s.recording_id && (
-          <Link
-            href={`/recordings/${s.recording_id}`}
-            className="font-semibold underline underline-offset-4"
-          >
-            {t("open")}
-          </Link>
-        )}
         {s.recording_id && !s.opened && (
           <span className="block text-[13px] text-ink-3">{t("new")}</span>
         )}

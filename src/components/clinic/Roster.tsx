@@ -20,7 +20,7 @@ import {
   type Need,
   daysSince,
   needCounts,
-  weekTotals,
+  rosterSummary,
 } from "@/lib/roster";
 import { type Subject, subjectLabel } from "@/lib/subjects";
 
@@ -31,12 +31,31 @@ export function Roster({ rows }: { rows: Subject[] }) {
   const t = useTranslations("clinic.roster");
   const [need, setNeed] = useState<Need | "all">("all");
   const counts = needCounts(rows);
-  const week = weekTotals(rows);
+  const sum = rosterSummary(rows);
   const shown = need === "all" ? rows : rows.filter((r) => r.needs === need);
   const carers = rows.some((r) => !r.readable);
 
   return (
     <>
+      <dl className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Tile label={t("sum.people")} value={sum.people} />
+        <Tile
+          label={t("sum.onTrack")}
+          value={sum.onTrack}
+          below={t("sum.onTrackOf", { n: sum.withPath })}
+        />
+        <Tile
+          label={t("head.needs")}
+          value={sum.toLook}
+          below={t("sum.toLook")}
+          warn={sum.toLook > 0}
+        />
+        <Tile
+          label={t("sum.sessions")}
+          value={sum.done}
+          below={t("sum.sessionsOf", { n: sum.due })}
+        />
+      </dl>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <div role="group" aria-label={t("show")} className="contents">
           {(["all", ...NEEDS] as const).map((key) => (
@@ -48,20 +67,15 @@ export function Roster({ rows }: { rows: Subject[] }) {
               className={cn(
                 "pressable inline-flex min-h-10 items-center gap-2 rounded-[var(--radius-control)] border px-3 text-[14px]",
                 need === key
-                  ? "border-accent bg-accent-soft font-semibold text-ink"
+                  ? "border-accent bg-accent font-semibold text-on-accent"
                   : "border-hairline-strong bg-surface text-ink-2 hover:text-ink"
               )}
             >
               {t(key)}
-              <span className="font-semibold text-ink tabular-nums">
-                {counts[key]}
-              </span>
+              <span className="font-semibold tabular-nums">{counts[key]}</span>
             </button>
           ))}
         </div>
-        {week.due > 0 && (
-          <p className="ml-auto text-[14px] text-ink-2">{t("week", week)}</p>
-        )}
       </div>
       <Card inset className="relative overflow-x-auto">
         <table className="c-table min-w-[820px]">
@@ -269,5 +283,34 @@ function None() {
     <span aria-hidden className="text-ink-3">
       –
     </span>
+  );
+}
+
+/** One of the numbers above the list: what it counts, the count, and of how many. */
+function Tile({
+  label,
+  value,
+  below,
+  warn = false,
+}: {
+  label: string;
+  value: number;
+  below?: string;
+  /** Somebody needs a look: the number takes the colour of a notice, the words say why. */
+  warn?: boolean;
+}) {
+  return (
+    <div className="c-card rounded-[var(--radius-card)] border border-hairline bg-surface px-4 py-3.5">
+      <dt className="text-[14px] font-medium text-ink-2">{label}</dt>
+      <dd
+        className={cn(
+          "mt-1 text-[28px] leading-8 font-bold tabular-nums",
+          warn ? "text-(--c-warn)" : "text-ink"
+        )}
+      >
+        {value}
+      </dd>
+      {below && <dd className="mt-1 text-[14px] text-ink-2">{below}</dd>}
+    </div>
   );
 }

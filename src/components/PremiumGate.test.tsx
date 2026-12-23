@@ -112,7 +112,7 @@ test.each([
       screen
         .getByRole("link", { name: messages.plan.premiumOnly.home })
         .getAttribute("href")
-    ).toBe("/home");
+    ).toBe("/today");
     expect(
       screen
         .getByRole("link", { name: messages.plan.premiumOnly.plan })

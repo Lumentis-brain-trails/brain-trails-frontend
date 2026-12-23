@@ -144,7 +144,7 @@ test("a seat's invitation opens the clinic, not Today", async () => {
   fireEvent.click(
     await screen.findByRole("button", { name: "Join Studio Uno" })
   );
-  await waitFor(() => expect(assign).toHaveBeenCalledWith("/home"));
+  await waitFor(() => expect(assign).toHaveBeenCalledWith("/clinic"));
 });
 
 test("an invitation that is over, or somebody else's, cannot be taken", async () => {

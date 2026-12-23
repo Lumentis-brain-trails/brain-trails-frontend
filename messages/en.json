@@ -2773,9 +2773,10 @@
   },
   "public": {
     "landing": {
-      "tagline": "Wear the band, pick a stimulus, watch your trail take shape.",
+      "tagline": "A few minutes of games for the mind each day, with someone walking beside you.",
       "signIn": "Sign in",
-      "createAccount": "Create an account"
+      "createAccount": "Create an account",
+      "title": "The group is waiting for you on the trail."
     },
     "footer": {
       "nonClinical": "Non-clinical prototype",
@@ -2869,20 +2870,14 @@
   },
   "shell": {
     "nav": {
-      "home": "Home",
-      "exercises": "Exercises",
-      "protocols": "Protocols",
-      "media": "My media",
-      "recordings": "Recordings",
-      "landscape": "Brain Landscape",
       "account": "Account",
       "admin": "Admin",
       "people": "People",
       "patients": "Patients",
-      "participants": "Participants",
-      "neurofeedback": "Neurofeedback",
-      "school": "School",
-      "learning": "Learning"
+      "clinicDay": "Today",
+      "adminApplications": "Applications",
+      "adminOrganisations": "Clinics",
+      "adminExercises": "Games"
     },
     "sections": "Sections",
     "you": "You",
@@ -2919,7 +2914,7 @@
       "kindAndSeat": "{kind} · {seat}",
       "pending": "Waiting for approval",
       "rejected": "Not approved",
-      "request": "Request a clinic or a laboratory"
+      "request": "Ask for a clinic"
     },
     "kinds": {
       "personal": "Personal",
@@ -6384,8 +6379,7 @@
       "path": "Path",
       "games": "Games",
       "progress": "Progress",
-      "me": "Me",
-      "home": "Home"
+      "me": "Me"
     },
     "switch": {
       "work": "Work at {name}"
@@ -6539,7 +6533,6 @@
       "likes": "How you like it",
       "clinicGroup": "Your clinic",
       "account": "Your account",
-      "headband": "With the headband",
       "others": "Other pages",
       "messages": "Messages",
       "signOut": "Sign out",
@@ -6603,7 +6596,8 @@
         "none": "None yet",
         "noneText": "The ones you finish will be listed here.",
         "open": "See the trail"
-      }
+      },
+      "askClinic": "Open a clinic"
     },
     "sees": {
       "games": "How often you play, and your results in each game.",
@@ -6787,7 +6781,6 @@
   },
   "clinic": {
     "roster": {
-      "week": "This week: {done} of {due} sessions due",
       "show": "Show",
       "all": "Everyone",
       "stopped": "No session for two weeks",
@@ -6821,7 +6814,15 @@
         "account": "no account yet"
       },
       "rosterOnly": "You see codes, counts and dates of the people you do not follow.",
-      "first": "The first 200 people are shown: search to find the others."
+      "first": "The first 200 people are shown: search to find the others.",
+      "sum": {
+        "people": "Patients",
+        "onTrack": "On track this week",
+        "onTrackOf": "of {n} with a path",
+        "toLook": "stopped, waiting for an answer or behind",
+        "sessions": "Sessions this week",
+        "sessionsOf": "of {n} due"
+      }
     },
     "stage": {
       "upcoming": "not started",

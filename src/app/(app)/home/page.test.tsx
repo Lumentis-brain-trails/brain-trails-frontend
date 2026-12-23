@@ -79,24 +79,6 @@ test("a personal workspace opens on its own home without waiting for flags", asy
   expect(get).toHaveBeenCalledWith("recordings?workspace=w0");
 });
 
-test("whoever trains is on their way to Today: nothing is drawn nor asked here", async () => {
-  state.workspace = { id: "w0", kind: "personal" };
-  state.config = { isPending: false, data: { features: {} } };
-  get.mockImplementation(async (path: string) =>
-    path === "config"
-      ? { features: { exercises: true, entitlements: true, programs: true } }
-      : path === "auth/me"
-        ? { shell: "app", is_client: false }
-        : path === "me/entitlements"
-          ? { enabled: true, tier: "premium", grants: [] }
-          : []
-  );
-  renderHome();
-  await act(() => new Promise((r) => setTimeout(r, 20)));
-  expect(screen.queryByText(messages.home.start.title)).toBeNull();
-  expect(get).not.toHaveBeenCalledWith("recordings?workspace=w0");
-});
-
 test("with the entitlements flag off the home is as before, and asks no tier", async () => {
   state.workspace = { id: "w0", kind: "personal" };
   state.config = { isPending: false, data: { features: {} } };

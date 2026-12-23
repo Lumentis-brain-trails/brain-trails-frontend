@@ -15,12 +15,10 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import {
   ArchiveButton,
-  Assignments,
   CareTeam,
   Details,
   Invite,
   Notice,
-  Sessions,
 } from "@/components/subjects/SubjectFile";
 import { PatientMessages } from "@/components/therapy/PatientMessages";
 import {
@@ -231,6 +229,11 @@ export function PatientPage({
   );
 }
 
+/**
+ * The sessions the person did, one line each with its values (`PatientSessions`). The
+ * first product's ways in from here (assign a protocol, record with one, watch a run in
+ * the remote console) are not part of the app any more (`lib/retired.ts`).
+ */
 function SessionsTab({
   subject: s,
   weeks,
@@ -238,17 +241,11 @@ function SessionsTab({
 }: {
   subject: Subject;
   weeks: number;
-  /** Off, the plain list of sessions is all there is. */
+  /** The clinic's timeline of sessions (flag `therapy`); off, there is nothing to list. */
   timeline: boolean;
 }) {
-  const assignments = useFeature("assignments");
-  return (
-    <div className="space-y-8">
-      {timeline && <PatientSessions subjectId={s.id} weeks={weeks} />}
-      {assignments && <Assignments subject={s} />}
-      <Sessions subject={s} runningOnly={timeline} />
-    </div>
-  );
+  if (!timeline) return null;
+  return <PatientSessions subjectId={s.id} weeks={weeks} />;
 }
 
 /** Who the person is, who follows them, their account and what they agreed to. */

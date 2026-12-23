@@ -54,7 +54,7 @@ function LoginForm() {
       );
       // a session that expired never signed out: nothing of it may show to this one
       queryClient.clear();
-      router.push(params.get("from") ?? "/home");
+      router.push(params.get("from") ?? "/today");
     } catch (e) {
       setCode(""); // each is good once
       if (

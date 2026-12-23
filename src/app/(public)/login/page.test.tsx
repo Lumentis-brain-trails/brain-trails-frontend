@@ -41,7 +41,7 @@ async function signIn() {
 test("without a second factor, the password is enough", async () => {
   login.mockResolvedValue({ status: "ok" });
   await signIn();
-  await waitFor(() => expect(push).toHaveBeenCalledWith("/home"));
+  await waitFor(() => expect(push).toHaveBeenCalledWith("/today"));
   expect(login).toHaveBeenCalledWith(
     "ada@example.com",
     "correct horse",
@@ -75,7 +75,7 @@ test("the code is asked on the same page and goes with the password", async () =
     target: { value: "abcde-fghjk" },
   });
   fireEvent.click(screen.getByRole("button", { name: words.submit }));
-  await waitFor(() => expect(push).toHaveBeenCalledWith("/home"));
+  await waitFor(() => expect(push).toHaveBeenCalledWith("/today"));
 });
 
 test("too many wrong codes: how long to wait", async () => {

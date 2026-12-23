@@ -6,7 +6,7 @@
  *
  * The bar is drawn once it is known which places exist for this account, so nothing in
  * it appears late or goes away. A carer who also trains has their way back to the clinic
- * here (`OrgSwitch`), as the rail has one to this side.
+ * here (`OrgSwitch`), as the clinic's column has one to this side.
  */
 import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
@@ -42,7 +42,6 @@ export function GlassShell({
   const places =
     known &&
     placesFor({
-      surface,
       tier: screens ? tier : null,
       program: view.kind === "program" || view.kind === "waiting",
       exercises,

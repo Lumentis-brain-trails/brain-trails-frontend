@@ -96,15 +96,6 @@ export default function AdminDashboardPage() {
           <p className="mt-1 text-ink-2">{t("intro")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/admin/fair" className={buttonClass("secondary")}>
-            {t("links.fair")}
-          </Link>
-          <Link href="/admin/protocols" className={buttonClass("secondary")}>
-            {t("links.protocols")}
-          </Link>
-          <Link href="/admin/review" className={buttonClass("secondary")}>
-            {t("links.review")}
-          </Link>
           <Link href="/admin/gallery" className={buttonClass("secondary")}>
             {t("links.gallery")}
           </Link>

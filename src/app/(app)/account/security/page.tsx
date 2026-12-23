@@ -41,7 +41,7 @@ export default function SecurityPage() {
         <SecondFactor
           // a full load: every answer refused until now is asked again
           // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-          onDone={() => window.location.assign("/home")}
+          onDone={() => window.location.assign("/today")}
         />
         <SupportContacts />
       </main>

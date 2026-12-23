@@ -37,7 +37,6 @@ import {
   Input,
   ListRow,
   SectionTitle,
-  Segmented,
 } from "@/components/ui";
 
 type Kind = components["schemas"]["WorkspaceRequestIn"]["kind"];
@@ -57,10 +56,10 @@ export default function RequestOrganisationPage() {
   const errorMessage = useErrorMessage();
   const locale = useFormatLocale();
   const enabled = useFeature("workspaces_multi");
-  const schoolsOn = useFeature("schools");
   const queryClient = useQueryClient();
   const workspaces = useWorkspaces();
-  const [kind, setKind] = useState<Kind>("practice");
+  // a clinic is the one organisation the app has (rebuilt 2026-12-23)
+  const [kind] = useState<Kind>("practice");
   const [name, setName] = useState("");
   const [school, setSchool] = useState(NO_SCHOOL);
   const isSchool = kind === "school";
@@ -123,25 +122,7 @@ export default function RequestOrganisationPage() {
             send.mutate();
           }}
         >
-          <div>
-            <p className="mb-1.5 text-[13px] font-medium text-ink-2">
-              {t("kind")}
-            </p>
-            <Segmented
-              label={t("kind")}
-              size="md"
-              value={kind}
-              onChange={setKind}
-              options={[
-                { value: "practice", label: tKinds("practice") },
-                { value: "lab", label: tKinds("lab") },
-                ...(schoolsOn
-                  ? [{ value: "school" as const, label: tKinds("school") }]
-                  : []),
-              ]}
-            />
-            <p className="mt-2 text-[13px] text-ink-3">{t(`${kind}Hint`)}</p>
-          </div>
+          <p className="text-[13px] text-ink-3">{t("practiceHint")}</p>
           <Field
             label={isSchool ? t("school.name") : t("name")}
             hint={isSchool ? t("school.nameHint") : t("nameHint")}

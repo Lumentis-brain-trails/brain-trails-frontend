@@ -8,9 +8,8 @@
  */
 import type { GlassIconName } from "@/components/glass";
 import { type Tier, atLeast } from "@/lib/entitlements";
-import type { Surface } from "@/lib/surface";
 
-export type PlaceKey = "today" | "path" | "games" | "progress" | "me" | "home";
+export type PlaceKey = "today" | "path" | "games" | "progress" | "me";
 
 export interface PlaceDef {
   key: PlaceKey;
@@ -41,17 +40,13 @@ const PLACES: Record<PlaceKey, PlaceDef> = {
     icon: "me",
     roots: ["/account", "/messages", "/island"],
   },
-  // the plain app's own, for a page of games opened from the rail
-  home: { key: "home", href: "/home", icon: "back", roots: ["/home"] },
 };
 
 export function placesFor({
-  surface,
   tier,
   program,
   exercises,
 }: {
-  surface: Surface;
   /** The person's own tier; null where tiers are off. */
   tier: Tier | null;
   /** Whether a carer or the plan gives them a program, ready or being prepared. */
@@ -59,7 +54,6 @@ export function placesFor({
   /** The games are open here (flag `exercises`). */
   exercises: boolean;
 }): PlaceDef[] {
-  if (surface === "classic") return [PLACES.home, PLACES.games];
   const path = program || (tier !== null && atLeast(tier, "pro"));
   return [
     PLACES.today,

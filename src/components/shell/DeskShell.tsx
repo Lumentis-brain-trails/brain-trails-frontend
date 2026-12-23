@@ -1,12 +1,15 @@
 "use client";
 
 /**
- * The frame of a clinic (plan V6, sprint 5; guide 04): a white column with the mark and
- * the clinic's name, its sections in words, and at the foot whom to call and who is
- * signed in. Neutral, light and dense: carers read numbers here, many times a day.
+ * The desk: the frame of whoever works (rebuilt 2026-12-23 on the design's clinic boards).
+ * A warm, light page with one quiet column: the mark and the clinic's name, the clinic's
+ * three sections in words, the admin's pages for an admin, and at the foot whom to call
+ * and who is signed in. Dense on purpose: carers read numbers here, many times a day.
  *
- * The area is always light and prints without the column (`[data-skin="clinic"]` in
- * `glass.css`). Below `md` the column becomes a drawer behind a slim bar.
+ * A clinic's pages, the admin's, and the page that asks for a clinic all stand on it; the
+ * column lists a clinic's sections only while the account is working in one. The area is
+ * always light and prints without the column (`[data-skin="clinic"]` in `glass.css`).
+ * Below `md` the column becomes a drawer behind a slim bar.
  */
 import "@/app/glass.css";
 import Link from "next/link";
@@ -17,27 +20,28 @@ import { GLASS_FONTS } from "@/components/glass/fonts";
 import { Logo } from "@/components/Logo";
 import { switchTo } from "@/components/shell/OrgSwitch";
 import {
+  ADMIN_SECTIONS,
+  CLINIC_SECTIONS,
   type Section,
   isCurrentSection,
-  sectionsFor,
 } from "@/components/shell/sections";
 import { SupportContacts } from "@/components/SupportContacts";
-import { cn, Icon } from "@/components/ui";
+import { BRAND, cn, Icon } from "@/components/ui";
 import { WorkspaceSwitcher } from "@/components/WorkspaceSwitcher";
 import { useFeature } from "@/lib/features";
 import { useFocusModeOn } from "@/lib/focus";
 import { useMe } from "@/lib/me";
-import { useTrainingScreens } from "@/lib/programs";
-import { taughtSchools } from "@/lib/schools";
 import { useSignOut } from "@/lib/signOut";
+import { FIRST } from "@/lib/surface";
 import { usePinnedTheme } from "@/lib/theme";
 import { type Workspace, useWorkspaces } from "@/lib/workspace";
 
-export function ClinicShell({
-  workspace,
+export function DeskShell({
+  clinic,
   children,
 }: {
-  workspace: Workspace;
+  /** The clinic the account is working in; absent for an admin's or a person's visit. */
+  clinic?: Workspace;
   children: React.ReactNode;
 }) {
   const t = useTranslations("shell");
@@ -59,7 +63,7 @@ export function ClinicShell({
     <div data-skin="clinic" className={cn(GLASS_FONTS, "min-h-screen")}>
       <header
         inert={focused}
-        className="c-bar sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-hairline bg-surface px-3 md:hidden"
+        className="c-bar sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-hairline bg-canvas px-3 md:hidden"
       >
         <button
           type="button"
@@ -71,7 +75,9 @@ export function ClinicShell({
           <Icon name="menu" className="h-5 w-5" />
         </button>
         <Logo size={26} />
-        <span className="min-w-0 truncate font-semibold">{workspace.name}</span>
+        <span className="min-w-0 truncate font-semibold">
+          {clinic?.name ?? BRAND}
+        </span>
       </header>
       {open && (
         <button
@@ -81,18 +87,18 @@ export function ClinicShell({
           className="c-bar fixed inset-0 z-40 bg-(--scrim) md:hidden"
         />
       )}
-      <Column workspace={workspace} open={open} inert={focused} />
+      <Column clinic={clinic} open={open} inert={focused} />
       <div className="c-main md:pl-[228px]">{children}</div>
     </div>
   );
 }
 
 function Column({
-  workspace,
+  clinic,
   open,
   inert,
 }: {
-  workspace: Workspace;
+  clinic?: Workspace;
   open: boolean;
   inert: boolean;
 }) {
@@ -101,76 +107,96 @@ function Column({
   const signOut = useSignOut();
   const me = useMe();
   const multi = useFeature("workspaces_multi");
-  const schools = useFeature("schools");
   const workspaces = useWorkspaces().data;
-  const training = useTrainingScreens() === true;
-  const own =
-    training || me.data?.is_client === true
-      ? workspaces?.find((w) => w.kind === "personal")
-      : undefined;
-  const second: Section[] = [
-    ...(schools && taughtSchools(workspaces).length > 0
-      ? [{ href: "/school", key: "school", icon: "people" } as const]
-      : []),
-    { href: "/learning", key: "learning", icon: "learn" },
-    { href: "/account", key: "account", icon: "shield" },
-    ...(me.data?.role === "admin"
-      ? [{ href: "/admin", key: "admin", icon: "lock" } as const]
-      : []),
-  ];
+  const own = Array.isArray(workspaces)
+    ? workspaces.find((w) => w.kind === "personal")
+    : undefined;
+  const admin = me.data?.role === "admin";
+  // the admin's pages open out while one of them is on screen; elsewhere one line leads in
+  const adminSections = !admin
+    ? []
+    : pathname === "/admin" || pathname.startsWith("/admin/")
+      ? ADMIN_SECTIONS
+      : ADMIN_SECTIONS.slice(0, 1);
+  const front = clinic ? FIRST.clinic : FIRST.glass;
   return (
     <aside
       aria-label={t("sections")}
       inert={inert}
       className={cn(
-        "c-side fixed inset-y-0 left-0 z-50 flex w-[228px] flex-col gap-4 overflow-y-auto border-r border-hairline bg-surface px-3 py-4",
+        "c-side fixed inset-y-0 left-0 z-50 flex w-[228px] flex-col gap-4 overflow-y-auto border-r border-hairline bg-canvas px-3 py-5",
         // out of the way, and out of the keyboard's reach, until it is opened
         !open && "max-md:invisible max-md:-translate-x-full"
       )}
     >
-      <div className="flex items-start gap-2">
-        <Link href="/home" aria-label={t("nav.home")} className="shrink-0 pt-1">
-          <Logo size={40} />
+      <div className="flex items-start gap-2.5 px-1">
+        <Link href={front} aria-label={BRAND} className="shrink-0">
+          <Logo size={38} />
         </Link>
         <div className="min-w-0 flex-1">
-          {multi ? (
+          <p className="text-[15px] leading-5 font-bold text-ink">{BRAND}</p>
+          {clinic && multi ? (
             <WorkspaceSwitcher look="column" />
           ) : (
-            <p className="px-2 py-2 font-semibold">{workspace.name}</p>
+            <p className="truncate text-[14px] leading-5 text-ink-2">
+              {clinic?.name ?? (admin ? t("nav.admin") : "")}
+            </p>
           )}
         </div>
       </div>
 
-      <nav className="flex flex-col gap-0.5">
-        {sectionsFor("therapy").map((s) => (
-          <Entry
-            key={s.href}
-            section={s}
-            current={isCurrentSection(pathname, s.href)}
-          />
-        ))}
-      </nav>
+      {clinic && (
+        <nav className="flex flex-col gap-1">
+          {CLINIC_SECTIONS.map((s) => (
+            <Entry
+              key={s.href}
+              section={s}
+              current={isCurrentSection(pathname, s.href, CLINIC_SECTIONS)}
+            />
+          ))}
+        </nav>
+      )}
+      {adminSections.length > 0 && (
+        <nav
+          aria-label={t("nav.admin")}
+          className={cn(
+            "flex flex-col gap-1",
+            clinic && "border-t border-hairline pt-3"
+          )}
+        >
+          {adminSections.map((s) => (
+            <Entry
+              key={s.href}
+              section={s}
+              current={isCurrentSection(pathname, s.href, adminSections)}
+            />
+          ))}
+        </nav>
+      )}
       <nav
         aria-label={t("you")}
-        className="flex flex-col gap-0.5 border-t border-hairline pt-3"
+        className="flex flex-col gap-1 border-t border-hairline pt-3"
       >
-        {second.map((s) => (
-          <Entry
-            key={s.href}
-            section={s}
-            current={isCurrentSection(pathname, s.href)}
-          />
-        ))}
-        {own && (
-          <button
-            type="button"
-            onClick={() => switchTo(own, "/today")}
-            className={ENTRY}
-          >
-            <Icon name="flag" />
-            {t("ownTraining")}
-          </button>
-        )}
+        <Entry
+          section={{ href: "/account", key: "account", icon: "shield" }}
+          current={isCurrentSection(pathname, "/account")}
+        />
+        {own &&
+          (clinic ? (
+            <button
+              type="button"
+              onClick={() => switchTo(own)}
+              className={ENTRY}
+            >
+              <Icon name="flag" />
+              {t("ownTraining")}
+            </button>
+          ) : (
+            <Link href={FIRST.glass} className={ENTRY}>
+              <Icon name="flag" />
+              {t("ownTraining")}
+            </Link>
+          ))}
       </nav>
 
       <div className="mt-auto space-y-3 border-t border-hairline pt-3 text-[13px]">
@@ -194,7 +220,7 @@ function Column({
 }
 
 const ENTRY =
-  "pressable flex min-h-10 items-center gap-2.5 rounded-[var(--radius-control)] px-2.5 text-left text-[15px] text-ink-2 hover:bg-surface-2 hover:text-ink";
+  "pressable flex min-h-11 items-center gap-3 rounded-[var(--radius-control)] px-3 text-left text-[15px] font-medium text-ink-2 hover:bg-surface-2 hover:text-ink";
 
 function Entry({ section, current }: { section: Section; current: boolean }) {
   const t = useTranslations("shell.nav");
@@ -202,7 +228,7 @@ function Entry({ section, current }: { section: Section; current: boolean }) {
     <Link
       href={section.href}
       aria-current={current ? "page" : undefined}
-      className={cn(ENTRY, current && "bg-accent-soft font-semibold text-ink")}
+      className={cn(ENTRY, current && "bg-surface-2 font-semibold text-ink")}
     >
       <Icon name={section.icon} />
       {t(section.key)}
