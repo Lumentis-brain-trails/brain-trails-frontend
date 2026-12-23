@@ -139,10 +139,57 @@ describe.each(LIGHTS)("$light", ({ light, tokens: t }) => {
   });
 });
 
-test("the paper tones keep dark ink", () => {
-  for (const tone of ["--g-tone-sun", "--g-tone-leaf", "--g-tone-cream"])
-    for (const ink of ["--g-ink", "--g-strong"])
-      expect(between(day[ink], day[tone]), tone).toBeGreaterThanOrEqual(7);
+/** Every rule of the pieces' layer, as its own selector (without `&`) and body. */
+const pieces = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
+  selector: m[1].trim(),
+  body: m[2],
+}));
+
+describe("the paper tones, by day and by evening", () => {
+  const paper = pieces.find((r) =>
+    /^\.g-panel:is\(\[data-tone="sun"\]/.test(r.selector)
+  )!;
+  const own = Object.fromEntries(
+    [...paper.body.matchAll(/(--g-[\w-]+):\s*([^;]+);/g)].map((m) => [
+      m[1],
+      m[2].trim(),
+    ])
+  );
+
+  test("everything written on them reads", () => {
+    for (const tone of ["--g-tone-sun", "--g-tone-leaf", "--g-tone-cream"]) {
+      for (const ink of ["--g-ink", "--g-strong"])
+        expect(between(own[ink], day[tone]), tone).toBeGreaterThanOrEqual(7);
+      // the quieter ink, for a line under a title
+      expect(between(own["--g-ink-2"], day[tone]), tone).toBeGreaterThanOrEqual(
+        6
+      );
+    }
+  });
+
+  test("whatever the evening changes for text and controls is the day's again", () => {
+    // the evening's cream ink on a pale green card is what this is here for: a token
+    // the evening redefines and the paper does not take back would be read on paper
+    const behindGlass = ["--g-panel", "--g-rim", "--g-shade", "--g-scrim"];
+    const changed = Object.keys(rule(DARK)).filter(
+      (k) => k.startsWith("--g-") && !behindGlass.includes(k)
+    );
+    expect(changed.length).toBeGreaterThan(10);
+    for (const token of changed) {
+      if (token === "--g-main-rim" || token === "--g-line") continue;
+      expect(own[token], token).toBe(day[token]);
+    }
+  });
+
+  test("no piece that is a panel at the same time takes its colour from outside", () => {
+    // `.g-row { color: inherit }` did: the panel's dark ink was thrown away for the
+    // page's cream. These are the classes the components put on a `Panel`.
+    const alsoPanels = ["g-row", "g-rows", "g-pill", "g-bar", "g-sheet"];
+    for (const { selector, body } of pieces)
+      for (const name of alsoPanels)
+        if (new RegExp(`\\.${name}$`).test(selector))
+          expect(body, selector).not.toMatch(/(^|[;\s])color:/);
+  });
 });
 
 test("what is written on a game's colour, and the numbers on its paper", () => {
@@ -167,8 +214,10 @@ test("nothing in the file reaches outside its scopes", () => {
     } else selector += c;
   }
   const inside = [
-    ...css.matchAll(/@(?:layer|media|supports)[^{]*\{\s*([^{]+)\{/g),
-  ].map((m) => m[1].trim());
+    ...css.matchAll(/@(?:layer|media|supports)[^{]*\{\s*(?=([^{]+)\{)/g),
+  ]
+    .map((m) => m[1].trim())
+    .filter((s) => !s.startsWith("@"));
   const selectors = [...top.filter((s) => !s.startsWith("@")), ...inside];
   expect(selectors.length).toBeGreaterThan(20);
   for (const s of selectors)

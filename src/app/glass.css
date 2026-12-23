@@ -382,6 +382,21 @@
       --g-strong: #084038;
       --g-line: rgba(23, 48, 44, 0.24);
       --g-ring: #17302c;
+      --g-control: #4c625d;
+      --g-panel-strong: rgba(255, 255, 255, 0.88);
+      --g-solid: #f8fcfa;
+      --g-main-a: #106257;
+      --g-main-b: #0b4f47;
+      --g-on-main: #ffffff;
+      --g-ghost: rgba(255, 255, 255, 0.94);
+      --g-field: #ffffff;
+      --g-active: #0f6056;
+      --g-on-active: #ffffff;
+      --g-warm: #7a2226;
+      --g-dots: #2f7f75;
+      --ink: var(--g-ink);
+      --ink-2: var(--g-ink-2);
+      --ink-3: var(--g-ink-2);
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
@@ -545,12 +560,21 @@
       background: var(--meadow);
     }
     .g-screen-in {
+      --g-bar-room: 0px;
       position: relative;
       display: flex;
       flex: 1;
       flex-direction: column;
       padding: max(20px, env(safe-area-inset-top)) 16px
         max(14px, env(safe-area-inset-bottom));
+    }
+    /* the bar's own height and a breath above it */
+    .g-screen-in[data-bar] {
+      --g-bar-room: 86px;
+    }
+    /* what the keyboard or a link brings into view stops above the bar */
+    .g-screen-in[data-bar] :is(a, button, input, textarea, label, [id]) {
+      scroll-margin-block: 20px calc(var(--g-bar-room) + 90px);
     }
     .g-screen-main {
       display: flex;
@@ -569,12 +593,19 @@
       max-width: 560px;
       margin: 18px auto 0;
     }
+    /* what starts or ends the screen: where it is written while that can be seen, else
+       held just above the bar, so it is pressed without scrolling at any text size */
     .g-foot {
+      position: sticky;
+      bottom: calc(var(--g-bar-room) + max(14px, env(safe-area-inset-bottom)));
+      z-index: 5;
       display: flex;
       flex-direction: column;
-      gap: var(--g-gap);
-      margin-top: auto;
+      gap: 10px;
       padding-top: 4px;
+    }
+    .g-foot:last-child {
+      margin-top: auto;
     }
 
     .g-header {
@@ -878,6 +909,7 @@
     /* wide: the bar becomes a column on the left, content gets the width */
     @container g-screen (min-width: 60rem) {
       .g-screen-in[data-bar] {
+        --g-bar-room: 0px;
         display: grid;
         grid-template-columns: 224px minmax(0, 1fr);
         gap: 24px;
@@ -930,6 +962,19 @@
         background: var(--g-active);
         color: var(--g-on-active);
       }
+    }
+  }
+}
+
+/* a short window (a small phone, or a browser with its bars out): the figure steps back,
+   so the first thing to press is on the first screen */
+@layer components {
+  @media (max-height: 700px) {
+    [data-skin="glass"] .g-header:has(.g-header-figure) {
+      min-height: 0 !important;
+    }
+    [data-skin="glass"] .g-header-figure {
+      zoom: 0.72;
     }
   }
 }
