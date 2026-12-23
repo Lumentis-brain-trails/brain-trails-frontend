@@ -104,8 +104,6 @@ test("no grid or no target: no field; off the grid: no direction", () => {
   expect(navigationCos(nav, { x: 0, y: 1 }, { x: 0, y: 1 })).toBeNull();
 });
 
-// The two 161-cell solves are pure computing: under a second alone, but past the usual 5 s
-// when coverage counts every loop and the computer is shared.
 test("a small temperature is the cheapest way; a larger one softens it", () => {
   // a fine grid: the five-point solve needs cells well below T
   const hard = navigationField(twoHollows(161), TARGET, 4, 0)!;
@@ -126,7 +124,8 @@ test("a small temperature is the cheapest way; a larger one softens it", () => {
   expect(descent(warm, -1.5, 0.3)![0]).toBeGreaterThan(0);
   // a negative temperature is read as 0
   expect(navigationField(twoHollows(), TARGET, 4, -1)!.temperature).toBe(0);
-}, 20_000);
+  // the two solves on the 161-cell grid took 5.8 s on a busy CI runner (default limit 5 s)
+}, 30_000);
 
 test("flow lines run unbroken downhill, most of them to the target", () => {
   const nav = navigationField(twoHollows(), TARGET, 4)!;

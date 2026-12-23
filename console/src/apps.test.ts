@@ -9,7 +9,7 @@ import { APPS, appFor } from "./apps";
 const BACKEND = {
   "beta-testers": { version: "1.0.0", widgets: ["pending_applications"] },
   documents: { version: "1.0.0", widgets: ["drafts"] },
-  health: { version: "0.2.0", widgets: ["failed_jobs", "restarts_24h"] },
+  health: { version: "0.1.0", widgets: ["failed_jobs", "restarts_24h"] },
   moderation: { version: "1.0.0", widgets: ["review_queue"] },
   overview: { version: "1.1.0", widgets: ["recordings_14d"] },
   "pipeline-lab": { version: "1.0.0", widgets: [] },
@@ -20,6 +20,11 @@ const BACKEND = {
   },
   worklog: { version: "1.1.0", widgets: ["tokens_week", "work_week"] },
 };
+
+// Health is at 0.2.0 since its alarms (plan V6, 9.2). Said here and not on its row: the
+// open archive pull requests add a row right above it, and two edits on neighbouring
+// lines leave the later pull request out of dev. Fold it into the row once they are in.
+BACKEND.health.version = "0.2.0";
 
 /** The apps whose header carries the environment switch (OPS-0005): product data. */
 const FOLLOWS_ENV = [
