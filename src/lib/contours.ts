@@ -182,29 +182,25 @@ export function roundLevels(low: number, high: number, about = 6): number[] {
 }
 
 /**
- * The cell furthest inside the ground where `inside` holds, and how far inside it is, in
- * cells: where a name goes. Null when no cell is.
+ * How far inside the ground where `inside` holds each cell is, in cells, row by row (a
+ * two-pass chamfer distance); 0 outside. The map's edge counts as outside.
  */
-export function deepest(
+export function depths(
   nx: number,
   ny: number,
   inside: (i: number, j: number) => boolean
-): { i: number; j: number; depth: number } | null {
-  // a two-pass chamfer distance to the nearest cell outside, the map's edge included
+): Float64Array {
   const d = new Float64Array(nx * ny);
-  const SIDE = 1;
-  const CORNER = Math.SQRT2;
   const at = (i: number, j: number) =>
     i < 0 || j < 0 || i >= nx || j >= ny ? 0 : d[j * nx + i];
-  let best: { i: number; j: number; depth: number } | null = null;
   for (let j = 0; j < ny; j += 1)
     for (let i = 0; i < nx; i += 1)
       d[j * nx + i] = inside(i, j)
         ? Math.min(
-            at(i - 1, j) + SIDE,
-            at(i, j - 1) + SIDE,
-            at(i - 1, j - 1) + CORNER,
-            at(i + 1, j - 1) + CORNER
+            at(i - 1, j) + 1,
+            at(i, j - 1) + 1,
+            at(i - 1, j - 1) + Math.SQRT2,
+            at(i + 1, j - 1) + Math.SQRT2
           )
         : 0;
   for (let j = ny - 1; j >= 0; j -= 1)
@@ -213,12 +209,26 @@ export function deepest(
       if (d[c] === 0) continue;
       d[c] = Math.min(
         d[c],
-        at(i + 1, j) + SIDE,
-        at(i, j + 1) + SIDE,
-        at(i + 1, j + 1) + CORNER,
-        at(i - 1, j + 1) + CORNER
+        at(i + 1, j) + 1,
+        at(i, j + 1) + 1,
+        at(i + 1, j + 1) + Math.SQRT2,
+        at(i - 1, j + 1) + Math.SQRT2
       );
-      if (!best || d[c] > best.depth) best = { i, j, depth: d[c] };
     }
-  return best;
+  return d;
+}
+
+/** The cell furthest inside, where a name goes; null when no cell is inside. */
+export function deepest(
+  nx: number,
+  ny: number,
+  inside: (i: number, j: number) => boolean
+): { i: number; j: number; depth: number } | null {
+  const d = depths(nx, ny, inside);
+  let best = -1;
+  for (let c = 0; c < d.length; c += 1)
+    if (d[c] > 0 && (best < 0 || d[c] > d[best])) best = c;
+  return best < 0
+    ? null
+    : { i: best % nx, j: Math.floor(best / nx), depth: d[best] };
 }

@@ -88,7 +88,7 @@ test("bands and accuracy come as percentages, response time in milliseconds", ()
   expect(rt.unit).toBe("ms");
   expect(commonRange([rt], 20)![0]).toBeGreaterThan(300);
   expect(
-    layerField({ ...layers, bands: null }, { layer: "band", band: "alpha" })
+    layerField({ ...layers, bands: undefined }, { layer: "band", band: "alpha" })
   ).toBeNull();
 });
 
@@ -102,7 +102,7 @@ test("every place belongs to the game played most around it", () => {
 });
 
 test("a finger finds the window under it, a second finds its window", () => {
-  const trail = map.trails["rec-6"];
+  const trail = map.trails!["rec-6"];
   const k = 200;
   const found = nearestWindow(trail, trail.x[k], trail.y[k], 0.1)!;
   expect(trail.x[found]).toBe(trail.x[k]);

@@ -139,7 +139,7 @@ test("a session's trail and the second of signal behind a point", async () => {
   await screen.findByText("Second 120 of the recording");
   // a touch on the plate goes to the nearest window
   const plate = screen.getByRole("img", { name: /Map seen/ });
-  const trail = person.landscape.trails["rec-6"];
+  const trail = person.landscape.trails!["rec-6"];
   const [x0, x1, y0, y1] = person.landscape.bounds;
   plate.getBoundingClientRect = () =>
     ({ left: 0, top: 0, width: 600, height: 520 }) as DOMRect;
