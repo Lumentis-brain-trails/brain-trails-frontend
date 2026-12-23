@@ -45,8 +45,7 @@ export function useIslandDoor(): boolean {
   const me = useMe();
   const status = useQuery({
     queryKey: ["landscape-status"],
-    queryFn: () =>
-      api.get<DoorStatus>("landscape/status"),
+    queryFn: () => api.get<DoorStatus>("landscape/status"),
     enabled: somewhere,
     // a database read: kept, never polled (backend decision 0014)
     staleTime: 5 * 60_000,
