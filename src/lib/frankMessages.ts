@@ -40,10 +40,11 @@ export interface PushConfig {
 export const PREFS_QUERY_KEY = ["me", "notification-prefs"] as const;
 export const PUSH_QUERY_KEY = ["me", "push"] as const;
 
-export function useFrankPrefs() {
+export function useFrankPrefs(enabled = true) {
   return useQuery({
     queryKey: PREFS_QUERY_KEY,
     queryFn: () => api.get<FrankPrefsOut>("me/notification-prefs"),
+    enabled,
   });
 }
 

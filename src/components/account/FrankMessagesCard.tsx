@@ -10,9 +10,7 @@
  * subscribes it; on iPhone and iPad the card explains that it needs the home-screen
  * app first. Hidden while the backend reports Frank off in this environment.
  */
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
 import {
   Card,
   ErrorBanner,
@@ -20,25 +18,8 @@ import {
   ListRow,
   SectionTitle,
 } from "@/components/ui";
-import { api } from "@/lib/api";
-import { useErrorMessage } from "@/lib/errorMessage";
-import {
-  type FrankPrefs,
-  type FrankPrefsOut,
-  PREFS_QUERY_KEY,
-  PUSH_QUERY_KEY,
-  browserTimeZone,
-  hasPushSubscription,
-  hhmm,
-  prefsBody,
-  pushSupport,
-  subscribePush,
-  unsubscribePush,
-  usePushConfig,
-  useFrankPrefs,
-} from "@/lib/frankMessages";
-
-const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const;
+import { browserTimeZone, hhmm } from "@/lib/frankMessages";
+import { WEEKDAYS, useReminders } from "./useReminders";
 
 function Toggle({
   label,
@@ -72,84 +53,9 @@ function Toggle({
 
 export function FrankMessagesCard() {
   const t = useTranslations("frank");
-  const errorMessage = useErrorMessage();
-  const queryClient = useQueryClient();
-  const prefs = useFrankPrefs();
-  const push = usePushConfig();
-  const [error, setError] = useState<string | null>(null);
-  const [subscribed, setSubscribed] = useState(false);
-  const support = pushSupport();
-
-  useEffect(() => {
-    void hasPushSubscription().then(setSubscribed);
-  }, []);
-
-  const save = useMutation({
-    mutationFn: (body: FrankPrefs) =>
-      api.put<FrankPrefsOut>("me/notification-prefs", prefsBody(body)),
-    onSuccess: (data) => {
-      setError(null);
-      queryClient.setQueryData(PREFS_QUERY_KEY, data);
-    },
-    onError: (e) => setError(errorMessage(e)),
-  });
-
-  const pushToggle = useMutation({
-    mutationFn: async (on: boolean) => {
-      if (on) {
-        const key = push.data?.public_key;
-        if (!key) throw new Error("no key");
-        return subscribePush(key);
-      }
-      return unsubscribePush();
-    },
-    onSuccess: (data, on) => {
-      setSubscribed(on);
-      if (data) queryClient.setQueryData(PUSH_QUERY_KEY, data);
-      const current = prefs.data;
-      if (current && current.push !== on)
-        save.mutate({
-          ...current,
-          timezone: browserTimeZone(current.timezone),
-          push: on,
-        });
-    },
-    onError: (e) =>
-      setError(
-        e instanceof DOMException && e.name === "NotAllowedError"
-          ? t("push.refused")
-          : errorMessage(e)
-      ),
-  });
-
-  if (!prefs.data?.enabled) return null;
-  const data = prefs.data;
-
-  function change(patch: Partial<FrankPrefs>) {
-    // The first save carries the browser's zone: the default is the backend's.
-    save.mutate({
-      ...data,
-      timezone: browserTimeZone(data.timezone),
-      ...patch,
-    });
-  }
-
-  function toggleDay(day: number) {
-    const days = data.days.includes(day)
-      ? data.days.filter((d) => d !== day)
-      : [...data.days, day];
-    change({ days });
-  }
-
-  function toggleKind(kind: string, on: boolean) {
-    const off = new Set(data.unsubscribed);
-    if (on) off.delete(kind);
-    else off.add(kind);
-    change({ unsubscribed: [...off] });
-  }
-
-  const busy = save.isPending || pushToggle.isPending;
-  const pushAvailable = push.data?.enabled === true;
+  const reminders = useReminders();
+  if (!reminders) return null;
+  const { data, busy, error, change, toggleDay, toggleKind, push } = reminders;
 
   return (
     <section>
@@ -239,16 +145,16 @@ export function FrankMessagesCard() {
           disabled={busy}
           onChange={(email) => change({ email })}
         />
-        {pushAvailable && support === "supported" && (
+        {push?.support === "supported" && (
           <Toggle
             label={t("push.label")}
             hint={t("push.hint")}
-            checked={data.push && subscribed}
+            checked={push.on}
             disabled={busy}
-            onChange={(on) => pushToggle.mutate(on)}
+            onChange={push.set}
           />
         )}
-        {pushAvailable && support === "add_to_home_screen" && (
+        {push?.support === "add_to_home_screen" && (
           <ListRow>
             <span>
               <span className="block">{t("push.label")}</span>
