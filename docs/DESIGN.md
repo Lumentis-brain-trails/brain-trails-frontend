@@ -1,5 +1,14 @@
 # Design system
 
+Two looks live side by side, and a page wears one of them:
+
+- **The glass look** is the app of the person who trains: painted landscape, panels of
+  glass, five people, six coins. Its own section is at the end of this page.
+- **The quiet look**, everything until then, stays for the entry and sign-in pages, the
+  recordings and trails, the clinic and class areas, the admin pages and the console.
+  Screens move to the glass one at a time (plan V6 of the backend repository); a page
+  that has not moved keeps every rule below.
+
 Brain Trails follows Apple's interface principles translated to the web: the
 interface disappears, the trail is the only thing that carries colour, and every
 motion starts from the current on-screen value and respects reduced motion.
@@ -144,8 +153,78 @@ panel, Escape/scrim to dismiss, non-dismissible while a mutation runs).
 - Confirmation dialogs only for destructive, irreversible actions (delete
   recording, delete account).
 - Copy is short and specific: "Recordings", "New recording", "Delete everything".
-- No mascots, no decorative illustration beyond the trail itself, the mark and
-  the ribbons: full on the entry and auth screens, one still glow on Home's
-  new-trail card, nowhere else.
+- In the quiet look: no mascots, no decorative illustration beyond the trail itself, the
+  mark and the ribbons: full on the entry and auth screens, one still glow on Home's
+  new-trail card, nowhere else. The five people and the coins belong to the glass look
+  and never appear on a clinic's page or in the console.
 - Thumbnails of a trail are drawn from its own analysis (`TrailThumb`); a recording
   without one says so instead of showing a stand-in shape.
+
+## The glass look
+
+For people who may be older than whoever draws it: large words, large targets, one
+thing to do per screen, and somebody pleasant to do it with. `/admin/gallery` shows
+every piece in every state; look there before writing a new one.
+
+### Where it lives
+
+`GlassRoot` (`src/components/glass/`) sets `data-skin="glass"` on the app's shell, never
+on `<html>`, and loads `src/app/glass.css`: every rule in that file sits under that
+attribute, and a test keeps it so. It also remaps the tokens of `globals.css`
+(`--ink`, `--surface`, ...), so a primitive of `ui.tsx` placed inside takes its colours.
+`data-skin="clinic"` in the same file is only a token set for now: neutral, light, dense,
+printable, for the clinic area's own sprint.
+
+A person's choices are attributes: `data-text` (`normal`, `large`, `xlarge`),
+`data-light` (`day`, `evening`; absent, it follows the app's appearance),
+`data-transparency="off"`, `data-motion="off"`. The last two also follow the system.
+
+### Rules
+
+| What         | Rule                                                                                                          |
+| ------------ | ------------------------------------------------------------------------------------------------------------- |
+| Words        | Body 20, 23 or 27 px; nothing under 17 px. Source Serif for titles, Atkinson Hyperlegible for the rest.       |
+| Targets      | 56 px at least, and larger with the text. One main button per screen.                                         |
+| Contrast     | 7:1 for text on any panel over any point of any landscape; 4.5:1 for a title on the sky (`contrast.test.ts`). |
+| On the sky   | Titles and one short line, above the horizon, beside the sun and never on it. Everything else is on a panel.  |
+| Blur         | `Panel` is the only place with it. Glass inside glass does not blur again.                                    |
+| Transparency | Turned off (by the person, the system or an old browser), panels are solid and nothing else changes.          |
+| Motion       | Slow loops of the figures and of at most one coin. Turned off, everybody stands still in their pose.          |
+| State        | Never by colour alone: a tick, a padlock, a ring, a dotted edge, and the words for a screen reader.           |
+| Drawing      | Flat: no outline, gloss, gradient or soft shadow on figures and coins. No emoji, no pictures from elsewhere.  |
+
+### The landscape
+
+`Backdrop`: sky, sun, one far hill, near hills, the dotted trail. Six palettes
+(`data-sky`), chosen by the hour (`skyAt`) or by the screen. The ground begins at
+`horizon`, which grows with the text; whoever stands in the header has their feet on the
+panel below, a little above it. `Screen` puts the landscape, the column and the bar
+together; in a wide window the same bar becomes a column on the left.
+
+### The cast
+
+Five people who train too. Each is one shape, so they are told apart from afar: Frank an
+oval, Maria a circle, Paolo a square, Rosa a line, Laura a triangle. They are drawn from
+data (`src/components/cast/shapes/`):
+
+- two flat tones per part, divided by an S, the same line as in the mark;
+- a limb is one tapered ribbon of constant length; a pose says where the hand goes and
+  the elbow follows (`figure.ts`);
+- everybody wears the dotted trail: buttons, braces, a scarf, a strap.
+
+`Character` is somebody whole, `Portrait` the face beside what they say. Give people who
+stand together the same `size`: their heights compare. Their shoes and hair can be
+white, so they stand on the landscape, not on a pale panel.
+
+They are described by what they like and do well, never by something missing. What they
+say comes from `voice.ts`: a fixed rule on the date and the moment, so a day always looks
+the same, and nobody's results choose the words. A line never states a number, makes a
+comparison, speaks of health or jokes about forgetting; `consumerWords.test.ts` checks
+it in every language.
+
+### The coins
+
+One per game: an object with a small face, in full colour, on a flat disc in the colour
+of what it trains, with a hard-edged shadow. They stay apart at 48 px and in grey. The
+same drawing opened up (`GameScene`) is the top of the game's page. The games themselves
+keep their own look.
