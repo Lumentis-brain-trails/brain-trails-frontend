@@ -221,7 +221,6 @@ function NoIsland({
   const t = useTranslations("island");
   return (
     <Screen sky="pine" horizon={360} trail={false} bar={bar}>
-      {!bar && <BackPill href={home} />}
       <SkyHeader
         title={t("title")}
         height={320}
@@ -230,9 +229,13 @@ function NoIsland({
       <Voice who="rosa">{t(`none.${problem}`)}</Voice>
       <Foot>
         {problem === "failed" ? (
-          <BigButton onClick={retry}>{t("retry")}</BigButton>
+          <BigButton kind="quiet" onClick={retry}>
+            {t("retry")}
+          </BigButton>
         ) : (
-          <BigButton href={home}>{t("home")}</BigButton>
+          <BigButton kind="quiet" href={home}>
+            {t("home")}
+          </BigButton>
         )}
       </Foot>
     </Screen>

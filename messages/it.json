@@ -4850,7 +4850,7 @@
       "note": "Tutti e due i periodi sono disegnati sulla mappa attuale della persona, con una sola scala. Un luogo è lo stesso luogo in entrambi."
     },
     "caption": {
-      "data": "{sessions, plural, one {# sessione} other {# sessioni}}, {minutes, number} minuti buoni.",
+      "data": "{sessions, plural, one {# sessione} other {# sessioni}}, {minutes, number, ::precision-integer} minuti buoni.",
       "map": "Disegno {epoch} della mappa, {date}.",
       "missing": "{n, plural, one {# sessione non è} other {# sessioni non sono}} ancora sulla mappa."
     },

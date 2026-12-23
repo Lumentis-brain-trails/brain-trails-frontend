@@ -131,12 +131,12 @@ export function createIslandView(
   scene.add(groundMesh(terrain));
   scene.add(waterMesh(terrain));
   scene.add(shadowUnder(terrain, evening));
-  for (const mesh of growing({
+  const things = {
     ...terrain,
     trees: clearOf(terrain.trees, beads, 0.34),
     clouds: clearOf(terrain.clouds, beads, 0.4),
-  }))
-    scene.add(mesh);
+  };
+  for (const mesh of growing(things, evening)) scene.add(mesh);
   if (beads.length > 0) scene.add(...pathMeshes(beads));
   const boats = terrain.boats.map(boat);
   for (const b of boats) scene.add(b);
@@ -439,7 +439,7 @@ function crowd(
   return mesh;
 }
 
-function growing(terrain: Terrain): InstancedMesh[] {
+function growing(terrain: Terrain, evening: boolean): InstancedMesh[] {
   const out: InstancedMesh[] = [];
   const shade = (t: Thing) => new Color().setScalar(0.82 + 0.36 * t.tone);
   if (terrain.trees.length > 0)
@@ -506,7 +506,9 @@ function growing(terrain: Terrain): InstancedMesh[] {
     mist.castShadow = false;
     mist.receiveShadow = false;
     // its own light: mist has no hard side
-    (mist.material as MeshLambertMaterial).emissive.set("#33443f");
+    (mist.material as MeshLambertMaterial).emissive.set(
+      evening ? "#74868a" : "#33443f"
+    );
     out.push(mist);
   }
   return out;

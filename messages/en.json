@@ -4850,7 +4850,7 @@
       "note": "Both periods are drawn on the person's current map, with one scale. A place is the same place in both."
     },
     "caption": {
-      "data": "{sessions, plural, one {# session} other {# sessions}}, {minutes, number} good minutes.",
+      "data": "{sessions, plural, one {# session} other {# sessions}}, {minutes, number, ::precision-integer} good minutes.",
       "map": "Drawing {epoch} of the map, {date}.",
       "missing": "{n, plural, one {# session is} other {# sessions are}} not on the map yet."
     },
