@@ -6,8 +6,9 @@
  * measure as a small line, the sessions with their notes, the person's landscape with
  * every trail, and what the patient may see of it all.
  *
- * Plain words first and numbers second: a change is "lower (better)", not a delta; the
- * number is beside it for whoever wants it. Which measures exist is the backend's
+ * Plain words first and numbers second: a change is "lower", never better or worse (gap
+ * L15: it is only listed once it is larger than the measure's own noise); the numbers
+ * are beside it for whoever wants them. Which measures exist is the backend's
  * registry (QUESTIONS C1); a session shows the ones its blocks have.
  */
 
@@ -81,8 +82,18 @@ function TimelineBody({ data }: { data: Timeline }) {
   const since = +new Date(data.since);
   const span = Math.max(1, +new Date(data.until) - since);
   const at = (iso: string) => ((+new Date(iso) - since) / span) * 100;
+  // a game's measures are named by the exercise, so the catalogue may not know one yet
   const label = (family: string, metric: string) =>
-    `${t(`families.${family as "session"}`)} · ${t(`metrics.${metric as "d_prime"}`)}`;
+    [
+      t.has(`families.${family}` as never)
+        ? t(`families.${family as "session"}`)
+        : family,
+      t.has(`metrics.${metric}` as never)
+        ? t(`metrics.${metric as "d_prime"}`)
+        : null,
+    ]
+      .filter(Boolean)
+      .join(" · ");
   const late = data.assignments.filter((a) => a.late).length;
   const sessions = [...data.sessions].reverse();
 
@@ -142,26 +153,25 @@ function TimelineBody({ data }: { data: Timeline }) {
           <p className="text-[14px] text-ink-3">{t("changes.none")}</p>
         ) : (
           <ul className="space-y-1.5 text-[14px]">
-            {data.changes.map((c) => (
-              <li key={c.key}>
-                <span className="font-medium">{label(c.family, c.metric)}</span>
-                {": "}
-                {t(`changes.${c.direction as "up"}`)}
-                {c.reading && (
-                  <span
-                    className={c.reading === "better" ? "text-ok" : "text-warn"}
-                  >
-                    {" "}
-                    ({t(`changes.${c.reading as "better"}`)})
+            {data.changes.map((c) => {
+              const measure = data.measures.find((m) => m.key === c.key);
+              // a change of a measure the timeline does not carry has no name to say
+              if (!measure) return null;
+              return (
+                <li key={c.key}>
+                  <span className="font-medium">
+                    {label(measure.family, measure.metric)}
                   </span>
-                )}
-                <span className="text-ink-3">
-                  {" · "}
-                  {formatMeasure(c.metric, c.previous)} →{" "}
-                  {formatMeasure(c.metric, c.last)}
-                </span>
-              </li>
-            ))}
+                  {": "}
+                  {t(`changes.${c.direction as "up"}`)}
+                  <span className="text-ink-3">
+                    {" · "}
+                    {formatMeasure(measure.metric, c.previous)} →{" "}
+                    {formatMeasure(measure.metric, c.last)}
+                  </span>
+                </li>
+              );
+            })}
           </ul>
         )}
       </Card>
@@ -183,6 +193,8 @@ function TimelineBody({ data }: { data: Timeline }) {
                   values={values}
                   xs={m.points.map((p) => at(p.at))}
                   label={label(m.family, m.metric)}
+                  // rounds at two levels are two tasks: never joined by a line
+                  joined={m.points.every((p) => p.level === null)}
                 />
               </Card>
             );
@@ -197,38 +209,53 @@ function TimelineBody({ data }: { data: Timeline }) {
         {sessions.length === 0 && (
           <p className="px-5 pb-4 text-ink-3">{t("timeline.none")}</p>
         )}
-        {sessions.map((s) => (
-          <Link
-            key={s.id}
-            href={`/recordings/${s.recording_id}`}
-            className="pressable flex items-center gap-3 border-t border-hairline px-5 py-3 hover:bg-surface-2"
-          >
-            <span
-              aria-hidden
-              className={`h-2.5 w-2.5 shrink-0 rounded-full ${
-                VERDICT_TONE[s.verdict ?? ""] ?? "bg-ink-3"
-              }`}
-            />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate font-medium">{s.title}</span>
-              <span className="block text-[13px] text-ink-3">
-                {[
-                  new Date(s.started_at).toLocaleDateString(locale),
-                  t(`verdict.${(s.verdict ?? "unknown") as "good"}`),
-                  s.minutes !== null && t("timeline.minutes", { n: s.minutes }),
-                  s.notes > 0 && t("timeline.notes", { n: s.notes }),
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
+        {sessions.map((s) => {
+          const row = (
+            <>
+              <span
+                aria-hidden
+                className={`h-2.5 w-2.5 shrink-0 rounded-full ${
+                  VERDICT_TONE[s.verdict ?? ""] ?? "bg-ink-3"
+                }`}
+              />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-medium">{s.title}</span>
+                <span className="block text-[13px] text-ink-3">
+                  {[
+                    new Date(s.started_at).toLocaleDateString(locale),
+                    t(`verdict.${(s.verdict ?? "unknown") as "good"}`),
+                    s.minutes !== null &&
+                      t("timeline.minutes", { n: s.minutes }),
+                    s.notes > 0 && t("timeline.notes", { n: s.notes }),
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
               </span>
-            </span>
-            {!s.opened && (
-              <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[12px] font-medium text-accent">
-                {t("timeline.new")}
-              </span>
-            )}
-          </Link>
-        ))}
+              {!s.opened && (
+                <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[12px] font-medium text-accent">
+                  {t("timeline.new")}
+                </span>
+              )}
+            </>
+          );
+          const shape =
+            "flex items-center gap-3 border-t border-hairline px-5 py-3";
+          // a session without the headband has no recording to open
+          return s.recording_id ? (
+            <Link
+              key={s.id}
+              href={`/recordings/${s.recording_id}`}
+              className={`pressable ${shape} hover:bg-surface-2`}
+            >
+              {row}
+            </Link>
+          ) : (
+            <div key={s.id} className={shape}>
+              {row}
+            </div>
+          );
+        })}
       </Card>
     </>
   );
@@ -239,10 +266,12 @@ function Sparkline({
   values,
   xs,
   label,
+  joined,
 }: {
   values: number[];
   xs: number[];
   label: string;
+  joined: boolean;
 }) {
   if (values.length < 2)
     return <div aria-hidden className="h-10 rounded bg-surface-2" />;
@@ -258,14 +287,26 @@ function Sparkline({
       preserveAspectRatio="none"
       className="h-10 w-full"
     >
-      <polyline
-        points={points}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={3}
-        vectorEffect="non-scaling-stroke"
-        className="text-accent"
-      />
+      {joined ? (
+        <polyline
+          points={points}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={3}
+          vectorEffect="non-scaling-stroke"
+          className="text-accent"
+        />
+      ) : (
+        // a stroke of no length with round ends is a dot that keeps its shape
+        <path
+          d={values.map((v, i) => `M${xs[i]} ${y(v)}h0`).join("")}
+          stroke="currentColor"
+          strokeWidth={7}
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+          className="text-accent"
+        />
+      )}
     </svg>
   );
 }

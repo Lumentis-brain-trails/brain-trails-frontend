@@ -120,6 +120,110 @@ export interface paths {
         patch: operations["update_cohort_admin_cohorts__cohort_id__patch"];
         trace?: never;
     };
+    "/admin/entitlements/{entitlement_id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revoke User Entitlement
+         * @description End a person's grant now; the row stays for the record. Idempotent.
+         */
+        post: operations["revoke_user_entitlement_admin_entitlements__entitlement_id__revoke_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/exercises": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Versions
+         * @description Every version in every state, by slug, newest version first.
+         */
+        get: operations["list_versions_admin_exercises_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/exercises/tokens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Tokens
+         * @description This environment's publish tokens, newest first, revoked ones included.
+         */
+        get: operations["list_tokens_admin_exercises_tokens_get"];
+        put?: never;
+        /**
+         * Make Token
+         * @description A new publish token for the exercises repository's CI in this environment.
+         */
+        post: operations["make_token_admin_exercises_tokens_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/exercises/tokens/{token_id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revoke Token
+         * @description Revoke a token at once; the versions it published stay as they are.
+         */
+        post: operations["revoke_token_admin_exercises_tokens__token_id__revoke_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/exercises/{slug}/{version}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Withdraw Version
+         * @description Withdraw a published version: new sessions stop using it, pinned ones keep it.
+         */
+        post: operations["withdraw_version_admin_exercises__slug___version__withdraw_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/fair": {
         parameters: {
             query?: never;
@@ -218,6 +322,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/licences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Licences
+         * @description Every clinic licence, newest first; `?workspace=` narrows to one clinic.
+         */
+        get: operations["list_licences_admin_licences_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/licences/{licence_id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revoke Workspace Licence
+         * @description End a clinic's licence now; the row stays for the record. Idempotent.
+         */
+        post: operations["revoke_workspace_licence_admin_licences__licence_id__revoke_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/protocols/{protocol_id}/access": {
         parameters: {
             query?: never;
@@ -246,6 +390,96 @@ export interface paths {
          *     finishes and only the next Play is refused.
          */
         patch: operations["set_protocol_access_admin_protocols__protocol_id__access_patch"];
+        trace?: never;
+    };
+    "/admin/reprocess": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reprocess All
+         * @description Queue the next batch of recordings not yet analysed by `cleaner` (admin only).
+         *
+         *     A recording qualifies when its raw file exists, it is `done` or `failed`, no job for
+         *     it is queued or running, and none of its analyses records the target cleaner's name
+         *     and version. Oldest first, so repeated calls walk the whole history. 422 for an
+         *     unknown cleaner. With `dry_run` (the default) nothing is written.
+         */
+        post: operations["reprocess_all_admin_reprocess_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/research/zoo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Zoo Models
+         * @description The models the lab can embed with, their pinned weights and their licences.
+         */
+        get: operations["zoo_models_admin_research_zoo_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/research/zoo/embed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Zoo Embed
+         * @description Queue `zoo_embed` jobs for the next recordings not yet embedded by `model`.
+         *
+         *     A recording qualifies when it is `done`, its latest analysis has embeddings, (with
+         *     `research_only`) its person consented to research, and no `zoo_embed` job for that
+         *     analysis and model is queued, running or done. 422 for an unknown model. With
+         *     `dry_run` (the default) nothing is written.
+         */
+        post: operations["zoo_embed_admin_research_zoo_embed_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/research/zoo/presets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Zoo Presets
+         * @description Every preprocessing preset a zoo encoding may name after `@`.
+         */
+        get: operations["zoo_presets_admin_research_zoo_presets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/admin/review": {
@@ -416,6 +650,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/users/{user_id}/entitlements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List User Entitlements
+         * @description Every grant a person ever had, newest first.
+         */
+        get: operations["list_user_entitlements_admin_users__user_id__entitlements_get"];
+        put?: never;
+        /**
+         * Grant User Entitlement
+         * @description Grant a person Pro or Premium, until `ends_at` or open-ended; audited.
+         */
+        post: operations["grant_user_entitlement_admin_users__user_id__entitlements_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/workspaces": {
         parameters: {
             query?: never;
@@ -454,6 +712,26 @@ export interface paths {
          *     404 for an unknown workspace, 409 `invalid_state` unless it is a pending request.
          */
         post: operations["decide_admin_workspaces__workspace_id__decide_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/workspaces/{workspace_id}/licences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Grant Workspace Licence
+         * @description Give a clinic a licence: its patients with an account get the tier; audited.
+         */
+        post: operations["grant_workspace_licence_admin_workspaces__workspace_id__licences_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -624,6 +902,29 @@ export interface paths {
          *     question an admin has already answered.
          */
         put: operations["put_my_application_auth_me_application_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/me/companion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put My Companion
+         * @description Choose who keeps the caller company (plan V6).
+         *
+         *     The next messages are signed by the new companion: what is already scheduled and has
+         *     not left is planned again at the commit, what has been sent stays as it was.
+         */
+        put: operations["put_my_companion_auth_me_companion_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -862,6 +1163,175 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/engagement/open/{message_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Open Message
+         * @description Log that a message was followed, then go to the app (no pixel: a click only).
+         */
+        get: operations["open_message_engagement_open__message_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/engagement/unsubscribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Unsubscribe Page
+         * @description A page with one button that turns this kind of message off (no action on GET).
+         */
+        get: operations["unsubscribe_page_engagement_unsubscribe_get"];
+        put?: never;
+        /**
+         * Unsubscribe
+         * @description Turn the token's kind off for its person; what was scheduled of it is cancelled.
+         */
+        post: operations["unsubscribe_engagement_unsubscribe_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exercises": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Exercises
+         * @description Every exercise with a published version, by slug: the latest one of each.
+         */
+        get: operations["list_exercises_exercises_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exercises/manifest-schema": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Manifest Schema
+         * @description The manifest's JSON Schema: the contract the exercises repository builds against.
+         */
+        get: operations["manifest_schema_exercises_manifest_schema_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exercises/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Publication
+         * @description First half: check the manifest and files, record a pending version, hand out uploads.
+         *
+         *     422 `invalid_manifest` lists every problem at once; 409 `version_exists` when the
+         *     version was already published (a fix is a new version).
+         */
+        post: operations["start_publication_exercises_versions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exercises/versions/{slug}/{version}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Complete Publication
+         * @description Second half: every upload is hashed against the announcement, then published.
+         *
+         *     422 `upload_mismatch` names the files missing or different; nothing is published.
+         */
+        post: operations["complete_publication_exercises_versions__slug___version__complete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exercises/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Exercise
+         * @description The latest published version of one exercise; 404 when it has none.
+         */
+        get: operations["get_exercise_exercises__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exercises/{slug}/{version}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Exercise Version
+         * @description A pinned version: published, or withdrawn (pins keep it); 404 while pending.
+         */
+        get: operations["get_exercise_version_exercises__slug___version__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/fair": {
         parameters: {
             query?: never;
@@ -924,7 +1394,8 @@ export interface paths {
          *     A subject's invitation links the account to that subject instead (`subject#client`,
          *     T3); the workspace comes back with no relation, because the account holds no seat.
          *     410 `invitation_closed` (accepted, revoked or expired), 403 `wrong_account` when
-         *     signed in with another address, 409 `already_member` / `already_client`.
+         *     signed in with another address, 409 `already_member` / `already_client`; 422
+         *     `acceptance_required` for a clinic's patient who was not shown today's list.
          */
         post: operations["accept_invitations_accept_post"];
         delete?: never;
@@ -955,6 +1426,55 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/invitations/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Invitations
+         * @description The open seat invitations sent to the caller's address, newest first.
+         *
+         *     The address is the proof, as with the link (`accept_invitation`): an account sees
+         *     what was sent to its own mailbox, so a speaker or colleague who already has an
+         *     account can take the seat from the app without finding the email. A subject's
+         *     invitation (`client`) is not listed: it is opened from its link.
+         */
+        get: operations["my_invitations_invitations_mine_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invitations/mine/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept Mine
+         * @description Take the seat of one of `GET /invitations/mine`; the rules are `accept`'s.
+         *
+         *     404 `not_found` for an id that is not an invitation to a seat; 403 `wrong_account`
+         *     when it was sent to another address: the check is the address, as for a link, so an
+         *     id alone opens nothing.
+         */
+        post: operations["accept_mine_invitations_mine_accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/invitations/register": {
         parameters: {
             query?: never;
@@ -969,9 +1489,10 @@ export interface paths {
          * @description Open the invited subject's own account from the link (unauthenticated; T3).
          *
          *     Active at once - the link reached the address - with no personal workspace: it is a
-         *     client account and lands in `/my`. 422 `adult_required` (accounts are 18+, V3-0011),
-         *     `consent_required`; 503 `consent_unavailable` while no consent text is published;
-         *     409 `client_only` for a seat invitation, `minor_no_account` for a minor (V4-0011),
+         *     client account. 422 `adult_required` (accounts are 18+, V3-0011),
+         *     `consent_required`, `acceptance_required` (a clinic's patient reads what their carers
+         *     will see before the account exists); 503 `consent_unavailable` while no consent text
+         *     is published; 409 `client_only` for a seat invitation, `minor_no_account` for a minor (V4-0011),
          *     `email_taken` when the address has an account (sign in and accept instead); 410
          *     `invitation_closed`.
          */
@@ -999,6 +1520,29 @@ export interface paths {
          *     not raised, so the queued job commits with the request.
          */
         get: operations["my_landscape_landscape_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/landscape/island": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Island
+         * @description The same map as places: where the person usually rests, plays, follows (V6).
+         *
+         *     404 where the island is off (a clinic's patient in production, gap L25); 403
+         *     `not_shared` below `summary`; 409 `not_ready` while there is no map.
+         */
+        get: operations["my_island_landscape_island_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1150,6 +1694,465 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/clinic": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Clinic
+         * @description The clinic that follows the caller; 404 `no_clinic` for everyone else.
+         */
+        get: operations["my_clinic_me_clinic_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/clinic/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept List
+         * @description Accept the list of what the clinic sees, by its version; audited.
+         *
+         *     409 `outdated_version` when the list changed since the page was opened.
+         */
+        post: operations["accept_list_me_clinic_accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/clinic/headband": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stop Headband
+         * @description Stop recording with the headband, or start again; audited.
+         *
+         *     From then on a recording of the caller is refused whoever starts it (409
+         *     `headband_stopped`), and so is a new report. The games go on; what was recorded stays.
+         */
+        post: operations["stop_headband_me_clinic_headband_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/clinic/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Leave Clinic
+         * @description Leave the clinic; the games' levels, rounds and stamps come along. Audited.
+         *
+         *     The clinic keeps its record of the caller, and can no longer write to them or see
+         *     anything new. A second call answers 404 `no_clinic`.
+         */
+        post: operations["leave_clinic_me_clinic_leave_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/entitlements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Entitlements
+         * @description The caller's tier and its grants; Premium with `enabled` false where tiers are off.
+         */
+        get: operations["my_entitlements_me_entitlements_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/entitlements/trial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start My Trial
+         * @description Start the 30-day Pro trial, once per account, no card asked (QC2).
+         *
+         *     409 `trial_used` after a first one, 409 `already_entitled` when Pro is already there.
+         */
+        post: operations["start_my_trial_me_entitlements_trial_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/exercise-levels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Levels
+         * @description Every exercise the caller has a stored level on.
+         */
+        get: operations["my_levels_me_exercise_levels_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/exercise-levels/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set My Level
+         * @description Keep the caller's level on `slug`, clamped to its latest version's range.
+         */
+        put: operations["set_my_level_me_exercise_levels__slug__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/exercise-rounds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Rounds
+         * @description The caller's latest rounds (at most `rounds.KEPT`), oldest first; one game's with `slug`.
+         *
+         *     Not paged: like the APK, the trail and the games read the recent history whole, and
+         *     the cap bounds it.
+         */
+        get: operations["my_rounds_me_exercise_rounds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/exercise-rounds/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add My Round
+         * @description Keep one round of `slug` for the caller; 200 (and nothing changed) when already kept.
+         *
+         *     The level must be one of the exercise's latest version (its `difficulty` range).
+         */
+        post: operations["add_my_round_me_exercise_rounds__slug__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Messages
+         * @description The caller's thread with their clinic, newest first; 404 `no_clinic` without one.
+         */
+        get: operations["my_messages_me_messages_get"];
+        put?: never;
+        /**
+         * Write To My Clinic
+         * @description Write to one's own clinic; any of the caller's carers may answer.
+         *
+         *     Not for anything urgent, which the page says beside the box. 404 `no_clinic`; 409
+         *     `messages_off`, `too_many_messages`; 422 `empty_message`.
+         */
+        post: operations["write_to_my_clinic_me_messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/notification-prefs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Prefs
+         * @description The caller's preferences; the defaults until they save some.
+         */
+        get: operations["my_prefs_me_notification_prefs_get"];
+        /**
+         * Save My Prefs
+         * @description Save the caller's preferences; their messages are planned again after the commit.
+         */
+        put: operations["save_my_prefs_me_notification_prefs_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/program": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Program
+         * @description The caller's program: today's session, this week's rhythm, the path, messages.
+         *
+         *     The carer's enrolment when there is one; otherwise, for Pro, the default plan, which
+         *     the first opening enrols them in. 403 `tier_required` for Free; 404 `no_program`
+         *     for a clinic's client whose carer has not enrolled them yet.
+         */
+        get: operations["my_program_me_program_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/program/today/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Today
+         * @description Start today's session of the caller's program in one tap.
+         *
+         *     Builds the session from the enrolment's slots (V5-0007): the exercises at their
+         *     versions as blocks of the workspace's program-session protocol (a version per
+         *     distinct session, reused), the plan with each exercise's starting level (the carer's
+         *     target, else the staircase), capture `none`, for the subject the person trains as.
+         *     Finishing it counts for the program like any finished session and keeps the levels
+         *     the exercises ended on.
+         *
+         *     Once the week's rhythm is done the next session of the rotation plays as an `extra`.
+         *     403 `tier_required` (Free without a carer's program); 404 `no_program`; 409
+         *     `no_session_today` (before the first day, between boosters, after the last),
+         *     `nothing_to_play` (no exercise of the session is published yet),
+         *     `consent_not_attested`.
+         *
+         *     **With `headband`** (plan V6, sprint 6) it records by upload: a minute of rest with the
+         *     eyes open, one with them closed, then a measurement round (the crossing at a level that
+         *     never moves, in the warm-up's place), then the day's games. The answer carries the
+         *     upload forms, and a finish whose headband recorded nothing says `headband_lost`. Alone
+         *     it is Premium's (403 `tier_required`, 422 `profile_required`); at a clinic, the
+         *     patient's own choice (409 `acceptance_required`, `headband_stopped`).
+         */
+        post: operations["start_today_me_program_today_start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Progress
+         * @description How the caller is going: a state per area and whether the monthly check is due.
+         *
+         *     403 `tier_required` for Free without a carer's program; 404 `no_program`.
+         */
+        get: operations["my_progress_me_progress_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/progress/check/skip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Skip Check
+         * @description Not now: the check is not offered again for four weeks. Idempotent.
+         */
+        post: operations["skip_check_me_progress_check_skip_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/progress/check/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Check
+         * @description Start the monthly check: one round per area at its fixed level, without a headband.
+         *
+         *     Run it as given, like today's session (`resolved_plan`). It may be started when it is
+         *     not due: only the offer waits a month. It counts as a day of training and moves no
+         *     level. 409 `nothing_to_play` before any game is published.
+         */
+        post: operations["start_check_me_progress_check_start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/push": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Push
+         * @description The VAPID public key the browser subscribes with, and how many browsers are in.
+         */
+        get: operations["my_push_me_push_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/push-subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Subscribe Push
+         * @description Keep this browser's subscription for the caller; a browser moves with its sign-in.
+         *
+         *     404 where push is not configured. The plan is reconciled after the commit, so the
+         *     caller's next messages also go to this browser when they chose push.
+         */
+        post: operations["subscribe_push_me_push_subscriptions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/push-subscriptions/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unsubscribe Push
+         * @description Forget one of the caller's browsers (signing out, or push turned off there).
+         */
+        post: operations["unsubscribe_push_me_push_subscriptions_remove_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/sessions": {
         parameters: {
             query?: never;
@@ -1163,6 +2166,7 @@ export interface paths {
          *
          *     A plain list (V4-0006): no trail, no metric, and no link to the recording unless
          *     the person's carer shares their results in full (`share_results = full`, T6).
+         *     Empty below Pro: a Free person's sessions are kept, not shown (V5-0004).
          */
         get: operations["my_sessions_me_sessions_get"];
         put?: never;
@@ -1214,6 +2218,9 @@ export interface paths {
          *     so an upload is visible before its probe ends. Everything else lists `ready` items
          *     only; hidden and archived ones never. Locked items are left out unless
          *     `include_locked` asks for them. The next page's cursor comes back in `X-Next-Cursor`.
+         *
+         *     Below Premium the library leaves out the caller's personal workspace, and is empty
+         *     for a person with no seat in a clinic or a lab (`hide_personal`, V5-0004).
          */
         get: operations["list_media_media_get"];
         put?: never;
@@ -1405,6 +2412,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/programs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Programs
+         * @description The programs a carer may enrol a patient in (official ones, by slug).
+         */
+        get: operations["list_programs_programs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/protocols": {
         parameters: {
             query?: never;
@@ -1419,7 +2446,13 @@ export interface paths {
          *     Published protocols only, except with `mine=true`, which keeps the protocols of the
          *     workspaces the caller builds in, drafts included. `circle`, `tag` and `q` (title or
          *     summary) narrow the list; archived protocols never show; locked ones only with
-         *     `include_locked`. The next page's cursor comes back in `X-Next-Cursor`.
+         *     `include_locked`. The next page's cursor comes back in `X-Next-Cursor`. A workspace's
+         *     program-session protocol (V5-0007) never shows: nobody picks it, a program runs it.
+         *
+         *     Protocols are Premium's in one's personal workspace (V5-0004, amendment 2026-12-09):
+         *     below it the list leaves out the caller's personal workspace, and is empty for a
+         *     person with no seat in a clinic or a lab (`hide_personal`); a Free carer still lists
+         *     what they run for their patients. Never 403: an empty catalog breaks no screen.
          */
         get: operations["list_protocols_protocols_get"];
         put?: never;
@@ -1637,7 +2670,8 @@ export interface paths {
          *     `?workspace=` narrows to one workspace. Keyset pagination on `(created_at, id)`: the
          *     next page's cursor comes back in the `X-Next-Cursor` header, absent on the last page.
          *     Abandoned browser sessions are closed first, so none is listed as still capturing.
-         *     A page holding other people's recordings is audited, once per person (T3).
+         *     A page holding other people's recordings is audited, once per person (T3). One's own
+         *     recordings are left out below Premium, kept and not shown (V5-0004, 2026-12-09).
          */
         get: operations["list_recordings_recordings_get"];
         put?: never;
@@ -1696,7 +2730,8 @@ export interface paths {
          * @description Create a `stream` recording (status processing) and its empty analysis (201).
          *
          *     In `?workspace=` (default personal; 403 without `can_record`). 422 for an unknown
-         *     task label or device. `ws_path` is where samples go next.
+         *     task label or device, 403 `minor_no_recording` for a caller under 18.
+         *     `ws_path` is where samples go next.
          */
         post: operations["start_stream_recordings_stream_post"];
         delete?: never;
@@ -1825,7 +2860,8 @@ export interface paths {
          *     `block_start`, or when the analysis predates S20: the review page shows the trail
          *     without a block table rather than an error. 409 `not_ready` only when there is no
          *     analysis at all. Task blocks get the average person's `norm`, computed on read so it
-         *     moves as more people run the protocol.
+         *     moves as more people run the protocol - never in a clinic, whose report compares a
+         *     patient with nobody but themself (plan V6, gap L23).
          */
         get: operations["get_blocks_recordings__recording_id__blocks_get"];
         put?: never;
@@ -2079,7 +3115,14 @@ export interface paths {
          */
         get: operations["my_enrolment_schools_me_get"];
         put?: never;
-        post?: never;
+        /**
+         * Join School
+         * @description Join a school later, from the account page: an adult who signed up without a code.
+         *
+         *     Rate-limited like the public lookup, so the code cannot be guessed from an account
+         *     either. 422 `consent_required` without the tick; the rest is `join_later`'s.
+         */
+        post: operations["join_school_schools_me_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2179,14 +3222,21 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Game State
+         * @description Whether the school's game is open, and its plan; nothing else of the room.
+         *
+         *     Declared after `/me/game`, which it would otherwise swallow (`me` as an id).
+         */
+        get: operations["game_state_schools__workspace_id__game_get"];
         put?: never;
         /**
          * Open Game
          * @description Open the school's game (or keep the one already open) and hand back a host ticket.
          *
          *     Opening again while a game runs is how a teacher's screen reconnects: the question,
-         *     the votes and the phase stay as they were.
+         *     the votes and the phase stay as they were, and so does the plan unless a new one is
+         *     given.
          */
         post: operations["open_game_schools__workspace_id__game_post"];
         /**
@@ -2277,6 +3327,16 @@ export interface paths {
          * List Sessions
          * @description Sessions the caller may see, newest first; `?workspace=` narrows to one.
          *
+         *     `mine=true` keeps the caller's own sessions only (their subjects, `user_id` the
+         *     caller): the history of a person who trains, headband or not - a session without
+         *     EEG carries its `block_scores` (exercise, domains, measure, `level_start`,
+         *     `level_end`), `params.program` and the `resolved_plan` it ran. Keyset-paged on
+         *     `(started_at, id)`: the next page's cursor comes back in `X-Next-Cursor`.
+         *
+         *     The caller's own sessions are left out below Pro: kept, not shown (V5-0004). History
+         *     stays Pro's when recordings are Premium's (amendment 2026-12-09), so a Free caller
+         *     gets an empty list here, never a 403.
+         *
          *     Other people's sessions in the page are audited, once per person (T3).
          */
         get: operations["list_sessions_sessions_get"];
@@ -2288,15 +3348,18 @@ export interface paths {
          *     Recorded in `?workspace=` for the caller themself, or - with `subject_id` or
          *     `assignment_id` (T3) - in the subject's organisation, for that subject (see
          *     `run_target`). An assignment runs its pinned version, and `protocol_id` must be the
-         *     assignment's; its subject's own account may run it with upload capture only.
+         *     assignment's; its subject's own account may run it by upload or without EEG.
          *
          *     The protocol's current version runs unless `version` names an earlier one. With
          *     `capture: upload` (the default, V3-0005) the recording waits for its files and the
          *     response carries presigned forms for the session CSV, the extras sidecar and the raw
          *     capture; the browser records locally and uploads at finish. With `capture: stream`
-         *     the recording and its analysis are created for the websocket, as before. Either way
-         *     the response carries what the run needs: the version's tree and manifest, the `seed`
-         *     a replay must reuse, and links to its media that last the whole run
+         *     the recording and its analysis are created for the websocket, as before. With
+         *     `capture: none` (V5-0007) nothing records: no recording, no forms, no profile asked
+         *     for, and 422 `headband_required` for a version with a block that reads the headband
+         *     (`HEADBAND_KINDS`). Either way the response carries what the run needs: the
+         *     version's tree and manifest, the `seed` a replay must reuse, and links to its media
+         *     that last the whole run
          *     (`est_duration_s` + 30 min; `/media-urls` renews them).
          *     404 when the protocol is not visible (or archived), 403 when it is locked or the
          *     caller may not record in the workspace, 409 when it was never published, 422
@@ -2315,6 +3378,12 @@ export interface paths {
          *     workspace's kind (403 `feature_disabled`, V4-0009): never in a clinic in production
          *     until the regulatory question is answered. A game block (V4-0013) also needs
          *     `nf_games`, never in a school, and never for a person under 18.
+         *
+         *     A patient who stopped the headband is recorded by nobody (409 `headband_stopped`, plan
+         *     V6); a run without EEG still starts.
+         *
+         *     In one's personal workspace a run needs Premium, except the program-session
+         *     protocol without EEG (403 `tier_required`, `run_tier`, V5-0004).
          */
         post: operations["start_session_sessions_post"];
         delete?: never;
@@ -2344,7 +3413,7 @@ export interface paths {
          *     The recording goes too: a session's EEG has no meaning without what was on screen.
          *     Deleting the recording is enough - the session row cascades with it - so the row is
          *     never deleted twice. The timeline lives under the recording's prefix (V3-0009), so
-         *     one prefix deletion takes everything.
+         *     one prefix deletion takes everything; a session without EEG has its own prefix.
          */
         delete: operations["delete_session_sessions__session_id__delete"];
         options?: never;
@@ -2421,13 +3490,25 @@ export interface paths {
          *     capture files are checked and moved under the recording and `full_pipeline` is
          *     queued (the worker is woken, 0014); a missing file answers 422 and leaves the session
          *     running, so the upload can be retried. An aborted run keeps whatever it uploaded; an
-         *     aborted run with no capture closes with its recording marked `empty`.
+         *     aborted run with no capture closes with its recording marked `empty`. A program
+         *     session whose headband never recorded (`headband_lost`) closes as `none`.
          *
          *     The timeline is the stored parts plus any events re-sent here, de-duplicated on
          *     `(t, type, seq)` and sorted by `t`; the parts are then removed. When an operator's
          *     console drove the run, `summary.operator_commands` counts its commands by kind
          *     (V3-0007); it is absent otherwise, and each command is one `live.command` in the usage
          *     log. `bt_sessions_total` is labelled with the session's `console`.
+         *
+         *     A session without EEG (`capture: none`, V5-0007) uploads nothing and queues nothing:
+         *     its blocks are scored here from the timeline (`block_scores`, `app.scores`), and a
+         *     program session keeps the level each exercise ended on for the person.
+         *
+         *     One closed session still takes its finish: a session without EEG that the server
+         *     closed for being left running (`close_abandoned_sessions`), whose own finish never
+         *     arrived. The device kept it (a save that failed, a sign-in that expired, a tablet
+         *     put away), and when it comes, however late, the session is scored, its levels kept
+         *     and its status becomes what the finish says; `ended_at` stays the moment the server
+         *     closed it. A session the person's own finish closed is never reopened.
          */
         post: operations["finish_session_sessions__session_id__finish_post"];
         delete?: never;
@@ -2692,6 +3773,140 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/subjects/{subject_id}/landscape/layers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Subject Landscape Layers
+         * @description The other layers of a patient's map: games and tasks, scores, bands, answers.
+         *
+         *     `since` and `until` keep the recordings of a period, on the current map. 409
+         *     `not_ready` without a map; a map from before the current layers is answered `stale`,
+         *     and rebuilt. Audited as `read.landscape`.
+         */
+        get: operations["subject_landscape_layers_subjects__subject_id__landscape_layers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/subjects/{subject_id}/landscape/period": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Subject Landscape Period
+         * @description A stretch of the patient's sessions on their current map (gap L26).
+         *
+         *     Asked twice, it is the "before and after" the page draws side by side: both on one
+         *     geometry, one scale, never two maps from two moments. Without dates it is the whole
+         *     history. 409 `not_ready` without a map. Audited as `read.landscape`.
+         */
+        get: operations["subject_landscape_period_subjects__subject_id__landscape_period_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/subjects/{subject_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Subject Messages
+         * @description The patient's thread, newest first (the last 100), for their carers.
+         */
+        get: operations["subject_messages_subjects__subject_id__messages_get"];
+        put?: never;
+        /**
+         * Write To Subject
+         * @description Write to the patient (their carers): on their page now, by email and push shortly.
+         *
+         *     At most one a day, unless they are waiting for an answer: an answer is always free and
+         *     ends the wait for every carer. Audited without the text. 409 `no_account`,
+         *     `archived`, `one_message_a_day`; 422 `empty_message`.
+         */
+        post: operations["write_to_subject_subjects__subject_id__messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/subjects/{subject_id}/program": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Subject Program
+         * @description The patient's program, path and adherence (their carers); null when not enrolled.
+         *
+         *     Audited as a read of the person (`read.program`).
+         */
+        get: operations["subject_program_subjects__subject_id__program_get"];
+        /**
+         * Enrol Subject
+         * @description Enrol the patient in a program (ending any active one), with targets. Audited.
+         *
+         *     409 `not_a_clinic` outside a practice, `archived`; 404 `unknown_program`; 422
+         *     `starts_on_out_of_range` and the targets' own errors.
+         */
+        put: operations["enrol_subject_subjects__subject_id__program_put"];
+        post?: never;
+        /**
+         * End Subject Program
+         * @description End the patient's enrolment (the row stays for the record). Audited.
+         *
+         *     404 `not_enrolled`.
+         */
+        delete: operations["end_subject_program_subjects__subject_id__program_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/subjects/{subject_id}/program/targets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Set Subject Targets
+         * @description Set or change the patient's targets (sessions a week, levels, check-in domain).
+         *
+         *     The carer's targets override the program's. Audited with the values. 404
+         *     `not_enrolled`; 422 `unknown_exercise`, `level_out_of_range`, `unknown_domain`.
+         */
+        patch: operations["set_subject_targets_subjects__subject_id__program_targets_patch"];
         trace?: never;
     };
     "/subjects/{subject_id}/sessions": {
@@ -3079,6 +4294,33 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/workspaces/{workspace_id}/message-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Message Settings
+         * @description The clinic's message settings, for its staff.
+         */
+        get: operations["message_settings_workspaces__workspace_id__message_settings_get"];
+        /**
+         * Set Message Settings
+         * @description Let the clinic's patients write or not, and say how soon it answers (owner, admin).
+         *
+         *     Audited. 409 `not_a_clinic` outside a practice. Turning messages off closes the box, not
+         *     the thread: carers may still write, and what is waiting still waits.
+         */
+        put: operations["set_message_settings_workspaces__workspace_id__message_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workspaces/{workspace_id}/review": {
         parameters: {
             query?: never;
@@ -3116,6 +4358,10 @@ export interface paths {
          *     `view=mine` keeps those the caller reads (their patients); `all` adds the roster
          *     rows an owner or admin sees. `q` matches the code, and the name of readable rows.
          *     `archived=true` lists the archived ones instead.
+         *
+         *     `sort=needs` is the clinic's morning list: who stopped, who waits for an answer
+         *     (longest first), who does less than half of what they agreed to, then the rest by
+         *     code. It reads every row the caller may see, so it has no pages: the first `limit`.
          */
         get: operations["list_subjects_workspaces__workspace_id__subjects_get"];
         put?: never;
@@ -3193,6 +4439,23 @@ export interface components {
             seats: number;
             /** Status */
             status: string;
+        };
+        /**
+         * AlphaPeakOut
+         * @description The alpha peak of an eyes-closed rest; `hz` null with its `reason`.
+         *
+         *     `reason` is `too_little_signal` or `no_peak`; `height_db` is how far the peak rises
+         *     above its background, `good_s` the clean seconds it was read from.
+         */
+        AlphaPeakOut: {
+            /** Good S */
+            good_s: number;
+            /** Height Db */
+            height_db: number | null;
+            /** Hz */
+            hz: number | null;
+            /** Reason */
+            reason: string | null;
         };
         /**
          * AnalysisOut
@@ -3486,6 +4749,30 @@ export interface components {
             archived: boolean;
         };
         /**
+         * AreaOut
+         * @description One area of training and how it is going, as the page words it.
+         *
+         *     `exercise` is the game that stands for the area. `rounds` of it at the fixed level,
+         *     and `needed` before the area is anything but `learning`.
+         */
+        AreaOut: {
+            /** Domain */
+            domain: string;
+            /** Exercise */
+            exercise: string;
+            /** Last On */
+            last_on: string | null;
+            /** Needed */
+            needed: number;
+            /** Rounds */
+            rounds: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "learning" | "steady" | "moving";
+        };
+        /**
          * AssignmentIn
          * @description Give `protocol_id` (its current version) to `subject_id`.
          *
@@ -3592,7 +4879,11 @@ export interface components {
          *     `alerting_ms` and `orienting_ms`; a contrast is null under eight correct trials a
          *     side. `throughput_per_min` is the score of a timed block. `flags` names the
          *     reasons to distrust the block: `few_trials`, `many_invalid`, `low_hit_rate`,
-         *     `many_anticipations`, `clock_estimated`.
+         *     `many_anticipations`, `clock_estimated`, `many_unanswered`. An exercise block of old/new
+         *     recognition fills the same fields for its design (old probes as `n_go`, false alarms
+         *     as `commission_rate`, `rt` over correct answers of both kinds) and adds
+         *     `recognition`. A threshold game's block reads as a one-key choice task (a wrong
+         *     answer is an `error`, time running out a miss) and adds `threshold`.
          */
         BehaviourOut: {
             /** Accuracy */
@@ -3604,7 +4895,7 @@ export interface components {
              * @default {}
              */
             conditions: {
-                [key: string]: components["schemas"]["LevelOut"];
+                [key: string]: components["schemas"]["app__routers__recordings__LevelOut"];
             };
             /** Correct Rejection Rate */
             correct_rejection_rate: number | null;
@@ -3615,7 +4906,7 @@ export interface components {
              * @default {}
              */
             cues: {
-                [key: string]: components["schemas"]["LevelOut"];
+                [key: string]: components["schemas"]["app__routers__recordings__LevelOut"];
             };
             /** D Prime */
             d_prime: number | null;
@@ -3653,9 +4944,11 @@ export interface components {
             post_error_slowing_ms: number | null;
             /** Quarters */
             quarters: components["schemas"]["TrialRatesOut"][];
+            recognition?: components["schemas"]["RecognitionOut"] | null;
             rt: components["schemas"]["ReactionTimeOut"];
             /** Rt Slope Ms Per Min */
             rt_slope_ms_per_min: number | null;
+            threshold?: components["schemas"]["ThresholdOut"] | null;
             /** Throughput Per Min */
             throughput_per_min?: number | null;
         };
@@ -3693,6 +4986,10 @@ export interface components {
          *     `interoception`, and a neurofeedback block `neurofeedback` (with `game` for a game,
          *     V4-0013); a map block of a session in rounds carries `transfer`. All are null where
          *     they do not apply and on older analyses.
+         *
+         *     `n_clean_windows` and `clean` repeat the spectra over the windows no artefact flag
+         *     spoiled (contact, gap, uncorrected blink, eye movement, muscle, motion;
+         *     `pipeline.features.window_flags`); null on analyses made before the flags.
          */
         BlockMetricsOut: {
             /** Artefact */
@@ -3713,10 +5010,15 @@ export interface components {
             /** Block Id */
             block_id: string;
             cardiac?: components["schemas"]["CardiacOut"] | null;
+            clean?: components["schemas"]["CleanBlockOut"] | null;
             /** Condition */
             condition: string | null;
+            /** Domains */
+            domains?: string[] | null;
             dynamics?: components["schemas"]["DynamicsOut"] | null;
             erp?: components["schemas"]["ErpOut"] | null;
+            /** Exercise */
+            exercise?: string | null;
             /** Good Contact */
             good_contact: number | null;
             interoception?: components["schemas"]["InteroceptionOut"] | null;
@@ -3730,12 +5032,23 @@ export interface components {
             label: string | null;
             /** Labels */
             labels?: (string | null)[] | null;
+            /** Level End */
+            level_end?: number | null;
+            /** Level Start */
+            level_start?: number | null;
+            /** Measure */
+            measure?: {
+                [key: string]: unknown;
+            } | null;
+            /** N Clean Windows */
+            n_clean_windows?: number | null;
             /** N Windows */
             n_windows: number;
             neurofeedback?: components["schemas"]["NeurofeedbackOut"] | null;
             /** Node Path */
             node_path: string | null;
             norm?: components["schemas"]["BlockNormOut"] | null;
+            peak?: components["schemas"]["AlphaPeakOut"] | null;
             prestimulus?: components["schemas"]["PrestimulusOut"] | null;
             /** Ratios */
             ratios: {
@@ -3777,6 +5090,11 @@ export interface components {
             cohort: components["schemas"]["CohortRef"] | null;
             profile: components["schemas"]["ProfileOut"] | null;
             user: components["schemas"]["UserOut"];
+        };
+        /** Body_unsubscribe_engagement_unsubscribe_post */
+        Body_unsubscribe_engagement_unsubscribe_post: {
+            /** Token */
+            token: string;
         };
         /** Body_upload_recordings_post */
         Body_upload_recordings_post: {
@@ -4097,6 +5415,43 @@ export interface components {
             sdnn_ms: number | null;
         };
         /**
+         * CarerMessageOut
+         * @description A message as the patient's carers see it.
+         *
+         *     `answered_at` is set on a patient's message once any carer has written after it; null
+         *     on a patient's message means they are waiting.
+         */
+        CarerMessageOut: {
+            /** Answered At */
+            answered_at: string | null;
+            /** Author */
+            author: string | null;
+            /** Author Id */
+            author_id: string | null;
+            /** Body */
+            body: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Side
+             * @enum {string}
+             */
+            side: "carer" | "patient";
+            /**
+             * Subject Id
+             * Format: uuid
+             */
+            subject_id: string;
+        };
+        /**
          * CarerOut
          * @description A member of staff caring for the subject, and since when.
          */
@@ -4113,23 +5468,54 @@ export interface components {
         };
         /**
          * ChangeOut
-         * @description The last session against the one before: a direction, and whether it reads better.
+         * @description A measure whose last value differs from the one before by more than it can alone.
+         *
+         *     `smallest_change` is that amount, measured on people recorded twice. Nothing is listed
+         *     for a measure nobody has measured so (gap L15).
          */
         ChangeOut: {
             /** Direction */
             direction: string;
-            /** Family */
-            family: string;
             /** Key */
             key: string;
             /** Last */
             last: number;
-            /** Metric */
-            metric: string;
             /** Previous */
             previous: number;
-            /** Reading */
-            reading: string | null;
+            /** Smallest Change */
+            smallest_change: number;
+        };
+        /**
+         * CheckOut
+         * @description The monthly check: whether to offer it now, the last one, and its minutes.
+         */
+        CheckOut: {
+            /** Due */
+            due: boolean;
+            /** Last On */
+            last_on: string | null;
+            /** Minutes */
+            minutes: number;
+        };
+        /**
+         * CleanBlockOut
+         * @description A block's spectra over its clean windows only (no window flag set).
+         */
+        CleanBlockOut: {
+            /** Asymmetry */
+            asymmetry: number | null;
+            /** Bands */
+            bands: {
+                [key: string]: number | null;
+            };
+            /** Bands Uv2 */
+            bands_uv2: {
+                [key: string]: number | null;
+            };
+            /** Ratios */
+            ratios: {
+                [key: string]: number | null;
+            };
         };
         /**
          * ClientInvitationIn
@@ -4166,6 +5552,8 @@ export interface components {
          * @description A new account from a subject's invitation: password, age, consent, language.
          */
         ClientRegisterIn: {
+            /** Accepted Version */
+            accepted_version?: string | null;
             /** Adult */
             adult: boolean;
             /** Consent */
@@ -4247,6 +5635,17 @@ export interface components {
             name: string;
         };
         /**
+         * CompanionIn
+         * @description Who keeps the caller company from now on (`PUT /auth/me/companion`).
+         */
+        CompanionIn: {
+            /**
+             * Companion
+             * @enum {string}
+             */
+            companion: "frank" | "maria" | "paolo" | "rosa" | "laura";
+        };
+        /**
          * CompleteIn
          * @description Step 2 of the browser upload: the key from step 1 plus recording metadata.
          */
@@ -4303,16 +5702,16 @@ export interface components {
                 console_remote: boolean;
                 /** @description Context variables asked before every run, personal per account. */
                 context_questionnaire: boolean;
-                /** @description Frank's messages: planned email and web push from a person's acts (V5-0005). */
+                /** @description Frank's messages: a reconciled 15-day plan, email, preferences (V5-0005). */
                 engagement: boolean;
-                /** @description Tiers Free/Pro/Premium gate a person's own data (V5-0004). */
+                /** @description Tiers Free / Pro / Premium on one's own data; trial, grants (V5-0004). */
                 entitlements: boolean;
-                /** @description Programs of exercise sessions, enrolment, targets, adherence (V5-0006, C2); out of order until regenerated, beside the other V5 flags. */
-                programs: boolean;
                 /** @description Exercises as packages: CI publication, catalogue, levels (V5-0003, B1). */
                 exercises: boolean;
                 /** @description BIDS exports (S25). */
                 exports: boolean;
+                /** @description The person's own landscape as an island of places (V6, sprint 7). */
+                island: boolean;
                 /** @description Workspace, public and official circles; review queue (S17). */
                 library_publish: boolean;
                 /** @description Media bin: audio, image sets, text, questionnaires; probe; quotas (S17). */
@@ -4321,10 +5720,14 @@ export interface components {
                 live: boolean;
                 /** @description TOTP enforced for anyone who can see another person's data (S26). */
                 mfa_required: boolean;
+                /** @description The moment with Frank: a short neurofeedback break between games (V6, D10). */
+                moment: boolean;
                 /** @description Live neurofeedback block: band power drives a video (V4-0009, T5b). */
                 neurofeedback: boolean;
                 /** @description Neurofeedback games in rounds with a mapping between them (V4-0013, T5c). */
                 nf_games: boolean;
+                /** @description Programs of exercise sessions, enrolment, targets, adherence (V5-0006, C2). */
+                programs: boolean;
                 /** @description Protocol model, runtime, official templates, protocol from media (S18). */
                 protocols: boolean;
                 /** @description Recording review with annotations (S20). */
@@ -4333,8 +5736,12 @@ export interface components {
                 run_capture: boolean;
                 /** @description Schools: a teacher's class code; students, minors too, verified (V4-0012). */
                 schools: boolean;
+                /** @description The statistical report of a patient's EEG and scores (V6, sprint 8). */
+                statistical_report: boolean;
                 /** @description Studies, participants and arms (S24). */
                 studies: boolean;
+                /** @description The clinic's map of a patient: periods, layers, how sure (V6, sprint 7). */
+                technical_map: boolean;
                 /** @description Therapy edition: patient timeline, review queue, clinic home, sharing (V4 T6). */
                 therapy: boolean;
                 /** @description Clinics and laboratories: requests, seats, invitations (V4 T2). */
@@ -4401,7 +5808,8 @@ export interface components {
          *
          *     `hidden` is a built-in item the person turned off; `archived` a custom item they
          *     removed. Neither is asked; both still read old answers. A `scale` is 1..5, worst to
-         *     best; `low_label`/`high_label` name its ends for a custom one.
+         *     best; `low_label`/`high_label` name its ends for a custom one. `home` marks the two
+         *     asked before a session of the program at home.
          */
         ContextItem: {
             /**
@@ -4423,6 +5831,11 @@ export interface components {
             hidden: boolean;
             /** High Label */
             high_label?: string | null;
+            /**
+             * Home
+             * @default false
+             */
+            home: boolean;
             /** Key */
             key: string;
             /**
@@ -4447,7 +5860,8 @@ export interface components {
          * ContextOption
          * @description One answer of a choice item or one point of a scale.
          *
-         *     `label` is null for a built-in option (the frontend has its words); `custom` marks
+         *     `label` is null for a built-in option (the frontend has its words and its drawing;
+         *     `emoji` is only what a person typed on an option of their own); `custom` marks
          *     one the person added; `archived` ones are kept for old answers and not shown.
          */
         ContextOption: {
@@ -4461,7 +5875,10 @@ export interface components {
              * @default false
              */
             custom: boolean;
-            /** Emoji */
+            /**
+             * Emoji
+             * @default
+             */
             emoji: string;
             /** Key */
             key: string;
@@ -4654,6 +6071,56 @@ export interface components {
             stretching: number | null;
         };
         /**
+         * EnrolIn
+         * @description Enrol in `program` (its current version) from `starts_on` (default today).
+         */
+        EnrolIn: {
+            /**
+             * Program
+             * @default calm-path
+             */
+            program: string;
+            /** Starts On */
+            starts_on?: string | null;
+            targets?: components["schemas"]["TargetsIn"] | null;
+        };
+        /**
+         * EntitlementRow
+         * @description A person's grant as staff see it, revoked or ended ones included.
+         */
+        EntitlementRow: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Ends At */
+            ends_at: string | null;
+            /** Granted By */
+            granted_by: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Revoked At */
+            revoked_at: string | null;
+            /** Source */
+            source: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /** Tier */
+            tier: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
+        /**
          * ErpConditionOut
          * @description One averaged condition; `wave_uv` is null under the minimum of clean epochs.
          */
@@ -4761,6 +6228,86 @@ export interface components {
             sigma_ms: number | null;
             /** Tau Ms */
             tau_ms: number | null;
+        };
+        /**
+         * ExerciseCard
+         * @description One exercise as a list shows it: its latest published version and what it trains.
+         *
+         *     `base_url` is None where this environment serves no exercise files yet
+         *     (`EXERCISES_PUBLIC_URL` empty); `entry` is the page under it the host mounts, and
+         *     `cover` the exercise's own picture under it, None for a package without one.
+         */
+        ExerciseCard: {
+            /** Base Url */
+            base_url: string | null;
+            /** Cover */
+            cover?: string | null;
+            /** Domains */
+            domains: string[];
+            /** Eeg Ready */
+            eeg_ready: boolean;
+            /** Entry */
+            entry: string;
+            /** Paradigm */
+            paradigm: string;
+            /** Sensory */
+            sensory: {
+                [key: string]: unknown;
+            };
+            /** Slug */
+            slug: string;
+            /** Summary */
+            summary: {
+                [key: string]: string;
+            };
+            /** Title */
+            title: {
+                [key: string]: string;
+            };
+            /** Version */
+            version: string;
+        };
+        /**
+         * ExerciseDetail
+         * @description One version with its whole manifest and the level the caller starts it at.
+         */
+        ExerciseDetail: {
+            /** Base Url */
+            base_url: string | null;
+            /** Cover */
+            cover?: string | null;
+            /** Domains */
+            domains: string[];
+            /** Eeg Ready */
+            eeg_ready: boolean;
+            /** Entry */
+            entry: string;
+            /** Level */
+            level: number;
+            /** Manifest */
+            manifest: {
+                [key: string]: unknown;
+            };
+            /** Paradigm */
+            paradigm: string;
+            /** Sensory */
+            sensory: {
+                [key: string]: unknown;
+            };
+            /** Slug */
+            slug: string;
+            /** State */
+            state: string;
+            /** Summary */
+            summary: {
+                [key: string]: string;
+            };
+            /** Title */
+            title: {
+                [key: string]: string;
+            };
+            /** Version */
+            version: string;
         };
         /**
          * ExportOut
@@ -4911,7 +6458,8 @@ export interface components {
          *     `summary` is the stimulus's own summary, run health included; `aborted` says it was
          *     cut short. `capture` names the uploaded files of an `upload` session. `events` re-sends
          *     the whole timeline when a live batch failed; duplicates are dropped on
-         *     `(t, type, seq)`.
+         *     `(t, type, seq)`. `headband_lost` says, of a program session, that the headband never
+         *     recorded anything: the session closes as one without EEG, its games whole.
          */
         FinishIn: {
             /**
@@ -4922,6 +6470,11 @@ export interface components {
             capture?: components["schemas"]["CaptureKeys"] | null;
             /** Events */
             events?: components["schemas"]["EventIn"][];
+            /**
+             * Headband Lost
+             * @default false
+             */
+            headband_lost: boolean;
             /** Summary */
             summary?: {
                 [key: string]: unknown;
@@ -4934,6 +6487,24 @@ export interface components {
         FirstVsLastOut: {
             first: components["schemas"]["RoundEndOut"];
             last: components["schemas"]["RoundEndOut"];
+        };
+        /**
+         * GameOpenIn
+         * @description What the class is doing, as the teacher's screen names it (opaque to the server).
+         */
+        GameOpenIn: {
+            /** Plan */
+            plan?: string | null;
+        };
+        /**
+         * GameStateOut
+         * @description The teacher's view of their school's game: is one open, and on what.
+         */
+        GameStateOut: {
+            /** Open */
+            open: boolean;
+            /** Plan */
+            plan?: string | null;
         };
         /**
          * GameTicketOut
@@ -4949,10 +6520,56 @@ export interface components {
             /** Ws Path */
             ws_path: string;
         };
+        /**
+         * GrantIn
+         * @description A grant to make: the tier and, if it ends, when.
+         */
+        GrantIn: {
+            /** Ends At */
+            ends_at?: string | null;
+            /**
+             * Tier
+             * @enum {string}
+             */
+            tier: "pro" | "premium";
+        };
+        /**
+         * GrantOut
+         * @description One active reason for the tier: a grant of the person's own or a clinic licence.
+         */
+        GrantOut: {
+            /** Ends At */
+            ends_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "self_trial" | "admin" | "beta" | "licence";
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /** Tier */
+            tier: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * HeadbandIn
+         * @description True to stop recording with the headband, false to start again.
+         */
+        HeadbandIn: {
+            /** Stopped */
+            stopped: boolean;
         };
         /**
          * ImportIn
@@ -5068,7 +6685,9 @@ export interface components {
          *
          *     `email` is the address it was sent to, so the page can say which account to use;
          *     `has_account` whether one exists for it, so the page offers sign-in or a password
-         *     (only the link's holder learns it, and the link went to that mailbox).
+         *     (only the link's holder learns it, and the link went to that mailbox). For a clinic's
+         *     patient, `sees` lists what their carers will see (keys the page words) and
+         *     `sees_version` is what `accept` and `register` want back as `accepted_version`.
          */
         InvitationPreview: {
             /** Email */
@@ -5085,12 +6704,73 @@ export interface components {
             has_account: boolean;
             /** Relation */
             relation: string;
+            /** Sees */
+            sees?: string[];
+            /** Sees Version */
+            sees_version?: string | null;
             /** State */
             state: string;
             /** Workspace Kind */
             workspace_kind: string;
             /** Workspace Name */
             workspace_name: string;
+        };
+        /**
+         * IslandOut
+         * @description The person's landscape as an island (guide V6/05 §3).
+         *
+         *     `heights` is the stored map's own ground `[y][x]`, 0 to 1. Cells in no place and not in
+         *     `mixed` are under mist: `mist` is their share of the map. `stale` says the map was built
+         *     before places could be told; a rebuild has been queued.
+         */
+        IslandOut: {
+            /** Bounds */
+            bounds: number[];
+            /** Epoch */
+            epoch: number;
+            /** Heights */
+            heights: number[][];
+            /** Mist */
+            mist: number;
+            /** Mixed */
+            mixed: number[][];
+            /** Nx */
+            nx: number;
+            /** Ny */
+            ny: number;
+            /** Pending */
+            pending: boolean;
+            /** Places */
+            places: components["schemas"]["IslandPlaceOut"][];
+            /** Sessions */
+            sessions: number;
+            /** Stale */
+            stale: boolean;
+            /** Version */
+            version: number;
+        };
+        /**
+         * IslandPlaceOut
+         * @description A named place of the island: its ground (`cells`, `[column, row]`) and a point on it.
+         *
+         *     `activity` is what the person was usually doing there (`rest`, `game`, `task`,
+         *     `guided`), which is what decides the `biome`. Nothing says how it went.
+         */
+        IslandPlaceOut: {
+            /** Activity */
+            activity: string;
+            /** Biome */
+            biome: string;
+            /** Cells */
+            cells: number[][];
+            /** Extent */
+            extent: number[];
+            /** Id */
+            id: string;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
         };
         /**
          * IssueOut
@@ -5131,6 +6811,127 @@ export interface components {
             status: string;
         };
         /**
+         * JoinIn
+         * @description A class code typed from the account page, with the student's own consent.
+         */
+        JoinIn: {
+            /** Code */
+            code: string;
+            /** Consent */
+            consent: boolean;
+        };
+        /**
+         * LabZooEmbedIn
+         * @description One batch: which encoding (model, `~random` twin, `@preset`), how many, whether to queue.
+         */
+        LabZooEmbedIn: {
+            /**
+             * Dry Run
+             * @default true
+             */
+            dry_run: boolean;
+            /**
+             * Limit
+             * @default 25
+             */
+            limit: number;
+            /** Model */
+            model: string;
+            /**
+             * Research Only
+             * @default true
+             */
+            research_only: boolean;
+        };
+        /**
+         * LabZooEmbedOut
+         * @description What the batch did: `queued` now, `remaining` recordings still to do after it.
+         *
+         *     `runner` is set for an isolated model's queuing call: `started`, `running` (an
+         *     active runner drains these too), `off` (no runner image here: the jobs wait) or
+         *     `failed` (see the API's log; queue again to retry).
+         */
+        LabZooEmbedOut: {
+            /** Dry Run */
+            dry_run: boolean;
+            /** Model */
+            model: string;
+            /** Queued */
+            queued: number;
+            /** Remaining */
+            remaining: number;
+            /** Runner */
+            runner?: ("started" | "running" | "off" | "failed") | null;
+        };
+        /**
+         * LabZooModelOut
+         * @description One model of the zoo, as the console lists it; `preset` is its default input.
+         */
+        LabZooModelOut: {
+            /** Commercial */
+            commercial: boolean;
+            /** Fit */
+            fit: string;
+            /** Id */
+            id: string;
+            /** Isolated */
+            isolated: boolean;
+            /** Licence */
+            licence: string;
+            /** Licence Name */
+            licence_name: string;
+            /** Licence Url */
+            licence_url: string;
+            /** Notes */
+            notes: string[];
+            /** Params M */
+            params_m: number;
+            preset: components["schemas"]["LabZooPresetOut"];
+            /** Random Id */
+            random_id: string;
+            /** Repo */
+            repo: string;
+            /** Revision */
+            revision: string;
+            /** Sfreq */
+            sfreq: number;
+            /** Share Derivatives */
+            share_derivatives: boolean;
+            /** Title */
+            title: string;
+        };
+        /**
+         * LabZooPresetOut
+         * @description A preprocessing preset, as the research app shows it beside a model.
+         */
+        LabZooPresetOut: {
+            /** Band Hz */
+            band_hz: [
+                number,
+                number
+            ] | null;
+            /** Id */
+            id: string;
+            /** Instructions */
+            instructions: string;
+            /** Notch */
+            notch: boolean;
+            /** Scaling */
+            scaling: string;
+            /** Sfreq */
+            sfreq: number | null;
+            /** Source */
+            source: string;
+            /** Start */
+            start: string;
+            /** Title */
+            title: string;
+            /** Version */
+            version: string;
+            /** Window S */
+            window_s: number;
+        };
+        /**
          * LandscapeOut
          * @description Just enough of a landscape projector's state to draw its terrain.
          *
@@ -5154,20 +6955,91 @@ export interface components {
             stress: number | null;
         };
         /**
-         * LevelOut
-         * @description One level of a task's design: `congruent`, `match`, a cue type.
+         * LandscapePeriodOut
+         * @description One period of a person's life on their current map (plan V6, gap L26).
          *
-         *     How many trials, how right, how fast; `median_rt_ms` is over correct presses only.
+         *     `density` and `near` are `[y][x]` on the map's grid. `density` is the share of the
+         *     period's windows in a cell, on a scale two periods share; `near` how many of its
+         *     windows are around it: under `min_windows` nothing may be said about the cell.
+         *     `missing` are recordings of the period the map does not hold. Two periods compare only
+         *     when their `epoch` and `version` are the same: ask for both again after a redraw.
          */
-        LevelOut: {
-            /** Accuracy */
-            accuracy: number | null;
-            /** Error Rate */
-            error_rate: number | null;
-            /** Median Rt Ms */
-            median_rt_ms: number | null;
-            /** N */
-            n: number;
+        LandscapePeriodOut: {
+            /** Bounds */
+            bounds: number[];
+            /**
+             * Built At
+             * Format: date-time
+             */
+            built_at: string;
+            /** Density */
+            density: number[][];
+            /** Epoch */
+            epoch: number;
+            /** Min Windows */
+            min_windows: number;
+            /** Minutes */
+            minutes: number;
+            /** Missing */
+            missing: number;
+            /** N Windows */
+            n_windows: number;
+            /** Near */
+            near: number[][];
+            /** Nx */
+            nx: number;
+            /** Ny */
+            ny: number;
+            /** Sessions */
+            sessions: number;
+            /** Since */
+            since: string | null;
+            /** Until */
+            until: string | null;
+            /** Version */
+            version: number;
+        };
+        /**
+         * LevelIn
+         * @description The level the exercise ended a round on, as the host reports it.
+         */
+        LevelIn: {
+            /** Level */
+            level: number;
+        };
+        /**
+         * LicenceRow
+         * @description A clinic's licence as staff see it.
+         */
+        LicenceRow: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Ends At */
+            ends_at: string | null;
+            /** Granted By */
+            granted_by: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Revoked At */
+            revoked_at: string | null;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /** Tier */
+            tier: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             */
+            workspace_id: string;
         };
         /**
          * LocaleIn
@@ -5195,23 +7067,32 @@ export interface components {
         };
         /**
          * MeasureOut
-         * @description A named measure over the weeks (QUESTIONS C1); `family` is a block kind or `session`.
+         * @description A measure over the weeks; `family` is a block kind, `session`, `rest` or a game.
+         *
+         *     `direction` says what a task's number is (`lower_is_faster`, `higher_is_more`), null
+         *     for everything read from the signal: the page never says that either end is better.
          */
         MeasureOut: {
+            /** Direction */
+            direction: string | null;
             /** Family */
             family: string;
-            /** Higher Is */
-            higher_is: string | null;
             /** Key */
             key: string;
             /** Metric */
             metric: string;
             /** Points */
             points: components["schemas"]["MeasurePoint"][];
+            /** Unit */
+            unit: string | null;
         };
         /**
          * MeasurePoint
          * @description One session's value of one measure.
+         *
+         *     A game's point has the `level` it was played at; `measurement` marks the round played
+         *     at the person's fixed level, numbered by `series`. Points of two levels or two series
+         *     are never joined.
          */
         MeasurePoint: {
             /**
@@ -5219,6 +7100,15 @@ export interface components {
              * Format: date-time
              */
             at: string;
+            /** Level */
+            level?: number | null;
+            /**
+             * Measurement
+             * @default false
+             */
+            measurement: boolean;
+            /** Series */
+            series?: number | null;
             /**
              * Session Id
              * Format: uuid
@@ -5443,12 +7333,41 @@ export interface components {
             you: boolean;
         };
         /**
+         * MessageIn
+         * @description One message; plain text.
+         */
+        MessageIn: {
+            /** Body */
+            body: string;
+        };
+        /**
          * MessageOut
          * @description Minimal status acknowledgement.
          */
         MessageOut: {
             /** Status */
             status: string;
+        };
+        /**
+         * MessageSettings
+         * @description Whether the clinic's patients may write, and within how many days it answers.
+         */
+        MessageSettings: {
+            /** Enabled */
+            enabled: boolean;
+            /** Reply Days */
+            reply_days: number;
+        };
+        /**
+         * MineIn
+         * @description One of `GET /invitations/mine`, by its id.
+         */
+        MineIn: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
         };
         /**
          * MyAssignment
@@ -5498,6 +7417,35 @@ export interface components {
             visibility: string;
         };
         /**
+         * MyClinicOut
+         * @description The clinic that follows the caller, and what they have agreed to.
+         *
+         *     `carers` are names (null for one who gave none), never addresses. `sees` are the keys
+         *     of what those carers read, worded by the page; `sees_version` names that list, and
+         *     `needs_acceptance` is true until the caller accepts it as it is today.
+         *     `headband_stopped_at` is set while the caller has the headband stopped. `share_results`
+         *     is what the clinic lets them see of what comes from the headband (`nothing`,
+         *     `summary`, `full`); their games are always theirs to see.
+         */
+        MyClinicOut: {
+            /** Accepted At */
+            accepted_at: string | null;
+            /** Carers */
+            carers: (string | null)[];
+            /** Headband Stopped At */
+            headband_stopped_at: string | null;
+            /** Needs Acceptance */
+            needs_acceptance: boolean;
+            /** Organisation */
+            organisation: string;
+            /** Sees */
+            sees: string[];
+            /** Sees Version */
+            sees_version: string;
+            /** Share Results */
+            share_results: string;
+        };
+        /**
          * MyEnrolment
          * @description Where the caller's enrolment stands; what the waiting page shows.
          *
@@ -5524,6 +7472,23 @@ export interface components {
             status: string;
         };
         /**
+         * MyEntitlements
+         * @description The caller's tier, and why; `enabled` false means tiers do not apply here.
+         */
+        MyEntitlements: {
+            /** Enabled */
+            enabled: boolean;
+            /** Grants */
+            grants: components["schemas"]["GrantOut"][];
+            /**
+             * Tier
+             * @enum {string}
+             */
+            tier: "free" | "pro" | "premium";
+            /** Trial Available */
+            trial_available: boolean;
+        };
+        /**
          * MyGameOut
          * @description A student's view: is a game open in their school, and the ticket to join it.
          */
@@ -5533,6 +7498,119 @@ export interface components {
             /** School Name */
             school_name?: string | null;
             ticket?: components["schemas"]["GameTicketOut"] | null;
+        };
+        /**
+         * MyInvitation
+         * @description An open seat offered to the caller's own address, as their account page lists it.
+         */
+        MyInvitation: {
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Relation */
+            relation: string;
+            /** Workspace Kind */
+            workspace_kind: string;
+            /** Workspace Name */
+            workspace_name: string;
+        };
+        /**
+         * MyMessageOut
+         * @description A message as the patient sees it; `author` is null for a carer who gave no name.
+         */
+        MyMessageOut: {
+            /** Author */
+            author: string | null;
+            /** Body */
+            body: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Side
+             * @enum {string}
+             */
+            side: "carer" | "patient";
+        };
+        /**
+         * MyProgramOut
+         * @description The person's own program page: the standing, today's session, their messages.
+         *
+         *     `headband` is null when today's session may also be played with the headband, else
+         *     the code that would refuse it (`tier_required`, `profile_required`,
+         *     `acceptance_required`, `headband_stopped`).
+         */
+        MyProgramOut: {
+            /** Adherence */
+            adherence: number | null;
+            /**
+             * Enrolment Id
+             * Format: uuid
+             */
+            enrolment_id: string;
+            /** Headband */
+            headband: string | null;
+            /** Last Session On */
+            last_session_on: string | null;
+            /** Messages */
+            messages: components["schemas"]["ProgramMessageOut"][];
+            /** Next Booster Week */
+            next_booster_week: number | null;
+            /** Organisation */
+            organisation: string | null;
+            /** Path */
+            path: components["schemas"]["WeekOut"][];
+            /** Program */
+            program: string;
+            /** Program Title */
+            program_title: {
+                [key: string]: string;
+            };
+            /** Program Version */
+            program_version: number;
+            rhythm: components["schemas"]["Rhythm"];
+            /** Sessions Done */
+            sessions_done: number;
+            /** Source */
+            source: string;
+            /** Stage */
+            stage: string;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /** Stopped */
+            stopped: boolean;
+            targets: components["schemas"]["TargetsOut"];
+            today: components["schemas"]["TodayOut"] | null;
+            /**
+             * Trained Today
+             * @default false
+             */
+            trained_today: boolean;
+            /** Week */
+            week: number;
+            /** Week Complete */
+            week_complete: boolean;
+            /** Weeks Total */
+            weeks_total: number;
+            /** Weeks Trained */
+            weeks_trained: number;
         };
         /**
          * MySession
@@ -5560,6 +7638,26 @@ export interface components {
             title: string;
             /** Visibility */
             visibility?: string | null;
+        };
+        /**
+         * MyThreadOut
+         * @description The patient's thread with their clinic.
+         *
+         *     `enabled` false: the clinic takes no messages, and the page shows no box to write in.
+         *     `reply_days` is how soon it usually answers, in days. `waiting` says the person's last
+         *     message has no answer yet: the page says so, and never that it was read.
+         */
+        MyThreadOut: {
+            /** Enabled */
+            enabled: boolean;
+            /** Messages */
+            messages: components["schemas"]["MyMessageOut"][];
+            /** Organisation */
+            organisation: string;
+            /** Reply Days */
+            reply_days: number;
+            /** Waiting */
+            waiting: boolean;
         };
         /**
          * NeuroMetricsOut
@@ -5612,7 +7710,7 @@ export interface components {
          *     A landscape block (`signal: landscape_region`, V4-0010) also says what it trained
          *     toward: `targets` (`[[x, y]]` on the person's map, 1-3), `radius`, the map's `epoch`
          *     they were chosen on, `preset` (`focus`, `custom`), `feedback` (`video`, `plane`,
-         *     `tuning`, `ribbons`) and `distance`, the clean updates' distance to the nearest
+         *     `tuning`, `ribbons`, `map`) and `distance`, the clean updates' distance to the nearest
          *     target. All null for a band or ratio block and on older analyses.
          */
         NeurofeedbackOut: {
@@ -5846,6 +7944,18 @@ export interface components {
             consent: boolean;
         };
         /**
+         * PackageFileIn
+         * @description One file of the build, as the CI hashed it.
+         */
+        PackageFileIn: {
+            /** Path */
+            path: string;
+            /** Sha256 */
+            sha256: string;
+            /** Size */
+            size: number;
+        };
+        /**
          * PeersOut
          * @description Where this environment can send recordings, and where it can take them from.
          */
@@ -5882,6 +7992,75 @@ export interface components {
             t_end: number;
             /** T Start */
             t_start: number;
+        };
+        /**
+         * PrefsBody
+         * @description How and when the person wants to hear from Frank.
+         *
+         *     `days` are ISO weekdays (1 Monday .. 7 Sunday); `at` and the quiet hours are local
+         *     times (`HH:MM`) in `timezone`, an IANA name such as `Europe/Rome`.
+         */
+        PrefsBody: {
+            /**
+             * At
+             * Format: time
+             */
+            at: string;
+            /** Days */
+            days: number[];
+            /** Email */
+            email: boolean;
+            /** Push */
+            push: boolean;
+            /**
+             * Quiet End
+             * Format: time
+             */
+            quiet_end: string;
+            /**
+             * Quiet Start
+             * Format: time
+             */
+            quiet_start: string;
+            /** Timezone */
+            timezone: string;
+            /** Unsubscribed */
+            unsubscribed?: string[];
+        };
+        /**
+         * PrefsOut
+         * @description The person's preferences (the defaults when never saved) and whether Frank writes here.
+         */
+        PrefsOut: {
+            /**
+             * At
+             * Format: time
+             */
+            at: string;
+            /** Days */
+            days: number[];
+            /** Email */
+            email: boolean;
+            /** Enabled */
+            enabled: boolean;
+            /** Kinds */
+            kinds: string[];
+            /** Push */
+            push: boolean;
+            /**
+             * Quiet End
+             * Format: time
+             */
+            quiet_end: string;
+            /**
+             * Quiet Start
+             * Format: time
+             */
+            quiet_start: string;
+            /** Timezone */
+            timezone: string;
+            /** Unsubscribed */
+            unsubscribed?: string[];
         };
         /**
          * PresignIn
@@ -6075,6 +8254,167 @@ export interface components {
             vision_correction?: string | null;
         };
         /**
+         * ProgramMessageOut
+         * @description A carer's message as the person reads it: who (the organisation), what, when.
+         */
+        ProgramMessageOut: {
+            /** Body */
+            body: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Organisation */
+            organisation: string;
+        };
+        /**
+         * ProgramOut
+         * @description A program a carer may choose: its current version and its rhythm.
+         */
+        ProgramOut: {
+            /** Booster Weeks */
+            booster_weeks: number[];
+            /** Core Weeks */
+            core_weeks: number;
+            /** Exercises */
+            exercises: string[];
+            /** Sessions Per Week */
+            sessions_per_week: number;
+            /** Slug */
+            slug: string;
+            /** Title */
+            title: {
+                [key: string]: string;
+            };
+            /** Version */
+            version: number;
+            /** Weeks Total */
+            weeks_total: number;
+        };
+        /**
+         * ProgramSessionOut
+         * @description Today's session, started: the run (capture `none`) and what the start screen says.
+         *
+         *     `resolved_plan` is the plan to run as given (do not resolve `definition` again: the
+         *     server wrote each exercise's starting level into its step's config, and a different
+         *     plan posted to `/plan` answers 409 `plan_fixed`). `today` names the session's
+         *     exercises and minutes; `extra` is a session beyond the week's rhythm.
+         */
+        ProgramSessionOut: {
+            /** Analysis Id */
+            analysis_id?: string | null;
+            /** Assignment Id */
+            assignment_id?: string | null;
+            /** Block Scores */
+            block_scores?: {
+                [key: string]: unknown;
+            }[] | null;
+            /**
+             * Capture
+             * @default upload
+             * @enum {string}
+             */
+            capture: "upload" | "stream" | "none";
+            /** Definition */
+            definition: {
+                [key: string]: unknown;
+            };
+            /** Ended At */
+            ended_at: string | null;
+            /**
+             * Enrolment Id
+             * Format: uuid
+             */
+            enrolment_id: string;
+            /** Events Url */
+            events_url?: string | null;
+            /** Extra */
+            extra: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Manifest */
+            manifest: {
+                [key: string]: unknown;
+            };
+            /** Media */
+            media: {
+                [key: string]: components["schemas"]["MediaLink"];
+            };
+            /**
+             * Media Expires At
+             * Format: date-time
+             */
+            media_expires_at: string;
+            /** N Events */
+            n_events: number;
+            /** Params */
+            params: {
+                [key: string]: unknown;
+            };
+            /** Program */
+            program: string;
+            /** Protocol Id */
+            protocol_id: string | null;
+            /** Protocol Version */
+            protocol_version: number | null;
+            /**
+             * Protocol Version Id
+             * Format: uuid
+             */
+            protocol_version_id: string;
+            /** Recording Id */
+            recording_id: string | null;
+            /** Resolved Plan */
+            resolved_plan?: {
+                [key: string]: unknown;
+            } | null;
+            /** Seed */
+            seed: number;
+            /** Stage */
+            stage: string;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            status: components["schemas"]["SessionStatus"];
+            /**
+             * Subject Id
+             * Format: uuid
+             */
+            subject_id: string;
+            /** Summary */
+            summary: {
+                [key: string]: unknown;
+            };
+            /** Title */
+            title: string;
+            today: components["schemas"]["TodayOut"];
+            upload?: components["schemas"]["CaptureForms"] | null;
+            /** Week */
+            week: number;
+            /** Ws Path */
+            ws_path?: string | null;
+        };
+        /**
+         * ProgressOut
+         * @description The caller's areas and their monthly check. Never a score.
+         */
+        ProgressOut: {
+            /** Areas */
+            areas: components["schemas"]["AreaOut"][];
+            check: components["schemas"]["CheckOut"];
+        };
+        /**
          * ProtocolCard
          * @description What a catalog card needs; `mine` when the caller may edit the protocol.
          */
@@ -6230,18 +8570,59 @@ export interface components {
             title?: string | null;
         };
         /**
-         * PublishIn
-         * @description A request to show an item to the community (V3-0003).
-         *
-         *     For a file kind the author states they may redistribute it: a public video is a
-         *     redistribution, and the liability is ours.
+         * PublishStarted
+         * @description A pending version and where to upload each of its files (valid 30 minutes).
          */
-        PublishIn: {
-            /**
-             * Rights Attested
-             * @default false
-             */
-            rights_attested: boolean;
+        PublishStarted: {
+            /** Checksum */
+            checksum: string;
+            /** Slug */
+            slug: string;
+            /** State */
+            state: string;
+            /** Uploads */
+            uploads: components["schemas"]["UploadForm"][];
+            /** Version */
+            version: string;
+        };
+        /**
+         * PushConfig
+         * @description What a browser needs to subscribe, and whether this one already did.
+         */
+        PushConfig: {
+            /** Enabled */
+            enabled: boolean;
+            /** Public Key */
+            public_key: string | null;
+            /** Subscriptions */
+            subscriptions: number;
+        };
+        /**
+         * PushEndpoint
+         * @description The browser to forget.
+         */
+        PushEndpoint: {
+            /** Endpoint */
+            endpoint: string;
+        };
+        /**
+         * PushKeys
+         * @description The payload keys `PushSubscription.toJSON()` gives.
+         */
+        PushKeys: {
+            /** Auth */
+            auth: string;
+            /** P256Dh */
+            p256dh: string;
+        };
+        /**
+         * PushSubscriptionIn
+         * @description A browser's subscription, as `PushSubscription.toJSON()` gives it.
+         */
+        PushSubscriptionIn: {
+            /** Endpoint */
+            endpoint: string;
+            keys: components["schemas"]["PushKeys"];
         };
         /**
          * ReactionTimeOut
@@ -6267,6 +8648,45 @@ export interface components {
             sd_ms: number | null;
             /** Slow Rate */
             slow_rate: number | null;
+        };
+        /**
+         * RecognitionOut
+         * @description An old/new recognition test (an exercise's, paradigm `recognition`, V5-0003).
+         *
+         *     Old probes were on the list, new ones were not. `d_prime` is how well the two were
+         *     told apart (log-linear correction), `criterion` the lean: positive answers "it was on
+         *     my list" only when sure. Reaction times are medians in ms from the probe's onset;
+         *     `n_no_response` counts probes left unanswered, kept out of every rate.
+         */
+        RecognitionOut: {
+            /** Correct Rejections */
+            correct_rejections: number;
+            /** Criterion */
+            criterion: number | null;
+            /** D Prime */
+            d_prime: number | null;
+            /** False Alarm Rate */
+            false_alarm_rate: number | null;
+            /** False Alarms */
+            false_alarms: number;
+            /** Hit Rate */
+            hit_rate: number | null;
+            /** Hits */
+            hits: number;
+            /** Median Rt Correct Rejection Ms */
+            median_rt_correct_rejection_ms: number | null;
+            /** Median Rt Hit Ms */
+            median_rt_hit_ms: number | null;
+            /** Misses */
+            misses: number;
+            /** N */
+            n: number;
+            /** N New */
+            n_new: number;
+            /** N No Response */
+            n_no_response: number;
+            /** N Old */
+            n_old: number;
         };
         /**
          * RecordingOut
@@ -6386,13 +8806,54 @@ export interface components {
             wants_device_test: boolean;
         };
         /**
+         * ReprocessAllIn
+         * @description One batch: which cleaner (empty = the default), how many, and whether to queue.
+         */
+        ReprocessAllIn: {
+            /**
+             * Cleaner
+             * @default
+             */
+            cleaner: string;
+            /**
+             * Dry Run
+             * @default true
+             */
+            dry_run: boolean;
+            /**
+             * Limit
+             * @default 25
+             */
+            limit: number;
+        };
+        /**
+         * ReprocessAllOut
+         * @description What the batch did: `queued` jobs now, `remaining` recordings still to do after it.
+         */
+        ReprocessAllOut: {
+            /** Cleaner */
+            cleaner: string;
+            /** Cleaner Name */
+            cleaner_name: string;
+            /** Cleaner Version */
+            cleaner_version: string;
+            /** Dry Run */
+            dry_run: boolean;
+            /** Landscapes */
+            landscapes: number;
+            /** Queued */
+            queued: number;
+            /** Remaining */
+            remaining: number;
+        };
+        /**
          * ReprocessIn
-         * @description Cleaner to use for a fresh pipeline run over an existing raw file.
+         * @description Cleaner to use for a fresh pipeline run over an existing raw file; empty = default.
          */
         ReprocessIn: {
             /**
              * Cleaner
-             * @default classic
+             * @default
              */
             cleaner: string;
         };
@@ -6450,6 +8911,40 @@ export interface components {
          */
         ReviewState: "none" | "pending" | "approved" | "refused";
         /**
+         * Rhythm
+         * @description This week: how many sessions are asked for, how many done, on which days.
+         */
+        Rhythm: {
+            /** Days */
+            days: string[];
+            /** Done */
+            done: number;
+            /** Due */
+            due: number;
+        };
+        /**
+         * RosterProgram
+         * @description What the roster row shows of a patient's program: counts and dates, nothing else.
+         */
+        RosterProgram: {
+            /** Adherence */
+            adherence: number | null;
+            /** Done This Week */
+            done_this_week: number;
+            /** Due This Week */
+            due_this_week: number;
+            /** Last Session On */
+            last_session_on: string | null;
+            /** Program */
+            program: string;
+            /** Stage */
+            stage: string;
+            /** Stopped */
+            stopped: boolean;
+            /** Week */
+            week: number;
+        };
+        /**
          * RoundEndOut
          * @description A map block's key and its transfer share.
          */
@@ -6460,20 +8955,38 @@ export interface components {
             share: number | null;
         };
         /**
-         * RoundOut
-         * @description One round: the game's share in target, the following map's transfer, the level.
+         * RoundIn
+         * @description One finished round, as the game recorded it (the `round_result` marker's record).
+         *
+         *     The checks are the APK launcher's: a round the game could not have written is
+         *     refused, not repaired. `ms` is the round's record in the game's unit (ms for the
+         *     timing games, a count or degrees for the others); `trials` and `oks` (one `0`/`1`
+         *     per trial) come together or not at all.
          */
-        RoundOut: {
-            /** Game */
-            game: string;
-            /** In Target Share */
-            in_target_share: number | null;
+        RoundIn: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Cond */
+            cond: string;
+            /** Id */
+            id: string;
             /** Level */
-            level: number | null;
-            /** Next Level */
-            next_level: number | null;
-            /** Transfer */
-            transfer: number | null;
+            level: number;
+            /** Ms */
+            ms: number;
+            /** Oks */
+            oks?: string | null;
+            /** Right */
+            right: number;
+            /** Stars */
+            stars: number;
+            /** Total */
+            total: number;
+            /** Trials */
+            trials?: number[] | null;
         };
         /**
          * RoundsOut
@@ -6482,7 +8995,7 @@ export interface components {
         RoundsOut: {
             first_vs_last: components["schemas"]["FirstVsLastOut"] | null;
             /** Rounds */
-            rounds: components["schemas"]["RoundOut"][];
+            rounds: components["schemas"]["app__routers__recordings__RoundOut"][];
         };
         /**
          * SchoolDeclaration
@@ -6691,11 +9204,8 @@ export interface components {
             }[];
             /** Local Time */
             local_time: string | null;
-            /**
-             * Recording Id
-             * Format: uuid
-             */
-            recording_id: string;
+            /** Recording Id */
+            recording_id: string | null;
             /**
              * Session Id
              * Format: uuid
@@ -6722,7 +9232,8 @@ export interface components {
          *
          *     `resolved_plan` is the flat plan the browser ran (V3-0004): the review page reads
          *     each block's label, kind and config from it rather than from the protocol version,
-         *     which may have moved on. Null for a session that never posted one.
+         *     which may have moved on. Null for a session that never posted one. A session without
+         *     EEG has no `recording_id` and, once finished, its `block_scores` (`app.scores`).
          */
         SessionOut: {
             /** Assignment Id */
@@ -6756,11 +9267,8 @@ export interface components {
             protocol_id: string | null;
             /** Protocol Version */
             protocol_version: number | null;
-            /**
-             * Recording Id
-             * Format: uuid
-             */
-            recording_id: string;
+            /** Recording Id */
+            recording_id: string | null;
             /** Resolved Plan */
             resolved_plan?: {
                 [key: string]: unknown;
@@ -6797,7 +9305,8 @@ export interface components {
          *     version with visual blocks (H4). `console` says an operator's console drives the
          *     run: `local` from the console on the same machine (T1); the server sets `remote`
          *     itself when a carer waits in the assignment's room (T5) and the run has no local
-         *     console.
+         *     console. `capture: none` runs without a headband (V5-0007): no recording, no profile
+         *     needed, refused for a version with a block that reads the headband.
          */
         SessionStartIn: {
             /** Acknowledged */
@@ -6809,7 +9318,7 @@ export interface components {
              * @default upload
              * @enum {string}
              */
-            capture: "upload" | "stream";
+            capture: "upload" | "stream" | "none";
             /**
              * Console
              * @default none
@@ -6844,17 +9353,25 @@ export interface components {
          * @description The session plus how its EEG gets to the server and what the run needs.
          *
          *     `upload` capture returns the presigned forms; `stream` capture the analysis and the
-         *     websocket path instead. `definition` is the version's tree: the browser resolves it
-         *     with `seed` (`resolvePlan`), posts the plan back to `/plan`, and binds `media` links
-         *     to the blocks that reference them.
+         *     websocket path instead; `none` neither. `definition` is the version's tree: the
+         *     browser resolves it with `seed` (`resolvePlan`), posts the plan back to `/plan`, and
+         *     binds `media` links to the blocks that reference them.
          */
         SessionStartOut: {
             /** Analysis Id */
             analysis_id?: string | null;
             /** Assignment Id */
             assignment_id?: string | null;
-            /** Capture */
-            capture: string;
+            /** Block Scores */
+            block_scores?: {
+                [key: string]: unknown;
+            }[] | null;
+            /**
+             * Capture
+             * @default upload
+             * @enum {string}
+             */
+            capture: "upload" | "stream" | "none";
             /** Definition */
             definition: {
                 [key: string]: unknown;
@@ -6896,11 +9413,8 @@ export interface components {
              * Format: uuid
              */
             protocol_version_id: string;
-            /**
-             * Recording Id
-             * Format: uuid
-             */
-            recording_id: string;
+            /** Recording Id */
+            recording_id: string | null;
             /** Resolved Plan */
             resolved_plan?: {
                 [key: string]: unknown;
@@ -6957,6 +9471,35 @@ export interface components {
             stage: string;
             /** T0 */
             t0: number;
+        };
+        /**
+         * SlotOut
+         * @description One exercise of today's session, resolved for the player.
+         *
+         *     `version` is the pinned one or the latest published; `available` false while the
+         *     exercise has no published version (the session plays the rest). `level` is the
+         *     carer's target when set (`level_source = target`), else the person's staircase; `fixed`
+         *     marks a headband session's measurement round.
+         */
+        SlotOut: {
+            /** Available */
+            available: boolean;
+            /** Exercise */
+            exercise: string;
+            /** Level */
+            level: number | null;
+            /** Level Source */
+            level_source: ("target" | "staircase" | "fixed") | null;
+            /** Minutes */
+            minutes: number;
+            /** Role */
+            role: string;
+            /** Title */
+            title: {
+                [key: string]: string;
+            } | null;
+            /** Version */
+            version: string | null;
         };
         /**
          * StreamStartIn
@@ -7148,9 +9691,12 @@ export interface components {
          *     a clinic's subject nobody cares for any more, waiting to be handed over.
          *     `has_account` says the person has their own account (`subject#client`). `minor` and
          *     `reconsent_required` are derived from the year of birth and the attestation
-         *     (V4-0011), never stored.
+         *     (V4-0011), never stored. `program` is the active program's adherence (V5-0006):
+         *     counts and dates, shown on roster rows too, null without an enrolment or the flag.
          */
         SubjectOut: {
+            /** Accepted At */
+            accepted_at?: string | null;
             /** Archived At */
             archived_at: string | null;
             /** Assent At */
@@ -7183,6 +9729,8 @@ export interface components {
              * @default false
              */
             has_account: boolean;
+            /** Headband Stopped At */
+            headband_stopped_at?: string | null;
             /**
              * Id
              * Format: uuid
@@ -7192,15 +9740,25 @@ export interface components {
             language?: string | null;
             /** Last Session At */
             last_session_at: string | null;
+            /** Left At */
+            left_at?: string | null;
             /**
              * Minor
              * @default false
              */
             minor: boolean;
+            /** Needs */
+            needs?: ("stopped" | "waiting" | "behind") | null;
+            /**
+             * Needs Acceptance
+             * @default false
+             */
+            needs_acceptance: boolean;
             /** No Carer */
             no_carer: boolean;
             /** Open Assignments */
             open_assignments: number;
+            program?: components["schemas"]["RosterProgram"] | null;
             /** Readable */
             readable: boolean;
             /**
@@ -7216,6 +9774,13 @@ export interface components {
             sex_at_birth?: string | null;
             /** Share Results */
             share_results?: string | null;
+            /**
+             * Waiting Overdue
+             * @default false
+             */
+            waiting_overdue: boolean;
+            /** Waiting Since */
+            waiting_since?: string | null;
             /**
              * Workspace Id
              * Format: uuid
@@ -7253,6 +9818,68 @@ export interface components {
             sex_at_birth?: ("female" | "male" | "intersex" | "prefer_not_to_say") | null;
         };
         /**
+         * SubjectProgramOut
+         * @description A patient's program as their carers read it, with the levels behind the targets.
+         *
+         *     `levels` is the person's stored staircase level on each exercise a level target
+         *     names, so the carer sees where they are against where the program starts them.
+         */
+        SubjectProgramOut: {
+            /** Adherence */
+            adherence: number | null;
+            /**
+             * Enrolment Id
+             * Format: uuid
+             */
+            enrolment_id: string;
+            /** Last Session On */
+            last_session_on: string | null;
+            /** Levels */
+            levels: {
+                [key: string]: number;
+            };
+            /** Next Booster Week */
+            next_booster_week: number | null;
+            /** Path */
+            path: components["schemas"]["WeekOut"][];
+            /** Program */
+            program: string;
+            /** Program Title */
+            program_title: {
+                [key: string]: string;
+            };
+            /** Program Version */
+            program_version: number;
+            rhythm: components["schemas"]["Rhythm"];
+            /** Sessions Done */
+            sessions_done: number;
+            /** Source */
+            source: string;
+            /** Stage */
+            stage: string;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /** Stopped */
+            stopped: boolean;
+            targets: components["schemas"]["TargetsOut"];
+            /**
+             * Trained Today
+             * @default false
+             */
+            trained_today: boolean;
+            /** Week */
+            week: number;
+            /** Week Complete */
+            week_complete: boolean;
+            /** Weeks Total */
+            weeks_total: number;
+            /** Weeks Trained */
+            weeks_trained: number;
+        };
+        /**
          * SummaryOut
          * @description One after-session picture for the patient: done and streak, or the map's change.
          */
@@ -7285,6 +9912,108 @@ export interface components {
             env: string;
             /** Web Url */
             web_url: string;
+        };
+        /**
+         * TargetsIn
+         * @description Targets to set; fields left out stay as they are, null clears one.
+         *
+         *     `levels` replaces the whole map (exercise slug -> the level it starts at in the
+         *     program's sessions).
+         */
+        TargetsIn: {
+            /** Checkin Domain */
+            checkin_domain?: string | null;
+            /** Levels */
+            levels?: {
+                [key: string]: number;
+            } | null;
+            /** Sessions Per Week */
+            sessions_per_week?: number | null;
+        };
+        /**
+         * TargetsOut
+         * @description The carer's targets on an enrolment; nulls mean the program's own.
+         */
+        TargetsOut: {
+            /** Checkin Domain */
+            checkin_domain: string | null;
+            /** Levels */
+            levels: {
+                [key: string]: number;
+            };
+            /** Sessions Per Week */
+            sessions_per_week: number | null;
+            /** Updated At */
+            updated_at: string | null;
+        };
+        /**
+         * ThresholdOut
+         * @description A threshold game's block (an exercise's, paradigm `threshold`, V5-0003).
+         *
+         *     The top fields are the last finished round's; `rounds` lists every finished round in
+         *     order (a run may hold several: "another round", "change level"). Rounds left halfway
+         *     are counted in `n_abandoned` and never scored. `flags`: `reported_differs` when a
+         *     round's recomputed threshold is not the one the game showed.
+         */
+        ThresholdOut: {
+            /** Condition */
+            condition: string | null;
+            /**
+             * Flags
+             * @default []
+             */
+            flags: string[];
+            /** Level */
+            level: number | null;
+            /** N Abandoned */
+            n_abandoned: number;
+            /** N Rounds */
+            n_rounds: number;
+            /**
+             * Rounds
+             * @default []
+             */
+            rounds: components["schemas"]["ThresholdRoundOut"][];
+            /** Rule */
+            rule: string;
+            /** Stars */
+            stars: number | null;
+            /** Threshold */
+            threshold: number | null;
+        };
+        /**
+         * ThresholdRoundOut
+         * @description One round of a threshold game, scored alone at the level it was played at.
+         *
+         *     `threshold` is recomputed from the round's trials by the game's own `rule`;
+         *     `reported_threshold` is the number the game showed, kept to check the two agree. Both
+         *     are in the game's natural unit (ms, objects, riders, degrees: the exercise's
+         *     manifest `measure` names it and whether higher is better). `median_rt_ms` is over
+         *     right answers, from the stimulus onset.
+         */
+        ThresholdRoundOut: {
+            /** Accuracy */
+            accuracy: number | null;
+            /** Condition */
+            condition: string | null;
+            /** Level */
+            level: number | null;
+            /** Median Rt Ms */
+            median_rt_ms: number | null;
+            /** N */
+            n: number;
+            /** Reported Threshold */
+            reported_threshold: number | null;
+            /** Right */
+            right: number;
+            /** Round */
+            round: number;
+            /** Rule */
+            rule: string;
+            /** Stars */
+            stars: number | null;
+            /** Threshold */
+            threshold: number | null;
         };
         /**
          * TicketOut
@@ -7362,10 +10091,16 @@ export interface components {
         /**
          * TimelineSessionOut
          * @description One session on the patient's timeline; `opened` is whether the caller has read it.
+         *
+         *     `capture` `none` is a session without the headband: its games are in `measures` like
+         *     any other's. `reasons` says why a reading of a headband session is missing, as
+         *     `{code, good_s?, needed_s?}`. `order` is its place among all their finished sessions.
          */
         TimelineSessionOut: {
             /** Assignment Id */
             assignment_id: string | null;
+            /** Capture */
+            capture: string;
             /**
              * Id
              * Format: uuid
@@ -7381,11 +10116,16 @@ export interface components {
             notes: number;
             /** Opened */
             opened: boolean;
-            /**
-             * Recording Id
-             * Format: uuid
-             */
-            recording_id: string;
+            /** Order */
+            order: number | null;
+            /** Reasons */
+            reasons?: {
+                [key: string]: {
+                    [key: string]: unknown;
+                };
+            };
+            /** Recording Id */
+            recording_id: string | null;
             /**
              * Started At
              * Format: date-time
@@ -7399,10 +10139,56 @@ export interface components {
             verdict: string | null;
         };
         /**
-         * TokenIn
-         * @description The token from an invitation link.
+         * TodayOut
+         * @description Today's session: which of the week's sessions it is, and its slots in order.
          */
-        TokenIn: {
+        TodayOut: {
+            /** Index */
+            index: number;
+            /** Minutes */
+            minutes: number;
+            /** Slots */
+            slots: components["schemas"]["SlotOut"][];
+        };
+        /**
+         * TodayStartIn
+         * @description How to play today's session: with the headband, or (the default) without it.
+         */
+        TodayStartIn: {
+            /**
+             * Headband
+             * @default false
+             */
+            headband: boolean;
+        };
+        /**
+         * TokenMade
+         * @description A new token and its secret: shown this once, stored nowhere but its hash.
+         */
+        TokenMade: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Used At */
+            last_used_at: string | null;
+            /** Name */
+            name: string;
+            /** Revoked At */
+            revoked_at: string | null;
+            /** Scope */
+            scope: string;
             /** Token */
             token: string;
         };
@@ -7418,6 +10204,35 @@ export interface components {
              * @default bearer
              */
             token_type: string;
+        };
+        /**
+         * TokenRow
+         * @description A publish token without its secret.
+         */
+        TokenRow: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Used At */
+            last_used_at: string | null;
+            /** Name */
+            name: string;
+            /** Revoked At */
+            revoked_at: string | null;
+            /** Scope */
+            scope: string;
         };
         /**
          * TrialRatesOut
@@ -7436,6 +10251,20 @@ export interface components {
             n_go: number;
             /** N Nogo */
             n_nogo: number;
+        };
+        /**
+         * UploadForm
+         * @description A presigned POST for one file: send `fields` plus the file to `url`.
+         */
+        UploadForm: {
+            /** Fields */
+            fields: {
+                [key: string]: string;
+            };
+            /** Path */
+            path: string;
+            /** Url */
+            url: string;
         };
         /**
          * UploadOut
@@ -7497,6 +10326,8 @@ export interface components {
          *     `locale` is the language the person chose, null until they choose one: a client
          *     adopts it when set and otherwise follows the browser.
          *
+         *     `companion` is the character who keeps them company and signs their messages (plan V6).
+         *
          *     `shell` is the surface the account lands in (V4-0006, T3): `client` for an account
          *     that is someone's subject and holds no seat anywhere - the client shell `/my` and
          *     nothing else - `app` for everyone else. `is_client` says the account is somebody's
@@ -7514,6 +10345,12 @@ export interface components {
              * @default false
              */
             beta: boolean;
+            /**
+             * Companion
+             * @default frank
+             * @enum {string}
+             */
+            companion: "frank" | "maria" | "paolo" | "rosa" | "laura";
             /**
              * Created At
              * Format: date-time
@@ -7584,6 +10421,33 @@ export interface components {
             guardian_agreed: boolean;
         };
         /**
+         * VersionOut
+         * @description A version's publication state, as the CI and the admin page read it.
+         */
+        VersionOut: {
+            /** Checksum */
+            checksum: string;
+            /** Commit */
+            commit: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Paradigm */
+            paradigm: string;
+            /** Published At */
+            published_at: string | null;
+            /** Slug */
+            slug: string;
+            /** State */
+            state: string;
+            /** Version */
+            version: string;
+            /** Withdrawn At */
+            withdrawn_at: string | null;
+        };
+        /**
          * WaitingRoomOut
          * @description An assignment's waiting room as its patient sees it: open or not, and a ticket.
          */
@@ -7591,6 +10455,25 @@ export interface components {
             /** Open */
             open: boolean;
             ticket?: components["schemas"]["TicketOut"] | null;
+        };
+        /**
+         * WeekOut
+         * @description One program week on the path.
+         */
+        WeekOut: {
+            /** Done */
+            done: number;
+            /** Due */
+            due: number;
+            /** Stage */
+            stage: string;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /** Week */
+            week: number;
         };
         /**
          * WorkspaceDecisionIn
@@ -7652,6 +10535,92 @@ export interface components {
             school?: components["schemas"]["SchoolRequestIn"] | null;
         };
         /**
+         * TokenIn
+         * @description A token to make: what it is for (`exercises CI, prod`) and how long it lives.
+         */
+        app__routers__admin_exercises__TokenIn: {
+            /**
+             * Days
+             * @default 90
+             */
+            days: number;
+            /** Name */
+            name: string;
+        };
+        /**
+         * LevelOut
+         * @description The caller's level on one exercise.
+         */
+        app__routers__exercises__LevelOut: {
+            /** Level */
+            level: number;
+            /** Slug */
+            slug: string;
+        };
+        /**
+         * PublishIn
+         * @description The first half of a publication: what the CI built, from which commit.
+         */
+        app__routers__exercises__PublishIn: {
+            /** Commit */
+            commit: string;
+            /** Files */
+            files: components["schemas"]["PackageFileIn"][];
+            /** Manifest */
+            manifest: {
+                [key: string]: unknown;
+            };
+        };
+        /**
+         * RoundOut
+         * @description A kept round, with the exercise it belongs to.
+         */
+        app__routers__exercises__RoundOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Cond */
+            cond: string;
+            /** Id */
+            id: string;
+            /** Level */
+            level: number;
+            /** Ms */
+            ms: number;
+            /** Oks */
+            oks?: string | null;
+            /** Right */
+            right: number;
+            /** Slug */
+            slug: string;
+            /** Stars */
+            stars: number;
+            /** Total */
+            total: number;
+            /** Trials */
+            trials?: number[] | null;
+        };
+        /**
+         * AcceptIn
+         * @description The link, and for a clinic's patient the version of the list they have just read.
+         */
+        app__routers__invitations__AcceptIn: {
+            /** Accepted Version */
+            accepted_version?: string | null;
+            /** Token */
+            token: string;
+        };
+        /**
+         * TokenIn
+         * @description The token from an invitation link.
+         */
+        app__routers__invitations__TokenIn: {
+            /** Token */
+            token: string;
+        };
+        /**
          * PresignForm
          * @description A presigned POST: where to send the file and the fields that must ride along.
          */
@@ -7666,12 +10635,50 @@ export interface components {
             url: string;
         };
         /**
+         * PublishIn
+         * @description A request to show an item to the community (V3-0003).
+         *
+         *     For a file kind the author states they may redistribute it: a public video is a
+         *     redistribution, and the liability is ours.
+         */
+        app__routers__media__PublishIn: {
+            /**
+             * Rights Attested
+             * @default false
+             */
+            rights_attested: boolean;
+        };
+        /**
+         * AcceptIn
+         * @description The version of the list the person has just read (`sees_version`).
+         */
+        app__routers__patients__AcceptIn: {
+            /** Version */
+            version: string;
+        };
+        /**
          * ShareIn
          * @description A request to show a protocol to the community.
          */
         app__routers__protocols__ShareIn: {
             /** Note */
             note?: string | null;
+        };
+        /**
+         * LevelOut
+         * @description One level of a task's design: `congruent`, `match`, a cue type.
+         *
+         *     How many trials, how right, how fast; `median_rt_ms` is over correct presses only.
+         */
+        app__routers__recordings__LevelOut: {
+            /** Accuracy */
+            accuracy: number | null;
+            /** Error Rate */
+            error_rate: number | null;
+            /** Median Rt Ms */
+            median_rt_ms: number | null;
+            /** N */
+            n: number;
         };
         /**
          * PresignForm
@@ -7686,6 +10693,22 @@ export interface components {
             key: string;
             /** Url */
             url: string;
+        };
+        /**
+         * RoundOut
+         * @description One round: the game's share in target, the following map's transfer, the level.
+         */
+        app__routers__recordings__RoundOut: {
+            /** Game */
+            game: string;
+            /** In Target Share */
+            in_target_share: number | null;
+            /** Level */
+            level: number | null;
+            /** Next Level */
+            next_level: number | null;
+            /** Transfer */
+            transfer: number | null;
         };
         /**
          * ShareIn
@@ -7929,6 +10952,173 @@ export interface operations {
             };
         };
     };
+    revoke_user_entitlement_admin_entitlements__entitlement_id__revoke_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entitlement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntitlementRow"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_versions_admin_exercises_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionOut"][];
+                };
+            };
+        };
+    };
+    list_tokens_admin_exercises_tokens_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenRow"][];
+                };
+            };
+        };
+    };
+    make_token_admin_exercises_tokens_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__routers__admin_exercises__TokenIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenMade"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revoke_token_admin_exercises_tokens__token_id__revoke_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenRow"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    withdraw_version_admin_exercises__slug___version__withdraw_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     fair_mode_admin_fair_get: {
         parameters: {
             query?: never;
@@ -8079,6 +11269,68 @@ export interface operations {
             };
         };
     };
+    list_licences_admin_licences_get: {
+        parameters: {
+            query?: {
+                workspace?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LicenceRow"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revoke_workspace_licence_admin_licences__licence_id__revoke_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                licence_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LicenceRow"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     set_protocol_access_admin_protocols__protocol_id__access_patch: {
         parameters: {
             query?: never;
@@ -8110,6 +11362,112 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reprocess_all_admin_reprocess_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReprocessAllIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReprocessAllOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    zoo_models_admin_research_zoo_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabZooModelOut"][];
+                };
+            };
+        };
+    };
+    zoo_embed_admin_research_zoo_embed_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabZooEmbedIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabZooEmbedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    zoo_presets_admin_research_zoo_presets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabZooPresetOut"][];
                 };
             };
         };
@@ -8303,6 +11661,72 @@ export interface operations {
             };
         };
     };
+    list_user_entitlements_admin_users__user_id__entitlements_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntitlementRow"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    grant_user_entitlement_admin_users__user_id__entitlements_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GrantIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntitlementRow"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_organisations_admin_workspaces_get: {
         parameters: {
             query?: {
@@ -8359,6 +11783,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminWorkspaceRow"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    grant_workspace_licence_admin_workspaces__workspace_id__licences_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GrantIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LicenceRow"];
                 };
             };
             /** @description Validation Error */
@@ -8710,6 +12169,39 @@ export interface operations {
             };
         };
     };
+    put_my_companion_auth_me_companion_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompanionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     my_consent_auth_me_consent_get: {
         parameters: {
             query?: never;
@@ -9021,6 +12513,271 @@ export interface operations {
             };
         };
     };
+    open_message_engagement_open__message_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unsubscribe_page_engagement_unsubscribe_get: {
+        parameters: {
+            query: {
+                token: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unsubscribe_engagement_unsubscribe_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": components["schemas"]["Body_unsubscribe_engagement_unsubscribe_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_exercises_exercises_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseCard"][];
+                };
+            };
+        };
+    };
+    manifest_schema_exercises_manifest_schema_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    start_publication_exercises_versions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__routers__exercises__PublishIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublishStarted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    complete_publication_exercises_versions__slug___version__complete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_exercise_exercises__slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_exercise_version_exercises__slug___version__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     fair_fair_get: {
         parameters: {
             query?: never;
@@ -9072,7 +12829,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["TokenIn"];
+                "application/json": components["schemas"]["app__routers__invitations__AcceptIn"];
             };
         };
         responses: {
@@ -9105,7 +12862,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["TokenIn"];
+                "application/json": components["schemas"]["app__routers__invitations__TokenIn"];
             };
         };
         responses: {
@@ -9116,6 +12873,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InvitationPreview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_invitations_invitations_mine_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyInvitation"][];
+                };
+            };
+        };
+    };
+    accept_mine_invitations_mine_accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MineIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceOut"];
                 };
             };
             /** @description Validation Error */
@@ -9164,7 +12974,10 @@ export interface operations {
     };
     my_landscape_landscape_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The map of the personal space, for a patient. */
+                own?: boolean;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -9180,11 +12993,55 @@ export interface operations {
                     "application/json": components["schemas"]["BrainLandscapeOut"];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_island_landscape_island_get: {
+        parameters: {
+            query?: {
+                /** @description The map of the personal space, for a patient. */
+                own?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IslandOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
     my_landscape_layers_landscape_layers_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The map of the personal space, for a patient. */
+                own?: boolean;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -9200,11 +13057,23 @@ export interface operations {
                     "application/json": components["schemas"]["BrainLandscapeLayersOut"];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
     redraw_my_landscape_landscape_redraw_post: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The map of the personal space, for a patient. */
+                own?: boolean;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -9220,11 +13089,23 @@ export interface operations {
                     "application/json": components["schemas"]["BrainLandscapeStatusOut"];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
     my_landscape_status_landscape_status_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The map of the personal space, for a patient. */
+                own?: boolean;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -9238,6 +13119,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BrainLandscapeStatusOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -9311,6 +13201,576 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProtocolDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_clinic_me_clinic_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyClinicOut"];
+                };
+            };
+        };
+    };
+    accept_list_me_clinic_accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__routers__patients__AcceptIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyClinicOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stop_headband_me_clinic_headband_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HeadbandIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyClinicOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    leave_clinic_me_clinic_leave_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    my_entitlements_me_entitlements_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyEntitlements"];
+                };
+            };
+        };
+    };
+    start_my_trial_me_entitlements_trial_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyEntitlements"];
+                };
+            };
+        };
+    };
+    my_levels_me_exercise_levels_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__routers__exercises__LevelOut"][];
+                };
+            };
+        };
+    };
+    set_my_level_me_exercise_levels__slug__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LevelIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__routers__exercises__LevelOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_rounds_me_exercise_rounds_get: {
+        parameters: {
+            query?: {
+                slug?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__routers__exercises__RoundOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_my_round_me_exercise_rounds__slug__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoundIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__routers__exercises__RoundOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_messages_me_messages_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyThreadOut"];
+                };
+            };
+        };
+    };
+    write_to_my_clinic_me_messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MessageIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyMessageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_prefs_me_notification_prefs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrefsOut"];
+                };
+            };
+        };
+    };
+    save_my_prefs_me_notification_prefs_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrefsBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrefsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_program_me_program_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyProgramOut"];
+                };
+            };
+        };
+    };
+    start_today_me_program_today_start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TodayStartIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgramSessionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_progress_me_progress_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgressOut"];
+                };
+            };
+        };
+    };
+    skip_check_me_progress_check_skip_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckOut"];
+                };
+            };
+        };
+    };
+    start_check_me_progress_check_start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionStartOut"];
+                };
+            };
+        };
+    };
+    my_push_me_push_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushConfig"];
+                };
+            };
+        };
+    };
+    subscribe_push_me_push_subscriptions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushSubscriptionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushConfig"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unsubscribe_push_me_push_subscriptions_remove_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushEndpoint"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushConfig"];
                 };
             };
             /** @description Validation Error */
@@ -9600,7 +14060,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PublishIn"];
+                "application/json": components["schemas"]["app__routers__media__PublishIn"];
             };
         };
         responses: {
@@ -9702,6 +14162,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+        };
+    };
+    list_programs_programs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgramOut"][];
                 };
             };
         };
@@ -10825,6 +15305,39 @@ export interface operations {
             };
         };
     };
+    join_school_schools_me_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoinIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyEnrolment"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     my_own_consent_schools_me_consent_post: {
         parameters: {
             query?: never;
@@ -10918,7 +15431,7 @@ export interface operations {
             };
         };
     };
-    open_game_schools__workspace_id__game_post: {
+    game_state_schools__workspace_id__game_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -10933,7 +15446,40 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/json": components["schemas"]["GameStateOut"];
+                };
+            };
+        };
+    };
+    open_game_schools__workspace_id__game_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GameOpenIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
                     "application/json": components["schemas"]["GameTicketOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -11715,6 +16261,231 @@ export interface operations {
             };
         };
     };
+    subject_landscape_layers_subjects__subject_id__landscape_layers_get: {
+        parameters: {
+            query?: {
+                since?: string | null;
+                until?: string | null;
+            };
+            header?: never;
+            path: {
+                subject_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrainLandscapeLayersOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    subject_landscape_period_subjects__subject_id__landscape_period_get: {
+        parameters: {
+            query?: {
+                since?: string | null;
+                until?: string | null;
+            };
+            header?: never;
+            path: {
+                subject_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LandscapePeriodOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    subject_messages_subjects__subject_id__messages_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarerMessageOut"][];
+                };
+            };
+        };
+    };
+    write_to_subject_subjects__subject_id__messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MessageIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarerMessageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    subject_program_subjects__subject_id__program_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubjectProgramOut"] | null;
+                };
+            };
+        };
+    };
+    enrol_subject_subjects__subject_id__program_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnrolIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubjectProgramOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    end_subject_program_subjects__subject_id__program_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    set_subject_targets_subjects__subject_id__program_targets_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TargetsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubjectProgramOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     subject_sessions_subjects__subject_id__sessions_get: {
         parameters: {
             query?: {
@@ -12303,6 +17074,59 @@ export interface operations {
             };
         };
     };
+    message_settings_workspaces__workspace_id__message_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageSettings"];
+                };
+            };
+        };
+    };
+    set_message_settings_workspaces__workspace_id__message_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MessageSettings"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageSettings"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     waiting_for_review_workspaces__workspace_id__review_get: {
         parameters: {
             query?: {
@@ -12342,6 +17166,7 @@ export interface operations {
                 view?: "mine" | "all";
                 archived?: boolean;
                 q?: string | null;
+                sort?: "newest" | "needs";
                 limit?: number;
                 cursor?: string | null;
             };

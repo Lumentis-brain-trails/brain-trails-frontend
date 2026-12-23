@@ -283,11 +283,11 @@ export default function RemoteConsolePage({
               {t("takeToCommand")}
             </p>
           )}
-          {session.data && running && (
+          {session.data?.recording_id && running && (
             <LiveNotes
               clock={live.clock}
               save={async (body, tStartS) => {
-                await saveLiveNote(session.data.recording_id, {
+                await saveLiveNote(session.data.recording_id!, {
                   body,
                   tStartS,
                 });

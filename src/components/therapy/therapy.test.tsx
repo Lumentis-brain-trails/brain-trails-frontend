@@ -81,22 +81,21 @@ const timeline = {
       key: "go-no-go.rt_median",
       family: "go-no-go",
       metric: "rt_median_ms",
-      higher_is: "worse",
+      unit: "ms",
+      direction: null,
       points: [
-        { session_id: "s1", at: daysAgo(14), value: 500 },
-        { session_id: "s2", at: daysAgo(2), value: 420 },
+        { session_id: "s1", at: daysAgo(14), value: 500, level: null },
+        { session_id: "s2", at: daysAgo(2), value: 420, level: null },
       ],
     },
   ],
   changes: [
     {
       key: "go-no-go.rt_median",
-      family: "go-no-go",
-      metric: "rt_median_ms",
       previous: 500,
       last: 420,
+      smallest_change: 40,
       direction: "down",
-      reading: "better",
     },
   ],
 };
@@ -140,7 +139,8 @@ test("the patient's eight weeks: adherence, changes in words, measures, sessions
     screen.getByRole("img", { name: "2 sessions over 8 weeks" })
   ).toBeTruthy();
   // a change in words, then the numbers
-  expect(screen.getByText("(better)", { exact: false })).toBeTruthy();
+  expect(screen.getByText(/: lower/)).toBeTruthy();
+  expect(screen.queryByText(/better|worse/i)).toBeNull();
   expect(screen.getByText("500 ms → 420 ms", { exact: false })).toBeTruthy();
   // the measure's last value, and the newest session first with its notes
   expect(screen.getByText("420 ms")).toBeTruthy();

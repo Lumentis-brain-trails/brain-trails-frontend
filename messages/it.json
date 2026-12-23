@@ -4633,9 +4633,7 @@
       "none": "Una sola sessione finora: niente da confrontare.",
       "up": "più alto",
       "down": "più basso",
-      "same": "più o meno uguale",
-      "better": "meglio",
-      "worse": "peggio"
+      "same": "più o meno uguale"
     },
     "metrics": {
       "good_minutes": "minuti di segnale buono",
@@ -4652,7 +4650,13 @@
       "flanker": "Flanker",
       "n-back": "N-back",
       "coding": "Codifica",
-      "baseline": "Baseline a riposo"
+      "baseline": "Baseline a riposo",
+      "attraversamento": "L'attraversamento",
+      "rotonda-amici": "La rotonda",
+      "banco-del-mercato": "Il banco del mercato",
+      "cucina": "L'interruzione in cucina",
+      "pranzo": "Il pranzo per dodici",
+      "montaggio": "Il montaggio"
     },
     "landscape": {
       "title": "Il suo paesaggio",
@@ -4661,12 +4665,12 @@
       "aria": "Il paesaggio cerebrale della persona con tutte le tracce"
     },
     "share": {
-      "title": "Cosa vede la persona dei suoi risultati",
-      "intro": "Il suo account non vede mai le tue note. Puoi cambiarlo quando vuoi.",
+      "title": "Cosa vede la persona della fascia",
+      "intro": "I suoi giochi, i timbri e come va, a parole, li vede sempre. Qui si decide cosa vede di ciò che viene dalla fascia. Le tue note non le vede mai.",
       "nothing": "Niente",
       "summary": "Un riepilogo",
       "full": "Tutto",
-      "nothingHint": "Vede che una sessione è conclusa, e nient'altro.",
+      "nothingHint": "Vede che una sessione con la fascia è conclusa, e nient'altro.",
       "summaryHint": "Dopo ogni sessione vede che è conclusa, la serie di giorni e un'immagine del suo paesaggio che cambia - senza numeri. Compare solo quando il riepilogo è attivo per questa organizzazione.",
       "fullHint": "Può anche aprire la traccia di ogni sua sessione.",
       "noAccount": "La persona non ha ancora un account: vale da quando lo crea."

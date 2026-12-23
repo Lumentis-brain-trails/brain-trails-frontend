@@ -4633,9 +4633,7 @@
       "none": "One session so far: nothing to compare yet.",
       "up": "higher",
       "down": "lower",
-      "same": "about the same",
-      "better": "better",
-      "worse": "worse"
+      "same": "about the same"
     },
     "metrics": {
       "good_minutes": "minutes of good signal",
@@ -4652,7 +4650,13 @@
       "flanker": "Flanker",
       "n-back": "N-back",
       "coding": "Coding",
-      "baseline": "Resting baseline"
+      "baseline": "Resting baseline",
+      "attraversamento": "The crossing",
+      "rotonda-amici": "The roundabout",
+      "banco-del-mercato": "The market stall",
+      "cucina": "The kitchen interruption",
+      "pranzo": "Lunch for twelve",
+      "montaggio": "The assembly"
     },
     "landscape": {
       "title": "Their landscape",
@@ -4661,12 +4665,12 @@
       "aria": "The person's brain landscape with every trail"
     },
     "share": {
-      "title": "What the person sees of their results",
-      "intro": "Their own account never sees your notes. You can change this at any time.",
+      "title": "What the person sees of the headband",
+      "intro": "Their games, their stamps and how it is going in words are always theirs to see. This is about what comes from the headband. They never see your notes.",
       "nothing": "Nothing",
       "summary": "A summary",
       "full": "Everything",
-      "nothingHint": "They see that a session is done, and nothing else.",
+      "nothingHint": "They see that a session with the headband is done, and nothing else about it.",
       "summaryHint": "After each session they see that it is done, their streak and a picture of their landscape changing - no numbers. Shown only once the summary is switched on for this organisation.",
       "fullHint": "They can also open the trail of each of their sessions.",
       "noAccount": "The person has no account yet: this applies once they join."
