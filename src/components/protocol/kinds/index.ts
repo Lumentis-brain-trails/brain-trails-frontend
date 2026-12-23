@@ -12,6 +12,7 @@ import { goNoGoTaskKind } from "./GoNoGoTask";
 import { imageSequenceTaskKind } from "./ImageSequenceTask";
 import { promptTaskKind } from "./PromptTask";
 import { videoTaskKind } from "./VideoTask";
+import { artefactCheckTaskKind } from "./ArtefactCheckTask";
 import { audioTaskKind } from "./AudioTask";
 import { baselineTaskKind } from "./BaselineTask";
 import { countdownTaskKind } from "./CountdownTask";
@@ -25,7 +26,6 @@ import { flankerTaskKind } from "./FlankerTask";
 import { heartbeatTaskKind } from "./HeartbeatTask";
 import { nBackTaskKind } from "./NBackTask";
 import { neurofeedbackTaskKind } from "./NeurofeedbackTask";
-import { artefactCheckTaskKind } from "./ArtefactCheckTask";
 import type { TaskKind } from "@/lib/protocol/types";
 import type { PromptConfig } from "./PromptTask";
 

@@ -91,9 +91,9 @@ export interface TaskContext<C = unknown> {
   /** True when the participant asked for less motion, or the OS did. */
   reducedMotion: boolean;
   /**
-   * The live EEG; absent when no headband streams. Handed only to `neurofeedback` and
-   * `artefact-check`: cognitive task kinds never show anything derived from the signal
-   * during a run (V3-0007).
+   * The live EEG; absent when no headband streams. Only `neurofeedback` reads it: no
+   * other kind may show anything derived from the signal during a run (V3-0007), save
+   * `artefact-check`, the calibration block that draws the raw traces for the operator.
    */
   signal?: EegFeed;
   /**
