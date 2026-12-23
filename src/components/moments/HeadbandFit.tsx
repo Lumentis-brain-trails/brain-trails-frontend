@@ -16,21 +16,22 @@ import { pointToFix } from "@/lib/restContact";
 
 type Quality = Record<EegChannel, { level: QualityLevel }>;
 
+const GROUND = "#DDD6F0";
 /** Each point on the picture (504 x 425), and where the line to its name ends. */
 const POINT: Record<
   EegChannel,
   { at: [number, number]; to: [number, number] }
 > = {
-  AF7: { at: [199.6, 135.2], to: [118, 62] },
-  AF8: { at: [304.4, 135.2], to: [386, 62] },
-  TP9: { at: [122, 221.8], to: [62, 345] },
-  TP10: { at: [382, 221.8], to: [442, 345] },
+  AF7: { at: [199.6, 135.2], to: [92, 58] },
+  AF8: { at: [304.4, 135.2], to: [412, 58] },
+  TP9: { at: [122, 221.8], to: [70, 350] },
+  TP10: { at: [382, 221.8], to: [434, 350] },
 };
 const NAME_AT: Record<EegChannel, string> = {
-  AF7: "top-2 left-[23.5%] -translate-x-1/2",
-  AF8: "top-2 left-[76.5%] -translate-x-1/2",
-  TP9: "bottom-2.5 left-3",
-  TP10: "right-3 bottom-2.5",
+  AF7: "top-2 left-2",
+  AF8: "top-2 right-2",
+  TP9: "bottom-2 left-2",
+  TP10: "right-2 bottom-2",
 };
 
 /** What the person can do now, in one sentence. */
@@ -60,7 +61,7 @@ export function HeadbandFit({ quality }: { quality: Quality }) {
         ).join(", "),
       })}
       className="relative mx-auto w-full max-w-[504px] overflow-hidden rounded-[26px]"
-      style={{ background: "#DDD6F0", color: "#17302C" }}
+      style={{ background: GROUND, color: "#17302C" }}
     >
       <svg viewBox="0 0 504 425" className="block h-auto w-full" aria-hidden>
         <g transform="translate(24 -6.2) scale(2.28) translate(100 100) scale(1.2) translate(0 155)">
@@ -115,8 +116,9 @@ export function HeadbandFit({ quality }: { quality: Quality }) {
         <span
           key={channel}
           aria-hidden
-          className={`g-small absolute font-bold whitespace-nowrap ${NAME_AT[channel]}`}
-          style={{ color: "#17302C" }}
+          className={`g-small absolute rounded-full px-1.5 font-bold whitespace-nowrap ${NAME_AT[channel]}`}
+          // on the picture's own ground: at the largest text a name reaches the shoulders
+          style={{ background: GROUND, color: "#17302C" }}
         >
           {t(`short.${channel}`)}
         </span>
