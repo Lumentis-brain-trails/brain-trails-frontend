@@ -318,7 +318,8 @@
           "oldest": "Oldest queued: how long the oldest job still waiting for a worker has waited. Minutes is normal after an upload; hours means no worker is claiming.",
           "stale": "Stale claim: a running job whose lock is older than {minutes} minutes. Its worker died; the next poll puts it back in the queue, or fails it when its attempts are used up.",
           "loop": "Retry loop: a job claimed twice or more that is still queued or running - a worker killed in the middle of it, again and again (out of memory). After {attempts} attempts the job fails.",
-          "failed": "Failed (24 h): jobs that ended failed in the last 24 hours. Last failures lists the newest 20 with the worker's error."
+          "failed": "Failed (24 h): jobs that ended failed in the last 24 hours. Last failures lists the newest 20 with the worker's error.",
+          "alarms": "Alarms: looked at each time this panel is refreshed. The worker is stopped when a job has waited over an hour and none is running; the queue is late when one is; messages do not leave when the provider refused some in 24 hours or they are an hour past their time."
         }
       },
       "pods": {
@@ -363,7 +364,27 @@
         "failedJobs": "{loops} in a retry loop · {stale} stale",
         "restarts": "{oom} out of memory · {pods} pods"
       },
-      "homeCluster": "Pods and logs read the home environment's cluster ({home}), not {env}."
+      "homeCluster": "Pods and logs read the home environment's cluster ({home}), not {env}.",
+      "alarms": {
+        "quiet": "Nothing needs you: the worker is taking jobs, the queue is on time, messages are leaving.",
+        "unknown": "This snapshot was taken before the alarms existed: refresh to look.",
+        "other": "New alarm: {key}. This page has no words for it yet.",
+        "worker_stopped": {
+          "title": "The worker has stopped",
+          "what": "The oldest job has waited {minutes, plural, one {# minute} other {# minutes}} (limit {limit}) and none is running.",
+          "do": "Look at the worker's pod below: its state, its last stop, its log. Then restart it."
+        },
+        "queue_late": {
+          "title": "The queue is late",
+          "what": "The worker is at work, and the oldest job has waited {minutes, plural, one {# minute} other {# minutes}} (limit {limit}).",
+          "do": "Wait if the queue is going down. If it is not, look for a retry loop in the list below."
+        },
+        "messages_not_leaving": {
+          "title": "Messages are not leaving",
+          "what": "{n, plural, one {# message was} other {# messages were}} refused in the last 24 hours, or are more than an hour late.",
+          "do": "Look at Resend's logs first, then at Redis for push."
+        }
+      }
     },
     "betaTesters": {
       "intro": "Who gets into the beta and who is in it. Moved here from the app's Admin pages: every decision is the product's own, made with your product account and recorded in its audit log.",

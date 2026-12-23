@@ -318,7 +318,8 @@
           "oldest": "Il più vecchio in coda: da quanto aspetta un worker il job più vecchio ancora in coda. Qualche minuto dopo un upload è normale; ore vuol dire che nessun worker prende lavoro.",
           "stale": "Claim scaduto: un job in corso con il lock più vecchio di {minutes} minuti. Il suo worker è morto; il prossimo giro lo rimette in coda, o lo fa fallire se ha finito i tentativi.",
           "loop": "Loop di retry: un job preso due o più volte e ancora in coda o in corso - un worker ucciso a metà, più e più volte (memoria esaurita). Dopo {attempts} tentativi il job fallisce.",
-          "failed": "Falliti (24 h): i job finiti in errore nelle ultime 24 ore. Ultimi fallimenti mostra i 20 più recenti con l'errore del worker."
+          "failed": "Falliti (24 h): i job finiti in errore nelle ultime 24 ore. Ultimi fallimenti mostra i 20 più recenti con l'errore del worker.",
+          "alarms": "Allarmi: guardati a ogni aggiornamento del pannello. Il worker è fermo quando un job aspetta da più di un'ora e nessuno è in corso; la coda è in ritardo quando uno è in corso; i messaggi non partono quando il provider ne ha rifiutati nelle ultime 24 ore o sono in ritardo di un'ora."
         }
       },
       "pods": {
@@ -363,7 +364,27 @@
         "failedJobs": "{loops} in loop di retry · {stale} scaduti",
         "restarts": "{oom} per memoria · {pods} pod"
       },
-      "homeCluster": "Pod e log leggono il cluster dell'ambiente di casa ({home}), non {env}."
+      "homeCluster": "Pod e log leggono il cluster dell'ambiente di casa ({home}), non {env}.",
+      "alarms": {
+        "quiet": "Niente da fare: il worker prende i job, la coda è in orario, i messaggi partono.",
+        "unknown": "Questa istantanea è di prima degli allarmi: aggiorna per guardare.",
+        "other": "Allarme nuovo: {key}. Questa pagina non ha ancora le parole per dirlo.",
+        "worker_stopped": {
+          "title": "Il worker è fermo",
+          "what": "Il job più vecchio aspetta da {minutes, plural, one {# minuto} other {# minuti}} (limite {limit}) e nessuno è in corso.",
+          "do": "Guarda qui sotto il pod del worker: lo stato, l'ultimo arresto, il log. Poi riavvialo."
+        },
+        "queue_late": {
+          "title": "La coda è in ritardo",
+          "what": "Il worker lavora, e il job più vecchio aspetta da {minutes, plural, one {# minuto} other {# minuti}} (limite {limit}).",
+          "do": "Se la coda sta calando, aspetta. Se non cala, cerca un loop di retry nell'elenco qui sotto."
+        },
+        "messages_not_leaving": {
+          "title": "I messaggi non partono",
+          "what": "{n, plural, one {# messaggio rifiutato} other {# messaggi rifiutati}} nelle ultime 24 ore, o in ritardo di più di un'ora.",
+          "do": "Guarda prima i log di Resend, poi Redis per le notifiche push."
+        }
+      }
     },
     "betaTesters": {
       "intro": "Chi entra nella beta e chi c'è già. Spostato qui dalle pagine Admin dell'app: ogni decisione è del prodotto, presa con il tuo account del prodotto e registrata nel suo audit log.",
