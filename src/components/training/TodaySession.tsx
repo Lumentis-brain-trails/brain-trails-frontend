@@ -18,7 +18,9 @@
  * no second round, and nothing about levels said (backend L6). A headband lost on the way
  * takes nothing away: the person carries on, the rests still to come are left out, and
  * what was recorded is sent; when nothing was, `finish` says `headband_lost` and the
- * session is one without it. The monthly check (`mode: "check"`) is rounds of that kind
+ * session is one without it. A rest recorded while the headband did not touch is done
+ * once more, and only once (guide 04 §7). Between two games Frank may propose a pause
+ * (`components/moment/useMoment.ts`), where the workspace has it. The monthly check (`mode: "check"`) is rounds of that kind
  * only, without a headband.
  *
  * `ProtocolRunner` is not used: it is the black stage of a protocol's run, with a stop
@@ -45,8 +47,11 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Medal } from "@/components/coins/CoinRow";
 import { BackPill, BigButton, Notice, Panel, Screen } from "@/components/glass";
+import { MomentWithFrank } from "@/components/moment/MomentWithFrank";
+import { useMoment, useMomentAllowed } from "@/components/moment/useMoment";
 import { BandMoment } from "@/components/moments/BandMoment";
 import { GameRow, type RowGame } from "@/components/moments/GameRow";
+import { HeadbandFit } from "@/components/moments/HeadbandFit";
 import { Moment } from "@/components/moments/Moment";
 import { QuestionsMoment } from "@/components/moments/QuestionsMoment";
 import { baselineTaskKind } from "@/components/protocol/kinds/BaselineTask";
@@ -69,6 +74,7 @@ import {
 } from "@/lib/exercises/catalogue";
 import { useFocusMode } from "@/lib/focus";
 import { useHeadband } from "@/lib/headband";
+import { useMe } from "@/lib/me";
 import {
   type StoppedCapture,
   buildCaptureFiles,
@@ -95,7 +101,9 @@ import {
   trainedToday,
   useMyProgram,
 } from "@/lib/programs";
+import { restIsPoor, touching } from "@/lib/restContact";
 import type { ClockAnchor } from "@/lib/protocol/clock";
+import type { MarkerDraft } from "@/lib/protocol/marker";
 import { hash32 } from "@/lib/protocol/rng";
 import { type RunLog, createRunLog } from "@/lib/protocol/runLog";
 import {
@@ -154,7 +162,8 @@ type Phase =
   // the start said no
   | { at: "refused"; error: unknown }
   | { at: "playing"; index: number }
-  | { at: "between"; next: number }
+  // `again`: `next` is a rest just recorded in vain, to be done once more
+  | { at: "between"; next: number; again?: boolean }
   // `band`: a headband's recording is still to go up with it
   | { at: "saving"; band: boolean }
   // not saved yet; `signedOut` when the sign-in ran out and only signing in saves it
@@ -317,7 +326,42 @@ export function TodaySession({
     (!band.connected || run.anchor === null);
   useWakeLock(run !== null && run.upload !== null);
 
+  // Seconds of the rest on screen without contact, and the rest already done again.
+  const uncovered = useRef(0);
+  const repeated = useRef<number | null>(null);
+  const contact = useRef(band.muse.quality);
+  useEffect(() => {
+    contact.current = band.muse.quality;
+  });
+  const resting =
+    phase.at === "playing" && run?.upload && isRest(run.plan.steps[phase.index])
+      ? eyes(run.plan.steps[phase.index])
+      : null;
+  useEffect(() => {
+    if (!resting) return;
+    uncovered.current = 0;
+    const timer = window.setInterval(() => {
+      if (!touching(contact.current, resting)) uncovered.current += 1;
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [resting]);
+
   const log = useRef<RunLog | null>(null);
+  // Frank's pause happens between two steps: it writes on the timeline as itself
+  const momentAllowed = useMomentAllowed();
+  const person = useMe().data?.id;
+  const signal = band.muse.eegFeed;
+  const emitBetween = useCallback(
+    (draft: MarkerDraft, atHostMs?: number) =>
+      log.current?.between(draft, atHostMs),
+    []
+  );
+  const frank = useMoment({
+    enabled: momentAllowed && !!person && !!run?.upload && !lost,
+    person: person ?? "",
+    signal,
+    emit: emitBetween,
+  });
   const results = useRef<TaskResult[]>([]);
   const ending = useRef<Ending | null>(null);
   // The session from its start until its ending has reached the server (or was handed
@@ -620,9 +664,7 @@ export function TodaySession({
         where.current = { stepIndex: 0, between: true };
         setPhase({ at: "between", next: 0 });
       } else {
-        log.current.startStep(0);
-        where.current = { stepIndex: 0, between: false };
-        setPhase({ at: "playing", index: 0 });
+        begin(plan, 0);
       }
     } catch (error) {
       // whatever went wrong after the tap, "starting" never stays on screen
@@ -633,11 +675,16 @@ export function TodaySession({
     }
   };
 
-  const carryOn = (index: number) => {
+  /** Step `index` is on screen, and Frank is told what to listen to. */
+  const begin = (plan: ProtocolDefinition, index: number) => {
+    const step = plan.steps[index];
     log.current?.startStep(index);
     where.current = { stepIndex: index, between: false };
+    if (!isRest(step)) frank.roundStarted({ measurement: isMeasurement(step) });
+    else if (eyes(step) === "open") frank.restStarted();
     setPhase({ at: "playing", index });
   };
+  const carryOn = (index: number) => begin(run!.plan, index);
 
   /**
    * The step after `index` that can still be done: a rest is recorded or it is nothing,
@@ -662,6 +709,23 @@ export function TodaySession({
 
   const completeStep = (index: number, result: TaskResult) => {
     if (!run || !log.current || log.current.closed) return;
+    const step = run.plan.steps[index];
+    if (isRest(step)) {
+      if (eyes(step) === "open") frank.restEnded();
+      const { duration_s } = step.config as { duration_s: number };
+      if (
+        !latest.current.lost &&
+        repeated.current !== index &&
+        restIsPoor(uncovered.current, duration_s)
+      ) {
+        // once more: the server reads the second and leaves this one aside
+        repeated.current = index;
+        log.current.endStep(index, { repeated: true });
+        where.current = { stepIndex: index, between: true };
+        setPhase({ at: "between", next: index, again: true });
+        return;
+      }
+    }
     results.current = [...results.current, result];
     // a round that ended goes on; one the person left from its pause stops the session
     const left = result.summary.left === true;
@@ -675,6 +739,9 @@ export function TodaySession({
       log.current.end();
       return close(false);
     }
+    // the block is closed: if Frank has a reason to come, he comes now
+    if (!isRest(step))
+      frank.roundEnded({ next: !isRest(run.plan.steps[next]) });
     void run.sink.flush().catch(() => undefined);
     where.current = { stepIndex: next, between: true };
     setPhase({ at: "between", next });
@@ -778,6 +845,7 @@ export function TodaySession({
           offer={offer}
           another={trainedToday(program.data, new Date())}
           backHref={backHref}
+          wearing={wearing}
           starting={phase.at === "starting"}
           onGo={go}
         />
@@ -828,11 +896,38 @@ export function TodaySession({
     if (phase.at === "between") {
       const { next } = phase;
       const step = run.plan.steps[next];
+      if (frank.moment)
+        return (
+          <MomentWithFrank
+            {...frank.moment}
+            onDone={() => {
+              frank.moment?.onDone();
+              carryOn(next);
+            }}
+            signal={signal}
+            emit={emitBetween}
+            next={names[next]}
+          />
+        );
       const stop = (
         <BigButton kind="quiet" onClick={() => stopForToday(next)}>
           {t("stop")}
         </BigButton>
       );
+      if (isRest(step) && phase.again)
+        return (
+          <Moment
+            key={`again-${next}`}
+            moment="between"
+            who="frank"
+            picture={<HeadbandFit quality={band.muse.quality} />}
+            title={t("rest.again.title")}
+            text={t(`rest.again.${eyes(step)}`)}
+          >
+            <BigButton onClick={() => carryOn(next)}>{t("restGo")}</BigButton>
+            {stop}
+          </Moment>
+        );
       if (isRest(step))
         return (
           <Moment
@@ -1001,6 +1096,7 @@ function Intro({
   offer,
   another,
   backHref,
+  wearing,
   starting,
   onGo,
 }: {
@@ -1008,6 +1104,8 @@ function Intro({
   /** A session was already finished today: this one is not "today's session". */
   another: boolean;
   backHref: string;
+  /** With the headband: what comes before the games, and about how much longer. */
+  wearing: boolean;
   starting: boolean;
   onGo: () => void;
 }) {
@@ -1044,6 +1142,7 @@ function Intro({
             <p className="g-small m-0">
               {t("about", { minutes: offer.minutes })}
             </p>
+            {wearing && <p className="g-small m-0">{t("aboutBand")}</p>}
           </Panel>
         )
       }

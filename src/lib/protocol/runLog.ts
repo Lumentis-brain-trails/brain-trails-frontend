@@ -46,6 +46,12 @@ export interface RunLog {
    */
   emit(index: number, draft: MarkerDraft, atHostMs?: number): void;
   /**
+   * A marker of what happens **between** two steps (the moment with Frank): it belongs to
+   * no step of the plan and brings its own block, if it has one. Dropped while a step is
+   * on screen, whose markers go through `emit`.
+   */
+  between(draft: MarkerDraft, atHostMs?: number): void;
+  /**
    * Step `index` ended: its own end marker, then `block_end` with the block's
    * `duration` in seconds and `endMeta` (`ended_by: "user"` when the person left it).
    */
@@ -148,6 +154,10 @@ export function createRunLog(
           ...timing,
         })
       );
+    },
+    between(draft, atHostMs) {
+      if (!running() || open) return;
+      sink.push(stamp(draft, atHostMs));
     },
     endStep(index, endMeta = {}) {
       const step = plan.steps[index];

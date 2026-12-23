@@ -3,9 +3,12 @@
 /**
  * Putting the headband on, before a session that uses it. Frank's moment whoever the
  * companion is: he always wears it. Three steps, one at a time: how it goes on, the
- * four points, start. There is always the same session without it.
+ * four points with one thing to do about them, start. There is always the same session
+ * without it, and after two tries that did not connect it is what Frank proposes (guide
+ * 04 §7).
  */
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 import {
   BigButton,
   Notice,
@@ -14,10 +17,13 @@ import {
   Steps,
   SwitchRow,
 } from "@/components/glass";
-import { ContactLights } from "@/components/ContactLights";
 import type { Headband } from "@/lib/headband";
 import { useMuseFailureMessage } from "@/lib/muse/failure";
+import { HeadbandFit, useFit } from "./HeadbandFit";
 import { Moment } from "./Moment";
+
+/** Tries that do not connect before the day goes on without the headband. */
+const TRIES = 2;
 
 export function BandMoment({
   band,
@@ -32,6 +38,14 @@ export function BandMoment({
   const t = useTranslations("app.band");
   const describeFailure = useMuseFailureMessage();
   const { muse, connected } = band;
+  const fit = useFit(muse.quality);
+  const [tries, setTries] = useState(0);
+  const connecting = muse.status === "connecting";
+  const enough = tries >= TRIES && muse.failure !== null && !connecting;
+  const connect = () => {
+    setTries((n) => n + 1);
+    void muse.connect();
+  };
   const without = (
     <BigButton kind="quiet" onClick={onWithout}>
       {t("without")}
@@ -52,54 +66,74 @@ export function BandMoment({
       </Moment>
     );
 
-  return (
-    <Moment
-      key={connected ? "contact" : "connect"}
-      moment="before"
-      who="frank"
-      headband
-      title={t(connected ? "contactTitle" : "title")}
-      text={connected ? t(muse.allGood ? "contactGood" : "contactWait") : null}
-      extra={
-        connected ? (
-          <Panel solid pad={false}>
-            <ContactLights quality={muse.quality} />
-          </Panel>
-        ) : (
-          <>
-            <Panel tone="strong">
-              <Steps hue="water" items={[t("step1"), t("step2"), t("step3")]} />
-            </Panel>
-            {muse.failure && (
-              <Notice kind="problem">{describeFailure(muse.failure)}</Notice>
-            )}
-            {band.simulator && (
-              <Rows>
-                <SwitchRow
-                  title={t("simulated")}
-                  checked={band.simulator.on}
-                  onChange={band.simulator.set}
-                />
-              </Rows>
-            )}
-          </>
-        )
-      }
-    >
-      {connected ? (
-        // starting with a point that does not touch yet is allowed, and said
+  if (connected)
+    return (
+      <Moment
+        key="contact"
+        moment="before"
+        who="frank"
+        picture={<HeadbandFit quality={muse.quality} />}
+        title={t("contactTitle")}
+        text={<span role="status">{fit}</span>}
+      >
+        {/* starting with a point that does not touch yet is allowed, and said */}
         <BigButton icon="play" onClick={onStart}>
           {t(muse.allGood ? "start" : "startAnyway")}
         </BigButton>
-      ) : (
-        <BigButton
-          icon="headband"
-          onClick={() => void muse.connect()}
-          disabled={muse.status === "connecting"}
-        >
-          {t(muse.status === "connecting" ? "connecting" : "connect")}
+        {without}
+      </Moment>
+    );
+
+  if (enough)
+    return (
+      <Moment
+        key="enough"
+        moment="before"
+        who="frank"
+        pose="encourage"
+        headband
+        title={t("enoughTitle")}
+        text={t("enoughText")}
+      >
+        <BigButton icon="play" onClick={onWithout}>
+          {t("without")}
         </BigButton>
-      )}
+        <BigButton kind="quiet" icon="headband" onClick={connect}>
+          {t("again")}
+        </BigButton>
+      </Moment>
+    );
+
+  return (
+    <Moment
+      key="connect"
+      moment="before"
+      who="frank"
+      headband
+      title={t("title")}
+      extra={
+        <>
+          <Panel tone="strong">
+            <Steps hue="water" items={[t("step1"), t("step2"), t("step3")]} />
+          </Panel>
+          {muse.failure && (
+            <Notice kind="problem">{describeFailure(muse.failure)}</Notice>
+          )}
+          {band.simulator && (
+            <Rows>
+              <SwitchRow
+                title={t("simulated")}
+                checked={band.simulator.on}
+                onChange={band.simulator.set}
+              />
+            </Rows>
+          )}
+        </>
+      }
+    >
+      <BigButton icon="headband" onClick={connect} disabled={connecting}>
+        {t(connecting ? "connecting" : "connect")}
+      </BigButton>
       {without}
     </Moment>
   );

@@ -1928,6 +1928,11 @@
         "closed": {
           "title": "One minute, eyes closed",
           "text": "Close your eyes and breathe. A sound tells you when it is over."
+        },
+        "again": {
+          "title": "Let's do this minute again",
+          "open": "The headband was not touching well. Adjust it a little, then look at the dot on the screen again.",
+          "closed": "The headband was not touching well. Adjust it a little, then close your eyes again until the sound."
         }
       },
       "restGo": "I am ready",
@@ -1959,7 +1964,8 @@
           "title": "The headband is stopped",
           "text": "Today's session is there without it."
         }
-      }
+      },
+      "aboutBand": "With the headband: two short rests first, then the games. About five minutes longer."
     }
   },
   "frank": {
@@ -6430,7 +6436,9 @@
         "profile_required": "To use the headband we need your name and year of birth.",
         "profile_required_fix": "Add them",
         "acceptance_required": "Before using the headband, read what your clinic sees.",
-        "acceptance_required_fix": "Read it"
+        "acceptance_required_fix": "Read it",
+        "longer": "About five minutes longer.",
+        "elsewhere": "The headband connects from Chrome, on a computer or an Android phone."
       }
     },
     "assigned": {
@@ -6691,12 +6699,43 @@
       "simulated": "Simulated headband (our own builds only)",
       "contactTitle": "Let's see how it sits",
       "contactGood": "All the points touch. Perfect.",
-      "contactWait": "Move it a little until all the points light up.",
       "start": "Let's go",
       "startAnyway": "Start as it is",
       "without": "Play without the headband",
       "unsupportedTitle": "The headband needs another browser",
-      "unsupportedText": "It connects from Chrome on a computer or an Android phone. Here you can do the same session without it."
+      "unsupportedText": "It connects from Chrome on a computer or an Android phone. Here you can do the same session without it.",
+      "listening": "One moment, I am waiting for the four points.",
+      "still": {
+        "forehead": "Almost. Relax your forehead and stay like that for a moment.",
+        "ear": "Almost. Relax your jaw and stay like that for a moment."
+      },
+      "fix": {
+        "AF7": "Almost. Press the headband gently on your forehead, on the left.",
+        "AF8": "Almost. Press the headband gently on your forehead, on the right.",
+        "TP9": "Almost. Move the headband a little behind your left ear.",
+        "TP10": "Almost. Move the headband a little behind your right ear."
+      },
+      "short": {
+        "AF7": "left brow",
+        "AF8": "right brow",
+        "TP9": "left ear",
+        "TP10": "right ear"
+      },
+      "place": {
+        "AF7": "left of the forehead",
+        "AF8": "right of the forehead",
+        "TP9": "left ear",
+        "TP10": "right ear"
+      },
+      "point": {
+        "on": "{place}: touching",
+        "off": "{place}: to adjust",
+        "waiting": "{place}: waiting"
+      },
+      "picture": "Frank with the headband, from the front. {points}.",
+      "enoughTitle": "Let's play without it today",
+      "enoughText": "The headband will not connect today. The session is the same, and we can try again another day.",
+      "again": "Try again"
     }
   },
   "mfa": {

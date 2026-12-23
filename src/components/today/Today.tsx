@@ -43,6 +43,7 @@ import { localized, useExercises } from "@/lib/exercises/catalogue";
 import { useExerciseRounds } from "@/lib/exercises/rounds";
 import { useFeature } from "@/lib/features";
 import { formatDate } from "@/lib/format";
+import { useHeadbandHere } from "@/lib/headband";
 import { useMyMessages } from "@/lib/messages";
 import {
   type MyProgram,
@@ -340,12 +341,22 @@ function Week({ goal }: { goal: Goal }) {
 /** The headband, when it may be used or the person can make it so. */
 function Band({ offer }: { offer: BandOffer }) {
   const t = useTranslations("app.today.band");
+  const here = useHeadbandHere();
   if (offer === null) return null;
+  // nothing to choose on a device that cannot reach a headband: why, and no button (L12)
+  if (!here) return <p className="g-small m-0 text-center">{t("elsewhere")}</p>;
   if (offer === "offered")
     return (
-      <BigButton kind="quiet" icon="headband" href="/today/session?headband=1">
-        {t("offer")}
-      </BigButton>
+      <div className="flex flex-col gap-1.5">
+        <BigButton
+          kind="quiet"
+          icon="headband"
+          href="/today/session?headband=1"
+        >
+          {t("offer")}
+        </BigButton>
+        <p className="g-small m-0 text-center">{t("longer")}</p>
+      </div>
     );
   return (
     <p className="g-small m-0 text-center">

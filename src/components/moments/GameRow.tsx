@@ -1,4 +1,8 @@
-/** The session's games as coins on the trail: done, the next one, the ones after. */
+/**
+ * The session's games as coins on the trail: done, the next one, the ones after. `size`
+ * is the most a coin takes: four of them (a round to measure and three games, gap L30)
+ * get smaller together on a phone rather than leave the card.
+ */
 import { useTranslations } from "next-intl";
 import { Fragment } from "react";
 import type { CoinState } from "@/components/coins/Coin";
@@ -40,7 +44,10 @@ export function GameRow({
               </svg>
             </li>
           )}
-          <li className="min-w-0 leading-[0]">
+          <li
+            className="g-row-coin min-w-0 leading-[0]"
+            style={{ flex: `0 1 ${size}px` }}
+          >
             <GameCoin
               slug={slug}
               state={state}

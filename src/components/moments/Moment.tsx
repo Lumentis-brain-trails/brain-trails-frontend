@@ -72,6 +72,7 @@ export function Moment({
   who,
   headband,
   pose,
+  picture,
   above,
   title,
   text,
@@ -85,6 +86,8 @@ export function Moment({
   who?: Who;
   headband?: boolean;
   pose?: Pose;
+  /** Instead of the figure: Frank with the headband's points named. */
+  picture?: React.ReactNode;
   /** Above the figure: the session's coins. */
   above?: React.ReactNode;
   title: React.ReactNode;
@@ -101,14 +104,16 @@ export function Moment({
   return (
     <Screen horizon={430} sun={{ x: 0.78, y: 0.24, r: 56 }}>
       {above}
-      <div className="g-moment-figure flex justify-center">
-        <Character
-          who={person}
-          pose={pose ?? POSE[moment] ?? "intro"}
-          headband={headband}
-          size={250}
-        />
-      </div>
+      {picture ?? (
+        <div className="g-moment-figure flex justify-center">
+          <Character
+            who={person}
+            pose={pose ?? POSE[moment] ?? "intro"}
+            headband={headband}
+            size={250}
+          />
+        </div>
+      )}
       <Panel tone="strong" className="flex flex-col gap-2.5">
         <FocusTitle>{title}</FocusTitle>
         {said && (

@@ -24,9 +24,14 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace, push: vi.fn() }),
 }));
 
+/** Whether this device can reach a headband. */
+const here = vi.hoisted(() => ({ headband: true }));
+vi.mock("@/lib/headband", () => ({ useHeadbandHere: () => here.headband }));
+
 const t = en.app.today;
 beforeEach(() => {
   world = newWorld();
+  here.headband = true;
   get.mockClear();
   replace.mockClear();
   resetPinnedWorkspace();
@@ -78,6 +83,17 @@ test("the headband is a second and quieter choice, when it may be used", async (
   const offer = await screen.findByRole("link", { name: t.band.offer });
   expect(offer.getAttribute("href")).toBe("/today/session?headband=1");
   expect(offer.dataset.kind).toBe("quiet");
+  expect(main()).toEqual(["/today/session"]);
+  // about how much longer it takes is said before the tap
+  expect(screen.getByText(t.band.longer)).toBeTruthy();
+});
+
+test("on a device that cannot reach a headband there is no choice, and one line says why", async () => {
+  here.headband = false;
+  world.answers["me/program"] = { ...PROGRAM, headband: null };
+  renderApp(<Today />);
+  expect(await screen.findByText(t.band.elsewhere)).toBeTruthy();
+  expect(link(t.band.offer)).toBeNull();
   expect(main()).toEqual(["/today/session"]);
 });
 

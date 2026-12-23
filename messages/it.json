@@ -1928,6 +1928,11 @@
         "closed": {
           "title": "Un minuto a occhi chiusi",
           "text": "Chiudi gli occhi e respira. Un suono ti dice quando è finito."
+        },
+        "again": {
+          "title": "Rifacciamo questo minuto",
+          "open": "La fascia non si appoggiava bene. Sistemala un poco, poi guarda di nuovo il punto sullo schermo.",
+          "closed": "La fascia non si appoggiava bene. Sistemala un poco, poi chiudi di nuovo gli occhi fino al suono."
         }
       },
       "restGo": "Ci siamo",
@@ -1959,7 +1964,8 @@
           "title": "La fascia è ferma",
           "text": "La sessione di oggi c'è anche senza."
         }
-      }
+      },
+      "aboutBand": "Con la fascia: prima due momenti di riposo, poi i giochi. Circa cinque minuti in più."
     }
   },
   "frank": {
@@ -6430,7 +6436,9 @@
         "profile_required": "Per usare la fascia ci servono il tuo nome e l'anno di nascita.",
         "profile_required_fix": "Aggiungili",
         "acceptance_required": "Prima di usare la fascia, leggi che cosa vede la tua clinica.",
-        "acceptance_required_fix": "Leggi"
+        "acceptance_required_fix": "Leggi",
+        "longer": "Circa cinque minuti in più.",
+        "elsewhere": "La fascia si collega da Chrome, su un computer o un telefono Android."
       }
     },
     "assigned": {
@@ -6691,12 +6699,43 @@
       "simulated": "Fascia simulata (solo nelle nostre versioni)",
       "contactTitle": "Vediamo come si appoggia",
       "contactGood": "Tutti i punti si appoggiano. Perfetto.",
-      "contactWait": "Spostala un poco finché si accendono tutti i punti.",
       "start": "Andiamo",
       "startAnyway": "Inizia così",
       "without": "Gioca senza fascia",
       "unsupportedTitle": "Per la fascia serve un altro browser",
-      "unsupportedText": "Si collega da Chrome, su un computer o un telefono Android. Qui puoi fare la stessa sessione senza."
+      "unsupportedText": "Si collega da Chrome, su un computer o un telefono Android. Qui puoi fare la stessa sessione senza.",
+      "listening": "Un momento, aspetto il segnale dei quattro punti.",
+      "still": {
+        "forehead": "Quasi. Rilassa la fronte e resta così un momento.",
+        "ear": "Quasi. Rilassa la mascella e resta così un momento."
+      },
+      "fix": {
+        "AF7": "Quasi. Premi piano la fascia sulla fronte, a sinistra.",
+        "AF8": "Quasi. Premi piano la fascia sulla fronte, a destra.",
+        "TP9": "Quasi. Sposta un po' la fascia dietro l'orecchio sinistro.",
+        "TP10": "Quasi. Sposta un po' la fascia dietro l'orecchio destro."
+      },
+      "short": {
+        "AF7": "fronte sin.",
+        "AF8": "fronte des.",
+        "TP9": "orecchio sin.",
+        "TP10": "orecchio des."
+      },
+      "place": {
+        "AF7": "fronte a sinistra",
+        "AF8": "fronte a destra",
+        "TP9": "orecchio sinistro",
+        "TP10": "orecchio destro"
+      },
+      "point": {
+        "on": "{place}: si appoggia",
+        "off": "{place}: da sistemare",
+        "waiting": "{place}: in attesa"
+      },
+      "picture": "Frank con la fascia, visto da davanti. {points}.",
+      "enoughTitle": "Per oggi giochiamo senza",
+      "enoughText": "La fascia oggi non si collega. La sessione è la stessa, e un altro giorno riproviamo.",
+      "again": "Prova ancora"
     }
   },
   "mfa": {

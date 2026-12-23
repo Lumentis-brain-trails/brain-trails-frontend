@@ -39,13 +39,14 @@ const band = {
   anchor: true,
   samples: true,
   stopped: 0,
+  quality: "good",
 };
 vi.mock("@/lib/headband", () => ({
   useHeadband: () => ({
     muse: {
       status: band.connected ? "connected" : "idle",
       quality: Object.fromEntries(
-        ["TP9", "AF7", "AF8", "TP10"].map((c) => [c, { level: "good" }])
+        ["TP9", "AF7", "AF8", "TP10"].map((c) => [c, { level: band.quality }])
       ),
       allGood: true,
       failure: null,
@@ -62,12 +63,47 @@ vi.mock("@/lib/headband", () => ({
     },
   }),
 }));
+/** What the session wrote on its timeline, in order. */
+const log: unknown[][] = [];
+/** The moment's own rule is tested where it lives; here, whether he comes when asked. */
+const frank = { comes: false };
+vi.mock("@/components/moment/useMoment", async () => {
+  const { useState } = await import("react");
+  return {
+    useMomentAllowed: () => true,
+    useMoment: ({ emit }: { emit: (d: { label: string }) => void }) => {
+      const [here, setHere] = useState(false);
+      return {
+        restStarted: () => log.push(["rest"]),
+        restEnded: () => log.push(["rest over"]),
+        roundStarted: (round?: { measurement?: boolean }) =>
+          log.push(["round", round?.measurement === true]),
+        roundEnded: ({ next }: { next: boolean }) => {
+          log.push(["round over", next]);
+          if (!frank.comes || !next) return false;
+          emit({ label: "moment_offered" });
+          setHere(true);
+          return true;
+        },
+        moment: here
+          ? {
+              number: 1,
+              threshold: 1,
+              onAnswer: () => undefined,
+              onDone: () => setHere(false),
+            }
+          : null,
+      };
+    },
+  };
+});
 vi.mock("@/lib/protocol/runLog", () => ({
   createRunLog: () => ({
     closed: false,
     begin: vi.fn(),
-    startStep: vi.fn(),
-    endStep: vi.fn(),
+    startStep: (i: number) => log.push(["start", i]),
+    endStep: (i: number, meta: unknown) => log.push(["end", i, meta]),
+    between: (draft: { label: string }) => log.push(["between", draft.label]),
     emit: vi.fn(),
     end: vi.fn(),
     abort: vi.fn(),
@@ -218,7 +254,10 @@ beforeEach(() => {
     anchor: true,
     samples: true,
     stopped: 0,
+    quality: "good",
   });
+  log.length = 0;
+  frank.comes = false;
   seen.length = 0;
   start = BANDED;
   features = {};
@@ -412,4 +451,84 @@ test("while a game is on screen there is the game and nothing else", async () =>
   expect(container.querySelector("[data-figure]")).toBeNull();
   expect(screen.getAllByRole("button")).toHaveLength(1);
   expect(screen.queryByRole("heading")).toBeNull();
+});
+
+test("a rest recorded while the headband did not touch is done once more, and only once", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    const view = open({ headband: true });
+    await tap(s.go);
+    await tap(en.app.band.start);
+    await tap(s.restGo);
+    band.quality = "flat";
+    view.rerender(tree({ headband: true }));
+    await vi.advanceTimersByTimeAsync(35_000);
+    await tap("end of baseline");
+    expect(await heading(s.rest.again.title)).toBeTruthy();
+    expect(screen.getByText(s.rest.again.open)).toBeTruthy();
+    // what to see to is on the picture, in words too
+    expect(
+      screen.getByRole("img", { name: /left ear: to adjust/ })
+    ).toBeTruthy();
+    await tap(s.restGo);
+    await vi.advanceTimersByTimeAsync(35_000);
+    await tap("end of baseline");
+    // still not touching: the session goes on all the same
+    expect(await heading(s.rest.closed.title)).toBeTruthy();
+    expect(log.filter(([what]) => what === "start")).toEqual([
+      ["start", 0],
+      ["start", 0],
+    ]);
+    expect(log.filter(([what]) => what === "end")).toEqual([
+      ["end", 0, { repeated: true }],
+      ["end", 0, {}],
+    ]);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("Frank comes between two games: after the round is closed, and the next game waits for him", async () => {
+  start = {
+    ...BANDED,
+    resolved_plan: plan([
+      rest("r-open", "open"),
+      step("1", "attraversamento", "measurement"),
+      step("2", "cucina", "core"),
+      step("3", "montaggio", "core"),
+    ]),
+  };
+  open({ headband: true });
+  await tap(s.go);
+  await tap(en.app.band.start);
+  await tap(s.restGo);
+  await tap("end of baseline");
+  await tap(s.next);
+  await tap("end of exercise");
+  await tap(s.next);
+  frank.comes = true;
+  await tap("end of exercise");
+  expect(await heading(en.moment.ask.title)).toBeTruthy();
+  expect(log.slice(-3)).toEqual([
+    ["end", 2, {}],
+    ["round over", true],
+    ["between", "moment_offered"],
+  ]);
+  // "keep playing" is the next game, with no other screen
+  await tap(en.moment.ask.no);
+  expect(await screen.findByText("end of exercise")).toBeTruthy();
+  expect(seen.at(-1)?.stepId).toBe("3");
+  expect(log.filter(([what]) => what === "round")).toEqual([
+    ["round", true],
+    ["round", false],
+    ["round", false],
+  ]);
+  expect(log.filter(([what]) => String(what).startsWith("rest"))).toEqual([
+    ["rest"],
+    ["rest over"],
+  ]);
+  // after the last game there is nothing to pause before
+  await tap("end of exercise");
+  await heading(s.doneTitle);
+  expect(screen.queryByText(en.moment.ask.title)).toBeNull();
 });

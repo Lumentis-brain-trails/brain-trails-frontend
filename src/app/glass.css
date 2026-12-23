@@ -570,6 +570,17 @@
       background: #c93f38;
     }
 
+    /* a row of coins: they shrink together when the card is narrower than all of them */
+    .g-row-coin > * {
+      width: 100% !important;
+      height: auto !important;
+      aspect-ratio: 1;
+    }
+    .g-row-coin > * > svg {
+      width: 100%;
+      height: 100%;
+    }
+
     /* a screen: landscape, header on the sky, one column, the bar */
     .g-screen {
       position: relative;
@@ -937,20 +948,33 @@
       animation: g-rise var(--m-base) var(--m-out) both;
     }
 
+    /* phones: each place is as wide as its word, and two words never touch, at any text */
+    @container g-screen (max-width: 26rem) {
+      .g-bar {
+        padding-inline: 6px;
+      }
+      .g-bar-places {
+        gap: 4px;
+      }
+      .g-bar-place {
+        min-width: max-content;
+      }
+      .g-bar-icon {
+        padding-inline: 8px;
+      }
+    }
+
     /* the narrowest phones: five places still fit, at 17 px */
     @container g-screen (max-width: 22rem) {
       .g-screen-in {
         padding-inline: 10px;
-      }
-      .g-bar {
-        padding-inline: 6px;
       }
       .g-bar-place {
         font-size: 17px;
         letter-spacing: -0.02em;
       }
       .g-bar-icon {
-        padding-inline: 8px;
+        padding-inline: 4px;
       }
     }
 

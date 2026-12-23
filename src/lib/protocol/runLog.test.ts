@@ -218,6 +218,30 @@ test("stopping between two steps names the one that would have come", () => {
   expect(aborted.meta.step_id).toBeUndefined();
 });
 
+test("what happens between two steps is on the timeline as itself, never inside a step", () => {
+  const { sink, log, clock, labels } = setup();
+  log.between({ label: "too_soon", kind: "stage" });
+  log.begin();
+  log.startStep(0);
+  log.between({ label: "during_a_game", kind: "stage" });
+  log.endStep(0);
+  clock.at(2500);
+  log.between({
+    label: "moment_offered",
+    kind: "stage",
+    meta: { number: 1 },
+  });
+  log.startStep(1);
+  expect(labels()).not.toContain("too_soon");
+  expect(labels()).not.toContain("during_a_game");
+  const offered = sink.all().find((m) => m.label === "moment_offered")!;
+  expect(offered).toMatchObject({ tRunMs: 1500, meta: { number: 1 } });
+  // no step of the plan is named on it
+  expect(offered.meta.step_id).toBeUndefined();
+  expect(offered.meta.block_id).toBeUndefined();
+  expect(sink.all().map((m) => m.seq)).toEqual(sink.all().map((_, i) => i));
+});
+
 test("a plan without markers or blocks of its own stamps only what its steps say", () => {
   const sink = createMemorySink();
   const log = createRunLog(

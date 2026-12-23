@@ -2,7 +2,9 @@
 import {
   INK,
   type Arm,
+  type Face,
   type Person,
+  type Shape,
   box,
   brow,
   cut,
@@ -34,6 +36,56 @@ const onHip: Arm = { to: [0.3, 0.66], bend: -0.8, hand: "fist" };
 const onKnee: Arm = { to: [0.55, 0.62], bend: -0.4, hand: "fist" };
 const high: Arm = { to: [1.02, -0.42], bend: 0.42, hand: "open" };
 
+const TRUNK: Shape[] = [
+  cut(BODY, [
+    box(-90, -130, 180, 64, 0, top[0]),
+    sCurve(10, -114, -62, 9, top[1]),
+    box(-90, -63, 180, 40, 0, low[0]),
+    sCurve(4, -63, -40, 1, low[1]),
+  ]),
+  dots(
+    "M-14 -109 C-19 -92 -10 -80 -14 -66 M14 -109 C19 -92 10 -80 14 -66",
+    5,
+    9.5
+  ),
+];
+
+/** `F` is how far the head is turned: 0 looks straight at you. */
+const head = (face: Face, F: number): Shape[] => [
+  oval(49, -6, 13, 21, "#D5DFE2", -12),
+  group([line("M2 -53 C-8 -66 10 -78 16 -66", "#FFFFFF", 7)], {
+    motion: "curl",
+    origin: [4, -52],
+  }),
+  disc(46, 14, 9, skin[1]),
+  twoTone(HEAD, skin, 27, -60, 52, 16),
+  ...(face.band ? headband(47, -30, F) : []),
+  oval(-49, -6, 14, 22, "#FFFFFF", 12),
+  disc(-45, 15, 10, skin[0]),
+  brow(F - 19, -25 - face.brow, 8, -12, "#FFFFFF", 8),
+  brow(F + 19, -26 - face.brow, 8, 10, "#FFFFFF", 8),
+  ring(F - 18, -4, 15, "#FFFFFF", INK, 4.5),
+  ring(F + 18, -4, 15, "#FFFFFF", INK, 4.5),
+  line(`M${F - 3} -5 H${F + 3} M${F - 33} -6 L-43 -9`, INK, 4.5),
+  ...eyes(
+    [
+      [F - 18, -3],
+      [F + 18, -3],
+    ],
+    face.eyes,
+    5.4,
+    6.8,
+    face.look
+  ),
+  // the moustache smiles for him
+  ...(face.mouth === "smile" ? [] : mouth(F, 27, face.mouth, 11)),
+  fill(
+    `M${F} 17 C${F - 9} 8 ${F - 31} 9 ${F - 41} 29 C${F - 29} 40 ${F - 9} 37 ${F} 28 C${F + 9} 37 ${F + 29} 40 ${F + 41} 29 C${F + 31} 9 ${F + 9} 8 ${F} 17 Z`,
+    "#FFFFFF"
+  ),
+  disc(F + 1, 11, 9.5, "#EF8A66"),
+];
+
 export const frank: Person = {
   name: "Frank",
   skin,
@@ -53,54 +105,9 @@ export const frank: Person = {
   lift: 12,
   shoeSize: 1,
   sleeve: 0.46,
-  body: [
-    cut(BODY, [
-      box(-90, -130, 180, 64, 0, top[0]),
-      sCurve(10, -114, -62, 9, top[1]),
-      box(-90, -63, 180, 40, 0, low[0]),
-      sCurve(4, -63, -40, 1, low[1]),
-    ]),
-    dots(
-      "M-14 -109 C-19 -92 -10 -80 -14 -66 M14 -109 C19 -92 10 -80 14 -66",
-      5,
-      9.5
-    ),
-  ],
+  body: TRUNK,
   rest: { mouth: "open" },
-  head: (face) => [
-    oval(49, -6, 13, 21, "#D5DFE2", -12),
-    group([line("M2 -53 C-8 -66 10 -78 16 -66", "#FFFFFF", 7)], {
-      motion: "curl",
-      origin: [4, -52],
-    }),
-    disc(46, 14, 9, skin[1]),
-    twoTone(HEAD, skin, 27, -60, 52, 16),
-    ...(face.band ? headband(47, -30, F) : []),
-    oval(-49, -6, 14, 22, "#FFFFFF", 12),
-    disc(-45, 15, 10, skin[0]),
-    brow(F - 19, -25 - face.brow, 8, -12, "#FFFFFF", 8),
-    brow(F + 19, -26 - face.brow, 8, 10, "#FFFFFF", 8),
-    ring(F - 18, -4, 15, "#FFFFFF", INK, 4.5),
-    ring(F + 18, -4, 15, "#FFFFFF", INK, 4.5),
-    line(`M${F - 3} -5 H${F + 3} M${F - 33} -6 L-43 -9`, INK, 4.5),
-    ...eyes(
-      [
-        [F - 18, -3],
-        [F + 18, -3],
-      ],
-      face.eyes,
-      5.4,
-      6.8,
-      face.look
-    ),
-    // the moustache smiles for him
-    ...(face.mouth === "smile" ? [] : mouth(F, 27, face.mouth, 11)),
-    fill(
-      `M${F} 17 C${F - 9} 8 ${F - 31} 9 ${F - 41} 29 C${F - 29} 40 ${F - 9} 37 ${F} 28 C${F + 9} 37 ${F + 29} 40 ${F + 41} 29 C${F + 31} 9 ${F + 9} 8 ${F} 17 Z`,
-      "#FFFFFF"
-    ),
-    disc(F + 1, 11, 9.5, "#EF8A66"),
-  ],
+  head: (face) => head(face, F),
   legs: {
     stand: [
       { hip: 1, foot: [20, 0], bend: -1, turn: 0, shaded: true, way: 1 },
@@ -191,3 +198,35 @@ export const frank: Person = {
   },
   portrait: { tones: ["#9ED8E6", "#6FBFD3"], at: [64, 73], scale: 0.98 },
 };
+
+/** An upper arm at rest, seen from the front: the sleeve, its white cuff, the skin. */
+const sleeve = (side: -1 | 1): Shape[] => {
+  const x = (v: number) => side * v;
+  const tone = side === -1 ? 0 : 1;
+  return [
+    fill(
+      `M${x(43.5)} -78.4 C${x(47.2)} -67.5 ${x(48.1)} -54.6 ${x(44.8)} -44.5 L${x(35.2)} -47.5 C${x(37.5)} -55.6 ${x(36.4)} -65.1 ${x(32.6)} -74.5 Z`,
+      skin[0]
+    ),
+    disc(x(20), -101, 8.5, top[tone]),
+    fill(
+      `M${x(24.6)} -108.1 C${x(33.7)} -101.5 ${x(41.2)} -90.2 ${x(44.9)} -78.9 L${x(31.3)} -74 C${x(27.6)} -83.1 ${x(22.3)} -90.1 ${x(15.4)} -93.9 Z`,
+      top[tone]
+    ),
+    line(`M${x(44.2)} -78.7 L${x(32)} -74.2`, "#FFFFFF", 4.3),
+  ];
+};
+
+/**
+ * Frank straight on, down to the waist, wearing the headband: where its four points
+ * touch (`components/moments/HeadbandFit.tsx`). Same units as every figure.
+ */
+export const FRANK_FRONT: Shape[] = [
+  ...sleeve(-1),
+  ...sleeve(1),
+  ...TRUNK,
+  group(
+    head({ eyes: "open", mouth: "smile", brow: 0, look: 0, band: true }, 0),
+    { transform: "translate(0 -155)" }
+  ),
+];
