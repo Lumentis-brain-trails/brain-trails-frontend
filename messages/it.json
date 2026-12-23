@@ -5837,5 +5837,242 @@
       }
     },
     "revealTitle": "Che cosa abbiamo scoperto"
+  },
+  "cast": {
+    "who": {
+      "frank": {
+        "trait": "Spiritoso",
+        "style": "Trova il lato buffo di ogni cosa."
+      },
+      "maria": {
+        "trait": "Calma",
+        "style": "Mette tutti a proprio agio."
+      },
+      "paolo": {
+        "trait": "Entusiasta",
+        "style": "Fa il tifo, anche per gli altri."
+      },
+      "rosa": {
+        "trait": "Precisa",
+        "style": "Spiega tutto in una frase."
+      },
+      "laura": {
+        "trait": "Ironica",
+        "style": "Va dritta al punto."
+      }
+    },
+    "alt": {
+      "intro": "{name}",
+      "wave": "{name} saluta",
+      "explain": "{name} spiega",
+      "encourage": "{name} incoraggia",
+      "rest": "{name} fa una pausa",
+      "celebrate": "{name} festeggia",
+      "walk": "{name} cammina",
+      "stop": "{name} fa segno di fermarsi",
+      "breathe": "{name} respira a occhi chiusi, con la fascia"
+    },
+    "lines": {
+      "welcome": {
+        "frank": {
+          "a": "Io sono Frank. Ci alleniamo insieme, e il buonumore lo porto io."
+        },
+        "maria": {
+          "a": "Io sono Maria. Da me si comincia con calma, e una sedia c'è sempre."
+        },
+        "paolo": {
+          "a": "Io sono Paolo! Mi alleno ogni giorno e faccio il tifo per tutti. Anche per te."
+        },
+        "rosa": {
+          "a": "Io sono Rosa. Mi piace capire come funzionano le cose e raccontarlo in una frase."
+        },
+        "laura": {
+          "a": "Io sono Laura. Poche parole e si gioca. Ti troverai bene."
+        }
+      },
+      "hello": {
+        "frank": {
+          "a": "Eccoti! Oggi ho la battuta pronta. Cominciamo?",
+          "b": "Ti ho tenuto il posto, proprio vicino a me.",
+          "c": "Mi sono pettinato i baffi per l'occasione. Andiamo!"
+        },
+        "maria": {
+          "a": "Che bello vederti. Il caffè è pronto, cominciamo con calma.",
+          "b": "Vieni, siediti. Oggi si va al tuo passo.",
+          "c": "C'è una bella luce oggi. Quando vuoi, cominciamo."
+        },
+        "paolo": {
+          "a": "Eccoti! Oggi mi sento un leone. E tu?",
+          "b": "Scarpe allacciate, si parte. Andiamo!",
+          "c": "Aspettavo solo te. Cominciamo?"
+        },
+        "rosa": {
+          "a": "Oggi scopriamo una cosa nuova. Ti va?",
+          "b": "Ho tenuto il segno: ripartiamo da qui.",
+          "c": "Ho un gioco interessante da farti vedere."
+        },
+        "laura": {
+          "a": "Un momento tutto per noi. Ci stai?",
+          "b": "Riunione importantissima: si gioca.",
+          "c": "Niente discorsi, promesso. Andiamo."
+        }
+      },
+      "before": {
+        "frank": {
+          "a": "Guarda come si fa, poi tocca a te. Io faccio il tifo.",
+          "b": "Si gioca così. Se ti scappa da ridere, vale lo stesso."
+        },
+        "maria": {
+          "a": "Un passo alla volta. Ti faccio vedere io.",
+          "b": "Prima guardiamo insieme, poi provi tu. Con calma."
+        },
+        "paolo": {
+          "a": "Questo mi piace! Lo provo io, tu guarda, poi tocca a te.",
+          "b": "Ti faccio vedere la mossa, poi è tutta tua. Dai!"
+        },
+        "rosa": {
+          "a": "La regola è semplice. Te la mostro con un esempio.",
+          "b": "Prima l'esempio, poi tocca a te. Ti accompagno."
+        },
+        "laura": {
+          "a": "Versione breve: guarda, aspetta, tocca.",
+          "b": "Ti mostro come va, poi mi faccio da parte."
+        }
+      },
+      "between": {
+        "frank": {
+          "a": "Io mi siedo un momento. Fammi compagnia.",
+          "b": "Pausa! Mi sistemo gli occhiali e ripartiamo quando vuoi."
+        },
+        "maria": {
+          "a": "Finisco il caffè. Tu prenditi il tempo che vuoi.",
+          "b": "Un respiro, qualche passo per la stanza: fai come ti viene bene."
+        },
+        "paolo": {
+          "a": "Mi sgranchisco un po'. Poi si riparte insieme.",
+          "b": "Bella partita! Un sorso d'acqua e siamo di nuovo in pista."
+        },
+        "rosa": {
+          "a": "Leggo una pagina. Riprendiamo quando vuoi.",
+          "b": "È un buon momento per guardare fuori dalla finestra."
+        },
+        "laura": {
+          "a": "Spalle giù. Ecco, così.",
+          "b": "Pausa ufficiale. L'ho messa in agenda."
+        }
+      },
+      "done": {
+        "frank": {
+          "a": "Fatto! Stasera lo racconto a tutti.",
+          "b": "Anche oggi ce la siamo goduta. Un inchino!"
+        },
+        "maria": {
+          "a": "Proprio una bella compagnia. A presto.",
+          "b": "Bel lavoro. Adesso goditi il resto della giornata."
+        },
+        "paolo": {
+          "a": "Grandissimi! Questa la festeggiamo.",
+          "b": "Che squadra! Qua la mano."
+        },
+        "rosa": {
+          "a": "Un lavoro preciso, come piace a me.",
+          "b": "Finito, e con cura. Mi piace come giochi."
+        },
+        "laura": {
+          "a": "Fatto. E con stile, direi.",
+          "b": "Missione compiuta. Adesso puoi vantarti un po'."
+        }
+      },
+      "enough": {
+        "frank": {
+          "a": "Ci fermiamo qui, e va benissimo. Il bis è quando vuoi."
+        },
+        "maria": {
+          "a": "Per oggi va bene così. Ti aspetto quando vuoi."
+        },
+        "paolo": {
+          "a": "Fermarsi fa parte dell'allenamento. Ci rivediamo in campo!"
+        },
+        "rosa": {
+          "a": "Chiudiamo il libro qui. Il segno lo tengo io."
+        },
+        "laura": {
+          "a": "Basta così per oggi. Decisione approvata."
+        }
+      },
+      "week_done": {
+        "frank": {
+          "a": "La settimana è fatta. Il caffè lo offro io!"
+        },
+        "maria": {
+          "a": "Che bella settimana abbiamo passato insieme. Adesso un po' di riposo ci sta bene."
+        },
+        "paolo": {
+          "a": "Settimana completa! Giro d'onore!"
+        },
+        "rosa": {
+          "a": "Un altro capitolo finito. È stato bello leggerlo insieme."
+        },
+        "laura": {
+          "a": "Settimana chiusa. Firmo e archivio."
+        }
+      },
+      "rest_day": {
+        "frank": {
+          "a": "Oggi si riposa. Io lo faccio con grande impegno.",
+          "b": "Giornata libera! Se ti va di giocare, sai dove trovarmi."
+        },
+        "maria": {
+          "a": "Oggi niente in programma. Una tazza di qualcosa di caldo, e via.",
+          "b": "Giornata tranquilla. Se ti viene voglia di giocare, la porta è aperta."
+        },
+        "paolo": {
+          "a": "Oggi si recupera. Anche i leoni dormono.",
+          "b": "Oggi niente allenamento. Se hai voglia di giocare, io ci sono!"
+        },
+        "rosa": {
+          "a": "Oggi leggo. Se vuoi giocare, alzo gli occhi volentieri.",
+          "b": "Nessun compito oggi. La curiosità, però, non chiude mai."
+        },
+        "laura": {
+          "a": "Oggi si riposa. Ordini miei.",
+          "b": "Agenda vuota. Se vuoi metterci un gioco, non dico di no."
+        }
+      },
+      "check": {
+        "frank": {
+          "a": "Oggi il gioco va sempre allo stesso passo. Gioca come al solito, io applaudo."
+        },
+        "maria": {
+          "a": "Oggi il gioco tiene lo stesso passo, dall'inizio alla fine. Tu fai come sempre."
+        },
+        "paolo": {
+          "a": "Oggi il percorso resta uguale dall'inizio alla fine. Gioca come sai, io tifo!"
+        },
+        "rosa": {
+          "a": "Oggi il gioco resta uguale dall'inizio alla fine. Serve a disegnare il tuo percorso: gioca come sempre."
+        },
+        "laura": {
+          "a": "Oggi il gioco non cambia passo. Tu fai come al solito, al resto penso io."
+        }
+      },
+      "message": {
+        "frank": {
+          "a": "Sono Frank. Ho una battuta nuova e mi serve il pubblico giusto. Ci vediamo oggi?"
+        },
+        "maria": {
+          "a": "Sono Maria. Oggi giochiamo un po' insieme? Vieni quando ti fa comodo."
+        },
+        "paolo": {
+          "a": "Sono Paolo! Scarpe allacciate: oggi si gioca. Ti aspetto!"
+        },
+        "rosa": {
+          "a": "Sono Rosa. Oggi ho una cosa nuova da mostrarti. Passa quando vuoi."
+        },
+        "laura": {
+          "a": "Sono Laura. Ti ho tenuto un posto in agenda: oggi si gioca."
+        }
+      }
+    }
   }
 }

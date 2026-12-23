@@ -5837,5 +5837,242 @@
       }
     },
     "revealTitle": "What we found"
+  },
+  "cast": {
+    "who": {
+      "frank": {
+        "trait": "Witty",
+        "style": "Finds the funny side of everything."
+      },
+      "maria": {
+        "trait": "Calm",
+        "style": "Puts everybody at ease."
+      },
+      "paolo": {
+        "trait": "Enthusiastic",
+        "style": "Cheers, for the others too."
+      },
+      "rosa": {
+        "trait": "Precise",
+        "style": "Explains everything in one sentence."
+      },
+      "laura": {
+        "trait": "Ironic",
+        "style": "Goes straight to the point."
+      }
+    },
+    "alt": {
+      "intro": "{name}",
+      "wave": "{name} waves",
+      "explain": "{name} explains",
+      "encourage": "{name} encourages you",
+      "rest": "{name} takes a break",
+      "celebrate": "{name} celebrates",
+      "walk": "{name} walks",
+      "stop": "{name} raises a hand to stop",
+      "breathe": "{name} breathes with closed eyes, wearing the headband"
+    },
+    "lines": {
+      "welcome": {
+        "frank": {
+          "a": "I'm Frank. We train together, and I bring the good mood."
+        },
+        "maria": {
+          "a": "I'm Maria. With me we start gently, and there is always a chair for you."
+        },
+        "paolo": {
+          "a": "I'm Paolo! I train every day and I cheer for everybody. You too."
+        },
+        "rosa": {
+          "a": "I'm Rosa. I like finding out how things work, and saying it in one sentence."
+        },
+        "laura": {
+          "a": "I'm Laura. Few words, then we play. You'll like it here."
+        }
+      },
+      "hello": {
+        "frank": {
+          "a": "There you are! I have a joke ready today. Shall we start?",
+          "b": "I saved you a seat, right next to me.",
+          "c": "I combed my moustache for the occasion. Let's go!"
+        },
+        "maria": {
+          "a": "How lovely to see you. The coffee is ready, let's start gently.",
+          "b": "Come and sit down. Today we go at your pace.",
+          "c": "There is a lovely light today. We start when you like."
+        },
+        "paolo": {
+          "a": "There you are! I feel like a lion today. And you?",
+          "b": "Shoes laced, off we go. Come on!",
+          "c": "I was only waiting for you. Shall we start?"
+        },
+        "rosa": {
+          "a": "Today we discover something new. Shall we?",
+          "b": "I kept the bookmark: we start from here.",
+          "c": "I have an interesting game to show you."
+        },
+        "laura": {
+          "a": "A moment all for us. Are you in?",
+          "b": "Very important meeting: we play.",
+          "c": "No speeches, I promise. Let's go."
+        }
+      },
+      "before": {
+        "frank": {
+          "a": "Watch how it goes, then it's your turn. I'll be cheering.",
+          "b": "This is how we play. If it makes you laugh, it still counts."
+        },
+        "maria": {
+          "a": "One step at a time. Let me show you.",
+          "b": "First we look together, then you try. No hurry."
+        },
+        "paolo": {
+          "a": "I like this one! I'll try it, you watch, then it's your turn.",
+          "b": "I'll show you the move, then it's all yours. Come on!"
+        },
+        "rosa": {
+          "a": "The rule is simple. I'll show you with an example.",
+          "b": "First the example, then it's your turn. I'm with you."
+        },
+        "laura": {
+          "a": "Short version: look, wait, tap.",
+          "b": "I'll show you how it goes, then I step aside."
+        }
+      },
+      "between": {
+        "frank": {
+          "a": "I'm sitting down for a moment. Keep me company.",
+          "b": "Break! I'll straighten my glasses and we go on when you like."
+        },
+        "maria": {
+          "a": "I'm finishing my coffee. Take all the time you want.",
+          "b": "A breath, a few steps around the room: whatever feels right."
+        },
+        "paolo": {
+          "a": "I'm having a stretch. Then we set off again together.",
+          "b": "Good game! A sip of water and we're back on track."
+        },
+        "rosa": {
+          "a": "I'm reading a page. We go on when you like.",
+          "b": "It's a good moment to look out of the window."
+        },
+        "laura": {
+          "a": "Shoulders down. There, like that.",
+          "b": "Official break. I put it in the diary."
+        }
+      },
+      "done": {
+        "frank": {
+          "a": "Done! I'm telling everybody tonight.",
+          "b": "We enjoyed ourselves again today. Take a bow!"
+        },
+        "maria": {
+          "a": "Such good company. See you soon.",
+          "b": "Lovely work. Now enjoy the rest of your day."
+        },
+        "paolo": {
+          "a": "Fantastic! This one we celebrate.",
+          "b": "What a team! Give me your hand."
+        },
+        "rosa": {
+          "a": "Precise work, just as I like it.",
+          "b": "Finished, and with care. I like the way you play."
+        },
+        "laura": {
+          "a": "Done. And in style, I'd say.",
+          "b": "Mission accomplished. You may boast a little now."
+        }
+      },
+      "enough": {
+        "frank": {
+          "a": "We stop here, and that is just fine. The encore is whenever you like."
+        },
+        "maria": {
+          "a": "That is plenty for today. I'll be here when you like."
+        },
+        "paolo": {
+          "a": "Stopping is part of training. See you back on the field!"
+        },
+        "rosa": {
+          "a": "We close the book here. I'll keep the bookmark."
+        },
+        "laura": {
+          "a": "That's it for today. Decision approved."
+        }
+      },
+      "week_done": {
+        "frank": {
+          "a": "The week is done. Coffee is on me!"
+        },
+        "maria": {
+          "a": "What a lovely week we spent together. A little rest will feel good now."
+        },
+        "paolo": {
+          "a": "A complete week! Lap of honour!"
+        },
+        "rosa": {
+          "a": "Another chapter finished. It was good to read it together."
+        },
+        "laura": {
+          "a": "Week closed. Signed and filed."
+        }
+      },
+      "rest_day": {
+        "frank": {
+          "a": "Today we rest. I take it very seriously.",
+          "b": "A day off! If you feel like playing, you know where I am."
+        },
+        "maria": {
+          "a": "Nothing planned today. A cup of something warm, and that's it.",
+          "b": "A quiet day. If you feel like playing, the door is open."
+        },
+        "paolo": {
+          "a": "Today we recover. Even lions sleep.",
+          "b": "No training today. If you feel like playing, I'm in!"
+        },
+        "rosa": {
+          "a": "I'm reading today. If you want to play, I'll gladly look up.",
+          "b": "No homework today. Curiosity, though, never closes."
+        },
+        "laura": {
+          "a": "Today we rest. My orders.",
+          "b": "Empty diary. If you want to put a game in it, I won't say no."
+        }
+      },
+      "check": {
+        "frank": {
+          "a": "Today the game keeps the same pace all the way. Play as you always do, I'll clap."
+        },
+        "maria": {
+          "a": "Today the game keeps the same pace from start to end. Just do as you always do."
+        },
+        "paolo": {
+          "a": "Today the course stays the same from start to end. Play your way, I'm cheering!"
+        },
+        "rosa": {
+          "a": "Today the game stays the same from start to end. It helps draw your path: play as you always do."
+        },
+        "laura": {
+          "a": "Today the game never changes pace. Do as you always do, I'll see to the rest."
+        }
+      },
+      "message": {
+        "frank": {
+          "a": "It's Frank. I have a new joke and I need the right audience. See you today?"
+        },
+        "maria": {
+          "a": "It's Maria. Shall we play a little together today? Come when it suits you."
+        },
+        "paolo": {
+          "a": "It's Paolo! Shoes laced: today we play. I'm waiting for you!"
+        },
+        "rosa": {
+          "a": "It's Rosa. I have something new to show you today. Drop in when you like."
+        },
+        "laura": {
+          "a": "It's Laura. I kept you a place in the diary: today we play."
+        }
+      }
+    }
   }
 }
