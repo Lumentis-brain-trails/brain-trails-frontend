@@ -5,7 +5,8 @@ Two looks live side by side, and a page wears one of them:
 - **The glass look** is the app of the person who trains: painted landscape, panels of
   glass, five people, six coins. Its own section is at the end of this page.
 - **The quiet look**, everything until then, stays for the entry and sign-in pages, the
-  recordings and trails, the clinic and class areas, the admin pages and the console.
+  recordings and trails, the class areas, the admin pages and the console. A clinic's
+  pages wear a third, close to it: "The clinic's area", below.
   Screens move to the glass one at a time (plan V6 of the backend repository); a page
   that has not moved keeps every rule below.
 
@@ -172,8 +173,7 @@ every piece in every state; look there before writing a new one.
 on `<html>`, and loads `src/app/glass.css`: every rule in that file sits under that
 attribute, and a test keeps it so. It also remaps the tokens of `globals.css`
 (`--ink`, `--surface`, ...), so a primitive of `ui.tsx` placed inside takes its colours.
-`data-skin="clinic"` in the same file is only a token set for now: neutral, light, dense,
-printable, for the clinic area's own sprint.
+`data-skin="clinic"` in the same file is the clinic's area, further down.
 
 A person's choices are attributes: `data-text` (`normal`, `large`, `xlarge`),
 `data-light` (`day`, `evening`; absent, it follows the app's appearance),
@@ -194,6 +194,10 @@ A person's choices are attributes: `data-text` (`normal`, `large`, `xlarge`),
 | Drawing      | Flat: no outline, gloss, gradient or soft shadow on figures and coins. No emoji, no pictures from elsewhere.  |
 
 ### Small windows and the largest text
+
+In the bar each place is as wide as its word: at the largest text on a 360 px phone the
+five names stay whole and apart. A row of coins shrinks together (`GameRow`), so a round
+to measure and three games fit the same phone.
 
 The main button is on the first screen and above the bar, always: `Foot` keeps it there,
 and what it covers can be scrolled clear of it. Under 700 px of height the figures step
@@ -247,6 +251,19 @@ painted landscapes. White mist lies where the person has hardly been; it is neve
 and never called missing. It turns by a finger and by two buttons, moves slowly, and
 stands still when motion is off. The list beside it says the same in words, and a place
 chosen there comes to the front with a flag on it.
+
+### The headband's points
+
+`HeadbandFit`: Frank straight on, as in a mirror, the four points joined to their names. A
+tick, an exclamation mark or an empty disc says how each is, and one sentence under it
+says the one thing to do now. Never four problems at once.
+
+## The clinic's area
+
+`data-skin="clinic"` (`ClinicShell`): neutral, light, dense, with the Brain Trails mark.
+No landscape, no glass, no characters. Pages print on A4 in grey, so a state is a word
+and a shape before it is a colour. Words name what was measured and when, never whether it
+is good; what is missing says why. Nobody is put beside other people.
 
 ## The clinic's map
 

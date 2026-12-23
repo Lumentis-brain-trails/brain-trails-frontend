@@ -91,11 +91,9 @@ reconnect. The protocol is the backend's `docs/api/live-protocol.md`.
 
 ## The therapy edition (backend plan V4, sprint T6)
 
-Behind `therapy` (practices): `src/components/therapy/` holds the patient page's
-`PatientTimeline` (eight weeks, adherence, changes in words, the named measures, sessions
-with notes and "not opened", the landscape with every trail, what the patient may see),
-the clinic home (`ClinicHome` on `/home`: waiting for review, due today, my patients) and
-`SessionInWords` on a recording. The patient's Today shows `AfterSession` (the map before
+Behind `therapy` (practices): the pages of a clinic are "The clinic's area", below;
+`src/components/therapy/` holds its home (`ClinicHome` on `/home`: sessions to read, by
+patient, and who needs an answer) and `SessionInWords` on a recording. The patient's Today shows `AfterSession` (the map before
 and after - behind `client_summary`, off) and, when shared in full,
 `/today/results/[recording]`. `PatientMessages` is the carer's side of the thread and
 `MessageSettingsCard` (on `/people`) the clinic's switch and its days to answer. `src/lib/therapy.ts` reads the backend's measures; labels are
@@ -190,13 +188,33 @@ not have is absent, never greyed. Whoever both trains and holds a seat gets `Org
 - **A session** (`TodaySession`, `TrailSession`): a moment before, between and after the
   games (`components/moments/`), each ended by the person, nothing inside a game. With
   the headband, a block whose condition is `measurement` is one round (`singleRound`),
-  and losing the headband never ends the session (`headband_lost` at finish).
+  and losing the headband never ends the session (`headband_lost` at finish). The
+  capture is `useCapture` (`src/lib/muse/`), shared with `RunProtocol`; `BandMoment` puts
+  it on with one instruction at a time (`HeadbandFit`), a rest without contact is done
+  once more (`src/lib/restContact.ts`; `repeated: true` on its `block_end`), and Today
+  offers it only where a headband can be reached (`useHeadbandHere`).
 - **Progress**: three states told in words, never a number or a direction
   (`consumerWords.test.ts` covers all of these namespaces).
 - **Voices**: `src/lib/voices.ts` lists the recorded files; with none, `Listen` draws
   nothing. No speech synthesis.
 - **Context questions**: built-in options are drawn by key
   (`components/context/ContextDrawing`), and at home only the items marked `home` are asked.
+
+## The clinic's area (backend plan V6, sprints 5 and 8)
+
+`src/components/clinic/`, inside `ClinicShell` (`data-skin="clinic"`: light, dense, prints
+on A4 in grey). Words that judge are refused by `src/i18n/clinicWords.test.ts`, and nobody
+is ever put beside other people here (gap L23): `CompareView` drops the average person.
+
+- `Roster` (order and filters in `src/lib/roster.ts`, from the backend's `needs`).
+- `PatientPage`, in parts by `?tab=`: overview (program, adherence, what was accepted),
+  sessions (`MeasureChart`: a line breaks where the level or the series changes, and a
+  missing value says why), the map (`PatientMap`), rest and games together
+  (`Associations`, behind `statistical_report`), `Reports`, messages, the person's file.
+  Measures and their words: `src/lib/measures.ts`, which keeps six of the rest readings.
+- `Reports`: asked for, waited for gently, each file fetched on the tap (its link lasts
+  five minutes), corrected by a newer one or withdrawn with a reason. In Italian it is
+  "rapporto statistico", never "referto".
 
 ## Neurofeedback (backend V4-0009, sprint T5b)
 
@@ -233,8 +251,9 @@ pins the backend's Python twin (`make schemas-sync` copies it).
   without WebGL gets. "New" is told against what this device saw last (`bt:island:seen:`).
 - **The moment with Frank** (`moment` and `neurofeedback`): `src/lib/neurofeedback/moment.ts`
   decides (pure, replayed on the recorded fixture), `src/components/moment/` is the hook
-  and the screens; how to wire them is the header of `useMoment.ts`. Not in a session yet:
-  `/admin/gallery` plays it on an invented signal.
+  and the screens; `TodaySession` mounts it between two games, writing through
+  `RunLog.between` (what belongs to no step). `/admin/gallery` plays it on an invented
+  signal.
 - `src/lib/landscape.fixture.ts` invents a person with any number of sessions and answers
   as the API does. `src/i18n/landscapeWords.test.ts` holds the words none of the three
   may use.
