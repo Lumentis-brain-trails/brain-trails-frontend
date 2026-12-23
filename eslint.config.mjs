@@ -35,6 +35,9 @@ const eslintConfig = defineConfig([
     // Playwright's reports and traces.
     "playwright-report/**",
     "test-results/**",
+    // The native shells: Xcode, Gradle and Capacitor own what is in there.
+    "ios/**",
+    "android/**",
   ]),
 ]);
 

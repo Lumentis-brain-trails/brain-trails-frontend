@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- An Android app beside the iOS one. `android/` is the same shell as `ios/`: a web
+  view on the deployment with the Bluetooth bridge, since an installed app's web view
+  has no Web Bluetooth (Chrome on Android still needs nothing installed). The manifest
+  asks for "nearby devices" only on Android 12 and later (`neverForLocation`, with
+  `androidNeverForLocation` in `nativeBluetooth.ts`), keeps the session out of device
+  backups, and carries the iOS icon. `npm run android:sync` / `android:open` /
+  `android:apk`; the `android` workflow builds a debug APK when the shell changes or
+  on request. Building, permissions and signing: `docs/ANDROID_SHELL.md`.
 - The app speaks Italian, all of it (backend ADR V3-0018). The language follows the
   browser on a first visit and can be switched between English and Italiano from the
   account page and from the footer of the entry screens; it applies at once, without a

@@ -108,6 +108,10 @@ describe("BluetoothMuse over the native bridge", () => {
     await muse.connect();
 
     expect(fake.spies.initialize).toHaveBeenCalledTimes(1);
+    // the Android manifest's `neverForLocation` needs this flag beside it
+    expect(fake.spies.initialize).toHaveBeenCalledWith({
+      androidNeverForLocation: true,
+    });
     expect(fake.spies.requestDevice).toHaveBeenCalledWith({
       namePrefix: "Muse",
       optionalServices: [MUSE_SERVICE_UUID],

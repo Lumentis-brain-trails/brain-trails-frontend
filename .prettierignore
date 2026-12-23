@@ -3,8 +3,9 @@ node_modules
 package-lock.json
 assets
 
-# native iOS shell: Xcode and Capacitor own these files
+# native shells: Xcode, Gradle and Capacitor own these files
 /ios
+/android
 src/lib/api-types.ts
 console/src/lib/ops-types.ts
 console/.next

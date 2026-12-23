@@ -16,11 +16,12 @@ It is the same webapp, not a second one:
   format. `bluetoothTransport()` in `device.ts` picks `web`, `native` or none.
 - The plugin's JavaScript is imported on demand, only inside the shell.
 
-| Where                             | How the Muse is reached          |
-| --------------------------------- | -------------------------------- |
-| Chrome / Edge on desktop, Android | Web Bluetooth, nothing installed |
-| iPhone / iPad                     | the Brain Trails app             |
-| Safari, Firefox (any platform)    | not possible; upload a file      |
+| Where                             | How the Muse is reached                                  |
+| --------------------------------- | -------------------------------------------------------- |
+| Chrome / Edge on desktop, Android | Web Bluetooth, nothing installed                         |
+| Android, installed                | the Brain Trails app ([Android shell](ANDROID_SHELL.md)) |
+| iPhone / iPad                     | the Brain Trails app                                     |
+| Safari, Firefox (any platform)    | not possible; upload a file                              |
 
 ## Build and run
 
