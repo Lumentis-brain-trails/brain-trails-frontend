@@ -674,6 +674,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/users/{user_id}/mfa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Reset User
+         * @description Remove an account's second factor: for the last owner of a clinic. Audited.
+         */
+        delete: operations["reset_user_admin_users__user_id__mfa_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/workspaces": {
         parameters: {
             query?: never;
@@ -842,7 +862,9 @@ export interface paths {
          * @description Issue a JWT for an active user.
          *
          *     Wrong credentials give a generic 401; pending/rejected/unverified accounts give a 403
-         *     whose code says which step is missing. Rate-limited per client address.
+         *     whose code says which step is missing. An account with a second factor gets 401
+         *     `mfa_code_required` until `code` is sent too, then 401 `mfa_code_invalid` for a wrong
+         *     one and 429 `mfa_locked` after five (`app.auth.mfa`). Rate-limited per client address.
          */
         post: operations["login_auth_login_post"];
         delete?: never;
@@ -1037,6 +1059,92 @@ export interface paths {
          */
         put: operations["put_my_profile_auth_me_profile_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/mfa/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm
+         * @description Turn it on with the first code from the app. Audited.
+         *
+         *     401 `mfa_code_invalid`, 429 `mfa_locked`, 409 `mfa_off` before a set-up.
+         */
+        post: operations["confirm_auth_mfa_confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/mfa/off": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Turn Off
+         * @description Turn it off, with a code. Audited.
+         *
+         *     Where it is required the answer is `required`: the way to move to a new phone.
+         */
+        post: operations["turn_off_auth_mfa_off_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/mfa/recovery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Recovery
+         * @description New recovery codes; the old ones stop working. Audited.
+         */
+        post: operations["recovery_auth_mfa_recovery_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/mfa/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Setup
+         * @description Start the set-up. Nothing changes at sign-in until `POST /auth/mfa/confirm`.
+         *
+         *     401 `invalid_credentials` for a wrong password, 409 `mfa_already_on`.
+         */
+        post: operations["setup_auth_mfa_setup_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3681,6 +3789,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/subjects/{subject_id}/associations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Subject Associations
+         * @description Whether the patient's resting EEG and their measured game move together.
+         *
+         *     Relations beyond the common trend, never a cause. Audited as `read.associations`.
+         */
+        get: operations["subject_associations_subjects__subject_id__associations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/subjects/{subject_id}/carers": {
         parameters: {
             query?: never;
@@ -3907,6 +4037,72 @@ export interface paths {
          *     `not_enrolled`; 422 `unknown_exercise`, `level_out_of_range`, `unknown_domain`.
          */
         patch: operations["set_subject_targets_subjects__subject_id__program_targets_patch"];
+        trace?: never;
+    };
+    "/subjects/{subject_id}/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Reports
+         * @description The patient's reports, newest first, withdrawn ones included.
+         */
+        get: operations["list_reports_subjects__subject_id__reports_get"];
+        put?: never;
+        /**
+         * Create Report
+         * @description Ask for a report; the worker makes it. Audited.
+         *
+         *     409 `acceptance_required` or `headband_stopped`, 422 `bad_report`: `app.reports.create`.
+         */
+        post: operations["create_report_subjects__subject_id__reports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/subjects/{subject_id}/reports/{report_id}/files/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download Report
+         * @description A link to one of the report's files, by its name in the manifest. Audited each time.
+         */
+        get: operations["download_report_subjects__subject_id__reports__report_id__files__name__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/subjects/{subject_id}/reports/{report_id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Withdraw Report
+         * @description Take a report back: its files are deleted, its row stays with the reason. Audited.
+         */
+        post: operations["withdraw_report_subjects__subject_id__reports__report_id__withdraw_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/subjects/{subject_id}/sessions": {
@@ -4289,6 +4485,30 @@ export interface paths {
          *     Audited, and logged as `member.removed`. 409 `last_owner` for the last owner.
          */
         delete: operations["remove_member_workspaces__workspace_id__members__member_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspace_id}/members/{member_id}/mfa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Reset Member
+         * @description Remove a colleague's second factor after they lost their phone.
+         *
+         *     An owner or admin of the same organisation; an owner's, only another owner; never
+         *     one's own (that is `POST /auth/mfa/off`, which asks for a code). Audited, and the
+         *     person is told by email. Their password is still asked.
+         */
+        delete: operations["reset_member_workspaces__workspace_id__members__member_id__mfa_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4867,6 +5087,75 @@ export interface components {
             note?: string | null;
             /** Runs Allowed */
             runs_allowed?: number | null;
+        };
+        /**
+         * AssociationOut
+         * @description One declared pair: a rest reading against the measured game's threshold.
+         *
+         *     `state` is decided by `n` alone: `points` (no coefficient), `indicative`, `shown`.
+         *     `rho` is Spearman's with the order of the sessions removed, positive meaning "more of
+         *     the reading, better score"; `points` are `[reading, threshold, order]`, raw.
+         *     `p_adjusted` is corrected for `pairs_declared`. `standing` is `unmeasured` while nobody
+         *     knows how repeatable the two are (the page says so), `report` once they passed, `csv`
+         *     or `internal` when they did not and no page may show the coefficient.
+         */
+        AssociationOut: {
+            /** Direction */
+            direction: string;
+            /** Excluded */
+            excluded: components["schemas"]["ExcludedOut"][];
+            /** Game */
+            game: string;
+            /** Interval */
+            interval: [
+                number,
+                number
+            ] | null;
+            /** Level */
+            level: number;
+            /** Method */
+            method: string;
+            /** N */
+            n: number;
+            /** P Adjusted */
+            p_adjusted: number | null;
+            /** Pair */
+            pair: [
+                string,
+                string
+            ];
+            /** Pairs Declared */
+            pairs_declared: number;
+            /** Points */
+            points: [
+                number,
+                number,
+                number
+            ][];
+            /** Reason */
+            reason: string | null;
+            /** Rho */
+            rho: number | null;
+            /** Series */
+            series: number;
+            /** Standing */
+            standing: string;
+            /** State */
+            state: string;
+            /** Unit */
+            unit: string;
+        };
+        /**
+         * AssociationsOut
+         * @description The declared pairs; empty until a measurement round was finished.
+         */
+        AssociationsOut: {
+            /** Indicative From */
+            indicative_from: number;
+            /** Pairs */
+            pairs: components["schemas"]["AssociationOut"][];
+            /** Shown From */
+            shown_from: number;
         };
         /**
          * BehaviourOut
@@ -5718,7 +6007,7 @@ export interface components {
                 library_v2: boolean;
                 /** @description Live service on Redis: ws tickets, gateway, live trail in the worker (V4 T4). */
                 live: boolean;
-                /** @description TOTP enforced for anyone who can see another person's data (S26). */
+                /** @description A second factor required of anyone who can see another person's data (V6). */
                 mfa_required: boolean;
                 /** @description The moment with Frank: a short neurofeedback break between games (V6, D10). */
                 moment: boolean;
@@ -5751,6 +6040,10 @@ export interface components {
             live_url?: string | null;
             /** School Consent Version */
             school_consent_version: string;
+            /** Support Email */
+            support_email?: string | null;
+            /** Support Phone */
+            support_phone?: string | null;
             /** Version */
             version: string;
             /** Workspace Kind */
@@ -6228,6 +6521,16 @@ export interface components {
             sigma_ms: number | null;
             /** Tau Ms */
             tau_ms: number | null;
+        };
+        /**
+         * ExcludedOut
+         * @description A session left out of a pair, by its order, and why (a code the page words).
+         */
+        ExcludedOut: {
+            /** Reason */
+            reason: string;
+            /** Session */
+            session: number;
         };
         /**
          * ExerciseCard
@@ -7054,9 +7357,14 @@ export interface components {
         };
         /**
          * LoginIn
-         * @description Email/password credentials.
+         * @description Email and password, and the second factor's code where the account has one.
+         *
+         *     `code` is from the authenticator app, or a recovery code. A client leaves it out at
+         *     first and asks for it after a 401 `mfa_code_required`.
          */
         LoginIn: {
+            /** Code */
+            code?: string | null;
             /**
              * Email
              * Format: email
@@ -7357,6 +7665,43 @@ export interface components {
             enabled: boolean;
             /** Reply Days */
             reply_days: number;
+        };
+        /**
+         * MfaCodeIn
+         * @description A code from the authenticator app, or a recovery code.
+         */
+        MfaCodeIn: {
+            /** Code */
+            code: string;
+        };
+        /**
+         * MfaOut
+         * @description `off`, `on`, or `required` (off, and nothing else works until it is on).
+         */
+        MfaOut: {
+            /**
+             * Mfa
+             * @enum {string}
+             */
+            mfa: "off" | "on" | "required";
+        };
+        /**
+         * MfaSetupIn
+         * @description The account's password: a session left open must not be enough to lock its owner out.
+         */
+        MfaSetupIn: {
+            /** Password */
+            password: string;
+        };
+        /**
+         * MfaSetupOut
+         * @description What the authenticator app needs: a QR code to scan, or the secret to type.
+         */
+        MfaSetupOut: {
+            /** Qr Svg */
+            qr_svg: string;
+            /** Secret */
+            secret: string;
         };
         /**
          * MineIn
@@ -8726,6 +9071,14 @@ export interface components {
             title: string;
         };
         /**
+         * RecoveryCodesOut
+         * @description The recovery codes, shown once: each opens the account once without the app.
+         */
+        RecoveryCodesOut: {
+            /** Recovery Codes */
+            recovery_codes: string[];
+        };
+        /**
          * RefuseIn
          * @description Why the teacher could not verify; shown to the student, never mailed.
          */
@@ -8804,6 +9157,94 @@ export interface components {
              * @default false
              */
             wants_device_test: boolean;
+        };
+        /**
+         * ReportFileOut
+         * @description One file of a report, with its size and SHA-256 as the manifest has them.
+         */
+        ReportFileOut: {
+            /** Name */
+            name: string;
+            /** Sha256 */
+            sha256: string;
+            /** Size */
+            size: number;
+        };
+        /**
+         * ReportIn
+         * @description What to report: one session, or the sessions between two moments.
+         */
+        ReportIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "session" | "period";
+            /**
+             * Locale
+             * @default en
+             */
+            locale: string;
+            /** Session Id */
+            session_id?: string | null;
+            /** Since */
+            since?: string | null;
+            /** Supersedes */
+            supersedes?: string | null;
+            /** Until */
+            until?: string | null;
+        };
+        /**
+         * ReportLinkOut
+         * @description A link to one file; it expires in `expires_s` seconds.
+         */
+        ReportLinkOut: {
+            /** Expires S */
+            expires_s: number;
+            /** Url */
+            url: string;
+        };
+        /**
+         * ReportOut
+         * @description A report's row: where it stands and its files, never a value of it.
+         */
+        ReportOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Digest */
+            digest: string | null;
+            /** Files */
+            files: components["schemas"]["ReportFileOut"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Locale */
+            locale: string;
+            /** Number */
+            number: number;
+            /** Ready At */
+            ready_at: string | null;
+            /** Session Id */
+            session_id: string | null;
+            /** Since */
+            since: string | null;
+            /** State */
+            state: string;
+            /** Supersedes */
+            supersedes: string | null;
+            /** Until */
+            until: string | null;
+            /** Withdrawn At */
+            withdrawn_at: string | null;
+            /** Withdrawn Reason */
+            withdrawn_reason: string | null;
         };
         /**
          * ReprocessAllIn
@@ -10338,6 +10779,10 @@ export interface components {
          *     `awaiting_teacher`, `enrolment_refused` or `own_consent_required`; null for every
          *     other account. Also answered by `GET /auth/me` only - it is the one route besides the
          *     waiting page's that a held account may call.
+         *
+         *     `mfa` is the second factor: `off`, `on`, or `required` when the account can see other
+         *     people's data here and must set one up before anything else (every other call answers
+         *     403 `mfa_setup_required`). Also by `GET /auth/me` only.
          */
         UserOut: {
             /**
@@ -10374,6 +10819,8 @@ export interface components {
             is_client: boolean;
             /** Locale */
             locale?: string | null;
+            /** Mfa */
+            mfa?: ("off" | "on" | "required") | null;
             /** Role */
             role: string;
             /**
@@ -10474,6 +10921,17 @@ export interface components {
             starts_on: string;
             /** Week */
             week: number;
+        };
+        /**
+         * WithdrawIn
+         * @description Why the report is taken back: a category, so that no clinical text enters the audit.
+         */
+        WithdrawIn: {
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "mistake" | "wrong_patient" | "patient_asked" | "other";
         };
         /**
          * WorkspaceDecisionIn
@@ -11727,6 +12185,35 @@ export interface operations {
             };
         };
     };
+    reset_user_admin_users__user_id__mfa_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_organisations_admin_workspaces_get: {
         parameters: {
             query?: {
@@ -12352,6 +12839,138 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_auth_mfa_confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MfaCodeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryCodesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    turn_off_auth_mfa_off_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MfaCodeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MfaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recovery_auth_mfa_recovery_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MfaCodeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryCodesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    setup_auth_mfa_setup_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MfaSetupIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MfaSetupOut"];
                 };
             };
             /** @description Validation Error */
@@ -16115,6 +16734,40 @@ export interface operations {
             };
         };
     };
+    subject_associations_subjects__subject_id__associations_get: {
+        parameters: {
+            query?: {
+                since?: string | null;
+                until?: string | null;
+            };
+            header?: never;
+            path: {
+                subject_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssociationsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_carers_subjects__subject_id__carers_get: {
         parameters: {
             query?: never;
@@ -16473,6 +17126,141 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SubjectProgramOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_reports_subjects__subject_id__reports_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subject_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_report_subjects__subject_id__reports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subject_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_report_subjects__subject_id__reports__report_id__files__name__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subject_id: string;
+                report_id: string;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    withdraw_report_subjects__subject_id__reports__report_id__withdraw_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subject_id: string;
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WithdrawIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"];
                 };
             };
             /** @description Validation Error */
@@ -17050,6 +17838,36 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reset_member_workspaces__workspace_id__members__member_id__mfa_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
                 member_id: string;
             };
             cookie?: never;
