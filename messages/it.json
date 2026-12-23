@@ -406,6 +406,7 @@
         "amplitude": "Il segnale ora è disturbato: tieni viso e mascella rilassati e fermi.",
         "no_map": "La tua mappa è stata ridisegnata da quando hai scelto questo posto: sceglilo di nuovo nella pagina Neurofeedback."
       },
+      "resting": "Riposa lo sguardo sull'immagine. È ferma e non ti segue ancora: l'allenamento inizia tra poco.",
       "baselineFailedMap": "Il tuo landscape non è arrivato abbastanza chiaro per iniziare questa parte. Andiamo avanti.",
       "soundOn": "Attiva il suono",
       "lantern": {

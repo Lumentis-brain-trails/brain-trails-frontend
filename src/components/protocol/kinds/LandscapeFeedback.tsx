@@ -88,6 +88,10 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
     [engine]
   );
   const pictureRef = useRef<HTMLElement | null>(null);
+  // the baseline: the picture held still, the person told it is not following yet
+  const [resting, setResting] = useState<boolean>(
+    () => !engine.isCarried && config.baseline_s > 0
+  );
   const frameRef = useRef<FeedbackFrame>(
     restingFrame(engine.restingBrightness)
   );
@@ -324,6 +328,8 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
                   ...(u.flowDistance === null
                     ? {}
                     : { flow_distance: sig(u.flowDistance) }),
+                  // the share of the way from the run's start (progress.ts)
+                  ...(u.progress === null ? {} : { progress: sig(u.progress) }),
                   threshold: sig(u.threshold),
                   in_target: u.inTarget,
                   gated: u.gated,
@@ -350,7 +356,20 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
             },
           });
           return;
+        case "progress_start":
+          emit.current({
+            label: "nf_progress_start",
+            kind: "stage",
+            meta: {
+              x: sig(output.x),
+              y: sig(output.y),
+              time: sig(output.time),
+              missing: output.missing,
+            },
+          });
+          break;
         case "baseline_end":
+          setResting(false);
           emit.current({
             label: "nf_baseline_end",
             kind: "stage",
@@ -369,6 +388,7 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
           });
           return;
         case "baseline_failed":
+          setResting(false);
           emit.current({
             label: "nf_baseline_failed",
             kind: "system",
@@ -501,6 +521,7 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
       game={game}
       minLevel={config.min_level}
       reducedMotion={ctx.reducedMotion}
+      resting={resting && !game.lantern ? t("neurofeedback.resting") : null}
     />
   );
 }

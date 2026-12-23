@@ -406,6 +406,7 @@
         "amplitude": "Your signal is noisy right now: keep your face and jaw relaxed and still.",
         "no_map": "Your map was redrawn since you chose this place: choose it again on the Neurofeedback page."
       },
+      "resting": "Rest your eyes on the picture. It is still and isn't following you yet: the training starts in a moment.",
       "baselineFailedMap": "Your landscape did not come through clearly enough to start this part. Let's move on.",
       "soundOn": "Turn the sound on",
       "lantern": {

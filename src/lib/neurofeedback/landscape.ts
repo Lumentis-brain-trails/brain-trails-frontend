@@ -91,6 +91,7 @@ import {
   quantile,
 } from "./engine";
 import { Picture } from "./picture";
+import { type ProgressStart, ProgressMeter, START_WINDOWS } from "./progress";
 import {
   DEFAULT_LAMBDA,
   DEFAULT_TEMPERATURE,
@@ -324,6 +325,12 @@ export interface LandscapeUpdate {
    * otherwise.
    */
   flowDistance: number | null;
+  /**
+   * The share of the way from the run's start to the target, `1 - T(now) / T(start)`
+   * along the flow (`progress.ts`): 0 at the start, 1 on the target, negative further
+   * away; null before the start is fixed, without the map, or where the line stalls.
+   */
+  progress: number | null;
   threshold: number | null;
   inTarget: boolean | null;
   gated: GateReason | "no_map" | null;
@@ -337,6 +344,8 @@ export interface LandscapeUpdate {
 
 export type LandscapeOutput =
   | { type: "update"; update: LandscapeUpdate }
+  /** The run's start fixed and its travel time known (or why it has none). */
+  | ({ type: "progress_start" } & ProgressStart)
   | Exclude<NfOutput, { type: "update" }>;
 
 /** The artefact gate over the raw EEG, as `[arrival, gated]` per hop. */
@@ -410,6 +419,9 @@ export class LandscapeEngine {
   private trainingEnd: number | null = null;
   private finished = false;
   private announced = false;
+  /** How far along the way to the target (`progress.ts`); its start is the baseline's. */
+  private readonly meter: ProgressMeter;
+  private startAnnounced = false;
 
   /** A carried threshold (V4-0013): the block starts training at it, no baseline. */
   private readonly carried: number | null;
@@ -434,6 +446,7 @@ export class LandscapeEngine {
     this.carried = carriedThreshold(config, carried);
     this.baselineEnd = this.carried === null ? config.baseline_s / STEP_S : 0;
     this.phase = this.baselineEnd > 0 ? "baseline" : "training";
+    this.meter = new ProgressMeter(this.targets.points, this.targets.radius);
   }
 
   /** Whether the block took its threshold from the run's previous block (V4-0013). */
@@ -543,6 +556,7 @@ export class LandscapeEngine {
     let at: { x: number; y: number } | null = null;
     let distance: number | null = null;
     let flow: number | null = null;
+    let progress: number | null = null;
     let unread = false;
     if (gated === null) {
       value = closeness(point.x, point.y, this.targets).closeness;
@@ -576,6 +590,16 @@ export class LandscapeEngine {
       if (this.navigation) {
         const f = flowDistance(this.navigation, at.x, at.y);
         if (f?.along) flow = f.distance;
+      }
+      // the start is where the block sat before training (its baseline, or its first
+      // clean seconds without one); progress is read from training on
+      if (this.phase === "baseline") this.meter.add(at.x, at.y);
+      else {
+        if (!this.meter.fixed) {
+          this.meter.add(at.x, at.y);
+          if (this.meter.collected >= START_WINDOWS) this.meter.fix();
+        }
+        progress = this.meter.read(this.navigation, at.x, at.y).progress;
       }
       // a still step far away scores the closeness (~0): it says nothing of where
       // the person heads, and would drag the direction's threshold down
@@ -619,6 +643,7 @@ export class LandscapeEngine {
         y: at?.y ?? null,
         distance,
         flowDistance: flow,
+        progress,
         threshold: this.threshold,
         inTarget,
         gated,
@@ -638,6 +663,14 @@ export class LandscapeEngine {
       if (point.i + 1 >= this.trainingEnd) {
         this.finished = true;
         out.push({ type: "done", reason: "duration" });
+      }
+    }
+    // the start fixed (at the baseline's end) and the map in: say where it is, once
+    if (!this.startAnnounced) {
+      const start = this.meter.start(this.navigation);
+      if (start) {
+        this.startAnnounced = true;
+        out.push({ type: "progress_start", ...start });
       }
     }
     return out;
@@ -697,6 +730,7 @@ export class LandscapeEngine {
       ];
     }
     this.phase = "training";
+    this.meter.fix();
     this.trainingEnd = window + 1 + this.config.duration_s / STEP_S;
     const out: LandscapeOutput[] = [
       { type: "baseline_end", updates, clean, extended: this.extended },
