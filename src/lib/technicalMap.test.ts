@@ -88,7 +88,10 @@ test("bands and accuracy come as percentages, response time in milliseconds", ()
   expect(rt.unit).toBe("ms");
   expect(commonRange([rt], 20)![0]).toBeGreaterThan(300);
   expect(
-    layerField({ ...layers, bands: undefined }, { layer: "band", band: "alpha" })
+    layerField(
+      { ...layers, bands: undefined },
+      { layer: "band", band: "alpha" }
+    )
   ).toBeNull();
 });
 
