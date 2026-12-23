@@ -1096,8 +1096,8 @@
 }
 
 /* ============================================================================
-   The clinic area (plan V6, sprint 5): neutral, light, dense, printable. Only the token
-   set for now: the names are those of globals.css, so the primitives of `ui.tsx` and
+   The clinic area (plan V6, sprint 5): neutral, light, dense, printable
+   (`components/clinic/ClinicShell`). The names are those of globals.css, so the primitives of `ui.tsx` and
    every page already written on them take it as they are.
    ========================================================================== */
 [data-skin="clinic"] {
@@ -1128,6 +1128,65 @@
   font-size: 15px;
   line-height: 1.45;
 }
+/* titles in the same serif as the patient's own app: one product, two rooms */
+[data-skin="clinic"] :is(.type-title, .type-display) {
+  font-family: var(--font-g-serif), Georgia, serif;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.2;
+}
+[data-skin="clinic"] .type-heading {
+  font-size: 17px;
+}
+/* a session on the whole screen: the column steps aside */
+html[data-focus] [data-skin="clinic"] :is(.c-side, .c-bar) {
+  display: none;
+}
+html[data-focus] [data-skin="clinic"] .c-main {
+  padding-left: 0;
+}
+
+/* a table to run the eye down: one line a person, the head stays while it scrolls */
+[data-skin="clinic"] .c-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+[data-skin="clinic"] .c-table th {
+  padding: 8px 12px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-3);
+  border-bottom: 1px solid var(--hairline-strong);
+  white-space: nowrap;
+}
+[data-skin="clinic"] .c-table td {
+  min-height: var(--c-row);
+  padding: 8px 12px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--hairline);
+}
+[data-skin="clinic"] .c-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+[data-skin="clinic"] .c-table tbody tr:hover {
+  background: var(--surface-2);
+}
+
+/* the days of a week, done or still due: a disc and a ring, not two colours */
+[data-skin="clinic"] .c-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid var(--ink-3);
+}
+[data-skin="clinic"] .c-dot[data-done] {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
 @media print {
   [data-skin="clinic"] {
     --canvas: #ffffff;
@@ -1135,5 +1194,28 @@
     --hairline: #b9c1be;
     --hairline-strong: #7d8884;
     font-size: 10.5pt;
+  }
+  [data-skin="clinic"] {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    background: none;
+    min-height: 0;
+  }
+  [data-skin="clinic"] :is(.c-side, .c-bar, .c-noprint) {
+    display: none;
+  }
+  [data-skin="clinic"] .c-main {
+    padding-left: 0;
+  }
+  [data-skin="clinic"] .c-card {
+    break-inside: avoid;
+  }
+  [data-skin="clinic"] :is(h1, h2, h3, h4) {
+    break-after: avoid;
+  }
+  /* the overview of a patient on one A4 (sprint 5): smaller, not shorter */
+  [data-skin="clinic"] .c-sheet {
+    zoom: 0.69;
+    padding-right: 3px;
   }
 }

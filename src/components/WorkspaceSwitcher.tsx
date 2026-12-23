@@ -30,7 +30,12 @@ function initial(workspace: Workspace | undefined, personal: string): string {
  * full load is the one way none of them can show the old one's rows for a moment.
  * Only mounted while `workspaces_multi` is on.
  */
-export function WorkspaceSwitcher() {
+export function WorkspaceSwitcher({
+  look = "rail",
+}: {
+  /** `rail`: a square that opens to its right; `column`: the whole name, opening below. */
+  look?: "rail" | "column";
+}) {
   const t = useTranslations("workspaces");
   const workspaces = useWorkspaces().data ?? [];
   const current = useCurrentWorkspace();
@@ -62,7 +67,7 @@ export function WorkspaceSwitcher() {
     w.kind === "personal" ? t("kinds.personal") : w.name;
 
   return (
-    <div ref={box} className="relative mb-3">
+    <div ref={box} className={cn("relative", look === "rail" && "mb-3")}>
       <button
         type="button"
         aria-haspopup="menu"
@@ -71,17 +76,35 @@ export function WorkspaceSwitcher() {
           name: current ? nameOf(current) : "",
         })}
         onClick={() => setOpen((v) => !v)}
-        className="pressable group/item relative flex h-10 w-10 items-center justify-center rounded-xl border border-hairline-strong bg-surface-2 text-[14px] font-semibold text-ink hover:bg-accent-soft"
+        className={
+          look === "rail"
+            ? "pressable group/item relative flex h-10 w-10 items-center justify-center rounded-xl border border-hairline-strong bg-surface-2 text-[14px] font-semibold text-ink hover:bg-accent-soft"
+            : "pressable flex min-h-10 w-full items-center gap-2 rounded-[var(--radius-control)] px-2 text-left hover:bg-surface-2"
+        }
       >
-        {initial(current, t("kinds.personal"))}
-        <span className="reveal absolute left-12 max-w-[168px] truncate text-left text-[14px] font-medium whitespace-nowrap text-ink-2">
-          {current ? nameOf(current) : ""}
-        </span>
+        {look === "rail" ? (
+          <>
+            {initial(current, t("kinds.personal"))}
+            <span className="reveal absolute left-12 max-w-[168px] truncate text-left text-[14px] font-medium whitespace-nowrap text-ink-2">
+              {current ? nameOf(current) : ""}
+            </span>
+          </>
+        ) : (
+          <>
+            <span className="min-w-0 flex-1 text-[15px] leading-tight font-semibold break-words">
+              {current ? nameOf(current) : ""}
+            </span>
+            <Icon name="chevron" className="rotate-90 text-ink-3" />
+          </>
+        )}
       </button>
       {open && (
         <div
           role="menu"
-          className="enter-fade absolute top-0 left-12 z-50 w-72 rounded-2xl border border-hairline bg-surface p-2 shadow-(--shadow-card)"
+          className={cn(
+            "enter-fade absolute z-50 w-72 rounded-2xl border border-hairline bg-surface p-2 shadow-(--shadow-sheet)",
+            look === "rail" ? "top-0 left-12" : "top-full left-0 mt-1"
+          )}
         >
           <p className="type-caption px-3 pt-1 pb-2 text-ink-3">
             {t("switcher.title")}

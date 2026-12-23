@@ -43,6 +43,7 @@ const RECENT = 4;
  */
 export default function HomePage() {
   const t = useTranslations("home");
+  const tClinic = useTranslations("clinic.home");
   // A run of an official protocol is titled after it: shown in the reader's language.
   const titleOf = useRecordingTitle();
   const locale = useFormatLocale();
@@ -89,6 +90,21 @@ export default function HomePage() {
     month: "long",
   });
 
+  if (practice && (deciding || clinic))
+    return (
+      <main className="mx-auto w-full max-w-[1240px] px-4 py-6 md:px-8">
+        <h1 className="type-title">{tClinic("title")}</h1>
+        <p className="mt-1 mb-6 text-ink-2" suppressHydrationWarning>
+          {today}
+        </p>
+        {deciding ? (
+          <Skeleton className="h-64" />
+        ) : (
+          <ClinicHome workspace={workspace} />
+        )}
+      </main>
+    );
+
   return (
     <main className="mx-auto w-full max-w-6xl px-6 py-10 md:px-10 md:py-12">
       <header className="enter-up mb-10">
@@ -105,8 +121,6 @@ export default function HomePage() {
           <Skeleton className="h-[250px] lg:col-span-2" />
           <Skeleton className="h-[250px]" />
         </div>
-      ) : clinic && workspace ? (
-        <ClinicHome workspace={workspace} />
       ) : !premium ? (
         <PremiumRequired />
       ) : (

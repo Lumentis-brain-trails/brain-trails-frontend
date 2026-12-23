@@ -8,7 +8,7 @@
 import { useTranslations } from "next-intl";
 import { Character } from "@/components/cast/Character";
 import { NAME } from "@/components/cast/shapes";
-import { sectionsFor } from "@/components/AppShell";
+import { sectionsFor } from "@/components/shell/sections";
 import { ListRow, Rows, SectionTitle, SkyHeader } from "@/components/glass";
 import { AppScreen } from "@/components/shell/GlassShell";
 import { OrgSwitch, useSeats } from "@/components/shell/OrgSwitch";

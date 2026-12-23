@@ -10,7 +10,8 @@ import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import messages from "../../messages/en.json";
 import { AppScreen } from "@/components/shell/GlassShell";
-import { AppShell, isCurrentSection, sectionsFor } from "./AppShell";
+import { AppShell } from "./AppShell";
+import { isCurrentSection, sectionsFor } from "@/components/shell/sections";
 import { SELECTED_WORKSPACE_KEY, resetPinnedWorkspace } from "@/lib/workspace";
 import { LANDSCAPE_SEEN_KEY } from "@/lib/landscapeStatus";
 import { useFocusMode } from "@/lib/focus";
@@ -182,10 +183,10 @@ test("an organisation's rail has its people and no personal map", () => {
   expect(keys("personal")).not.toContain("people");
   expect(keys("therapy")).toEqual([
     "home",
-    "protocols",
-    "media",
-    "recordings",
     "patients",
+    "protocols",
+    "recordings",
+    "media",
     "people",
   ]);
   // one page, the laboratory's word for the people it records

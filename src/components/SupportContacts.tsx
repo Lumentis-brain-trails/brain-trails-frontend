@@ -19,17 +19,46 @@ export function useSupport(): { phone?: string; email?: string } | null {
   return phone || email ? { phone, email } : null;
 }
 
-/** `glass` under Me; `plain` wherever the page has its own tokens. */
+const dial = (phone: string) => `tel:${phone.replace(/[^\d+]/g, "")}`;
+
+/**
+ * `glass` under Me; `plain` wherever the page has its own tokens; `column` in the
+ * clinic's side column, where it is always in view and so can be small.
+ */
 export function SupportContacts({
   look = "plain",
   className,
 }: {
-  look?: "plain" | "glass";
+  look?: "plain" | "glass" | "column";
   className?: string;
 }) {
   const t = useTranslations("support");
   const support = useSupport();
   if (!support) return null;
+  if (look === "column")
+    return (
+      <section className={className}>
+        <h2 className="text-ink-3">{t("title")}</h2>
+        {support.phone && (
+          <a
+            href={dial(support.phone)}
+            className="flex min-h-8 w-fit items-center text-[16px] font-semibold text-ink hover:underline"
+          >
+            <span className="sr-only">{t("call")} </span>
+            {support.phone}
+          </a>
+        )}
+        {support.email && (
+          <a
+            href={`mailto:${support.email}`}
+            className="flex min-h-8 w-fit max-w-full items-center break-all text-ink-2 underline underline-offset-2"
+          >
+            <span className="sr-only">{t("write")} </span>
+            {support.email}
+          </a>
+        )}
+      </section>
+    );
   const inside = (
     <>
       <h2 className={look === "glass" ? "g-heading m-0" : "type-subhead"}>
@@ -37,7 +66,7 @@ export function SupportContacts({
       </h2>
       {support.phone && (
         <a
-          href={`tel:${support.phone.replace(/[^\d+]/g, "")}`}
+          href={dial(support.phone)}
           className="flex min-h-14 w-fit items-center text-[1.6em] leading-tight font-bold underline decoration-2 underline-offset-4"
         >
           <span className="sr-only">{t("call")} </span>

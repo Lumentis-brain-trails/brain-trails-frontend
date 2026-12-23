@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useLayoutEffect, useSyncExternalStore } from "react";
 
 /**
  * Appearance (light or dark) and the palette canvas-based charts need.
@@ -46,6 +46,31 @@ export function setTheme(theme: ThemeName): void {
   }
 }
 
+let pinned: ThemeName | null = null;
+
+/** What the person chose, else the system's. */
+function preferredTheme(): ThemeName {
+  const system = window.matchMedia?.("(prefers-color-scheme: dark)").matches;
+  return storedTheme() ?? (system ? "dark" : "light");
+}
+
+/**
+ * Hold the whole document at one appearance while the caller is mounted: the clinic's
+ * pages are light, prints included (plan V6, sprint 5), and the charts read the
+ * document's appearance, not a subtree's. The person's own choice is left as it is and
+ * comes back when the caller goes.
+ */
+export function usePinnedTheme(theme: ThemeName): void {
+  useLayoutEffect(() => {
+    pinned = theme;
+    document.documentElement.dataset.theme = theme;
+    return () => {
+      pinned = null;
+      document.documentElement.dataset.theme = preferredTheme();
+    };
+  }, [theme]);
+}
+
 /**
  * Notify `onChange` whenever the applied appearance changes, from any source: the
  * toggle, another component, or the system setting while no choice is stored.
@@ -58,7 +83,7 @@ export function subscribeTheme(onChange: () => void): () => void {
   });
   const mq = window.matchMedia?.("(prefers-color-scheme: dark)");
   const followSystem = () => {
-    if (storedTheme() === null)
+    if (pinned === null && storedTheme() === null)
       document.documentElement.dataset.theme = mq?.matches ? "dark" : "light";
   };
   mq?.addEventListener("change", followSystem);

@@ -84,7 +84,13 @@
     "mfa_locked": "Troppi codici sbagliati. Riprova tra un quarto d'ora.",
     "mfa_setup_required": "Prima aggiungi un codice al tuo accesso.",
     "mfa_already_on": "Il codice è già attivo.",
-    "mfa_off": "Questo account non ha ancora un codice. Ricomincia dal primo passo."
+    "mfa_off": "Questo account non ha ancora un codice. Ricomincia dal primo passo.",
+    "not_enrolled": "Questa persona non ha ancora un percorso.",
+    "unknown_exercise": "Questo gioco non è disponibile.",
+    "level_out_of_range": "Questo gioco non ha quel livello.",
+    "starts_on_out_of_range": "Scegli un primo giorno entro trenta giorni da oggi.",
+    "bad_report": "Controlla il periodo o la sessione: un periodo inizia prima della sua fine, e una sessione deve essere finita e con la fascia.",
+    "not_ready": "Non è ancora pronto."
   },
   "application": {
     "step": "Candidatura",
@@ -4380,7 +4386,7 @@
   "subjects": {
     "patients": {
       "title": "Pazienti",
-      "intro": "Le persone che hai in carico. Un paziente lo vedono solo i suoi terapeuti; titolari e amministratori vedono l'elenco.",
+      "intro": "Le persone che hai in carico. Un paziente è visibile solo a chi lo segue; titolari e amministratori vedono l'elenco.",
       "new": "Nuovo paziente",
       "empty": "Ancora nessun paziente",
       "emptyText": "Aggiungi un paziente per assegnargli protocolli e registrare sessioni con lui.",
@@ -4498,16 +4504,18 @@
         "done": "Completata",
         "aborted": "Interrotta"
       },
-      "assigned": "assegnata"
+      "assigned": "assegnata",
+      "running": "In corso adesso",
+      "noneRunning": "Nessuna sessione in corso."
     },
     "invite": {
       "title": "Il suo account",
-      "text": "Invitala per email: vedrà solo ciò che le assegni, con Play e le sessioni passate. Niente sentiero, niente metriche, niente note.",
+      "text": "Mandale un invito per email: avrà la sua app, con la sessione di oggi, i giochi e i messaggi con te. Che cosa vede della fascia lo decidi tu, in questa pagina.",
       "email": "La sua email",
       "send": "Invita",
       "sent": "Invito inviato. Il link resta valido 14 giorni.",
       "manual": "Questo ambiente non invia email. Passale tu questo link:",
-      "has": "Ha un suo account e vede ciò che le assegni.",
+      "has": "Ha già il suo account.",
       "minorTitle": "Nessun account sotto i 18 anni",
       "minorText": "Un minore viene registrato qui, con te. Non può avere un account suo finché non compie 18 anni."
     }
@@ -4562,40 +4570,11 @@
     }
   },
   "therapy": {
-    "timeline": {
-      "title": "Le ultime otto settimane",
-      "adherence": "{done} esecuzioni fatte su {assigned} assegnate ({pct}%).",
-      "adherenceNone": "Niente assegnato in queste settimane.",
-      "late": "{n, plural, one {# assegnazione in ritardo} other {# assegnazioni in ritardo}}",
-      "axisAria": "{n, plural, one {# sessione} other {# sessioni}} in {weeks} settimane",
-      "today": "oggi",
-      "sessionsTitle": "Sessioni",
-      "none": "Nessuna sessione in queste settimane.",
-      "minutes": "{n} min",
-      "notes": "{n, plural, one {# nota} other {# note}}",
-      "new": "non aperta"
-    },
     "verdict": {
       "good": "segnale buono",
       "usable": "segnale utilizzabile",
       "poor": "segnale scarso",
       "unknown": "non ancora analizzata"
-    },
-    "changes": {
-      "title": "Dall'ultima sessione",
-      "none": "Una sola sessione finora: niente da confrontare.",
-      "up": "più alto",
-      "down": "più basso",
-      "same": "più o meno uguale"
-    },
-    "metrics": {
-      "good_minutes": "minuti di segnale buono",
-      "d_prime": "accuratezza (d′)",
-      "rt_median_ms": "tempo di reazione mediano",
-      "rt_cv": "variabilità dei tempi di reazione",
-      "accuracy": "accuratezza",
-      "throughput_per_min": "ritmo",
-      "alpha_relative": "alfa relativo"
     },
     "families": {
       "session": "Sessione",
@@ -4614,7 +4593,6 @@
     "landscape": {
       "title": "Il suo paesaggio",
       "intro": "Ogni sessione sulla mappa della persona; l'ultima è in evidenza.",
-      "notReady": "Il paesaggio compare dopo le prime sessioni analizzate.",
       "aria": "Il paesaggio cerebrale della persona con tutte le tracce"
     },
     "share": {
@@ -4630,16 +4608,12 @@
     },
     "home": {
       "review": "Da rivedere",
-      "reviewNone": "Niente in attesa: hai aperto tutte le sessioni recenti.",
+      "reviewNone": "Nessuna sessione da leggere.",
       "today": "In scadenza oggi",
       "todayNone": "Niente in scadenza oggi.",
       "late": "in ritardo",
-      "patients": "I tuoi pazienti",
-      "patientsNone": "Nessun paziente in carico per ora.",
-      "never": "nessuna sessione",
       "reviewFailed": "Non è stato possibile caricare le sessioni da rivedere.",
-      "todayFailed": "Non è stato possibile caricare le scadenze di oggi.",
-      "patientsFailed": "Non è stato possibile caricare i tuoi pazienti."
+      "todayFailed": "Non è stato possibile caricare le scadenze di oggi."
     },
     "words": {
       "title": "Questa sessione a parole",
@@ -6579,5 +6553,317 @@
     "title": "Ti serve una mano?",
     "call": "Chiama",
     "write": "Scrivi a"
+  },
+  "clinic": {
+    "roster": {
+      "week": "Questa settimana: {done} sessioni su {due} previste",
+      "show": "Mostra",
+      "all": "Tutti",
+      "stopped": "Nessuna sessione da due settimane",
+      "waiting": "In attesa di risposta",
+      "behind": "Meno di metà delle sessioni previste",
+      "nobody": "Al momento nessuno.",
+      "head": {
+        "person": "Paziente",
+        "needs": "Da guardare oggi",
+        "week": "Questa settimana",
+        "share": "Delle sessioni previste",
+        "last": "Ultima sessione",
+        "path": "Percorso",
+        "carers": "Chi segue"
+      },
+      "weekSaid": "{done} su {due}",
+      "extra": "{done} fatte, nessuna prevista",
+      "free": "nessuna prevista",
+      "never": "mai",
+      "today": "oggi",
+      "daysAgo": "{days, plural, one {ieri} other {# giorni fa}}",
+      "sessions": "{count, plural, =0 {nessuna sessione} one {# sessione} other {# sessioni}}",
+      "noPath": "non ancora",
+      "weekN": "settimana {week}",
+      "waitingSince": "dal {date}",
+      "overdue": "oltre i giorni soliti",
+      "note": {
+        "band": "fascia ferma",
+        "left": "non più in carico",
+        "accept": "elenco di ciò che vedi non ancora accettato",
+        "account": "ancora senza account"
+      },
+      "rosterOnly": "Delle persone che non segui vedi codice, conteggi e date.",
+      "first": "Qui ci sono le prime 200 persone: cerca per trovare le altre."
+    },
+    "stage": {
+      "upcoming": "non iniziato",
+      "core": "settimane di allenamento",
+      "between": "tra due cicli",
+      "booster": "settimana di richiamo",
+      "done": "concluso"
+    },
+    "home": {
+      "title": "Oggi",
+      "call": "Chi guardare per primo",
+      "callNone": "Nessuna persona ferma, in attesa di risposta o indietro con le sessioni.",
+      "callAll": "Tutti i pazienti",
+      "callFailed": "Non è stato possibile caricare i tuoi pazienti.",
+      "toRead": "{n, plural, one {una sessione, {date}} other {# sessioni, l'ultima {date}}}"
+    },
+    "measure": {
+      "good_minutes": "Minuti di segnale buono",
+      "rel_alpha": "Potenza alfa relativa (8-13 Hz)",
+      "peak_alpha": "Frequenza del picco alfa",
+      "alpha_closed_open": "Alfa, occhi chiusi su aperti",
+      "ratio_theta_beta": "Rapporto theta/beta",
+      "hr_bpm": "Frequenza cardiaca",
+      "view_time_ms": "quanto è rimasta visibile la scena",
+      "objects_held": "oggetti tenuti a mente",
+      "turn_deg": "di quanto erano girati i pezzi",
+      "flash_ms": "quanto è durato il lampo",
+      "friends_followed": "amici seguiti insieme",
+      "dish_time_ms": "tempo per un piatto",
+      "rt_median_ms": "tempo di reazione mediano",
+      "rt_cv": "variabilità dei tempi di reazione",
+      "d_prime": "accuratezza (d′)",
+      "accuracy": "accuratezza",
+      "throughput_per_min": "ritmo"
+    },
+    "block": {
+      "rest_open": "occhi aperti",
+      "rest_closed": "occhi chiusi"
+    },
+    "unit": {
+      "share": "quota 0-1",
+      "ratio": "rapporto",
+      "bpm": "battiti/min",
+      "perMin": "al minuto"
+    },
+    "direction": {
+      "lower_is_faster": "più basso vuol dire più breve",
+      "higher_is_more": "più alto vuol dire di più"
+    },
+    "reason": {
+      "not_recorded": "la sessione non aveva questo blocco",
+      "not_analysed": "la registrazione non era ancora analizzata",
+      "too_little_signal": "{good} secondi buoni, ne servono {needed}",
+      "too_little_signal_short": "troppo poco segnale buono",
+      "no_peak": "nessun picco emerge",
+      "no_pulse": "nessun battito registrato",
+      "not_scored": "il compito non ha dato punteggio",
+      "not_checked": "letto prima del controllo del segnale",
+      "another_series": "un altro livello o un'altra versione del gioco",
+      "no_measurement_round": "nessuna partita di misura finita",
+      "no_value": "manca un valore",
+      "too_few_sessions": "troppo poche sessioni",
+      "x_constant": "la lettura non si è mai mossa",
+      "y_constant": "la soglia non si è mai mossa",
+      "order_only": "tolto l'ordine delle sessioni non resta nulla",
+      "too_coarse": "i valori sono troppo grossolani",
+      "other": "non disponibile"
+    },
+    "chart": {
+      "said": "{name}: {n, plural, one {# sessione} other {# sessioni}}, l'ultima {value} il {date}",
+      "last": "ultimo, {date}",
+      "level": "livello {level}",
+      "levels": "livelli {levels}",
+      "legend": "Un punto per sessione. Uniti solo dentro lo stesso livello e la stessa versione di un gioco: un altro livello è un altro compito. Il quadrato è la partita di misura di una sessione con la fascia; la croce segna una sessione in cui il valore manca.",
+      "missing": "{n, plural, one {manca in # sessione} other {manca in # sessioni}}: {reason}",
+      "oneSession": "una sola sessione finora"
+    },
+    "patient": {
+      "back": "Pazienti",
+      "tabs": "Parti della pagina",
+      "tab": {
+        "overview": "Panoramica",
+        "sessions": "Sessioni",
+        "map": "Mappa",
+        "associations": "Riposo e giochi",
+        "reports": "Rapporti",
+        "messages": "Messaggi",
+        "file": "Scheda"
+      },
+      "waits": "attende",
+      "years": "{years} anni",
+      "print": "Stampa questa pagina",
+      "printed": "Stampato il {date}. Per chi segue questa persona.",
+      "span": "Periodo",
+      "weeks": "{weeks} settimane",
+      "year": "Un anno"
+    },
+    "attention": {
+      "title": "Da guardare oggi",
+      "stopped": "Nessuna sessione da due settimane o più. L'ultima: {date}.",
+      "stoppedNever": "Nessuna sessione da quando è iniziato il percorso.",
+      "waiting": "Aspetta una risposta dal {date}.",
+      "answer": "Leggi e rispondi",
+      "behind": "Finora ha fatto meno di metà delle sessioni previste.",
+      "band": "Ha fermato la fascia il {date}: niente nuove registrazioni e niente nuovi rapporti. Il percorso continua con i giochi.",
+      "left": "Non è più in carico dal {date}. Ciò che c'era resta leggibile; non arriva niente di nuovo.",
+      "accept": "Non ha ancora accettato l'elenco di ciò che vede la clinica: fino ad allora niente fascia e niente rapporti.",
+      "consent": "Il consenso non è ancora attestato: prima di allora non si registra.",
+      "file": "Apri la scheda"
+    },
+    "program": {
+      "title": "Percorso",
+      "week": "{title}, settimana {week} di {total}: {stage}",
+      "upcoming": "{title}, inizia il {date}",
+      "none": "Ancora nessun percorso: i giochi sono aperti, e settimana per settimana non viene chiesto niente.",
+      "enrol": "Inizia un percorso",
+      "targets": "Cambia gli obiettivi",
+      "end": "Chiudi il percorso",
+      "endText": "Da oggi a {name} non viene più chiesta nessuna sessione. Tutto ciò che c'è resta.",
+      "endConfirm": "Sì, chiudi",
+      "cancel": "Annulla",
+      "save": "Salva",
+      "start": "Inizia",
+      "which": "Percorso",
+      "startsOn": "Primo giorno",
+      "about": "{sessions} sessioni a settimana per {weeks} settimane, poi settimane di richiamo fino alla settimana {total}.",
+      "perWeek": "Sessioni a settimana",
+      "own": "come dice il percorso ({n})",
+      "levels": "Livello da cui parte ogni gioco",
+      "levelsHint": "Con un numero, ogni sessione riparte da quel livello. Se lo lasci vuoto, il gioco segue la persona: sale e scende con le partite.",
+      "levelNow": "ora {level}",
+      "levelRange": "da {min} a {max}",
+      "weeksChart": "Sessioni fatte in ogni settimana del percorso, su quelle previste",
+      "weekSaid": "settimana {week}: {done} su {due}",
+      "share": "{share} delle sessioni previste finora, {n} in tutto.",
+      "set": "Obiettivi: {list}",
+      "setNone": "Obiettivi: quelli del percorso.",
+      "setWeek": "{n} sessioni a settimana",
+      "setLevel": "{game} dal livello {level}"
+    },
+    "games": {
+      "title": "I giochi",
+      "none": "Nessuna partita finita in questo periodo."
+    },
+    "rest": {
+      "title": "A riposo, con la fascia",
+      "none": "Nessuna sessione con la fascia in questo periodo."
+    },
+    "changes": {
+      "title": "Cambiamenti più grandi di quanto la misura si muove da sola",
+      "line": "{name}: {direction}, da {previous} a {last}. Da sola la misura si muove di {smallest}.",
+      "up": "più alto",
+      "down": "più basso",
+      "none": "Qui si scrive un cambiamento solo dove si sa quanto la misura si muove da sola, e l'ultimo valore se ne allontana di più. Per ora nessuno."
+    },
+    "sessions": {
+      "none": "Nessuna sessione in questo periodo.",
+      "n": "Sessione {n}",
+      "program": "percorso",
+      "band": "con la fascia",
+      "noBand": "senza fascia",
+      "head": {
+        "session": "Sessione",
+        "how": "Come",
+        "signal": "Segnale",
+        "minutes": "Minuti",
+        "values": "Valori"
+      },
+      "values": "{n, plural, =0 {nessuno} one {# valore} other {# valori}}",
+      "open": "Apri la registrazione",
+      "readNotes": "{n, plural, one {Leggi la nota} other {Leggi le # note}}",
+      "notesHint": "Le note si scrivono nella pagina della registrazione. La persona non le vede mai.",
+      "new": "non aperta",
+      "stopped": "interrotta prima della fine",
+      "running": "In corso"
+    },
+    "account": {
+      "accepted": "Ha accettato l'elenco di ciò che vede la clinica il {date}.",
+      "sees": "Che cosa ha accettato che la clinica veda",
+      "pending": "Non l'ha ancora accettato.",
+      "band": "Ha fermato la fascia il {date}.",
+      "left": "Non è più in carico dal {date}.",
+      "read": "Con le parole che ha letto:"
+    },
+    "assoc": {
+      "title": "Riposo e punteggio si muovono insieme?",
+      "how": "Relazioni oltre la tendenza comune, non una causa: l'esercizio muove il punteggio e il tempo muove l'EEG, quindi l'ordine delle sessioni viene tolto da entrambi prima di chiedere. Con esso se ne va anche un cambiamento lento che i due condividono. Nulla qui dice perché due misure si muovono insieme.",
+      "declared": "{n, plural, one {Una coppia dichiarata} other {# coppie dichiarate}} prima di guardare i dati. Non se ne cercano altre.",
+      "none": "Ancora niente da mostrare: una coppia chiede una sessione con la fascia che abbia concluso sia il riposo sia la partita di misura.",
+      "pair": "{x} e {y}",
+      "ruler": "{game}, livello {level}, serie {series}",
+      "n": "Sessioni con entrambi i valori: {n}",
+      "rho": "Coefficiente (rho): {rho}",
+      "interval": "Intervallo al 95 %: da {low} a {high}",
+      "noInterval": "Intervallo al 95 %: i valori sono troppo grossolani per averlo",
+      "p": "p {p}, corretto per {pairs} coppie dichiarate",
+      "together": {
+        "lower": "In questa persona, le sessioni con una lettura più alta tendono ad avere una soglia più bassa, oltre la tendenza comune.",
+        "higher": "In questa persona, le sessioni con una lettura più alta tendono ad avere una soglia più alta, oltre la tendenza comune."
+      },
+      "wide": "L'intervallo contiene lo zero: queste sessioni non dicono se i due si muovono insieme.",
+      "indicative": "Indicativo: da {shown} sessioni in poi questa scritta sparisce.",
+      "points": "Solo i punti: un coefficiente chiede {needed} sessioni con entrambi i valori, ancora {more}.",
+      "loose": "Una delle due misure si ripete in modo troppo vago per un coefficiente: i valori sono nel file CSV del rapporto.",
+      "unmeasured": "Quanto questo si muove da solo non è ancora stato misurato.",
+      "noNumber": "Nessun coefficiente: {reason}.",
+      "axis": "L'asse della soglia è girato, così che in alto è più breve.",
+      "chart": "Un punto per sessione: {x} in orizzontale, {y} in verticale. {n} sessioni.",
+      "point": "Sessione {n}: {x}; {y}",
+      "excluded": "Sessioni lasciate fuori",
+      "excludedNone": "Nessuna sessione con la fascia è stata lasciata fuori.",
+      "excludedLine": "{n, plural, one {sessione} other {sessioni}} {list}: {reason}"
+    },
+    "report": {
+      "title": "Rapporti statistici",
+      "intro": "Un rapporto mette in un documento i numeri di una sessione o di un periodo, con i file da cui vengono. È una bozza per chi segue la persona: descrive, non conclude niente su di lei.",
+      "new": "Nuovo rapporto",
+      "none": "Ancora nessun rapporto.",
+      "number": "Rapporto {n}",
+      "sessionOnly": "una sessione",
+      "period": "dal {since} al {until}",
+      "state": {
+        "queued": "in preparazione",
+        "ready": "pronto",
+        "failed": "non riuscito",
+        "withdrawn": "ritirato"
+      },
+      "queuedText": "Ci vogliono alcuni minuti. Comparirà qui quando è pronto; intanto puoi fare altro.",
+      "failedText": "Qualcosa si è fermato mentre lo scriveva. Chiedine uno nuovo; se succede ancora, scrivici.",
+      "withdrawnOn": "Ritirato il {date}: {reason}. Non usare le copie già scaricate.",
+      "reasons": {
+        "mistake": "contiene un errore",
+        "wrong_patient": "la persona sbagliata",
+        "patient_asked": "lo ha chiesto la persona",
+        "other": "un altro motivo"
+      },
+      "corrects": "corregge il rapporto {n}",
+      "correctedBy": "corretto dal rapporto {n}",
+      "pdf": "Apri il rapporto (PDF)",
+      "files": "{n, plural, one {Il file} other {I # file}}",
+      "signals": "{n, plural, one {Il segnale della fascia: # file} other {Il segnale della fascia: # file}}",
+      "file": {
+        "report_pdf": "Il rapporto, da leggere e stampare",
+        "report_json": "Tutti i numeri del rapporto, per un programma",
+        "sessions_csv": "Una riga per sessione e misura",
+        "trials_csv": "Una riga per ogni prova dei giochi",
+        "dictionary_csv": "Che cosa vuol dire ogni colonna",
+        "raw": "Sessione {n}, segnale come registrato",
+        "clean": "Sessione {n}, segnale pulito",
+        "manifest_json": "L'elenco dei file, con l'impronta di ognuno"
+      },
+      "download": "Scarica {name}",
+      "create": "Chiedilo",
+      "about": "Su",
+      "aboutPeriod": "un periodo",
+      "aboutSession": "una sessione",
+      "which": "Sessione con la fascia",
+      "noSession": "Nell'ultimo anno non c'è nessuna sessione finita con la fascia.",
+      "since": "Dal",
+      "until": "Al",
+      "language": "Scritto in",
+      "withdraw": "Ritira",
+      "withdrawText": "Il rapporto resta nell'elenco, segnato come ritirato, e i suoi file vengono eliminati. Le copie già scaricate le deve eliminare chi le ha. Non si può annullare.",
+      "why": "Perché",
+      "correct": "Correggi",
+      "correctText": "Un nuovo rapporto sulle stesse sessioni prende il posto del rapporto {n}, che resta nell'elenco. Ritira il vecchio se nessuno deve più usarlo.",
+      "barred": {
+        "accept": "Per un rapporto serve che la persona abbia accettato l'elenco di ciò che vede la clinica. Lo trova nella sua app, alla prima apertura.",
+        "band": "La persona ha fermato la fascia il {date}: niente nuovi rapporti. Quelli già qui si leggono ancora."
+      }
+    },
+    "map": {
+      "none": "La mappa compare dopo le prime sessioni analizzate con la fascia."
+    }
   }
 }

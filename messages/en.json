@@ -84,7 +84,13 @@
     "mfa_locked": "Too many wrong codes. Try again in a quarter of an hour.",
     "mfa_setup_required": "First add a code to your sign-in.",
     "mfa_already_on": "The code is already on.",
-    "mfa_off": "This account has no code yet. Start again from the first step."
+    "mfa_off": "This account has no code yet. Start again from the first step.",
+    "not_enrolled": "This person has no path yet.",
+    "unknown_exercise": "This game is not available.",
+    "level_out_of_range": "This game does not have that level.",
+    "starts_on_out_of_range": "Choose a first day within thirty days of today.",
+    "bad_report": "Check the period or the session: a period needs a start before its end, and a session has to be finished and with the headband.",
+    "not_ready": "It is not ready yet."
   },
   "application": {
     "step": "Application",
@@ -4498,16 +4504,18 @@
         "done": "Completed",
         "aborted": "Stopped"
       },
-      "assigned": "assigned"
+      "assigned": "assigned",
+      "running": "Going on now",
+      "noneRunning": "No session is going on."
     },
     "invite": {
       "title": "Their own account",
-      "text": "Invite them by email: they will see only what you assign, with Play and their past sessions. No trail, no metric, no note.",
+      "text": "Invite them by email: they get their own app, with today's session, the games and their messages with you. What they see of the headband is yours to decide, on this page.",
       "email": "Their email",
       "send": "Invite",
       "sent": "Invitation sent. The link is good for 14 days.",
       "manual": "This environment sends no email. Give them this link yourself:",
-      "has": "They have their own account and see what you assign.",
+      "has": "They have their own account.",
       "minorTitle": "No account under 18",
       "minorText": "A minor is recorded here, with you. They cannot have an account of their own until they are 18."
     }
@@ -4562,40 +4570,11 @@
     }
   },
   "therapy": {
-    "timeline": {
-      "title": "The last eight weeks",
-      "adherence": "{done} of {assigned} assigned runs done ({pct}%).",
-      "adherenceNone": "Nothing assigned in these weeks.",
-      "late": "{n, plural, one {# assignment late} other {# assignments late}}",
-      "axisAria": "{n, plural, one {# session} other {# sessions}} over {weeks} weeks",
-      "today": "today",
-      "sessionsTitle": "Sessions",
-      "none": "No session in these weeks.",
-      "minutes": "{n} min",
-      "notes": "{n, plural, one {# note} other {# notes}}",
-      "new": "not opened"
-    },
     "verdict": {
       "good": "good signal",
       "usable": "usable signal",
       "poor": "poor signal",
       "unknown": "not analysed yet"
-    },
-    "changes": {
-      "title": "Since the last session",
-      "none": "One session so far: nothing to compare yet.",
-      "up": "higher",
-      "down": "lower",
-      "same": "about the same"
-    },
-    "metrics": {
-      "good_minutes": "minutes of good signal",
-      "d_prime": "accuracy (d′)",
-      "rt_median_ms": "median reaction time",
-      "rt_cv": "reaction time variability",
-      "accuracy": "accuracy",
-      "throughput_per_min": "pace",
-      "alpha_relative": "relative alpha"
     },
     "families": {
       "session": "Session",
@@ -4614,7 +4593,6 @@
     "landscape": {
       "title": "Their landscape",
       "intro": "Every session on the person's own map; the latest stands out.",
-      "notReady": "The landscape appears after their first analysed sessions.",
       "aria": "The person's brain landscape with every trail"
     },
     "share": {
@@ -4630,16 +4608,12 @@
     },
     "home": {
       "review": "Waiting for your review",
-      "reviewNone": "Nothing waiting: you have opened every recent session.",
+      "reviewNone": "No session to read.",
       "today": "Due today",
       "todayNone": "Nothing due today.",
       "late": "late",
-      "patients": "Your patients",
-      "patientsNone": "No patients in your care yet.",
-      "never": "no session yet",
       "reviewFailed": "The sessions waiting for review could not be loaded.",
-      "todayFailed": "What is due today could not be loaded.",
-      "patientsFailed": "Your patients could not be loaded."
+      "todayFailed": "What is due today could not be loaded."
     },
     "words": {
       "title": "This session in plain words",
@@ -6579,5 +6553,317 @@
     "title": "Need a hand?",
     "call": "Call",
     "write": "Write to"
+  },
+  "clinic": {
+    "roster": {
+      "week": "This week: {done} of {due} sessions due",
+      "show": "Show",
+      "all": "Everyone",
+      "stopped": "No session for two weeks",
+      "waiting": "Waiting for an answer",
+      "behind": "Under half of the sessions due",
+      "nobody": "Nobody here at the moment.",
+      "head": {
+        "person": "Patient",
+        "needs": "To look at today",
+        "week": "This week",
+        "share": "Of the sessions due",
+        "last": "Last session",
+        "path": "Path",
+        "carers": "Followed by"
+      },
+      "weekSaid": "{done} of {due}",
+      "extra": "{done} done, none due",
+      "free": "none due",
+      "never": "never",
+      "today": "today",
+      "daysAgo": "{days, plural, one {yesterday} other {# days ago}}",
+      "sessions": "{count, plural, =0 {no session} one {# session} other {# sessions}}",
+      "noPath": "none yet",
+      "weekN": "week {week}",
+      "waitingSince": "since {date}",
+      "overdue": "past the usual days",
+      "note": {
+        "band": "headband stopped",
+        "left": "no longer followed",
+        "accept": "list of what you see not accepted yet",
+        "account": "no account yet"
+      },
+      "rosterOnly": "You see codes, counts and dates of the people you do not follow.",
+      "first": "The first 200 people are shown: search to find the others."
+    },
+    "stage": {
+      "upcoming": "not started",
+      "core": "training weeks",
+      "between": "between two cycles",
+      "booster": "refresher week",
+      "done": "completed"
+    },
+    "home": {
+      "title": "Today",
+      "call": "Whom to look at first",
+      "callNone": "Nobody has stopped, is waiting for an answer or is behind with their sessions.",
+      "callAll": "All patients",
+      "callFailed": "Your patients could not be loaded.",
+      "toRead": "{n, plural, one {one session, {date}} other {# sessions, the last one {date}}}"
+    },
+    "measure": {
+      "good_minutes": "Minutes of good signal",
+      "rel_alpha": "Relative alpha power (8-13 Hz)",
+      "peak_alpha": "Alpha peak frequency",
+      "alpha_closed_open": "Alpha, eyes closed over open",
+      "ratio_theta_beta": "Theta/beta ratio",
+      "hr_bpm": "Heart rate",
+      "view_time_ms": "how long the scene stayed visible",
+      "objects_held": "objects kept in mind",
+      "turn_deg": "how far the pieces were turned",
+      "flash_ms": "how long the flash lasted",
+      "friends_followed": "friends followed at once",
+      "dish_time_ms": "time for a dish",
+      "rt_median_ms": "median reaction time",
+      "rt_cv": "reaction time variability",
+      "d_prime": "accuracy (d′)",
+      "accuracy": "accuracy",
+      "throughput_per_min": "pace"
+    },
+    "block": {
+      "rest_open": "eyes open",
+      "rest_closed": "eyes closed"
+    },
+    "unit": {
+      "share": "share 0-1",
+      "ratio": "ratio",
+      "bpm": "beats/min",
+      "perMin": "per minute"
+    },
+    "direction": {
+      "lower_is_faster": "lower means shorter",
+      "higher_is_more": "higher means more"
+    },
+    "reason": {
+      "not_recorded": "the session had no such block",
+      "not_analysed": "the recording was not analysed yet",
+      "too_little_signal": "{good} good seconds, {needed} needed",
+      "too_little_signal_short": "too little good signal",
+      "no_peak": "no peak stands out",
+      "no_pulse": "no pulse was recorded",
+      "not_scored": "the task gave no score",
+      "not_checked": "read before the signal check existed",
+      "another_series": "another level or version of the game",
+      "no_measurement_round": "no measurement round was finished",
+      "no_value": "a value is missing",
+      "too_few_sessions": "too few sessions",
+      "x_constant": "the reading never moved",
+      "y_constant": "the threshold never moved",
+      "order_only": "nothing is left once the order of the sessions is removed",
+      "too_coarse": "the values are too coarse",
+      "other": "not available"
+    },
+    "chart": {
+      "said": "{name}: {n, plural, one {# session} other {# sessions}}, the last one {value} on {date}",
+      "last": "last, {date}",
+      "level": "level {level}",
+      "levels": "levels {levels}",
+      "legend": "One point per session. Joined only within one level and one version of a game: another level is another task. A square is the measurement round of a session with the headband; a cross marks a session whose value is missing.",
+      "missing": "{n, plural, one {missing in # session} other {missing in # sessions}}: {reason}",
+      "oneSession": "one session so far"
+    },
+    "patient": {
+      "back": "Patients",
+      "tabs": "Parts of the page",
+      "tab": {
+        "overview": "Overview",
+        "sessions": "Sessions",
+        "map": "Map",
+        "associations": "Rest and games",
+        "reports": "Reports",
+        "messages": "Messages",
+        "file": "File"
+      },
+      "waits": "waits",
+      "years": "{years} years old",
+      "print": "Print this page",
+      "printed": "Printed on {date}. For whoever follows this person.",
+      "span": "Period",
+      "weeks": "{weeks} weeks",
+      "year": "One year"
+    },
+    "attention": {
+      "title": "To look at today",
+      "stopped": "No session for two weeks or more. The last one: {date}.",
+      "stoppedNever": "No session since the path began.",
+      "waiting": "Waiting for an answer since {date}.",
+      "answer": "Read and answer",
+      "behind": "Under half of the sessions due so far were done.",
+      "band": "Stopped the headband on {date}: no new recordings and no new reports. The path goes on with the games.",
+      "left": "Left the clinic on {date}. What was done before stays readable; nothing new arrives.",
+      "accept": "Has not accepted yet the list of what the clinic sees: until then no headband and no reports.",
+      "consent": "The consent is not attested yet: no recording until it is.",
+      "file": "Open the file"
+    },
+    "program": {
+      "title": "Path",
+      "week": "{title}, week {week} of {total}: {stage}",
+      "upcoming": "{title}, starts on {date}",
+      "none": "No path yet: the games are open, and nothing is asked for week by week.",
+      "enrol": "Start a path",
+      "targets": "Change the targets",
+      "end": "End the path",
+      "endText": "From today {name} is asked for no more sessions. Everything done so far stays.",
+      "endConfirm": "Yes, end it",
+      "cancel": "Cancel",
+      "save": "Save",
+      "start": "Start",
+      "which": "Path",
+      "startsOn": "First day",
+      "about": "{sessions} sessions a week for {weeks} weeks, then refresher weeks up to week {total}.",
+      "perWeek": "Sessions a week",
+      "own": "as the path says ({n})",
+      "levels": "Level each game starts from",
+      "levelsHint": "With a number, every session starts from that level. Left empty, the game follows the person: it goes up and down with how the rounds go.",
+      "levelNow": "now {level}",
+      "levelRange": "from {min} to {max}",
+      "weeksChart": "Sessions done in each week of the path, over those due",
+      "weekSaid": "week {week}: {done} of {due}",
+      "share": "{share} of the sessions due so far, {n} in all.",
+      "set": "Targets: {list}",
+      "setNone": "Targets: those of the path.",
+      "setWeek": "{n} sessions a week",
+      "setLevel": "{game} from level {level}"
+    },
+    "games": {
+      "title": "The games",
+      "none": "No finished game in this period."
+    },
+    "rest": {
+      "title": "At rest, with the headband",
+      "none": "No session with the headband in this period."
+    },
+    "changes": {
+      "title": "Changes larger than the measure's own",
+      "line": "{name}: {direction}, from {previous} to {last}. The measure moves by {smallest} on its own.",
+      "up": "higher",
+      "down": "lower",
+      "none": "A change is written here only where it is known how much the measure moves by itself, and the last value is further away than that. None for now."
+    },
+    "sessions": {
+      "none": "No session in this period.",
+      "n": "Session {n}",
+      "program": "path",
+      "band": "with the headband",
+      "noBand": "without the headband",
+      "head": {
+        "session": "Session",
+        "how": "How",
+        "signal": "Signal",
+        "minutes": "Minutes",
+        "values": "Values"
+      },
+      "values": "{n, plural, =0 {none} one {# value} other {# values}}",
+      "open": "Open the recording",
+      "readNotes": "{n, plural, one {Read the note} other {Read the # notes}}",
+      "notesHint": "Notes are written on the recording's page. The person never sees them.",
+      "new": "not opened",
+      "stopped": "stopped before the end",
+      "running": "In progress"
+    },
+    "account": {
+      "accepted": "Accepted the list of what the clinic sees on {date}.",
+      "sees": "What they agreed the clinic sees",
+      "pending": "Has not accepted it yet.",
+      "band": "Stopped the headband on {date}.",
+      "left": "Left the clinic on {date}.",
+      "read": "In the words they read:"
+    },
+    "assoc": {
+      "title": "Do rest and score move together?",
+      "how": "Relations beyond the common trend, not a cause: practice moves the score and time moves the EEG, so the order of the sessions is removed from both before asking. A slow change that both share goes with it. Nothing here says why two measures move together.",
+      "declared": "{n, plural, one {One pair was} other {# pairs were}} declared before looking at the data. No other pair is looked for.",
+      "none": "Nothing to show yet: a pair needs a session with the headband that finished both the rest and the measurement round.",
+      "pair": "{x} and {y}",
+      "ruler": "{game}, level {level}, version {series} of the measurement",
+      "n": "Sessions with both values: {n}",
+      "rho": "Coefficient (rho): {rho}",
+      "interval": "95 % interval: {low} to {high}",
+      "noInterval": "95 % interval: the values are too coarse for one",
+      "p": "p {p}, corrected for {pairs} declared pairs",
+      "together": {
+        "lower": "In this person, sessions with a higher reading tend to have a lower threshold, beyond the common trend.",
+        "higher": "In this person, sessions with a higher reading tend to have a higher threshold, beyond the common trend."
+      },
+      "wide": "The interval contains zero: these sessions do not tell whether the two move together.",
+      "indicative": "Indicative: from {shown} sessions on this mark goes.",
+      "points": "Only the points: a coefficient needs {needed} sessions with both values, {more} still to come.",
+      "loose": "One of the two measures repeats too loosely for a coefficient: the values are in the report's CSV file.",
+      "unmeasured": "How much this moves by itself has not been measured yet.",
+      "noNumber": "No coefficient: {reason}.",
+      "axis": "The threshold's axis is turned, so that up is shorter.",
+      "chart": "One point per session: {x} across, {y} up. {n} sessions.",
+      "point": "Session {n}: {x}; {y}",
+      "excluded": "Sessions left out",
+      "excludedNone": "No session with the headband was left out.",
+      "excludedLine": "{n, plural, one {session} other {sessions}} {list}: {reason}"
+    },
+    "report": {
+      "title": "Statistical reports",
+      "intro": "A report puts the numbers of a session or of a period in one document, with the files they come from. It is a draft for whoever follows the person: it describes, it does not conclude anything about them.",
+      "new": "New report",
+      "none": "No report yet.",
+      "number": "Report {n}",
+      "sessionOnly": "one session",
+      "period": "{since} to {until}",
+      "state": {
+        "queued": "being written",
+        "ready": "ready",
+        "failed": "could not be written",
+        "withdrawn": "withdrawn"
+      },
+      "queuedText": "It takes a few minutes. The page will show it when it is ready; you can go on with something else.",
+      "failedText": "Something stopped while writing it. Ask for a new one; if it happens again, write to us.",
+      "withdrawnOn": "Withdrawn on {date}: {reason}. Do not use copies of it.",
+      "reasons": {
+        "mistake": "a mistake in it",
+        "wrong_patient": "the wrong person",
+        "patient_asked": "the person asked for it",
+        "other": "another reason"
+      },
+      "corrects": "corrects report {n}",
+      "correctedBy": "corrected by report {n}",
+      "pdf": "Open the report (PDF)",
+      "files": "{n, plural, one {The file} other {The # files}}",
+      "signals": "{n, plural, one {The headband's signal: # file} other {The headband's signal: # files}}",
+      "file": {
+        "report_pdf": "The report, to read and print",
+        "report_json": "Every number of the report, for a program",
+        "sessions_csv": "One line per session and measure",
+        "trials_csv": "One line per trial of the games",
+        "dictionary_csv": "What each column means",
+        "raw": "Session {n}, signal as recorded",
+        "clean": "Session {n}, cleaned signal",
+        "manifest_json": "The list of the files, with a fingerprint of each"
+      },
+      "download": "Download {name}",
+      "create": "Ask for it",
+      "about": "About",
+      "aboutPeriod": "a period",
+      "aboutSession": "one session",
+      "which": "Session with the headband",
+      "noSession": "There is no finished session with the headband in the last year.",
+      "since": "From",
+      "until": "To",
+      "language": "Written in",
+      "withdraw": "Withdraw",
+      "withdrawText": "The report stays on the list, marked as withdrawn, and its files are deleted. Copies already downloaded have to be thrown away by whoever holds them. It cannot be undone.",
+      "why": "Why",
+      "correct": "Correct",
+      "correctText": "A new report on the same sessions takes the place of report {n}, which stays on the list. Withdraw the old one if nobody should use it.",
+      "barred": {
+        "accept": "A report needs the person to have accepted the list of what the clinic sees. They find it in their app, the first time they open it.",
+        "band": "The person stopped the headband on {date}: no new reports. Those already here can still be read."
+      }
+    },
+    "map": {
+      "none": "The map appears after the first analysed sessions with the headband."
+    }
   }
 }
