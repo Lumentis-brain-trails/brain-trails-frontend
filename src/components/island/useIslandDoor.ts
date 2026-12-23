@@ -17,13 +17,17 @@ import type { LandscapeStatus } from "@/lib/landscapeStatus";
 import { useMe } from "@/lib/me";
 import { useWorkspaceConfig } from "@/lib/workspace";
 
+/** The status as an older backend may still give it. */
+type DoorStatus = Omit<LandscapeStatus, "island"> &
+  Partial<Pick<LandscapeStatus, "island">>;
+
 export function islandIsThere({
   status,
   patient,
   flag,
   tier,
 }: {
-  status: (LandscapeStatus & { island?: boolean }) | undefined;
+  status: DoorStatus | undefined;
   /** Somebody's patient; undefined while it is not known. */
   patient: boolean | undefined;
   /** `island` in the flags of the person's own space. */
@@ -42,7 +46,7 @@ export function useIslandDoor(): boolean {
   const status = useQuery({
     queryKey: ["landscape-status"],
     queryFn: () =>
-      api.get<LandscapeStatus & { island?: boolean }>("landscape/status"),
+      api.get<DoorStatus>("landscape/status"),
     enabled: somewhere,
     // a database read: kept, never polled (backend decision 0014)
     staleTime: 5 * 60_000,

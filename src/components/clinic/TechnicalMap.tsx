@@ -103,7 +103,7 @@ export function TechnicalMap({
   code?: string;
 }) {
   const t = useTranslations("technicalMap");
-  const tLandscape = useTranslations("therapy.landscape");
+  const tMap = useTranslations("clinic.map");
   const locale = useFormatLocale();
   const errorMessage = useErrorMessage();
   const formatValue = useValueFormat();
@@ -208,7 +208,7 @@ export function TechnicalMap({
     return (
       <section data-skin="clinic" className={styles.sheet}>
         <h3 className="text-[18px] font-semibold">{t("title")}</h3>
-        <p>{tLandscape("notReady")}</p>
+        <p>{tMap("none")}</p>
       </section>
     );
 

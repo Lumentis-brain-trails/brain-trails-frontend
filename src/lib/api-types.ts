@@ -5611,13 +5611,20 @@ export interface components {
          *     Cheap enough for the sidebar to ask on every page: one row, never storage. `epoch` is
          *     null while there is no map, and moves only when the map is redrawn or refitted - every
          *     place on it moved - so a client that remembers the last epoch it showed knows when to
-         *     say so. `pending` says a rebuild is queued or running.
+         *     say so. `pending` says a rebuild is queued or running. `island` is true exactly when
+         *     `GET /landscape/island` is the caller's to open (flag, sharing, tier), map or no map:
+         *     a page links to the island only then, so nobody finds a closed door.
          */
         BrainLandscapeStatusOut: {
             /** Built At */
             built_at: string | null;
             /** Epoch */
             epoch: number | null;
+            /**
+             * Island
+             * @default false
+             */
+            island: boolean;
             /** Pending */
             pending: boolean;
         };
