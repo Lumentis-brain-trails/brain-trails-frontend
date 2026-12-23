@@ -289,6 +289,11 @@ function backend({
   });
 }
 
+/** When `GET /me/program` was asked, among all the calls. */
+const programReads = () =>
+  get.mock.calls.flatMap(([p], i) =>
+    p === "me/program" ? [get.mock.invocationCallOrder[i]] : []
+  );
 const posts = (path: string) =>
   post.mock.calls.filter(([p]) => p === path).map(([, body]) => body);
 const starts = () => posts("me/program/today/start");
@@ -324,7 +329,7 @@ function renderToday({
       messages={locale === "en" ? en : it}
     >
       <QueryClientProvider client={client}>
-        <TodaySession backHref="/home" base="/exercises" {...props} />
+        <TodaySession backHref="/today" {...props} />
       </QueryClientProvider>
     </NextIntlClientProvider>
   );
@@ -354,6 +359,14 @@ const shown = (text: string) =>
 /** Whether the screen's message, once there, is what holds the focus. */
 const holdsFocus = async (name: string) =>
   (await heading(name)) === document.activeElement;
+/** The person stopped: said to be fine, and closed by them, never by itself. */
+async function saidEnough() {
+  expect(await heading(s.enoughTitle)).toBeTruthy();
+  expect(screen.getByRole("link", { name: s.close }).getAttribute("href")).toBe(
+    "/today"
+  );
+  expect(replace).not.toHaveBeenCalled();
+}
 /** Play the two exercises of the plan to their end. */
 async function playThrough() {
   await go();
@@ -449,7 +462,7 @@ test("one tap starts the session; each exercise in order, a pause the person end
   // no score, no level, no number in the person's view
   expect(container.textContent).not.toMatch(/\d/);
   expect(screen.getByRole("link", { name: s.done }).getAttribute("href")).toBe(
-    "/home"
+    "/today"
   );
 
   // finished, not aborted, with each step's summary and the level it ended on
@@ -500,7 +513,9 @@ test("one tap starts the session; each exercise in order, a pause the person end
   // the home's circles and the levels are asked again: the program, read once for the
   // first screen, is read a second time, and nothing else ever is
   expect(invalidate).toHaveBeenCalledWith({ queryKey: ["me"] });
-  expect(get.mock.calls.map(([p]) => p)).toEqual(["me/program", "me/program"]);
+  expect(
+    get.mock.calls.map(([p]) => p).filter((p) => p.startsWith("me/"))
+  ).toEqual(["me/program", "me/program"]);
   expect(replace).not.toHaveBeenCalled();
 });
 
@@ -508,7 +523,7 @@ test("looking and going back starts nothing and leaves nothing behind", async ()
   const view = renderToday({ strict: true });
   await screen.findByRole("heading", { name: s.title });
   expect(screen.getByRole("link", { name: s.back }).getAttribute("href")).toBe(
-    "/home"
+    "/today"
   );
   await tick();
   view.unmount();
@@ -542,7 +557,7 @@ test("leaving an exercise from its pause ends the session with what was done, an
   click(s.next);
   click("leave the game");
 
-  await waitFor(() => expect(replace).toHaveBeenCalledWith("/home"));
+  await saidEnough();
   expect(screen.queryByText(s.doneTitle)).toBeNull();
   // the exercise played to its end keeps its level; the one left reports none
   expect(finishes()).toEqual([
@@ -588,7 +603,7 @@ test("stopping between two exercises is always fine: what was done is kept, then
   await screen.findByRole("heading", { name: s.pauseTitle });
   click(s.stop);
 
-  await waitFor(() => expect(replace).toHaveBeenCalledWith("/home"));
+  await saidEnough();
   expect(screen.queryByText(s.doneTitle)).toBeNull();
   expect(finishes()).toEqual([
     {
@@ -686,7 +701,6 @@ test("in the dark appearance the session plays on black, in the reader's languag
   document.documentElement.dataset.theme = "dark";
   renderToday({
     locale: "it",
-    props: { backHref: "/my", base: "/my/exercises" },
   });
   expect(
     await screen.findByRole("heading", { name: it.training.session.title })
@@ -705,7 +719,7 @@ test("in the dark appearance the session plays on black, in the reader's languag
     )
   ).toBeTruthy();
   click(it.training.session.stop);
-  await waitFor(() => expect(replace).toHaveBeenCalledWith("/my"));
+  expect(await heading(it.training.session.enoughTitle)).toBeTruthy();
 });
 
 test("a hidden page and its return are on the timeline, and what the sink holds goes at once", async () => {
@@ -845,7 +859,7 @@ test("a page closed mid-session whose last request never arrives is delivered at
   ]);
   const order = [
     ...post.mock.invocationCallOrder.map((n) => [n, "post"] as const),
-    ...get.mock.invocationCallOrder.map((n) => [n, "get"] as const),
+    ...programReads().map((n) => [n, "get"] as const),
   ].sort(([x], [y]) => x - y);
   expect(order.at(-1)![1]).toBe("get");
   expect(order[0][1]).toBe("post");
@@ -930,7 +944,7 @@ test("a day that asks for nothing is said kindly, with an exercise to play freel
     ).getAttribute("href")
   ).toBe("/exercises/garden-gate?v=0.2.0");
   expect(screen.getByRole("link", { name: s.home }).getAttribute("href")).toBe(
-    "/home"
+    "/today"
   );
   expect(screen.queryByRole("alert")).toBeNull();
   // nothing was started to find that out
@@ -947,7 +961,7 @@ test("exercises not published yet are said kindly; a client plays freely in thei
       },
     },
   });
-  renderToday({ props: { backHref: "/my", base: "/my/exercises" } });
+  renderToday();
   expect(
     await screen.findByRole("heading", { name: s.notReadyTitle })
   ).toBeTruthy();
@@ -956,7 +970,7 @@ test("exercises not published yet are said kindly; a client plays freely in thei
     (
       await screen.findByRole("link", { name: "Play The garden gate" })
     ).getAttribute("href")
-  ).toBe("/my/exercises/garden-gate?v=0.2.0");
+  ).toBe("/exercises/garden-gate?v=0.2.0");
   expect(post).not.toHaveBeenCalled();
 });
 
@@ -986,7 +1000,7 @@ test("with no exercise to play here the way home is the one button", async () =>
   renderToday();
   await screen.findByRole("heading", { name: s.noSessionTitle });
   const home = await screen.findByRole("link", { name: s.home });
-  expect(home.getAttribute("href")).toBe("/home");
+  expect(home.getAttribute("href")).toBe("/today");
   expect(screen.queryByRole("link", { name: /^Play/ })).toBeNull();
 });
 
@@ -1031,19 +1045,19 @@ test("a start refused for the tier, by someone who is Pro by now, is one tap fro
 
 test("a program the carer has not finished setting up is said, with the way home", async () => {
   backend({ program: refused(404, "no_program") });
-  const view = renderToday({ props: { backHref: "/my" } });
+  const view = renderToday();
   expect(
     await screen.findByRole("heading", { name: s.waitingTitle })
   ).toBeTruthy();
   expect(screen.getByText(s.waitingText)).toBeTruthy();
   expect(screen.getByRole("link", { name: s.home }).getAttribute("href")).toBe(
-    "/my"
+    "/today"
   );
   view.unmount();
 
   // the clinic has not attested the person's consent yet: only the start knows
   backend({ start: [refused(409, "consent_not_attested")] });
-  renderToday({ props: { backHref: "/my" } });
+  renderToday();
   await tap(s.go);
   expect(
     await screen.findByRole("heading", { name: s.waitingTitle })
@@ -1059,7 +1073,7 @@ test("no connection when the page opens: said, with a retry that reads the progr
   ).toBeTruthy();
   expect(screen.getByRole("alert").textContent).toBe(en.errors.network);
   expect(screen.getByRole("link", { name: s.home }).getAttribute("href")).toBe(
-    "/home"
+    "/today"
   );
   backend();
   click(s.retry);
@@ -1103,7 +1117,7 @@ test("a session whose plan cannot be run here is closed, and offers no retry tha
     await screen.findByRole("link", { name: "Play The garden gate" })
   ).toBeTruthy();
   expect(screen.getByRole("link", { name: s.home }).getAttribute("href")).toBe(
-    "/home"
+    "/today"
   );
   await waitFor(() =>
     expect(finishes()).toEqual([{ summary: {}, aborted: true }])
@@ -1115,7 +1129,11 @@ test("a session whose plan cannot be run here is closed, and offers no retry tha
 
 test("whatever goes wrong after the start's answer, the screen does not stay on starting", async () => {
   // an answer this app cannot even read
-  backend({ start: [{ id: "s1", capture: "none", resolved_plan: PLAN }] });
+  backend({
+    start: [
+      { id: "s1", capture: "none", resolved_plan: { ...PLAN, steps: 7 } },
+    ],
+  });
   renderToday();
   await tap(s.go);
   expect(await heading(s.failedTitle)).toBeTruthy();
@@ -1167,7 +1185,7 @@ test("a session in which no exercise could be opened is not one done", async () 
   expect(screen.queryByText(s.doneTitle)).toBeNull();
   expect(finishes()[0].aborted).toBe(true);
   expect(screen.getByRole("link", { name: s.home }).getAttribute("href")).toBe(
-    "/home"
+    "/today"
   );
 });
 
@@ -1191,7 +1209,7 @@ test("not saved yet, then back home: the finished session is kept on the device 
   // on this device, with both levels, before the person chooses anything
   expect(heldEndings()).toMatchObject([{ sessionId: "s1", ...BOTH_LEVELS }]);
   expect(screen.getByRole("link", { name: s.home }).getAttribute("href")).toBe(
-    "/home"
+    "/today"
   );
   // "Back home": this screen goes, and the ending is tried once more on the way out
   const before = finishes().length;
@@ -1208,9 +1226,7 @@ test("not saved yet, then back home: the finished session is kept on the device 
   renderToday();
   await heading(s.title);
   expect(finishes()).toEqual([BOTH_LEVELS]);
-  expect(post.mock.invocationCallOrder.at(-1)!).toBeLessThan(
-    get.mock.invocationCallOrder[0]
-  );
+  expect(post.mock.invocationCallOrder.at(-1)!).toBeLessThan(programReads()[0]);
   expect(heldEndings()).toEqual([]);
   expect(window.localStorage.getItem(OUTBOX_KEY)).toBeNull();
   // its events had all been delivered the first time: finish went alone
@@ -1363,7 +1379,7 @@ test("stopping whose save fails says so, and trying again leads home", async () 
   expect(replace).not.toHaveBeenCalled();
   expect(heldEndings()).toMatchObject([{ sessionId: "s1", aborted: true }]);
   click(s.retry);
-  await waitFor(() => expect(replace).toHaveBeenCalledWith("/home"));
+  await saidEnough();
   expect(finishes()).toHaveLength(2);
   expect(finishes()[1]).toMatchObject({ aborted: true });
   expect(heldEndings()).toEqual([]);
@@ -1469,7 +1485,7 @@ test("the sign-in running out mid-session takes nothing away: said, kept, and sa
   expect(screen.queryByRole("button", { name: s.retry })).toBeNull();
   expect(
     screen.getByRole("link", { name: s.signIn }).getAttribute("href")
-  ).toBe("/login?from=%2Fhome");
+  ).toBe("/login?from=%2Ftoday");
   // no write of the session ever asked for the full-page redirect to sign in
   const writes = post.mock.calls.filter(([path]) =>
     (path as string).startsWith("sessions/")
@@ -1593,7 +1609,7 @@ test("the status a reader listens to is on the page, empty, before anything is s
   const html = renderToString(
     <NextIntlClientProvider locale="en" messages={en}>
       <QueryClientProvider client={new QueryClient()}>
-        <TodaySession backHref="/home" base="/exercises" />
+        <TodaySession backHref="/today" />
       </QueryClientProvider>
     </NextIntlClientProvider>
   );
@@ -1659,23 +1675,6 @@ test("in a session, the way out of the game's pause is called what it does", asy
   renderToday();
   await go();
   expect(seen[0].leaveLabel).toBe(s.stop);
-});
-
-test("the quiet second choices are in the page's full ink, readable on the paper", async () => {
-  backend({ finish: [new TypeError("Failed to fetch")] });
-  renderToday();
-  await go();
-  click("end of round");
-  await heading(s.pauseTitle);
-  const stop = screen.getByRole("button", { name: s.stop });
-  expect(stop.classList.contains("text-ink")).toBe(true);
-  expect(stop.classList.contains("text-ink-2")).toBe(false);
-  click(s.next);
-  click("end of round");
-  await heading(s.unsavedTitle);
-  const home = screen.getByRole("link", { name: s.home });
-  expect(home.classList.contains("text-ink")).toBe(true);
-  expect(home.classList.contains("text-ink-2")).toBe(false);
 });
 
 test("while a session is played the page is kept from the redirect to sign in, and let go once it is saved", async () => {

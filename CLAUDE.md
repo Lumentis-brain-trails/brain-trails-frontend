@@ -95,9 +95,10 @@ Behind `therapy` (practices): `src/components/therapy/` holds the patient page's
 `PatientTimeline` (eight weeks, adherence, changes in words, the named measures, sessions
 with notes and "not opened", the landscape with every trail, what the patient may see),
 the clinic home (`ClinicHome` on `/home`: waiting for review, due today, my patients) and
-`SessionInWords` on a recording. The patient's `/my` shows `AfterSession` (done, streak,
-the map before and after - behind `client_summary`, off) and, when shared in full,
-`/my/results/[recording]`. `src/lib/therapy.ts` reads the backend's measures; labels are
+`SessionInWords` on a recording. The patient's Today shows `AfterSession` (the map before
+and after - behind `client_summary`, off) and, when shared in full,
+`/today/results/[recording]`. `PatientMessages` is the carer's side of the thread and
+`MessageSettingsCard` (on `/people`) the clinic's switch and its days to answer. `src/lib/therapy.ts` reads the backend's measures; labels are
 `therapy.metrics.*` and `therapy.families.*`.
 
 ## The console (backend plan OPS, sprint O1)
@@ -163,17 +164,39 @@ reformatted.
 
 ## Patients, assignments and the client shell (backend V4 sprint T3)
 
-Behind `workspaces_multi` (subjects) and `assignments` (assignments, invitations, `/my`).
+Behind `workspaces_multi` (subjects) and `assignments` (assignments, invitations).
 `/patients` and `/patients/[id]` are one page for both editions: "Patients" in a clinic,
 "Participants" in a laboratory (`subjectWords`, `src/lib/subjects.ts`); a roster row
 (`readable: false`) shows code, carers and dates only. `AssignDialog` assigns from a
 subject's page or a protocol's; `SubjectPicker` is the run's and the console's "who is
 being recorded?". The run itself is `src/components/run/RunProtocol.tsx`, shared by
-`/protocols/[id]/run` and the client's `/my/run/[assignment]` (`client`: no scores, no
-recording link). The **client shell** is the `(client)` route group (`ClientShell`): an
-account whose `GET /auth/me` says `shell: client` is sent there by `AppShell` and has no
-other page. `/join` opens a subject's invitation into a client account
-(`POST /invitations/register`).
+`/protocols/[id]/run` and Today's `/today/run/[assignment]` (`client`: no scores, no
+recording link). `/join` lists what the clinic will see and opens a subject's invitation
+into a client account (`POST /invitations/register`, with the version of the list that
+was read); it stands in the `(door)` route group, in the glass look.
+
+## Whoever trains (backend plan V6, sprints 3 and 4)
+
+A patient and a person on their own use the same screens, in the glass look:
+`/today`, `/path`, `/exercises`, `/progress`, `/account` (Me and its pages), plus
+`/messages` and `/welcome`. `src/lib/surface.ts` decides, in one place, who gets them
+(`surfaceOf`), how a page is framed (`frameOf`) and where an address leads instead
+(`detour`); `components/shell/places.ts` which places exist for an account - one it does
+not have is absent, never greyed. Whoever both trains and holds a seat gets `OrgSwitch`.
+`/my` is gone: `src/lib/moved.ts` redirects each old address, because emails hold them.
+
+- **Today** (`src/lib/today.ts`, pure): one session, one goal, one button. With a program
+  the coins are that program's session; without, the trail's three games.
+- **A session** (`TodaySession`, `TrailSession`): a moment before, between and after the
+  games (`components/moments/`), each ended by the person, nothing inside a game. With
+  the headband, a block whose condition is `measurement` is one round (`singleRound`),
+  and losing the headband never ends the session (`headband_lost` at finish).
+- **Progress**: three states told in words, never a number or a direction
+  (`consumerWords.test.ts` covers all of these namespaces).
+- **Voices**: `src/lib/voices.ts` lists the recorded files; with none, `Listen` draws
+  nothing. No speech synthesis.
+- **Context questions**: built-in options are drawn by key
+  (`components/context/ContextDrawing`), and at home only the items marked `home` are asked.
 
 ## Neurofeedback (backend V4-0009, sprint T5b)
 

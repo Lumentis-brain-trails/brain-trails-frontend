@@ -121,6 +121,11 @@ export interface FinishOptions {
   /** The uploaded capture; omitted only for an aborted run that captured nothing. */
   capture?: CaptureKeys;
   /**
+   * The headband of a program session recorded nothing that can be sent: it closes as a
+   * session without EEG, its games whole (plan V6, sprint 4).
+   */
+  headbandLost?: boolean;
+  /**
    * Events the batches may not have delivered; the backend drops what it already has.
    * Posted through the events endpoint in batches before the finish itself, so no
    * request grows with the length of the run (the BFF caps a body at 4.5 MB).
@@ -193,6 +198,7 @@ export async function finishSession(
         summary: options.summary,
         aborted: options.aborted,
         ...(options.capture ? { capture: options.capture } : {}),
+        ...(options.headbandLost ? { headband_lost: true } : {}),
       },
       options.write
     );

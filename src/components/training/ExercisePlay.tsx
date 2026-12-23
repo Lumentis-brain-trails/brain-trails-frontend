@@ -1,52 +1,44 @@
 "use client";
 
 /**
- * One exercise, played on its own (plan V5 C3): what it is, one button to start, the
- * round, a short well done.
+ * A game's page (plan V6, sprint 3): its world, how it is played, who comes along, one
+ * button; then the game, and a short well done the person ends.
  *
- * This is free play, a practice round outside any session: the exercise block's own
- * renderer (`exerciseTaskKind`) runs outside a protocol run, its markers go nowhere,
- * and the level the round ends on is kept for the person as in any run. A program's
- * session is not played here: it starts in one tap and runs as a session without a
- * headband (`TodaySession`, plan V5 M1). A link may still pin a version (`?v=`) and a
- * starting level (`?level=`).
+ * This is free play, a practice round outside any session (`FreeGame`). A program's
+ * session is not played here: it runs as a session (`TodaySession`). A link may still
+ * pin a version (`?v=`) and a starting level (`?level=`).
  *
- * The calm path's rules (ux.md): one main button, at the bottom, full width and large;
- * nothing moves on before the person; no numbers, no levels in their view.
+ * The calm path's rules: one main button; nothing moves on before the person; no
+ * numbers and no levels in their view.
  */
-import { useQuery } from "@tanstack/react-query";
-import Link from "next/link";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useState } from "react";
-import { exerciseTaskKind } from "@/components/protocol/kinds/ExerciseTask";
+import { useState } from "react";
+
+import { lineOf } from "@/components/cast/voice";
+import { GameScene } from "@/components/coins/Coin";
+import { GAMES, isGameSlug } from "@/components/coins/games";
 import {
-  Button,
-  Card,
-  EmptyState,
-  ErrorBanner,
-  Skeleton,
-  buttonClass,
-} from "@/components/ui";
+  BackPill,
+  BigButton,
+  Foot,
+  Notice,
+  Panel,
+  Screen,
+  SkyHeader,
+  Speech,
+  Steps,
+} from "@/components/glass";
+import { Listen, Moment } from "@/components/moments/Moment";
 import { api } from "@/lib/api";
 import { useErrorMessage } from "@/lib/errorMessage";
-import { type ExerciseCard, localized } from "@/lib/exercises/catalogue";
-import type { TaskResult } from "@/lib/protocol/types";
-import { useFocusMode } from "@/lib/focus";
-import { useTheme } from "@/lib/theme";
-import { BIG_BUTTON } from "./calm";
-
-type Phase = "ready" | "playing" | "done";
-
-const Renderer = exerciseTaskKind.Renderer;
-/** A practice round's length; the manifest's own range wins when they disagree. */
-const ROUND_S = 180;
-
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true
-  );
-}
+import {
+  type ExerciseCard,
+  LEVELS_QUERY_KEY,
+  localized,
+} from "@/lib/exercises/catalogue";
+import { ROUNDS_QUERY_KEY } from "@/lib/exercises/rounds";
+import { FreeGame } from "./FreeGame";
 
 export function ExercisePlay({
   slug,
@@ -59,19 +51,15 @@ export function ExercisePlay({
   version?: string | null;
   /** A carer's starting level; the person's own when absent. */
   level?: number | null;
-  /** Where Back and Done lead: the home of the shell the person is in. */
+  /** Where Back and Done lead. */
   backHref: string;
 }) {
   const t = useTranslations("training.play");
   const locale = useLocale();
   const errorMessage = useErrorMessage();
-  const [phase, setPhase] = useState<Phase>("ready");
+  const queryClient = useQueryClient();
+  const [phase, setPhase] = useState<"ready" | "playing" | "done">("ready");
   const [round, setRound] = useState(0);
-  const [seed] = useState(() => Math.floor(Math.random() * 2 ** 31));
-  // Training without a headband plays on the app's own ground: paper in light, black in
-  // dark. The exercise draws its scene to match (DESIGN.md, "The stage").
-  const appearance = useTheme();
-  useFocusMode(phase === "playing");
 
   const detail = useQuery({
     queryKey: ["exercises", slug, version ?? "latest"],
@@ -82,28 +70,14 @@ export function ExercisePlay({
     staleTime: 5 * 60_000,
     retry: false,
   });
-  // a round that ended is a "well done"; one the person left goes back to the start
-  const onComplete = useCallback(
-    (result: TaskResult) =>
-      setPhase(result.summary.left === true ? "ready" : "done"),
-    []
-  );
-  const noEmit = useCallback(() => undefined, []);
 
-  if (detail.isPending)
-    return (
-      <Shell>
-        <Skeleton className="h-64" />
-      </Shell>
-    );
+  if (detail.isPending) return <Screen trail={false}>{null}</Screen>;
   if (detail.isError)
     return (
-      <Shell>
-        <ErrorBanner message={errorMessage(detail.error)} />
-        <Link href={backHref} className={buttonClass("secondary", "lg")}>
-          {t("back")}
-        </Link>
-      </Shell>
+      <Screen>
+        <BackPill href={backHref} />
+        <Notice kind="problem">{errorMessage(detail.error)}</Notice>
+      </Screen>
     );
 
   const exercise = detail.data;
@@ -111,81 +85,111 @@ export function ExercisePlay({
 
   if (phase === "playing")
     return (
-      <div
-        className={`fixed inset-0 z-50 ${appearance === "light" ? "bg-[#F4EEE3]" : "bg-black"}`}
-        role="region"
-        aria-label={title}
-      >
-        <Renderer
-          key={round}
-          config={{
-            exercise: `${exercise.slug}@${exercise.version}`,
-            round_s: ROUND_S,
-            ...(level ? { level } : {}),
-          }}
-          stepId="practice"
-          phase="practice"
-          seed={seed + round}
-          emit={noEmit}
-          onComplete={onComplete}
-          reducedMotion={prefersReducedMotion()}
-          appearance={appearance}
-          pausable
-        />
-      </div>
+      <FreeGame
+        key={round}
+        card={exercise}
+        level={level}
+        onEnd={(summary) => {
+          void queryClient.invalidateQueries({ queryKey: ROUNDS_QUERY_KEY });
+          void queryClient.invalidateQueries({ queryKey: LEVELS_QUERY_KEY });
+          // a visit that ended is a "well done"; one the person left is not commented
+          setPhase(summary.left === true ? "ready" : "done");
+        }}
+      />
     );
 
   if (phase === "done")
     return (
-      <Shell>
-        <Card className="p-8">
-          <EmptyState title={t("doneTitle")} text={t("doneText")} />
-        </Card>
-        <Link href={backHref} className={BIG_BUTTON}>
-          {t("done")}
-        </Link>
-        <Button
-          variant="ghost"
-          size="lg"
+      <Moment moment="done" title={t("doneTitle")} text={t("doneText")}>
+        <BigButton href={backHref}>{t("done")}</BigButton>
+        <BigButton
+          kind="quiet"
           onClick={() => {
             setRound((r) => r + 1);
             setPhase("playing");
           }}
         >
           {t("again")}
-        </Button>
-      </Shell>
+        </BigButton>
+      </Moment>
     );
 
-  const summary = localized(exercise.summary, locale);
   return (
-    <Shell>
-      <Link
-        href={backHref}
-        className="self-start text-[18px] text-ink-2 hover:text-ink"
-      >
-        {t("back")}
-      </Link>
-      <Card className="p-8">
-        <h1 className="type-title text-[28px]">{title}</h1>
-        {summary && <p className="mt-3 text-[20px] text-ink-2">{summary}</p>}
-        <p className="mt-6 text-[18px] text-ink-3">{t("calm")}</p>
-      </Card>
+    <GamePage
+      slug={slug}
+      title={title}
+      summary={localized(exercise.summary, locale)}
+      backHref={backHref}
+    >
       {exercise.base_url ? (
-        <Button className={BIG_BUTTON} onClick={() => setPhase("playing")}>
+        <BigButton icon="play" onClick={() => setPhase("playing")}>
           {t("start")}
-        </Button>
+        </BigButton>
       ) : (
-        <p className="text-[18px] text-ink-2">{t("notHere")}</p>
+        <Notice>{t("notHere")}</Notice>
       )}
-    </Shell>
+    </GamePage>
   );
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
+function GamePage({
+  slug,
+  title,
+  summary,
+  backHref,
+  children,
+}: {
+  slug: string;
+  title: string;
+  summary: string | null;
+  backHref: string;
+  children: React.ReactNode;
+}) {
+  const t = useTranslations("training.play");
+  const tGames = useTranslations("app.games");
+  const tArea = useTranslations("glass.area");
+  const tCast = useTranslations("cast");
+  const [now] = useState(() => new Date());
+  // an exercise the look does not know: its own words, on the plain landscape
+  if (!isGameSlug(slug))
+    return (
+      <Screen>
+        <BackPill href={backHref} />
+        <SkyHeader title={title} />
+        <Panel tone="strong">
+          {summary && <p className="g-body m-0">{summary}</p>}
+          <p className="g-small mt-3 mb-0">{t("calm")}</p>
+        </Panel>
+        <Foot>{children}</Foot>
+      </Screen>
+    );
+  const { hue, host } = GAMES[slug];
+  const line = lineOf("before", host, now);
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-6 py-10">
-      {children}
-    </main>
+    <Screen sky="water" horizon={200} trail={false}>
+      <div className="g-game-scene relative -mx-4 -mt-5 overflow-hidden px-4 pt-5">
+        <GameScene slug={slug} />
+        <div className="relative">
+          <BackPill href={backHref} />
+        </div>
+      </div>
+      <Panel tone="strong" className="-mt-12">
+        <h1 className="g-title m-0">{title}</h1>
+        <p className="g-small mt-1 mb-4">{tArea(slug)}</p>
+        <Steps
+          hue={hue}
+          items={[
+            tGames(`how.${slug}.a`),
+            tGames(`how.${slug}.b`),
+            tGames(`how.${slug}.c`),
+          ]}
+        />
+        <p className="g-small mt-4 mb-0">{t("calm")}</p>
+      </Panel>
+      <Speech who={host}>
+        {tCast(line.key)} <Listen line={line.key} />
+      </Speech>
+      <Foot>{children}</Foot>
+    </Screen>
   );
 }

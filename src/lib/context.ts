@@ -3,7 +3,7 @@
  * `app/context.py`, flag `context_questionnaire`).
  *
  * The backend owns the list: the defaults (emotions, focus, sleep, fatigue, stress and
- * time-bounded confounders, each option with its emoji) merged with what the account
+ * time-bounded confounders) merged with what the account
  * personalised. A built-in item or option has no label in the API; its words are
  * message keys here (`context.items.<key>...`), so stored answers stay canonical in
  * every language. Items a person wrote carry their own text.
@@ -24,6 +24,7 @@ export type ContextKind = "multi" | "single" | "scale" | "number";
 /** One answer of a choice item, or one point ("1".."5") of a scale. */
 export interface ContextOption {
   key: string;
+  /** A person's own sign for their own option; empty on a built-in one (drawn here). */
   emoji: string;
   /** Null for a built-in option: its words are `context.items.<item>.options.<key>`. */
   label: string | null;
@@ -38,6 +39,8 @@ export interface ContextItem {
   label: string | null;
   emoji: string | null;
   custom: boolean;
+  /** Asked at home, before a session of the program; the others only before a recording. */
+  home?: boolean;
   /** A built-in item the person turned off. */
   hidden: boolean;
   /** An item of their own they removed: kept to read old answers. */
@@ -122,6 +125,11 @@ export function askedItems(items: readonly ContextItem[]): ContextItem[] {
       ...item,
       options: item.options.filter((o) => !o.archived),
     }));
+}
+
+/** The ones asked at home (gap L29); none from a backend that does not mark them. */
+export function homeItems(items: readonly ContextItem[]): ContextItem[] {
+  return askedItems(items).filter((item) => item.home === true);
 }
 
 /**

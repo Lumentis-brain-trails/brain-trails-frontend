@@ -2,7 +2,7 @@
 
 /**
  * Plays one protocol with EEG (backend V3-0004, V3-0005; sprints S16, S18), for the app's
- * Play (`/protocols/[id]/run`) and for the client shell's (`/my/run/[assignment]`, T3).
+ * Play (`/protocols/[id]/run`) and for an assigned one opened from Today (`/today/run/[assignment]`, T3).
  *
  * `detailPath` is where the protocol is read from: its detail page for staff, the
  * assignment's pinned version for someone's patient (who cannot open the protocol

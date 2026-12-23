@@ -15,12 +15,13 @@ import {
 import { type Tier, isPremiumPath, useOwnTier } from "@/lib/entitlements";
 import { useFeature } from "@/lib/features";
 import { useFocusModeOn } from "@/lib/focus";
+import { useMe } from "@/lib/me";
 import { useTrainingScreens } from "@/lib/programs";
 import { heldRedirect, taughtSchools } from "@/lib/schools";
 import { ClassGameCall } from "@/components/classgame/ClassGameCall";
 import { useSignOut } from "@/lib/signOut";
+import { detour, frameOf, useSurface } from "@/lib/surface";
 import { setTheme, useTheme } from "@/lib/theme";
-import type { UserInfo } from "@/lib/types";
 import {
   type Edition,
   useEdition,
@@ -31,6 +32,8 @@ import { Logo } from "@/components/Logo";
 import { BRAND, cn, Icon, type IconName } from "@/components/ui";
 import { type ConsentData } from "@/components/account/PrivacyCard";
 import { PolicyUpdateGate } from "@/components/PolicyUpdateGate";
+import { GlassShell } from "@/components/shell/GlassShell";
+import { switchTo } from "@/components/shell/OrgSwitch";
 import { WorkspaceSwitcher } from "@/components/WorkspaceSwitcher";
 
 /** A section's name, as a key of `shell.nav` in the message catalogue. */
@@ -45,7 +48,6 @@ type SectionKey =
   | "patients"
   | "participants"
   | "people"
-  | "my"
   | "school"
   | "learning"
   | "account"
@@ -146,7 +148,9 @@ export function isCurrentSection(pathname: string, href: string): boolean {
  * The signed-in chrome: a rail of icons on the left that opens into labels on
  * hover or keyboard focus, drawn over the page so nothing underneath moves (the
  * motion lives in globals.css, `.app-sidebar`). Below `md` the rail becomes a
- * drawer behind a slim top bar.
+ * drawer behind a slim top bar. The person who trains has another frame, the glass and
+ * its places (`GlassShell`); `lib/surface.ts` says who gets which, and where an address
+ * of the other one leads.
  *
  * The rail also holds the appearance switch and the account, so the page itself
  * carries no chrome at all; focus mode (`useFocusMode`) slides it away.
@@ -172,22 +176,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     consent.data !== undefined &&
     consent.data.core_version !== consent.data.current_version;
 
-  // Someone's patient or participant with no seat anywhere has one surface, `/my`
-  // (V4-0006): the app's pages are not theirs, and the API would refuse their lists.
   const router = useRouter();
   const me = useMe();
-  const client = me.data?.shell === "client";
-  useEffect(() => {
-    if (client) router.replace("/my");
-  }, [client, router]);
+  const surface = useSurface();
 
   // A school student's account waiting for the teacher, refused, or owing its own
   // consent at 18 (backend V4-0012): the API refuses everything else, so the shell shows
   // the one page that works instead of a screen of errors.
   const held = heldRedirect(me.data?.hold, pathname);
+  // Somebody's patient has the training pages and no other: the API would refuse the
+  // rest. And each surface has its own first page.
+  const elsewhere =
+    held ?? detour(pathname, surface, me.data?.shell === "client");
   useEffect(() => {
-    if (held) router.replace(held);
-  }, [held, router]);
+    if (elsewhere) router.replace(elsewhere);
+  }, [elsewhere, router]);
 
   // Following a link inside the drawer closes it: the state resets when the path
   // it was opened on is no longer the current one.
@@ -203,8 +206,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  if (client || held) return null;
+  if (elsewhere) return null;
   if (stale && consent.data) return <PolicyUpdateGate consent={consent.data} />;
+
+  const frame = frameOf(pathname, surface);
+  if (frame === null) return null;
+  if (frame === "bare") return children;
+  if (frame === "glass")
+    return (
+      <>
+        <GlassShell surface={surface}>{children}</GlassShell>
+        <ClassGameCall />
+      </>
+    );
 
   return (
     <>
@@ -252,16 +266,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** The signed-in account, shared by the shell's checks (one request, cached). */
-function useMe() {
-  return useQuery({
-    queryKey: ["me"],
-    queryFn: () => api.get<UserInfo>("auth/me"),
-    staleTime: 60_000,
-    retry: false,
-  });
-}
-
 /**
  * Whether the Brain Landscape was redrawn since this browser last showed it. Asked once
  * per page load and kept for a while, never polled: the status is a database read, and
@@ -301,7 +305,6 @@ function Sidebar({
   const multi = useFeature("workspaces_multi");
   const edition = useEdition();
   const me = useMe();
-  const assignments = useFeature("assignments");
   const schoolsFlag = useFeature("schools");
   const workspaces = useWorkspaces();
   const teaches = schoolsFlag && taughtSchools(workspaces.data).length > 0;
@@ -310,11 +313,13 @@ function Sidebar({
   const neurofeedback = nfFlag && liveFlag;
   const exercises = useTrainingScreens() === true;
   const tier = useOwnTier();
+  // a carer's own training, when they have one: the glass side of the same account
+  const own =
+    (exercises || me.data?.is_client === true) && edition !== "personal"
+      ? workspaces.data?.find((w) => w.kind === "personal")
+      : undefined;
+  const home = useSurface() === "glass" ? "/today" : "/home";
   const secondary: Section[] = [
-    // a private user or a therapist who is also somebody's patient (V4 question A8)
-    ...(assignments && me.data?.is_client
-      ? [{ href: "/my", key: "my", icon: "protocol" } as const]
-      : []),
     // a teacher's school: the class code and the students (backend V4-0012)
     ...(teaches
       ? [{ href: "/school", key: "school", icon: "people" } as const]
@@ -339,7 +344,7 @@ function Sidebar({
       )}
     >
       <Link
-        href="/home"
+        href={home}
         className="pressable relative mb-4 flex h-10 w-10 items-center justify-center rounded-xl text-ink"
       >
         <Logo size={38} />
@@ -358,7 +363,7 @@ function Sidebar({
         }).map((s) => (
           <RailLink
             key={s.href}
-            section={s}
+            section={s.key === "home" ? { ...s, href: home } : s}
             label={t(`nav.${s.key}`)}
             current={isCurrentSection(pathname, s.href)}
             mark={
@@ -373,6 +378,13 @@ function Sidebar({
       <div className="my-2 h-px w-8 bg-hairline" aria-hidden />
 
       <nav aria-label={t("you")} className="flex flex-col items-center gap-1">
+        {own && (
+          <RailButton
+            icon="flag"
+            label={t("ownTraining")}
+            onClick={() => switchTo(own, "/today")}
+          />
+        )}
         {secondary.map((s) => (
           <RailLink
             key={s.href}

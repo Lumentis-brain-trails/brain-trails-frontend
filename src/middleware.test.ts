@@ -23,11 +23,9 @@ describe("middleware", () => {
     expect(config.matcher).toEqual([
       "/home",
       "/people",
-      // an organisation's subjects and the client shell (backend T3)
+      // an organisation's subjects (backend T3)
       "/patients",
       "/patients/:path*",
-      "/my",
-      "/my/:path*",
       "/organisations/:path*",
       // a teacher's school and a held student's waiting page (backend V4-0012)
       "/school",
@@ -37,6 +35,7 @@ describe("middleware", () => {
       "/learning",
       "/learning/:path*",
       "/account",
+      "/account/:path*",
       "/library",
       "/library/:path*",
       "/recordings/:path*",
@@ -49,9 +48,15 @@ describe("middleware", () => {
       // the exercises, played on their own (plan V5 C3)
       "/exercises",
       "/exercises/:path*",
-      // today's session of the person's program, without a headband (plan V5 M1)
+      // the person's own places (plan V6); `/my` is redirected here before this runs
       "/today",
+      "/today/:path*",
+      "/path",
+      "/progress",
+      "/progress/:path*",
+      "/messages",
       "/island",
+      "/welcome",
       "/admin/:path*",
       // the operator console and the participant's window (V3-0007)
       "/console/:path*",

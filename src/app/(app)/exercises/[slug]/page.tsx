@@ -1,6 +1,6 @@
 "use client";
 
-/** One exercise, played on its own from the app (plan V5 C3); see `ExercisePlay`. */
+/** One game, played on its own; see `ExercisePlay`. */
 import { useSearchParams } from "next/navigation";
 import { use } from "react";
 import { ExercisePlay } from "@/components/training/ExercisePlay";
@@ -18,7 +18,7 @@ export default function ExercisePage({
       slug={slug}
       version={search.get("v")}
       level={levelParam(search.get("level"))}
-      backHref="/home"
+      backHref="/exercises"
     />
   );
 }

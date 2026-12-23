@@ -122,12 +122,10 @@ export function suggestionFor(
 }
 
 /**
- * Where an exercise is played: the app's page, or the client shell's for someone's
- * patient. `version` pins the round to the one a program named; `level` starts it on a
+ * Where an exercise is played on its own. `version` pins the round to the one a program named; `level` starts it on a
  * carer's target instead of the person's own level.
  */
 export function exerciseHref(
-  base: "/exercises" | "/my/exercises",
   slug: string,
   { version, level }: { version?: string | null; level?: number | null } = {}
 ): string {
@@ -135,7 +133,7 @@ export function exerciseHref(
   if (version) params.set("v", version);
   if (level !== null && level !== undefined) params.set("level", String(level));
   const query = params.toString();
-  return `${base}/${encodeURIComponent(slug)}${query ? `?${query}` : ""}`;
+  return `/exercises/${encodeURIComponent(slug)}${query ? `?${query}` : ""}`;
 }
 
 /** `?level=` read back: a whole number from 1 to 100, anything else ignored. */

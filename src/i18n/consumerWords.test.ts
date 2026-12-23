@@ -11,7 +11,7 @@ import it from "../../messages/it.json";
 
 type Catalogue = { [key: string]: string | Catalogue };
 
-const CONSUMER = ["glass", "cast"] as const;
+const CONSUMER = ["glass", "cast", "app", "training", "join"] as const;
 
 /** Words of a report: not for these pages, whatever they would say. */
 const REPORT = {
@@ -52,6 +52,14 @@ describe.each(["en", "it"] as const)("%s", (locale) => {
   test("no number, comparison or joke about forgetting is ever spoken", () => {
     const lines = messages.filter(([key]) => key.startsWith("cast.lines."));
     expect(offending(lines, SPOKEN[locale])).toEqual([]);
+  });
+
+  test("a word about how it is going never holds a number or a direction", () => {
+    const states = messages.filter(([key]) =>
+      /^app\.progress\.(?:state|intro|none|waiting)/.test(key)
+    );
+    expect(states.length).toBeGreaterThan(4);
+    expect(offending(states, SPOKEN[locale])).toEqual([]);
   });
 
   test("no emoji", () => {

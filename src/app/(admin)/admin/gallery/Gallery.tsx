@@ -11,6 +11,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Character, Portrait } from "@/components/cast/Character";
 import { MOODS, POSES } from "@/components/cast/figure";
+import { Group } from "@/components/cast/Group";
 import { NAME, WHO } from "@/components/cast/shapes";
 import {
   type Companion,
@@ -59,7 +60,6 @@ import {
   DoneScreen,
   GameScreen,
   GamesScreen,
-  GroupPicture,
   MomentScreen,
   SessionScreen,
   TodayScreen,
@@ -399,7 +399,7 @@ export function Gallery() {
         <Section title={t("sections.cast")}>
           <div className="relative isolate overflow-hidden rounded-[36px] p-5">
             <Backdrop sky={sky} horizon={270} trail={false} />
-            <GroupPicture people={WHO} />
+            <Group people={WHO} />
           </div>
           {WHO.map((who) => (
             <Panel key={who} solid>

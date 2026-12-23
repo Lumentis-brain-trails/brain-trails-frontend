@@ -193,6 +193,15 @@ A person's choices are attributes: `data-text` (`normal`, `large`, `xlarge`),
 | State        | Never by colour alone: a tick, a padlock, a ring, a dotted edge, and the words for a screen reader.           |
 | Drawing      | Flat: no outline, gloss, gradient or soft shadow on figures and coins. No emoji, no pictures from elsewhere.  |
 
+### Small windows and the largest text
+
+The main button is on the first screen and above the bar, always: `Foot` keeps it there,
+and what it covers can be scrolled clear of it. Under 700 px of height the figures step
+back; with the largest text as well they leave, with the sun and the trail, and on Today
+the button comes before the coins (`g-today`). The last thing on a page rests clear of
+the bar (`--g-bar-room`). Cards made for the workspace and shown here go in `g-cards`,
+which brings their small print to 17 px.
+
 ### The landscape
 
 `Backdrop`: sky, sun, one far hill, near hills, the dotted trail. Six palettes

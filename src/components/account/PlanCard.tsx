@@ -8,7 +8,6 @@
  * that starts their one Pro trial. Hidden while the `entitlements` flag is off: then
  * everyone is Premium and there is nothing to choose.
  */
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useFormatLocale } from "@/i18n/formatLocale";
 import { useToast } from "@/components/Toast";
@@ -19,12 +18,7 @@ import {
   ListRow,
   SectionTitle,
 } from "@/components/ui";
-import { api } from "@/lib/api";
-import {
-  ENTITLEMENTS_QUERY_KEY,
-  type MyEntitlements,
-  useEntitlements,
-} from "@/lib/entitlements";
+import { useEntitlements, useStartTrial } from "@/lib/entitlements";
 import { useErrorMessage } from "@/lib/errorMessage";
 import { formatDate } from "@/lib/format";
 
@@ -33,18 +27,9 @@ export function PlanCard() {
   const locale = useFormatLocale();
   const toast = useToast();
   const errorMessage = useErrorMessage();
-  const queryClient = useQueryClient();
   const me = useEntitlements();
 
-  const trial = useMutation({
-    mutationFn: () => api.post<MyEntitlements>("me/entitlements/trial"),
-    onSuccess: (data) => {
-      queryClient.setQueryData(ENTITLEMENTS_QUERY_KEY, data);
-      // Every page that hid the person's own analyses below Pro asks again.
-      void queryClient.invalidateQueries();
-      toast("success", t("trialStarted"));
-    },
-  });
+  const trial = useStartTrial();
 
   if (!me.data?.enabled) return null;
   const data = me.data;
@@ -79,7 +64,14 @@ export function PlanCard() {
               <span className="block">{t("trialTitle")}</span>
               <span className="type-caption text-ink-3">{t("trialHint")}</span>
             </span>
-            <Button onClick={() => trial.mutate()} disabled={trial.isPending}>
+            <Button
+              onClick={() =>
+                trial.mutate(undefined, {
+                  onSuccess: () => toast("success", t("trialStarted")),
+                })
+              }
+              disabled={trial.isPending}
+            >
               {t("startTrial")}
             </Button>
           </ListRow>

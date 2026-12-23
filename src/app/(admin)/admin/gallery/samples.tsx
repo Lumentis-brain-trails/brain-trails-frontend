@@ -6,7 +6,7 @@
  */
 import { useTranslations } from "next-intl";
 import { Character } from "@/components/cast/Character";
-import { NAME, type Who } from "@/components/cast/shapes";
+import { NAME } from "@/components/cast/shapes";
 import { type Companion, lineOf, pick } from "@/components/cast/voice";
 import { Coin, GameScene } from "@/components/coins/Coin";
 import { CoinRow, Medal } from "@/components/coins/CoinRow";
@@ -281,22 +281,5 @@ export function GamesScreen({ sky }: { sky: Sky | "auto" }) {
         <TextLink href="#path">{t("path")}</TextLink>
       </Panel>
     </Screen>
-  );
-}
-
-/** Everybody on one line of ground, to compare heights and styles. */
-export function GroupPicture({ people }: { people: readonly Who[] }) {
-  return (
-    <div className="flex items-end justify-center" style={{ height: 300 }}>
-      {people.map((who) => (
-        <Character
-          key={who}
-          who={who}
-          pose="intro"
-          size={300}
-          style={{ marginInline: -34 }}
-        />
-      ))}
-    </div>
   );
 }

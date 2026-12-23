@@ -10770,9 +10770,9 @@ export interface components {
          *     `companion` is the character who keeps them company and signs their messages (plan V6).
          *
          *     `shell` is the surface the account lands in (V4-0006, T3): `client` for an account
-         *     that is someone's subject and holds no seat anywhere - the client shell `/my` and
-         *     nothing else - `app` for everyone else. `is_client` says the account is somebody's
-         *     subject at all, so a private user who is also a clinic's patient gets a way to `/my`.
+         *     that is someone's subject and holds no seat anywhere - the training app (`/today`)
+         *     and nothing else - `app` for everyone else. `is_client` says the account is somebody's
+         *     subject at all, so a private user who is also a clinic's patient gets a way to `/today`.
          *     Both are answered by `GET /auth/me` only.
          *
          *     `hold` says why a school student's account cannot use the product yet (V4-0012):
@@ -13594,7 +13594,6 @@ export interface operations {
     my_landscape_landscape_get: {
         parameters: {
             query?: {
-                /** @description The map of the personal space, for a patient. */
                 own?: boolean;
             };
             header?: never;
@@ -13626,7 +13625,6 @@ export interface operations {
     my_island_landscape_island_get: {
         parameters: {
             query?: {
-                /** @description The map of the personal space, for a patient. */
                 own?: boolean;
             };
             header?: never;
@@ -13658,7 +13656,6 @@ export interface operations {
     my_landscape_layers_landscape_layers_get: {
         parameters: {
             query?: {
-                /** @description The map of the personal space, for a patient. */
                 own?: boolean;
             };
             header?: never;
@@ -13690,7 +13687,6 @@ export interface operations {
     redraw_my_landscape_landscape_redraw_post: {
         parameters: {
             query?: {
-                /** @description The map of the personal space, for a patient. */
                 own?: boolean;
             };
             header?: never;

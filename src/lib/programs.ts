@@ -26,8 +26,11 @@ export interface ProgramSlot {
   version: string | null;
   title: Record<string, string> | null;
   level: number | null;
-  /** `target`: the carer chose where it starts; `staircase`: where the person left off. */
-  level_source: "target" | "staircase" | null;
+  /**
+   * `target`: the carer chose where it starts; `staircase`: where the person left off;
+   * `fixed`: the measurement round of a session with the headband.
+   */
+  level_source: "target" | "staircase" | "fixed" | null;
 }
 
 export interface ProgramWeek {
@@ -36,6 +39,21 @@ export interface ProgramWeek {
   starts_on: string;
   due: number;
   done: number;
+}
+
+/** Why the headband is not offered: the person can do something about the middle two. */
+export type HeadbandBar =
+  | "tier_required"
+  | "profile_required"
+  | "acceptance_required"
+  | "headband_stopped";
+
+export interface ProgramTargets {
+  sessions_per_week?: number | null;
+  /** Exercise slug -> the level the carer chose. */
+  levels?: Record<string, number>;
+  checkin_domain?: string | null;
+  updated_at?: string | null;
 }
 
 export interface MyProgram {
@@ -63,6 +81,13 @@ export interface MyProgram {
   path: ProgramWeek[];
   /** The clinic's name when a carer enrolled the person, else null. */
   organisation: string | null;
+  /**
+   * Whether today's session may be done with the headband (plan V6, sprint 4): null when
+   * it may, else what stands in the way. Absent from an older backend: not offered.
+   */
+  headband?: HeadbandBar | null;
+  /** What the carer asks for; empty without a carer. */
+  targets?: ProgramTargets;
   /** Null once this week's rhythm is complete (more is never refused, only not asked). */
   today: { index: number; minutes: number; slots: ProgramSlot[] } | null;
   messages: {
@@ -226,16 +251,4 @@ export function trainedToday(
     String(now.getDate()).padStart(2, "0"),
   ].join("-");
   return program.last_session_on === day;
-}
-
-/**
- * This week's rhythm as circles: `true` for a session done, `false` for one still asked.
- * Sessions beyond the rhythm are extra circles, done: more is never refused.
- */
-export function rhythmCircles(rhythm: {
-  due: number;
-  done: number;
-}): boolean[] {
-  const total = Math.max(rhythm.due, rhythm.done);
-  return Array.from({ length: total }, (_, i) => i < rhythm.done);
 }

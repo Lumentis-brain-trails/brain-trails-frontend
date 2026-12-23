@@ -92,7 +92,7 @@ test("the Premium sections are the headband's, subpaths included", () => {
     "/neurofeedback",
   ])
     expect(isPremiumPath(p)).toBe(true);
-  for (const p of ["/home", "/exercises", "/account", "/mediation", "/my"])
+  for (const p of ["/home", "/exercises", "/account", "/mediation", "/today"])
     expect(isPremiumPath(p)).toBe(false);
 });
 

@@ -21,7 +21,7 @@ export function Speech({
   return (
     <div className="flex items-center gap-2.5">
       <span
-        className="flex-none rounded-full bg-white p-[3px]"
+        className="g-speech-face flex-none rounded-full bg-white p-[3px]"
         style={{ lineHeight: 0 }}
       >
         <Portrait who={who} mood={mood} size={size} headband={headband} />

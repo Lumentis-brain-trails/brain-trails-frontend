@@ -44,6 +44,7 @@ async function mount(
     pausable?: boolean;
     appearance?: "light" | "dark";
     leaveLabel?: string;
+    singleRound?: boolean;
   } = {}
 ) {
   vi.spyOn(api, "get").mockResolvedValue(detail);
@@ -518,4 +519,45 @@ test("a fixed level hands the game no history and keeps none of its rounds", asy
   await act(async () => {});
   expect(get).toHaveBeenCalledTimes(1);
   expect(post).not.toHaveBeenCalled();
+});
+
+test("a measurement round is one: it ends at its first result, before the game offers another", async () => {
+  const { results, put } = await mount(
+    {
+      ...DETAIL,
+      manifest: {
+        ...DETAIL.manifest,
+        trial_events: [{ type: "round_result" }],
+      },
+    },
+    { level: 2 },
+    { singleRound: true }
+  );
+  const frame = screen.getByTitle("Exercise") as HTMLIFrameElement;
+  const posted = vi.spyOn(frame.contentWindow!, "postMessage");
+  fromExercise(frame, { type: "ready", sdk: 1 });
+  vi.useFakeTimers();
+  try {
+    fromExercise(frame, {
+      type: "event",
+      event: {
+        t_host_ms: performance.timeOrigin + performance.now(),
+        type: "round_result",
+        payload: { round: 1, id: "r-1", level: 2, stars: 4 },
+      },
+    });
+    // the game has a moment to show how the round went
+    expect(results).toHaveLength(0);
+    act(() => void vi.advanceTimersByTime(5000));
+  } finally {
+    vi.useRealTimers();
+  }
+  expect(results).toHaveLength(1);
+  expect(results[0].summary).toMatchObject({ rounds: 1, level: 2 });
+  expect(posted).toHaveBeenLastCalledWith(
+    expect.objectContaining({ message: { type: "abort" } }),
+    "*"
+  );
+  // a fixed level is never the person's own
+  expect(put).not.toHaveBeenCalled();
 });

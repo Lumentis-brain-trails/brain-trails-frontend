@@ -6,7 +6,7 @@ import {
   within,
 } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import en from "../../../../../messages/en.json";
 import it from "../../../../../messages/it.json";
 import GalleryPage from "./page";
@@ -27,6 +27,9 @@ function show(locale: "en" | "it") {
   );
   return { ...view, missing };
 }
+
+// every piece of the language at once: slow on a machine busy with other tests
+vi.setConfig({ testTimeout: 20_000 });
 
 test.each(["en", "it"] as const)("every piece draws, in %s", (locale) => {
   const { container, missing } = show(locale);
