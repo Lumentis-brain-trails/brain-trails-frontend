@@ -228,3 +228,21 @@ One per game: an object with a small face, in full colour, on a flat disc in the
 of what it trains, with a hard-edged shadow. They stay apart at 48 px and in grey. The
 same drawing opened up (`GameScene`) is the top of the game's page. The games themselves
 keep their own look.
+
+### The island
+
+The only thing in 3D. It is one landscape, not pieces put together: the ground is one
+surface, and a lake, a wood, a mountain and a meadow are what that surface becomes where
+the data says so. Everything on it is a flat colour in soft light, in the tones of the
+painted landscapes. White mist lies where the person has hardly been; it is never grey,
+and never called missing. It turns by a finger and by two buttons, moves slowly, and
+stands still when motion is off. The list beside it says the same in words, and a place
+chosen there comes to the front with a flag on it.
+
+## The clinic's map
+
+`data-skin="clinic"`: white sheet, dense, printable on a grey printer. Contours at round
+values carry the measure; the tint under them (one hue, darker is more) only helps. Fewer
+windows than the minimum are hatched, not hidden. The caption with sessions, minutes and
+date is part of the picture and is printed with it. Two periods share one scale and one
+legend. No red, no green, and no word that judges (`landscapeWords.test.ts`).
