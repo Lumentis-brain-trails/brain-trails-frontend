@@ -14,6 +14,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { PatientMap } from "@/components/clinic/PatientMap";
 import { LandscapeSurface } from "@/components/compare/LandscapeSurface";
 import {
   Card,
@@ -46,8 +47,14 @@ export function PatientTimeline({
   share,
   canShare,
   hasAccount,
+  workspaceId,
+  code,
 }: {
   subjectId: string;
+  /** The patient's workspace, whose flags say which map they have (V6-0004). */
+  workspaceId?: string | null;
+  /** What the printed map carries instead of a name. */
+  code?: string;
   share: string | null | undefined;
   canShare: boolean;
   hasAccount: boolean;
@@ -64,7 +71,12 @@ export function PatientTimeline({
         <ErrorBanner message={errorMessage(timeline.error)} />
       )}
       {timeline.data && <TimelineBody data={timeline.data} />}
-      <PatientLandscape subjectId={subjectId} />
+      <PatientMap
+        subjectId={subjectId}
+        workspaceId={workspaceId}
+        code={code}
+        fallback={<PatientLandscape subjectId={subjectId} />}
+      />
       {canShare && (
         <ShareControl
           subjectId={subjectId}

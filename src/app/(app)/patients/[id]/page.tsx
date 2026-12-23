@@ -134,6 +134,8 @@ export default function SubjectPage({
         {s.readable && therapyOn && workspace?.kind === "practice" && (
           <PatientTimeline
             subjectId={s.id}
+            workspaceId={s.workspace_id}
+            code={s.code}
             share={s.share_results}
             canShare={s.archived_at == null}
             hasAccount={s.has_account ?? false}

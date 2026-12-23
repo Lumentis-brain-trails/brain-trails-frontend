@@ -4726,6 +4726,86 @@
       "loadFailed": "Non è stato possibile caricare i tuoi risultati. Riprova tra poco."
     }
   },
+  "technicalMap": {
+    "title": "La mappa della persona",
+    "intro": "Ogni luogo raccoglie momenti di segnale che si somigliano. Luoghi vicini sono simili; alto, basso, destra e sinistra non hanno significato.",
+    "print": "Stampa",
+    "show": "Mostra",
+    "view": "Vista",
+    "aria": "Mappa vista dall'alto. {layer}.",
+    "layers": {
+      "time": "Tempo trascorso",
+      "band": "Potenza di banda",
+      "game": "Gioco",
+      "score": "Punteggio della partita"
+    },
+    "views": {
+      "contours": "Dall'alto",
+      "relief": "3D"
+    },
+    "is": {
+      "time": "Tempo trascorso intorno a ogni luogo, in quota del periodo",
+      "band": "{band, select, delta {Delta} theta {Theta} alpha {Alpha} beta {Beta} gamma {Gamma} other {{band}}}: quota della potenza del segnale intorno a ogni luogo",
+      "game": "Che cosa si faceva per più tempo intorno a ogni luogo",
+      "accuracy": "{task}: accuratezza delle partite passate intorno a ogni luogo",
+      "d_prime": "{task}: d′ delle partite passate intorno a ogni luogo",
+      "rt_ms": "{task}: tempo di risposta mediano delle partite passate intorno a ogni luogo"
+    },
+    "bandLabel": "Banda",
+    "band": "{band, select, delta {Delta} theta {Theta} alpha {Alpha} beta {Beta} gamma {Gamma} other {{band}}}",
+    "scoreLabel": "Partita e punteggio",
+    "score": {
+      "accuracy": "{task}, accuratezza",
+      "d_prime": "{task}, d′",
+      "rt_ms": "{task}, tempo di risposta"
+    },
+    "unit": {
+      "percent": "{v}%",
+      "ms": "{v} ms"
+    },
+    "few": "Meno di {min} secondi di segnale: non si dice nulla",
+    "read": {
+      "few": "Qui: meno di {min} secondi di segnale",
+      "value": "Qui: {value}, da {windows, plural, one {# secondo} other {# secondi}} di segnale"
+    },
+    "period": {
+      "label": "Periodo",
+      "whole": "Tutte le sessioni",
+      "two": "Due periodi",
+      "name": "Periodo {n}",
+      "from": "Periodo {n}, primo giorno",
+      "to": "Periodo {n}, ultimo giorno",
+      "range": "dal {from} al {to}",
+      "heading": "Periodo {n}: {range}",
+      "note": "Tutti e due i periodi sono disegnati sulla mappa attuale della persona, con una sola scala. Un luogo è lo stesso luogo in entrambi."
+    },
+    "caption": {
+      "data": "{sessions, plural, one {# sessione} other {# sessioni}}, {minutes, number} minuti buoni.",
+      "map": "Disegno {epoch} della mappa, {date}.",
+      "missing": "{n, plural, one {# sessione non è} other {# sessioni non sono}} ancora sulla mappa."
+    },
+    "moved": "La mappa è appena stata ridisegnata. Chiediamo di nuovo i due periodi sul nuovo disegno.",
+    "empty": {
+      "period": "Nessuna sessione in questi giorni.",
+      "layer": "Nessuna sessione di questo periodo ha questa misura."
+    },
+    "trail": {
+      "label": "Percorso di una sessione",
+      "none": "Nessuno",
+      "session": "{date}, {title}",
+      "second": "Secondo {s} della registrazione",
+      "hint": "Tocca il percorso per vedere quel secondo di segnale.",
+      "outside": "Questa sessione non è in nessuno dei due periodi.",
+      "start": "inizio",
+      "end": "fine"
+    },
+    "trace": {
+      "aria": "Segnale dei quattro elettrodi, dal secondo {from} al secondo {to}",
+      "second": "{s} s",
+      "microvolts": "{v} µV",
+      "unavailable": "Il segnale di questa sessione non si può mostrare."
+    }
+  },
   "live": {
     "remoteSession": "Sessione a distanza",
     "watch": "In diretta",

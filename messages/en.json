@@ -4726,6 +4726,86 @@
       "loadFailed": "Your results could not be loaded. Try again in a moment."
     }
   },
+  "technicalMap": {
+    "title": "The person's map",
+    "intro": "Every place gathers moments of signal that resemble one another. Nearby places are alike; up, down, left and right mean nothing.",
+    "print": "Print",
+    "show": "Show",
+    "view": "View",
+    "aria": "Map seen from above. {layer}.",
+    "layers": {
+      "time": "Time spent",
+      "band": "Band power",
+      "game": "Game",
+      "score": "Score of the round"
+    },
+    "views": {
+      "contours": "From above",
+      "relief": "3D"
+    },
+    "is": {
+      "time": "Time spent around each place, as a share of the period",
+      "band": "{band, select, delta {Delta} theta {Theta} alpha {Alpha} beta {Beta} gamma {Gamma} other {{band}}}: share of the signal's power around each place",
+      "game": "What was being done most of the time around each place",
+      "accuracy": "{task}: accuracy of the rounds that passed around each place",
+      "d_prime": "{task}: d′ of the rounds that passed around each place",
+      "rt_ms": "{task}: median response time of the rounds that passed around each place"
+    },
+    "bandLabel": "Band",
+    "band": "{band, select, delta {Delta} theta {Theta} alpha {Alpha} beta {Beta} gamma {Gamma} other {{band}}}",
+    "scoreLabel": "Round and score",
+    "score": {
+      "accuracy": "{task}, accuracy",
+      "d_prime": "{task}, d′",
+      "rt_ms": "{task}, response time"
+    },
+    "unit": {
+      "percent": "{v}%",
+      "ms": "{v} ms"
+    },
+    "few": "Fewer than {min} seconds of signal: nothing is said",
+    "read": {
+      "few": "Here: fewer than {min} seconds of signal",
+      "value": "Here: {value}, from {windows, plural, one {# second} other {# seconds}} of signal"
+    },
+    "period": {
+      "label": "Period",
+      "whole": "All sessions",
+      "two": "Two periods",
+      "name": "Period {n}",
+      "from": "Period {n}, first day",
+      "to": "Period {n}, last day",
+      "range": "{from} to {to}",
+      "heading": "Period {n}: {range}",
+      "note": "Both periods are drawn on the person's current map, with one scale. A place is the same place in both."
+    },
+    "caption": {
+      "data": "{sessions, plural, one {# session} other {# sessions}}, {minutes, number} good minutes.",
+      "map": "Drawing {epoch} of the map, {date}.",
+      "missing": "{n, plural, one {# session is} other {# sessions are}} not on the map yet."
+    },
+    "moved": "The map has just been redrawn. Asking for both periods again on the new drawing.",
+    "empty": {
+      "period": "No session in these days.",
+      "layer": "No session of this period has this measure."
+    },
+    "trail": {
+      "label": "One session's trail",
+      "none": "None",
+      "session": "{date}, {title}",
+      "second": "Second {s} of the recording",
+      "hint": "Touch the trail to see that second of signal.",
+      "outside": "This session is in neither period.",
+      "start": "start",
+      "end": "end"
+    },
+    "trace": {
+      "aria": "Signal of the four electrodes, from second {from} to second {to}",
+      "second": "{s} s",
+      "microvolts": "{v} µV",
+      "unavailable": "The signal of this session cannot be shown."
+    }
+  },
   "live": {
     "remoteSession": "Remote session",
     "watch": "Live now",
