@@ -142,8 +142,8 @@ export function MapPlate({
         ).map(({ i, j }) => {
           const [x, y] = at(i, j);
           return {
-            x: Math.min(WIDTH - 18, Math.max(18, x)),
-            y: Math.min(height - 18, Math.max(18, y)),
+            x: Math.min(WIDTH - 24, Math.max(24, x)),
+            y: Math.min(height - 24, Math.max(24, y)),
           };
         });
         if (spots.length === 0) return [];
@@ -193,7 +193,16 @@ export function MapPlate({
       chosen
     );
   };
-  const shown = trail && cursor != null ? cursor : null;
+  // on the drawn line, which is the mean of five seconds, not beside it
+  const shown = (() => {
+    if (!trail || cursor == null) return null;
+    const from = cursor - (cursor % 5);
+    const mean = (v: readonly number[]) => {
+      const run = v.slice(from, from + 5);
+      return run.reduce((a, b) => a + b, 0) / run.length;
+    };
+    return { x: toX(mean(trail.x)), y: toY(mean(trail.y)) };
+  })();
   const ends =
     path !== ""
       ? [
@@ -201,6 +210,8 @@ export function MapPlate({
           { at: way.at(-1)!.at(-1)!, text: endLabel, square: true },
         ]
       : [];
+  // the two words on opposite sides, each away from the other end
+  const startFirst = ends.length > 0 && ends[0].at.x <= ends[1].at.x;
 
   return (
     <svg
@@ -269,8 +280,15 @@ export function MapPlate({
       {ground.areas.flatMap(({ k, spots }) =>
         spots.map(({ x, y }, m) => (
           <g key={`${k}-${m}`}>
-            <circle cx={x} cy={y} r={14} fill={INK.paper} stroke={INK.line} />
-            <text x={x} y={y + 6} className={styles.number}>
+            <circle
+              cx={x}
+              cy={y}
+              r={14}
+              className={styles.spot}
+              fill={INK.paper}
+              stroke={INK.line}
+            />
+            <text x={x} y={y} dy="0.36em" className={styles.number}>
               {k + 1}
             </text>
           </g>
@@ -279,6 +297,8 @@ export function MapPlate({
       {ends.map(({ at, text, square }) => {
         const x = Math.min(WIDTH - 8, Math.max(8, toX(at.x)));
         const y = Math.min(height - 8, Math.max(8, toY(at.y)));
+        const left =
+          x > WIDTH - 60 || (x > 60 && (square ? !startFirst : startFirst));
         return (
           <g key={square ? "end" : "start"}>
             {square ? (
@@ -303,10 +323,10 @@ export function MapPlate({
             )}
             {text && (
               <text
-                x={x > WIDTH - 60 ? x - 12 : x + 12}
+                x={left ? x - 12 : x + 12}
                 y={y + (square ? 18 : -9)}
                 className={styles.end}
-                textAnchor={x > WIDTH - 60 ? "end" : "start"}
+                textAnchor={left ? "end" : "start"}
               >
                 {text}
               </text>
@@ -317,16 +337,16 @@ export function MapPlate({
       {shown !== null && (
         <g data-testid="cursor">
           <circle
-            cx={toX(trail!.x[shown])}
-            cy={toY(trail!.y[shown])}
+            cx={shown.x}
+            cy={shown.y}
             r={11}
             fill="none"
             stroke={INK.paper}
             strokeWidth={7}
           />
           <circle
-            cx={toX(trail!.x[shown])}
-            cy={toY(trail!.y[shown])}
+            cx={shown.x}
+            cy={shown.y}
             r={11}
             fill="none"
             stroke={INK.trail}

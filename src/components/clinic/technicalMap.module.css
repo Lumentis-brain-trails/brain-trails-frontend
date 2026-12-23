@@ -95,6 +95,12 @@
   font-size: 21px;
   stroke-width: 5px;
 }
+.plates[data-two] .number {
+  font-size: 26px;
+}
+.plates[data-two] .spot {
+  r: 20px;
+}
 .legend {
   display: flex;
   flex-wrap: wrap;

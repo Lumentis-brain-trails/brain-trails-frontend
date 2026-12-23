@@ -17,10 +17,7 @@ import "@/app/glass.css";
 import { useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useCallback, useId, useMemo, useState } from "react";
-import {
-  type Camera,
-  DEFAULT_CAMERA,
-} from "@/components/compare/LandscapeSurface";
+import { type Camera } from "@/components/compare/LandscapeSurface";
 import {
   Button,
   ErrorBanner,
@@ -90,6 +87,13 @@ function useValueFormat() {
   );
 }
 
+/** Far enough for the corner nearest the reader, and low enough to have it in the frame. */
+const WHOLE_MAP: Camera = {
+  eye: { x: 1.3, y: -1.55, z: 1.2 },
+  up: { x: 0, y: 0, z: 1 },
+  center: { x: 0, y: 0, z: -0.38 },
+};
+
 export function TechnicalMap({
   subjectId,
   code,
@@ -109,7 +113,7 @@ export function TechnicalMap({
   const [band, setBand] = useState<string | null>(null);
   const [scored, setScored] = useState<string | null>(null);
   const [relief, setRelief] = useState(false);
-  const [camera, setCamera] = useState<Camera>(DEFAULT_CAMERA);
+  const [camera, setCamera] = useState<Camera>(WHOLE_MAP);
   const [ranges, setRanges] = useState<[DayRange, DayRange] | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
   const [at, setAt] = useState<number | null>(null);

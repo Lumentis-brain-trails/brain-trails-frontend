@@ -29,9 +29,13 @@ function mix(a: string, b: string, t: number): string {
   return `#${at(ra, rb)}${at(ga, gb)}${at(ba, bb)}`;
 }
 
-/** The tint of band `k` of `n`, 0 the lowest: evenly darker, never as dark as the ink. */
+/**
+ * The tint of band `k` of `n`, 0 the lowest: evenly darker, never as dark as the ink. Two
+ * or three bands stay near the pale end: one line crossed is a small difference, and the
+ * darkest tint would say it is a large one.
+ */
 export function tint(k: number, n: number): string {
-  return mix(PALE, DEEP, n < 2 ? 0 : (k / (n - 1)) * 0.92);
+  return mix(PALE, DEEP, (k / (Math.max(n, 4) - 1)) * 0.92);
 }
 
 /** One fill per game, light enough for dark ink on it; they repeat after eight. */
