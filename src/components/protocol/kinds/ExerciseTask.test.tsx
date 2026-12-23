@@ -56,7 +56,9 @@ async function mount(
     exercise: "garden-gate@1.0.0",
     ...config,
   }) as never;
-  const emit = (draft: MarkerDraft) => emitted.push(draft);
+  const emit = (draft: MarkerDraft) => {
+    emitted.push(draft);
+  };
   const onComplete = (r: TaskResult) => results.push(r);
   const tree = (extra: typeof context) => (
     <NextIntlClientProvider locale="en" messages={messages}>
