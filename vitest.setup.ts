@@ -24,5 +24,11 @@ vi.mock("next/font/google", () => {
     variable: "",
     style: { fontFamily: "" },
   });
-  return { Klee_One: face, Manrope: face, Zen_Maru_Gothic: face };
+  return {
+    Atkinson_Hyperlegible: face,
+    Klee_One: face,
+    Manrope: face,
+    Source_Serif_4: face,
+    Zen_Maru_Gothic: face,
+  };
 });

@@ -5838,6 +5838,42 @@
     },
     "revealTitle": "Che cosa abbiamo scoperto"
   },
+  "glass": {
+    "back": "Indietro",
+    "close": "Chiudi",
+    "listen": "Ascolta",
+    "listening": "Ferma",
+    "places": "Sezioni",
+    "goal": "{done, plural, one {# giorno} other {# giorni}} su {total, plural, other {#}}",
+    "day": {
+      "done": "fatto",
+      "today": "oggi",
+      "done-today": "oggi, fatto",
+      "todo": "da fare",
+      "rest": "giorno libero"
+    },
+    "coin": {
+      "ready": "{title}",
+      "done": "{title}, fatto",
+      "locked": "{title}, si apre più avanti",
+      "next": "{title}, il prossimo"
+    },
+    "area": {
+      "attraversamento": "Attenzione",
+      "rotonda-amici": "Seguire con gli occhi",
+      "banco-del-mercato": "Colpo d'occhio",
+      "cucina": "Memoria",
+      "pranzo": "Velocità",
+      "montaggio": "Orientamento"
+    },
+    "text": {
+      "legend": "Grandezza del testo",
+      "normal": "Grande",
+      "large": "Più grande",
+      "xlarge": "Grandissimo"
+    },
+    "medal": "Timbro dorato"
+  },
   "cast": {
     "who": {
       "frank": {

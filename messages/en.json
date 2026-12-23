@@ -5838,6 +5838,42 @@
     },
     "revealTitle": "What we found"
   },
+  "glass": {
+    "back": "Back",
+    "close": "Close",
+    "listen": "Listen",
+    "listening": "Stop",
+    "places": "Sections",
+    "goal": "{done, plural, other {#}} of {total, plural, one {# day} other {# days}}",
+    "day": {
+      "done": "done",
+      "today": "today",
+      "done-today": "today, done",
+      "todo": "to do",
+      "rest": "day off"
+    },
+    "coin": {
+      "ready": "{title}",
+      "done": "{title}, done",
+      "locked": "{title}, opens later",
+      "next": "{title}, the next one"
+    },
+    "area": {
+      "attraversamento": "Attention",
+      "rotonda-amici": "Following with your eyes",
+      "banco-del-mercato": "Quick eye",
+      "cucina": "Memory",
+      "pranzo": "Speed",
+      "montaggio": "Orientation"
+    },
+    "text": {
+      "legend": "Text size",
+      "normal": "Large",
+      "large": "Larger",
+      "xlarge": "Largest"
+    },
+    "medal": "Golden stamp"
+  },
   "cast": {
     "who": {
       "frank": {
