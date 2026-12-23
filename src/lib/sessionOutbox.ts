@@ -29,7 +29,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { ApiRequestError, api } from "@/lib/api";
 import type { WireEvent } from "@/lib/protocol/marker";
-import { type FinishProgress, finishSession } from "@/lib/protocol/session";
+import {
+  type CaptureKeys,
+  type FinishProgress,
+  finishSession,
+} from "@/lib/protocol/session";
 
 /** The one `localStorage` key of the outbox. */
 export const OUTBOX_KEY = "bt-session-outbox";
@@ -55,6 +59,10 @@ export interface HeldEnding {
   events: WireEvent[];
   /** When it was first put here (epoch ms). */
   heldAt: number;
+  /** The headband's files, once they went up: finish still has to name them. */
+  capture?: CaptureKeys;
+  /** A session with the headband whose recording never went up: its games are kept. */
+  headbandLost?: boolean;
   /** Written by a page that was hidden, not gone: held back while that page lives. */
   live?: boolean;
 }
@@ -268,6 +276,8 @@ async function deliver(ending: HeldEnding): Promise<boolean> {
         {
           summary: ending.summary,
           aborted: ending.aborted,
+          capture: ending.capture,
+          headbandLost: ending.headbandLost,
           events: ending.events,
           // a sign-in that ran out is no reason to leave the page: it stays held
           write: { lostSignIn: "throw", signal: limit.signal },
@@ -332,6 +342,8 @@ export function sendAsPageGoes(ending: Omit<HeldEnding, "heldAt">): void {
   const body = {
     summary: ending.summary,
     aborted: ending.aborted,
+    ...(ending.capture ? { capture: ending.capture } : {}),
+    ...(ending.headbandLost ? { headband_lost: true } : {}),
     events: ending.progress.finishSent ? [] : ending.events,
   };
   const fits =

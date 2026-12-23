@@ -113,6 +113,11 @@ export interface TaskContext<C = unknown> {
    */
   nextLabel?: string;
   /**
+   * A measurement round (backend L6): the step ends with its first finished round, so
+   * the exercise's own "another round" is never reached. Only `exercise` reads it.
+   */
+  singleRound?: boolean;
+  /**
    * The live EEG; absent when no headband streams. Only `neurofeedback` reads it: no
    * other kind may show anything derived from the signal during a run (V3-0007).
    */

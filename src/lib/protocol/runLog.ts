@@ -12,9 +12,11 @@
  *
  * As in the runner, only this reads a clock: a step describes what happened and may
  * offer the host time it observed (decision V2-0002). No headband means no EEG clock:
- * every marker is on the run clock and says so on the wire (`t_session_estimated`).
+ * every marker is on the run clock and says so on the wire (`t_session_estimated`). With
+ * one (plan V6, sprint 4) the caller hands its anchor and the markers carry EEG seconds.
  */
 
+import type { ClockAnchor } from "./clock";
 import {
   type Marker,
   type MarkerDraft,
@@ -27,6 +29,8 @@ import { type ProtocolDefinition, protocolMeta } from "./types";
 export interface RunLogOptions {
   /** The person, or their system, asked for less motion: `motion_profile` on each marker. */
   reducedMotion?: boolean;
+  /** The EEG clock of a session with a headband (`eegAnchor`). */
+  anchor?: ClockAnchor | null;
   /** The host clock, `performance.now()` unless a test brings its own. */
   now?: () => number;
 }
@@ -85,7 +89,7 @@ export function createRunLog(
       kind: draft.kind,
       tMonotonicMs: host,
       tRunMs: host - (t0 ?? host),
-      tSessionS: null,
+      tSessionS: options.anchor?.toSessionS(host) ?? null,
       seq: seq++,
       meta: {
         protocol_id: plan.id,
@@ -113,7 +117,7 @@ export function createRunLog(
               meta: {
                 wall_clock_iso: new Date().toISOString(),
                 host_ms: t0,
-                anchor_kind: "run",
+                anchor_kind: options.anchor?.kind ?? "run",
               },
             },
             t0

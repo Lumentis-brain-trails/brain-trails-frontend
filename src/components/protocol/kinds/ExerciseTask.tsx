@@ -24,6 +24,8 @@
  * (the manifest's `frank_area`), a pause of its own when the page is hidden, and from
  * the pause a way out. While held, the exercise is told to pause (it hides the task and
  * marks the trial under way invalid) and the host's own deadlines stand still.
+ *
+ * A measurement round (`singleRound`) is one round: the block ends with its first result.
  */
 
 import { useLocale, useTranslations } from "next-intl";
@@ -70,6 +72,9 @@ export function mountsAsObject(
 
 /** The origin every message of a frame sandboxed without `allow-same-origin` carries. */
 const SANDBOX_ORIGIN = "null";
+
+/** How long after its result an exercise may take to say its round is over. */
+const RESULT_MS = 1500;
 
 /** Past the round's end by this much with no `end`, the host stops waiting. */
 const GRACE_S = 30;
@@ -134,6 +139,7 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
     reducedMotion: ctx.reducedMotion,
     appearance: ctx.appearance,
     next: ctx.nextLabel,
+    singleRound: ctx.singleRound === true,
   });
 
   useEffect(() => {
@@ -213,6 +219,20 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
       }
       if (ready) send({ type: on ? "pause" : "resume" });
     };
+    // A measurement round ends here, at its first result: the exercise is told to stop
+    // before it can offer another, and what comes next is the host's to say.
+    let closing = 0;
+    const closeRound = () => {
+      if (over.current) return;
+      over.current = true;
+      send({ type: "abort" });
+      finish({
+        exercise,
+        rounds: 1,
+        level: init.fixedLevel,
+        ...session.counts,
+      });
+    };
     const onMessage = (event: MessageEvent) => {
       if (
         over.current ||
@@ -240,6 +260,12 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
             void api
               .post(`me/exercise-rounds/${slug}`, round)
               .catch(() => undefined);
+          if (init.singleRound && effect.draft.label === "round_result") {
+            window.clearTimeout(closing);
+            closing = window.setTimeout(closeRound, RESULT_MS);
+          }
+        } else if (effect.kind === "round_end") {
+          if (closing) closeRound();
         } else if (effect.kind === "round_start") {
           waitFor(seconds + GRACE_S, "round");
         } else if (effect.kind === "incompatible") {
@@ -262,6 +288,7 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
     return () => {
       window.removeEventListener("message", onMessage);
       window.clearTimeout(deadline);
+      window.clearTimeout(closing);
       hold.current = null;
     };
   }, [

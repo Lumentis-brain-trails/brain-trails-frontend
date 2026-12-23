@@ -62,13 +62,21 @@ const slot = (over: Partial<ProgramSlot>): ProgramSlot => ({
 
 afterEach(() => vi.unstubAllGlobals());
 
-test("the start is one POST, with nothing to send", async () => {
+test("the start is one POST, which says whether the headband is worn", async () => {
   const fetchMock = vi.fn(async () => Response.json({ id: "s1" }));
   vi.stubGlobal("fetch", fetchMock);
   await expect(startTodaySession()).resolves.toEqual({ id: "s1" });
-  expect(fetchMock).toHaveBeenCalledWith(
+  expect(fetchMock).toHaveBeenLastCalledWith(
     "/api/backend/me/program/today/start",
-    expect.objectContaining({ method: "POST", body: undefined })
+    expect.objectContaining({
+      method: "POST",
+      body: JSON.stringify({ headband: false }),
+    })
+  );
+  await startTodaySession(true);
+  expect(fetchMock).toHaveBeenLastCalledWith(
+    "/api/backend/me/program/today/start",
+    expect.objectContaining({ body: JSON.stringify({ headband: true }) })
   );
 });
 
@@ -96,8 +104,16 @@ test("a session this runner cannot play has no plan here", () => {
   const withSteps = (steps: unknown) =>
     sessionPlan({ capture: "none", resolved_plan: { ...PLAN, steps } });
   expect(sessionPlan({ capture: "none", resolved_plan: null })).toBeNull();
-  // a session with EEG is the run page's, with its headband
-  expect(sessionPlan({ capture: "upload", resolved_plan: PLAN })).toBeNull();
+  // a live session is the run page's, and rests are only for a headband that records
+  expect(sessionPlan({ capture: "stream", resolved_plan: PLAN })).toBeNull();
+  const rest = { ...PLAN.steps[0], id: "r", kind: "baseline" };
+  const rested = { ...rest, config: { duration_s: 60, eyes: "open" } };
+  expect(withSteps([rested, PLAN.steps[0]])).toBeNull();
+  const banded = (steps: unknown[]) =>
+    sessionPlan({ capture: "upload", resolved_plan: { ...PLAN, steps } });
+  expect(banded([rested, PLAN.steps[0]])?.steps).toHaveLength(2);
+  // rests alone are no session
+  expect(banded([rested])).toBeNull();
   expect(withSteps([])).toBeNull();
   expect(withSteps("none")).toBeNull();
   expect(withSteps([null])).toBeNull();

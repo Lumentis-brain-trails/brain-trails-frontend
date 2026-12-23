@@ -95,6 +95,7 @@ export type Effect =
   | { kind: "marker"; draft: MarkerDraft; atHostMs: number }
   | { kind: "help" }
   | { kind: "round_start" }
+  | { kind: "round_end" }
   | { kind: "end"; summary: Record<string, unknown>; level: number }
   | { kind: "incompatible"; sdk: number };
 
@@ -228,7 +229,7 @@ export class ExerciseSession {
       case "round_start":
         return [{ kind: "round_start" }];
       case "round_end":
-        return [];
+        return [{ kind: "round_end" }];
       case "end":
         this.ended = true;
         return [
