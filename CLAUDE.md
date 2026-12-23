@@ -225,8 +225,9 @@ pins the backend's Python twin (`make schemas-sync` copies it).
   where there are too few windows, a caption that is always there, two periods on one
   scale). The numbers are in `src/lib/contours.ts` and `technicalMap.ts` (pure), the inks
   in `mapInk.ts`: no red against green, and it survives a grey printer.
-- **The person's island** (`island`, on `/island` and `/my/island`):
-  `src/components/island/`. `src/lib/island.ts` turns `GET /landscape/island` into ground,
+- **The person's island** (`island`, on `/island`, alone or as a patient):
+  `src/components/island/`. The ways in, on Me and on `/progress`, are there only when
+  `useIslandDoor` knows it is (`GET /landscape/status`). `src/lib/island.ts` turns `GET /landscape/island` into ground,
   trees, water and mist, always the same for the same data; `scene.ts` draws it with
   `three`, imported only there and only on this page; `FlatIsland` is what a browser
   without WebGL gets. "New" is told against what this device saw last (`bt:island:seen:`).

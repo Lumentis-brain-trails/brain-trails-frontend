@@ -6,24 +6,8 @@ import { IntlEn } from "@/i18n/testing";
 import { api, ApiRequestError } from "@/lib/api";
 import { type Island, seenOf } from "@/lib/island";
 import { makePerson } from "@/lib/landscape.fixture";
-import { IslandPage, PatientIslandPage } from "./IslandPage";
 import { IslandScreen } from "./IslandScreen";
 
-const workspace = vi.hoisted(() => ({
-  features: { island: true } as Record<string, boolean> | undefined,
-  failed: false,
-  replace: vi.fn(),
-}));
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace: workspace.replace }),
-}));
-vi.mock("@/lib/workspace", () => ({
-  useCurrentWorkspace: () => ({ id: "w1" }),
-  useWorkspaceConfig: () => ({
-    data: workspace.features && { features: workspace.features },
-    isError: workspace.failed,
-  }),
-}));
 // jsdom has no WebGL: what a browser without it does is what is seen here
 const scene = vi.hoisted(() => ({ make: vi.fn() }));
 vi.mock("./scene", () => ({ createIslandView: scene.make }));
@@ -31,7 +15,7 @@ vi.mock("./scene", () => ({ createIslandView: scene.make }));
 const { island } = makePerson({ sessions: 12, n: 60 });
 let answer: () => Promise<Island>;
 
-function show(node = <IslandScreen person="p1" home="/today" />) {
+function show(node = <IslandScreen person="p1" back="/account" />) {
   const client = new QueryClient();
   return render(
     <QueryClientProvider client={client}>
@@ -46,9 +30,6 @@ const refuse = (status: number, code: string) => () =>
 
 beforeEach(() => {
   localStorage.clear();
-  workspace.features = { island: true };
-  workspace.failed = false;
-  workspace.replace.mockReset();
   scene.make.mockReset().mockImplementation(() => {
     throw new Error("no WebGL");
   });
@@ -112,7 +93,7 @@ test("with WebGL it turns by the buttons and by drag, and is let go at the end",
   scene.make.mockReset().mockReturnValue(view);
   const { unmount } = show(
     <GlassRoot motion="off">
-      <IslandScreen person="p1" home="/today" />
+      <IslandScreen person="p1" back="/account" />
     </GlassRoot>
   );
   await vi.waitFor(() => expect(scene.make).toHaveBeenCalled());
@@ -183,7 +164,7 @@ test.each([
   expect(await screen.findByText(words)).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Go back" })).toHaveAttribute(
     "href",
-    "/today"
+    "/account"
   );
 });
 
@@ -194,34 +175,4 @@ test("out of reach: it can be tried again", async () => {
   answer = () => Promise.resolve(island);
   fireEvent.click(again);
   expect(await screen.findByText("Your places")).toBeInTheDocument();
-});
-
-test("the page is there only with the flag, and leads home without it", async () => {
-  workspace.features = { island: false };
-  const { container, unmount } = show(<IslandPage home="/my" />);
-  expect(container).not.toHaveTextContent(/\w/);
-  expect(workspace.replace).toHaveBeenCalledWith("/my");
-  expect(api.get).not.toHaveBeenCalled();
-  unmount();
-  workspace.features = { island: true };
-  show(<IslandPage home="/my" />);
-  expect(await screen.findByText("Your places")).toBeInTheDocument();
-});
-
-test("a patient with no workspace of their own: the API says whether it is there", async () => {
-  workspace.features = undefined;
-  const asked = vi
-    .spyOn(api, "get")
-    .mockImplementation(((path: string) =>
-      path === "auth/me" ? Promise.resolve({ id: "u1" }) : answer()) as never);
-  const { unmount } = show(<PatientIslandPage home="/my" />);
-  expect(await screen.findByText("Your places")).toBeInTheDocument();
-  expect(localStorage.getItem("bt:island:seen:u1")).not.toBeNull();
-  expect(asked).toHaveBeenCalledWith("landscape/island");
-  unmount();
-
-  answer = refuse(404, "not_found");
-  const { container } = show(<PatientIslandPage home="/my" />);
-  await vi.waitFor(() => expect(workspace.replace).toHaveBeenCalledWith("/my"));
-  expect(container).not.toHaveTextContent(/\w/);
 });

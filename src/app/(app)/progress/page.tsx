@@ -13,11 +13,14 @@ import { isGameSlug } from "@/components/coins/games";
 import {
   BigButton,
   Card,
+  ListRow,
   Notice,
   Panel,
+  Rows,
   SectionTitle,
   SkyHeader,
 } from "@/components/glass";
+import { useIslandDoor } from "@/components/island/useIslandDoor";
 import { AppScreen } from "@/components/shell/GlassShell";
 import { ApiRequestError } from "@/lib/api";
 import { useErrorMessage } from "@/lib/errorMessage";
@@ -34,7 +37,9 @@ import { useTrainingScreens } from "@/lib/programs";
 export default function ProgressPage() {
   const t = useTranslations("app.progress");
   const errorMessage = useErrorMessage();
+  const tIsland = useTranslations("island");
   const companion = useCompanion();
+  const island = useIslandDoor();
   const router = useRouter();
   const on = useTrainingScreens();
   const progress = useProgress(on === true);
@@ -63,6 +68,11 @@ export default function ProgressPage() {
       {progress.data?.areas.map((area) => (
         <AreaCard key={`${area.domain}-${area.exercise}`} area={area} />
       ))}
+      {island && (
+        <Rows>
+          <ListRow title={tIsland("title")} href="/island" />
+        </Rows>
+      )}
     </AppScreen>
   );
 }

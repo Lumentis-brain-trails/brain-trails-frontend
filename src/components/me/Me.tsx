@@ -11,6 +11,7 @@ import { NAME } from "@/components/cast/shapes";
 import { sectionsFor } from "@/components/AppShell";
 import { ListRow, Rows, SectionTitle, SkyHeader } from "@/components/glass";
 import { AppScreen } from "@/components/shell/GlassShell";
+import { useIslandDoor } from "@/components/island/useIslandDoor";
 import { OrgSwitch, useSeats } from "@/components/shell/OrgSwitch";
 import { useMyClinic } from "@/lib/clinic";
 import { atLeast, useEntitlements, useOwnTier } from "@/lib/entitlements";
@@ -30,6 +31,7 @@ export function Me() {
   const tNav = useTranslations("shell.nav");
   const tText = useTranslations("glass.text");
   const tTier = useTranslations("plan.tier");
+  const tIsland = useTranslations("island");
   const signOut = useSignOut();
   const me = useMe().data;
   const client = me?.shell === "client";
@@ -47,6 +49,7 @@ export function Me() {
   const schools = useFeature("schools");
   const teaches = taughtSchools(useWorkspaces().data).length > 0 && schools;
   const seats = useSeats();
+  const island = useIslandDoor();
   const history = client || (tier !== null && atLeast(tier, "pro"));
 
   const headband =
@@ -123,6 +126,7 @@ export function Me() {
         {history && (
           <ListRow title={t("sessions.row")} href="/account/sessions" />
         )}
+        {island && <ListRow title={tIsland("title")} href="/island" />}
         <ListRow title={t("data.row")} href="/account/data" />
       </Rows>
       {headband.length > 0 && (

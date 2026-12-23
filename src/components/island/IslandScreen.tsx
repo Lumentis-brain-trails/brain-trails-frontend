@@ -4,7 +4,7 @@
  * The person's landscape (backend plan V6, guide 05 §3): their island, its places in
  * words, and what is new since last time.
  *
- * It must stand inside a `GlassRoot` (the shell's, or the page's while there is none).
+ * It stands in the shell's glass, with the person's places (`AppScreen`).
  * The words say where the person has been and what was not there before. They never say
  * that a place is good, or what it means; the mist is ground still to be seen, and never
  * something missing (`src/i18n/landscapeWords.test.ts`).
@@ -17,7 +17,6 @@ import {
   BigButton,
   Foot,
   Notice,
-  Screen,
   SectionTitle,
   SkyHeader,
   Speech,
@@ -33,6 +32,7 @@ import {
   seenOf,
   writeSeen,
 } from "@/lib/island";
+import { AppScreen } from "@/components/shell/GlassShell";
 import { Island3D } from "./Island3D";
 import { PlaceIcon } from "./PlaceIcon";
 import styles from "./island.module.css";
@@ -42,17 +42,15 @@ import { type IslandProblem, islandProblem, useIsland } from "./useIsland";
 const SOME_MIST = 0.12;
 
 export interface IslandScreenProps {
-  /** Whose device memory of "last time" this is: the workspace or the account. */
+  /** Whose device memory of "last time" this is: the account's id. */
   person: string;
-  /** The shell's places; without them a way back is shown. */
-  bar?: React.ReactNode;
-  /** Where back goes, and where a page with nothing to show sends. */
-  home: string;
+  /** Where back goes, also from a page with nothing to show. */
+  back: string;
   /** The last session's path on the map, when the API has one to give. */
   trail?: { x: readonly number[]; y: readonly number[] } | null;
 }
 
-export function IslandScreen({ person, bar, home, trail }: IslandScreenProps) {
+export function IslandScreen({ person, back, trail }: IslandScreenProps) {
   const t = useTranslations("island");
   const island = useIsland();
   if (island.data)
@@ -61,7 +59,7 @@ export function IslandScreen({ person, bar, home, trail }: IslandScreenProps) {
         // another drawing is another visit: the news are read again
         key={`${island.data.epoch}-${island.data.version}`}
         island={island.data}
-        {...{ person, bar, home, trail }}
+        {...{ person, back, trail }}
       />
     );
   if (island.isError)
@@ -69,15 +67,14 @@ export function IslandScreen({ person, bar, home, trail }: IslandScreenProps) {
       <NoIsland
         problem={islandProblem(island.error)}
         retry={() => void island.refetch()}
-        bar={bar}
-        home={home}
+        back={back}
       />
     );
   return (
-    <Screen sky="pine" horizon={420} trail={false} bar={bar}>
-      {!bar && <BackPill href={home} />}
+    <AppScreen sky="pine" horizon={420} trail={false}>
+      <BackPill href={back} />
       <SkyHeader title={t("title")} below={t("loading")} height={380} />
-    </Screen>
+    </AppScreen>
   );
 }
 
@@ -92,8 +89,7 @@ function deviceStore(): Storage | undefined {
 function Shown({
   island,
   person,
-  bar,
-  home,
+  back,
   trail,
 }: { island: Island } & IslandScreenProps) {
   const t = useTranslations("island");
@@ -114,15 +110,14 @@ function Shown({
         })
       : t("pictureMist");
   return (
-    <Screen
+    <AppScreen
       sky="pine"
       horizon={420}
       trail={false}
       sun={{ x: 0.84, y: 0.2, r: 34 }}
-      bar={bar}
       className={styles.main}
     >
-      {!bar && <BackPill href={home} />}
+      <BackPill href={back} />
       <SkyHeader
         title={t("title")}
         below={t("sessions", { count: island.sessions })}
@@ -184,7 +179,7 @@ function Shown({
           </div>
         </div>
       </div>
-    </Screen>
+    </AppScreen>
   );
 }
 
@@ -210,17 +205,15 @@ function News({ news }: { news: IslandNews }) {
 function NoIsland({
   problem,
   retry,
-  bar,
-  home,
+  back,
 }: {
   problem: IslandProblem;
   retry: () => void;
-  bar?: React.ReactNode;
-  home: string;
+  back: string;
 }) {
   const t = useTranslations("island");
   return (
-    <Screen sky="pine" horizon={360} trail={false} bar={bar}>
+    <AppScreen sky="pine" horizon={360} trail={false}>
       <SkyHeader
         title={t("title")}
         height={320}
@@ -233,11 +226,11 @@ function NoIsland({
             {t("retry")}
           </BigButton>
         ) : (
-          <BigButton kind="quiet" href={home}>
+          <BigButton kind="quiet" href={back}>
             {t("home")}
           </BigButton>
         )}
       </Foot>
-    </Screen>
+    </AppScreen>
   );
 }

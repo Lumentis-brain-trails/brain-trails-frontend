@@ -31,7 +31,7 @@ test("nothing is decided while an answer is awaited", () => {
 });
 
 test("each page has its frame", () => {
-  for (const path of ["/today", "/path", "/exercises/cucina", "/progress"])
+  for (const path of ["/today", "/path", "/exercises/cucina", "/island"])
     expect(frameOf(path, null), path).toBe("glass");
   expect(frameOf("/today/run/a1", "glass")).toBe("bare");
   for (const path of ["/home", "/protocols", "/patients/1", "/pathology"])
@@ -49,8 +49,10 @@ test("the front door leads to the page the account has", () => {
   for (const path of ["/home", "/protocols", "/recordings/r1"])
     expect(detour(path, "glass", true), path).toBe("/today");
   expect(detour("/account/clinic", "glass", true)).toBeNull();
+  expect(detour("/island", "glass", true)).toBeNull();
   // who has the rail has no Today
   expect(detour("/today", "classic", false)).toBe("/home");
+  expect(detour("/island", "classic", false)).toBe("/home");
   expect(detour("/account/clinic", "classic", false)).toBe("/account");
   expect(detour("/account/import", "classic", false)).toBeNull();
 });

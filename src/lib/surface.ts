@@ -56,7 +56,14 @@ const under = (pathname: string, root: string) =>
   pathname === root || pathname.startsWith(`${root}/`);
 
 /** The addresses that exist only in the glass look. */
-const TRAINING = ["/today", "/path", "/progress", "/messages", "/welcome"];
+const TRAINING = [
+  "/today",
+  "/path",
+  "/progress",
+  "/messages",
+  "/island",
+  "/welcome",
+];
 
 /** Whether an address belongs to the person who trains and to nobody else's shell. */
 export function isTrainingPath(pathname: string): boolean {

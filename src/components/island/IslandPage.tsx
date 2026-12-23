@@ -1,61 +1,29 @@
 "use client";
 
 /**
- * The island's page while the shells have no glass of their own: the scope, whether the
- * island is on, and who is looking. When a shell brings a `GlassRoot` and the bar, use
- * `IslandScreen` straight and drop this.
+ * The island's page, for whoever trains, alone or followed by a clinic.
  *
- * Off is absent (gap L25): the address leads home and no text mentions the island.
+ * The API knows the space the person trains in and answers 404 where the island is off:
+ * the address then leads to Today, and no text mentions it (gap L25). That is why
+ * somebody who typed the address sees nothing until the answer, while whoever came by a
+ * link sees that it is being drawn.
  */
-import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { GlassRoot } from "@/components/glass";
-import { api } from "@/lib/api";
-import type { UserInfo } from "@/lib/types";
-import { useCurrentWorkspace, useWorkspaceConfig } from "@/lib/workspace";
+import { useMe } from "@/lib/me";
 import { IslandScreen } from "./IslandScreen";
 import { islandProblem, useIsland } from "./useIsland";
+import { useIslandDoor } from "./useIslandDoor";
 
-function useHomeWhen(off: boolean, home: string) {
+export function IslandPage() {
   const router = useRouter();
-  useEffect(() => {
-    if (off) router.replace(home);
-  }, [home, off, router]);
-}
-
-/** In a personal space: the flag of the current workspace. */
-export function IslandPage({ home }: { home: string }) {
-  const workspace = useCurrentWorkspace();
-  const config = useWorkspaceConfig();
-  const on = config.data?.features?.island;
-  useHomeWhen(config.isError || on === false, home);
-  if (!workspace || on !== true) return null;
-  return (
-    <GlassRoot>
-      <IslandScreen person={workspace.id} home={home} />
-    </GlassRoot>
-  );
-}
-
-/**
- * For somebody's patient. Their account may hold no workspace at all, so there is no flag
- * to read here: the API knows the clinic, and answers 404 where the island is off.
- */
-export function PatientIslandPage({ home }: { home: string }) {
-  const me = useQuery({
-    queryKey: ["me"],
-    queryFn: () => api.get<UserInfo>("auth/me"),
-    staleTime: 60_000,
-    retry: false,
-  });
+  const me = useMe().data;
+  const door = useIslandDoor();
   const island = useIsland();
   const off = island.isError && islandProblem(island.error) === "off";
-  useHomeWhen(off, home);
-  if (off || !me.data || island.isPending) return null;
-  return (
-    <GlassRoot>
-      <IslandScreen person={me.data.id} home={home} />
-    </GlassRoot>
-  );
+  useEffect(() => {
+    if (off) router.replace("/today");
+  }, [off, router]);
+  if (off || !me || (island.isPending && !door)) return null;
+  return <IslandScreen person={me.id} back="/account" />;
 }
