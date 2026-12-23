@@ -7,21 +7,34 @@
  */
 import { useCallback, useState, useSyncExternalStore } from "react";
 import { devToolsAllowed } from "@/lib/env";
-import type { StoppedCapture } from "@/lib/muse/captureFiles";
 import {
   BluetoothMuse,
   type MuseDevice,
   SimulatedMuse,
   bluetoothTransport,
 } from "@/lib/muse/device";
+import { useCapture } from "@/lib/muse/useCapture";
 import { useMuse } from "@/lib/muse/useMuse";
-import { type ClockAnchor, eegAnchor } from "@/lib/protocol/clock";
 
 // Never for testers: a simulated session looks real and is not (`lib/env.ts`).
 const SIMULATOR_ALLOWED = devToolsAllowed(process.env.NEXT_PUBLIC_APP_ENV);
 
-/** How long the start waits for the headband's first samples before going on without. */
-const SYNC_TIMEOUT_MS = 15_000;
+/** Whether this browser, or the native shell, can reach a Bluetooth headband at all. */
+function useBluetooth(): boolean {
+  return useSyncExternalStore(
+    () => () => {},
+    () => bluetoothTransport() !== null,
+    () => false
+  );
+}
+
+/**
+ * Whether a session with the headband can be offered on this device: elsewhere the
+ * choice is absent and one line says why (gap L12).
+ */
+export function useHeadbandHere(): boolean {
+  return useBluetooth() || SIMULATOR_ALLOWED;
+}
 
 export function useHeadband() {
   const [simulated, setSimulated] = useState(SIMULATOR_ALLOWED);
@@ -31,37 +44,8 @@ export function useHeadband() {
     [simulated]
   );
   const muse = useMuse(createDevice);
-  const transport = useSyncExternalStore(
-    () => () => {},
-    () => bluetoothTransport() !== null,
-    () => false
-  );
-  const { readFirstSampleIndex, readTimelineFit, startRecording } = muse;
-
-  /**
-   * Start recording and wait for the clock: the device's is fitted and the recording has
-   * its first sample, so every marker lands on EEG time. Null when no signal came.
-   */
-  const record = useCallback(async (): Promise<ClockAnchor | null> => {
-    startRecording();
-    const until = performance.now() + SYNC_TIMEOUT_MS;
-    for (;;) {
-      const first = readFirstSampleIndex();
-      if (first !== null && readTimelineFit() !== null)
-        return eegAnchor(performance.now(), readTimelineFit, first);
-      if (performance.now() > until) return null;
-      await new Promise((resolve) => setTimeout(resolve, 100));
-    }
-  }, [readFirstSampleIndex, readTimelineFit, startRecording]);
-
-  const { stopRecording, deviceName, model } = muse;
-  /** Stop; null when not one sample was recorded: there is nothing to send. */
-  const stop = useCallback((): StoppedCapture | null => {
-    const stopped = stopRecording();
-    return stopped && stopped.capture.sampleCount > 0
-      ? { ...stopped, deviceName: deviceName ?? "Muse", model }
-      : null;
-  }, [deviceName, model, stopRecording]);
+  const transport = useBluetooth();
+  const { record, stop } = useCapture(muse);
 
   return {
     muse,

@@ -86,8 +86,13 @@ import {
 } from "@/lib/muse/device";
 import { buildCaptureFiles, type CaptureFiles } from "@/lib/muse/captureFiles";
 import { MODEL_PROFILES } from "@/lib/muse/models";
+import {
+  SYNC_POLL_MS,
+  SYNC_TIMEOUT_MS,
+  useCapture,
+} from "@/lib/muse/useCapture";
 import { useMuse } from "@/lib/muse/useMuse";
-import { type ClockAnchor, eegAnchor } from "@/lib/protocol/clock";
+import type { ClockAnchor } from "@/lib/protocol/clock";
 import { type Marker, toWireEvent } from "@/lib/protocol/marker";
 import type { PhaseSummary } from "@/lib/protocol/metrics";
 import { resultTitles } from "@/lib/protocol/results";
@@ -108,9 +113,6 @@ import type { ProtocolDefinition, TaskResult } from "@/lib/protocol/types";
 
 // Never for testers: a simulated session looks real and is not (`lib/env.ts`).
 const SIMULATOR_ALLOWED = devToolsAllowed(process.env.NEXT_PUBLIC_APP_ENV);
-
-/** How long Start waits for the headband's first samples before giving up. */
-const SYNC_TIMEOUT_MS = 15_000;
 
 type Phase =
   | "consent"
@@ -207,6 +209,7 @@ export function RunProtocol({
     });
   }, [source]);
   const muse = useMuse(createDevice);
+  const capture = useCapture(muse);
 
   const [phase, setPhase] = useState<Phase>("consent");
   // The context questionnaire (flag `context_questionnaire`) comes after consent: its
@@ -320,7 +323,7 @@ export function RunProtocol({
       }
       await postPlan(started.id, resolved.protocol);
       setPlan(resolved.protocol);
-      muse.startRecording();
+      capture.start();
       syncStarted.current = performance.now();
       setSession(started);
       setPhase("syncing");
@@ -338,7 +341,15 @@ export function RunProtocol({
     } finally {
       setStarting(false);
     }
-  }, [acknowledged, errorText, muse, protocol.data, protocolId, target]);
+  }, [
+    acknowledged,
+    capture,
+    errorText,
+    muse.model,
+    protocol.data,
+    protocolId,
+    target,
+  ]);
 
   const save = useCallback(async () => {
     const end = ending.current;
@@ -384,21 +395,14 @@ export function RunProtocol({
     ) => {
       exitFullscreen();
       liveRef.current.end();
-      const stopped = muse.stopRecording();
       // A capture with no sample is nothing to analyse: the session closes as aborted.
-      const files =
-        stopped && stopped.capture.sampleCount > 0
-          ? await buildCaptureFiles({
-              ...stopped,
-              deviceName: muse.deviceName ?? "Muse",
-              model: muse.model,
-            })
-          : null;
+      const recorded = capture.stop();
+      const files = recorded ? await buildCaptureFiles(recorded) : null;
       ending.current = { summary, aborted, files, progress: {} };
       setOutcome({ aborted, captured: files !== null, reason });
       await save();
     },
-    [muse, save]
+    [capture, save]
   );
 
   // The headband dropping during the run stops it and keeps what was recorded; waiting
@@ -423,8 +427,8 @@ export function RunProtocol({
   useEffect(() => {
     if (phase !== "syncing") return;
     const timer = window.setInterval(() => {
-      const first = muse.readFirstSampleIndex();
-      if (muse.readTimelineFit() === null || first === null) {
+      const found = capture.clock();
+      if (!found) {
         if (performance.now() - syncStarted.current > SYNC_TIMEOUT_MS) {
           window.clearInterval(timer);
           void close({}, true, "sync_failed");
@@ -432,11 +436,11 @@ export function RunProtocol({
         return;
       }
       window.clearInterval(timer);
-      setAnchor(eegAnchor(performance.now(), muse.readTimelineFit, first));
+      setAnchor(found);
       setPhase("running");
-    }, 100);
+    }, SYNC_POLL_MS);
     return () => window.clearInterval(timer);
-  }, [close, muse, phase]);
+  }, [capture, close, phase]);
 
   // The questionnaire's answers join the session once Start has created it. Best effort:
   // a run is never held up or lost because its context could not be stored.
