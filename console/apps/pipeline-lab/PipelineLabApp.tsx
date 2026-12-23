@@ -11,8 +11,9 @@ import { type LabForm, defaultForm, fromExperiment } from "./lib/lab";
 import { ExperimentForm } from "./sections/ExperimentForm";
 import { RunList } from "./sections/RunList";
 import { RunView } from "./sections/RunView";
+import { Studio } from "./studio/Studio";
 
-type Tab = "new" | "runs";
+type Tab = "new" | "runs" | "studio";
 
 /** A run id from the address, or null when it is not one. */
 function runParam(value: string | null): string | null {
@@ -99,10 +100,13 @@ function Lab() {
           options={[
             { value: "new", label: t("new") },
             { value: "runs", label: t("runs") },
+            { value: "studio", label: t("studioTab") },
           ]}
         />
       </div>
-      {tab === "new" ? (
+      {tab === "studio" ? (
+        <Studio />
+      ) : tab === "new" ? (
         <ExperimentForm
           key={start.key}
           initial={start.form}

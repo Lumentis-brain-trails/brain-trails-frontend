@@ -144,6 +144,242 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ops/v1/archive/blocks.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Blocks Csv
+         * @description Every block of the list's selection as CSV, for statistics; audited as `archive.csv`.
+         *
+         *     Takes the list's filters; the columns are `GET /archive/dictionary`.
+         *
+         *     Raises:
+         *         OpsError: 413 `too_many_recordings`; 503 `read_unavailable`,
+         *             `archive_unavailable`.
+         */
+        get: operations["get_blocks_csv_ops_v1_archive_blocks_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/v1/archive/dictionary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Csv Dictionary
+         * @description The data dictionary of `blocks.csv`: no data, so no audit row.
+         */
+        get: operations["get_csv_dictionary_ops_v1_archive_dictionary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/v1/archive/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Options
+         * @description The filter values of the request's environment, from aggregate reads.
+         *
+         *     Raises:
+         *         OpsError: 503 `read_unavailable`, `archive_unavailable`; 422 `unknown_env`.
+         */
+        get: operations["get_options_ops_v1_archive_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/v1/archive/people/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Person
+         * @description One archived person's recordings in time; writes an `archive.person` audit row.
+         *
+         *     Raises:
+         *         OpsError: 404 `no_person`; 503 `read_unavailable`, `archive_unavailable`.
+         */
+        get: operations["get_person_ops_v1_archive_people__key__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/v1/archive/people/{key}/facts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Person Facts
+         * @description A person's fact sheet; writes an `archive.person_facts` audit row.
+         *
+         *     Raises:
+         *         OpsError: 404 `no_person`; 503 `read_unavailable`, `archive_unavailable`.
+         */
+        get: operations["get_person_facts_ops_v1_archive_people__key__facts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/v1/archive/recordings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Recordings
+         * @description Research-consented recordings, newest first, one page at a time.
+         *
+         *     The next page's cursor is in `X-Next-Cursor`.
+         *
+         *     Raises:
+         *         OpsError: 422 `invalid_cursor`, `unknown_env`; 503 `read_unavailable`,
+         *             `archive_unavailable`.
+         */
+        get: operations["list_recordings_ops_v1_archive_recordings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/v1/archive/recordings/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Recording
+         * @description One archived recording; opening it writes an `archive.recording` audit row.
+         *
+         *     Raises:
+         *         OpsError: 404 `no_recording`; 503 `read_unavailable`, `archive_unavailable`.
+         */
+        get: operations["get_recording_ops_v1_archive_recordings__key__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/v1/archive/recordings/{key}/facts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Recording Facts
+         * @description A recording's fact sheet; writes an `archive.recording_facts` audit row.
+         *
+         *     Raises:
+         *         OpsError: 404 `no_recording`; 503 `read_unavailable`, `archive_unavailable`.
+         */
+        get: operations["get_recording_facts_ops_v1_archive_recordings__key__facts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/v1/archive/recordings/{key}/signal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Signal
+         * @description A span of the raw and clean signals, at most `points` per channel, with markers.
+         *
+         *     Raises:
+         *         OpsError: 404 `no_recording`; 409 `no_signal` before the recording was
+         *             processed; 422 `out_of_range` for a start past its end; 413
+         *             `object_too_large`; 502 `unreadable`; 503 `signals_unavailable`.
+         */
+        get: operations["get_signal_ops_v1_archive_recordings__key__signal_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/v1/archive/recordings/{key}/trail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Trail
+         * @description The REVE trail of one recording, computed now from its stored embeddings.
+         *
+         *     Raises:
+         *         OpsError: 404 `no_recording`; 409 `no_embeddings`; 413 `object_too_large`;
+         *             502 `unreadable`; 503 `signals_unavailable`.
+         */
+        get: operations["get_trail_ops_v1_archive_recordings__key__trail_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ops/v1/documents": {
         parameters: {
             query?: never;
@@ -318,6 +554,110 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ops/v1/lab/architect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Build Architect Pipeline
+         * @description Assemble a validated `LabGraphExperimentIn` DAG from a natural-language research goal.
+         */
+        post: operations["build_architect_pipeline_ops_v1_lab_architect_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/v1/lab/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Catalog
+         * @description Method Encyclopedia (Beginner's Guides), Foundation Model cards, and Blueprints.
+         */
+        get: operations["get_catalog_ops_v1_lab_catalog_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/v1/lab/datasets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Datasets
+         * @description List uploaded CSV datasets and connected external databases visible to the caller.
+         */
+        get: operations["get_datasets_ops_v1_lab_datasets_get"];
+        put?: never;
+        /**
+         * Post Dataset
+         * @description Upload a CSV dataset or connect an HTTPS / read-only Postgres data source.
+         */
+        post: operations["post_dataset_ops_v1_lab_datasets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/v1/lab/datasets/{dataset_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Dataset
+         * @description Delete a dataset owned by the caller.
+         */
+        delete: operations["remove_dataset_ops_v1_lab_datasets__dataset_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/v1/lab/datasets/{dataset_id}/share": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Dataset Share
+         * @description Grant `view` or `edit` access on a connected dataset to another account.
+         */
+        post: operations["post_dataset_share_ops_v1_lab_datasets__dataset_id__share_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ops/v1/lab/options": {
         parameters: {
             query?: never;
@@ -447,6 +787,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ops/v1/lab/runs/{run_id}/manuscript": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Run Manuscript
+         * @description Compile a grounded Methods & Results draft, LaTeX `booktabs` tables, and BibTeX.
+         */
+        get: operations["get_run_manuscript_ops_v1_lab_runs__run_id__manuscript_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ops/v1/lab/runs/{run_id}/pin": {
         parameters: {
             query?: never;
@@ -473,6 +833,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ops/v1/lab/runs/{run_id}/promote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Promote Run
+         * @description Write the pipeline file of one encode step of a finished graph run, and ship it.
+         *
+         *     The file names the encoding, its preset and fingerprint, the windows, the licence
+         *     label and this run as evidence (`pipeline.manifest`). With `open_pull_request` and
+         *     the console configured (`LAB_PROMOTE_REPO`, `LAB_PROMOTE_TOKEN`), a pull request
+         *     against `LAB_PROMOTE_BASE` adds it under `pipeline/manifests/`; it reaches the
+         *     product only once reviewed and merged. Audited as `lab.promote`.
+         *
+         *     Raises:
+         *         OpsError: 404 `no_run`; 422 `env_mismatch`, `no_parent` (not a finished graph
+         *             run), `not_promotable`, `bad_manifest`; 409 `promote_conflict`; 502
+         *             `promote_failed`; 503 `promote_unconfigured` when a pull request is asked
+         *             and the console has no repository or token.
+         */
+        post: operations["promote_run_ops_v1_lab_runs__run_id__promote_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ops/v1/lab/runs/{run_id}/rerun": {
         parameters: {
             query?: never;
@@ -493,6 +885,118 @@ export interface paths {
          *             `lab_unavailable`; 429 `lab_busy`.
          */
         post: operations["rerun_ops_v1_lab_runs__run_id__rerun_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/v1/lab/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Templates
+         * @description List saved and community-shared pipeline templates visible to the caller.
+         */
+        get: operations["get_templates_ops_v1_lab_templates_get"];
+        put?: never;
+        /**
+         * Post Template
+         * @description Save a pipeline DAG as a `private`, `shared`, or `public` community template.
+         */
+        post: operations["post_template_ops_v1_lab_templates_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/v1/lab/templates/{template_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Template
+         * @description Update a template (owner or grantee with `edit` permission).
+         */
+        put: operations["put_template_ops_v1_lab_templates__template_id__put"];
+        post?: never;
+        /**
+         * Remove Template
+         * @description Delete a template owned by the caller.
+         */
+        delete: operations["remove_template_ops_v1_lab_templates__template_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/v1/lab/templates/{template_id}/fork": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Template Fork
+         * @description Fork a visible template into the caller's private templates.
+         */
+        post: operations["post_template_fork_ops_v1_lab_templates__template_id__fork_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/v1/lab/templates/{template_id}/share": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Template Share
+         * @description Grant `view` or `edit` access on a template to another account by email.
+         */
+        post: operations["post_template_share_ops_v1_lab_templates__template_id__share_post"];
+        /**
+         * Remove Template Share
+         * @description Revoke an account's access on a template.
+         */
+        delete: operations["remove_template_share_ops_v1_lab_templates__template_id__share_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/v1/lab/templates/{template_id}/star": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Template Star
+         * @description Toggle the caller's star on a community template.
+         */
+        post: operations["post_template_star_ops_v1_lab_templates__template_id__star_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -685,7 +1189,7 @@ export interface paths {
         put?: never;
         /**
          * Open Session
-         * @description Exchange a product token for a pending console session.
+         * @description Exchange a product token for a pending console session (active with `SKIP_TOTP`).
          *
          *     Raises:
          *         OpsError: 401 `product_login_refused`, 503 `product_unavailable`, 403
@@ -1245,6 +1749,34 @@ export interface components {
             status: string;
         };
         /**
+         * ArchitectIn
+         * @description Plain-English study goal for the deterministic AI Pipeline Architect.
+         */
+        ArchitectIn: {
+            /** Block Kinds */
+            block_kinds?: string[];
+            /** Block Labels */
+            block_labels?: string[];
+            /** Prompt */
+            prompt: string;
+        };
+        /**
+         * ArchitectOut
+         * @description Validated DAG synthesized from a study description, with per-step rationale.
+         */
+        ArchitectOut: {
+            /** Config */
+            config: {
+                [key: string]: unknown;
+            };
+            /** Llm Architect Schema Hint */
+            llm_architect_schema_hint: string;
+            /** Rationale */
+            rationale: {
+                [key: string]: string;
+            }[];
+        };
+        /**
          * BlandAltmanOut
          * @description One measure's agreement plot (Bland-Altman).
          *
@@ -1284,6 +1816,24 @@ export interface components {
             points: number;
             /** Time Limit S */
             time_limit_s: number;
+        };
+        /**
+         * CatalogOut
+         * @description Structured Beginner's Guides, Foundation Model cards, and Official Blueprints.
+         */
+        CatalogOut: {
+            /** Blueprints */
+            blueprints: {
+                [key: string]: unknown;
+            }[];
+            /** Foundation Models */
+            foundation_models: {
+                [key: string]: unknown;
+            }[];
+            /** Methods */
+            methods: {
+                [key: string]: unknown;
+            }[];
         };
         /**
          * ClassifierOut
@@ -1362,6 +1912,124 @@ export interface components {
             key: string;
             /** Values */
             values: components["schemas"]["OptionOut"][];
+        };
+        /**
+         * DatasetCreateIn
+         * @description Register an uploaded CSV dataset or external HTTPS / read-only Postgres source.
+         */
+        DatasetCreateIn: {
+            /** Csv Text */
+            csv_text?: string | null;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * Kind
+             * @default csv_table
+             * @enum {string}
+             */
+            kind: "csv_table" | "https_csv" | "postgres_readonly";
+            /** Name */
+            name: string;
+            /** Postgres Uri */
+            postgres_uri?: string | null;
+            schema_map?: components["schemas"]["DatasetSchemaMapIn"];
+            /** Source Url */
+            source_url?: string | null;
+            /**
+             * Visibility
+             * @default private
+             * @enum {string}
+             */
+            visibility: "private" | "shared" | "public";
+        };
+        /**
+         * DatasetOut
+         * @description Connected dataset summary (never exposes `connection_enc` or raw URIs).
+         */
+        DatasetOut: {
+            /**
+             * Access
+             * @enum {string}
+             */
+            access: "owner" | "edit" | "view";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Description */
+            description: string;
+            /** Feature Names */
+            feature_names: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "csv_table" | "https_csv" | "postgres_readonly";
+            /** Labels */
+            labels: string[];
+            /** N People */
+            n_people: number;
+            /** N Recordings */
+            n_recordings: number;
+            /** N Rows */
+            n_rows: number;
+            /** Name */
+            name: string;
+            /** Owner Email */
+            owner_email: string | null;
+            /** Schema Map */
+            schema_map: {
+                [key: string]: unknown;
+            };
+            /** Shares */
+            shares?: components["schemas"]["ShareGrantOut"][];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * Visibility
+             * @enum {string}
+             */
+            visibility: "private" | "shared" | "public";
+        };
+        /**
+         * DatasetSchemaMapIn
+         * @description Column mapping from an external CSV or SQL table onto Pipeline Lab units.
+         */
+        DatasetSchemaMapIn: {
+            /** Block Col */
+            block_col?: string | null;
+            /** Covariate Cols */
+            covariate_cols?: string[];
+            /** Feature Cols */
+            feature_cols?: string[];
+            /**
+             * Label Col
+             * @default label
+             */
+            label_col: string;
+            /**
+             * Person Col
+             * @default person
+             */
+            person_col: string;
+            /** Session Col */
+            session_col?: string | null;
+            /** Source Citation */
+            source_citation?: string | null;
+            /** Table Name */
+            table_name?: string | null;
         };
         /**
          * DocumentIn
@@ -1481,6 +2149,641 @@ export interface components {
             updated_at: string;
             /** Updated By */
             updated_by: string | null;
+        };
+        /**
+         * EegBlockOut
+         * @description One block of the recording, on its own clock (seconds).
+         */
+        EegBlockOut: {
+            /** Kind */
+            kind: string | null;
+            /** Label */
+            label: string | null;
+            /** T End S */
+            t_end_s: number;
+            /** T Start S */
+            t_start_s: number;
+        };
+        /**
+         * EegCapsOut
+         * @description What one request may read and draw.
+         */
+        EegCapsOut: {
+            /** Max Markers */
+            max_markers: number;
+            /** Max Page */
+            max_page: number;
+            /** Max Points */
+            max_points: number;
+            /** Max Span S */
+            max_span_s: number;
+            /** Max Trail */
+            max_trail: number;
+        };
+        /**
+         * EegCsvColumnOut
+         * @description One column of the archive's CSV: `type` is string, integer, number or boolean.
+         */
+        EegCsvColumnOut: {
+            /** Meaning */
+            meaning: string;
+            /** Name */
+            name: string;
+            /** Type */
+            type: string;
+            /** Unit */
+            unit: string;
+        };
+        /**
+         * EegCsvDictionaryOut
+         * @description The CSV's data dictionary: every column in order, and how to read the file.
+         */
+        EegCsvDictionaryOut: {
+            /** Columns */
+            columns: components["schemas"]["EegCsvColumnOut"][];
+            /** Format */
+            format: string;
+            /** Notes */
+            notes: string[];
+        };
+        /**
+         * EegDerivativeFactOut
+         * @description Whether one derived object of the recording exists, and what it is.
+         */
+        EegDerivativeFactOut: {
+            /** Meaning */
+            meaning: string;
+            /** Name */
+            name: string;
+            /** Present */
+            present: boolean;
+        };
+        /**
+         * EegDerivativesOut
+         * @description Which of a recording's derived objects exist.
+         *
+         *     `raw` is the standardised signal (200 Hz, microvolts, before cleaning), `clean` the
+         *     cleaned one, `reve` the window embeddings, `features` the per-window band power.
+         */
+        EegDerivativesOut: {
+            /** Clean */
+            clean: boolean;
+            /** Features */
+            features: boolean;
+            /** Raw */
+            raw: boolean;
+            /** Reve */
+            reve: boolean;
+        };
+        /**
+         * EegDetailOut
+         * @description One archived recording: its row, channels, blocks, quality and windows.
+         *
+         *     `superseded` are attempts that did not count (a repeated block); `signals` says
+         *     whether this console can read the recording's objects on this environment.
+         */
+        EegDetailOut: {
+            /** Blocks */
+            blocks: components["schemas"]["EegBlockOut"][];
+            /** Channels */
+            channels: string[];
+            /** Cleaner */
+            cleaner: string | null;
+            /** Embedder */
+            embedder: string | null;
+            /** Has Timeline */
+            has_timeline: boolean;
+            /** N Windows */
+            n_windows: number;
+            quality: components["schemas"]["EegQualityOut"] | null;
+            /** Reason */
+            reason: string | null;
+            recording: components["schemas"]["EegRecordingOut"];
+            /** Signals */
+            signals: boolean;
+            /** Step S */
+            step_s: number | null;
+            /** Superseded */
+            superseded: components["schemas"]["EegBlockOut"][];
+            /** Window S */
+            window_s: number | null;
+        };
+        /**
+         * EegFactBlockOut
+         * @description One counted block of a recording, with every measure that applies to it.
+         *
+         *     `index` is its order among the counted blocks (1 = first); times are seconds on the
+         *     recording's clock; `flags` are behaviour flags (see the sheet's `flags`).
+         */
+        EegFactBlockOut: {
+            /** Duration S */
+            duration_s: number;
+            /** Flags */
+            flags: string[];
+            /** Index */
+            index: number;
+            /** Kind */
+            kind: string | null;
+            /** Label */
+            label: string | null;
+            /** Measures */
+            measures: components["schemas"]["EegMeasureOut"][];
+            /** T End S */
+            t_end_s: number;
+            /** T Start S */
+            t_start_s: number;
+        };
+        /**
+         * EegFactPersonOut
+         * @description Who a person sheet is about, in categories; `span_days` from first to last.
+         */
+        EegFactPersonOut: {
+            /** Age Band */
+            age_band: string | null;
+            /** Devices */
+            devices: string[];
+            /** First Month */
+            first_month: string;
+            /** Last Month */
+            last_month: string;
+            /** N Recordings */
+            n_recordings: number;
+            /** Person Key */
+            person_key: string;
+            /** Sex */
+            sex: string | null;
+            /** Span Days */
+            span_days: number;
+        };
+        /**
+         * EegFactPersonRecordingOut
+         * @description One of the person's recordings on their sheet; `blocks` are its counted blocks.
+         */
+        EegFactPersonRecordingOut: {
+            /** Blocks */
+            blocks: string[];
+            /** Day */
+            day: number;
+            /** Device */
+            device: string;
+            /** Duration S */
+            duration_s: number | null;
+            /** Has Protocol */
+            has_protocol: boolean;
+            /** Key */
+            key: string;
+            /** Month */
+            month: string;
+            /** Protocol */
+            protocol: string | null;
+            /** Quality */
+            quality: string | null;
+            /** Session */
+            session: number;
+            /** Status */
+            status: string;
+        };
+        /**
+         * EegFactRecordingOut
+         * @description Which recording a sheet is about, in keys and categories.
+         *
+         *     `session` is its rank among the person's archived recordings (1 = first), `day` the
+         *     days since the first; `protocol` is a title only when official or public.
+         */
+        EegFactRecordingOut: {
+            /** Age Band */
+            age_band: string | null;
+            /** Day */
+            day: number | null;
+            /** Device */
+            device: string;
+            /** Duration S */
+            duration_s: number | null;
+            /** Has Protocol */
+            has_protocol: boolean;
+            /** Key */
+            key: string;
+            /** Month */
+            month: string;
+            /** Person Key */
+            person_key: string;
+            /** Protocol */
+            protocol: string | null;
+            /** Session */
+            session: number | null;
+            /** Sex */
+            sex: string | null;
+            /** Status */
+            status: string;
+        };
+        /**
+         * EegFlagOut
+         * @description A behaviour flag and what it means.
+         */
+        EegFlagOut: {
+            /** Flag */
+            flag: string;
+            /** Meaning */
+            meaning: string;
+        };
+        /**
+         * EegGlossaryOut
+         * @description What a measure is: label, unit, one-line meaning, and whether sessions compare.
+         */
+        EegGlossaryOut: {
+            /** Across Recordings */
+            across_recordings: boolean;
+            /** Group */
+            group: string;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Meaning */
+            meaning: string;
+            /** Unit */
+            unit: string;
+        };
+        /**
+         * EegMarkerOut
+         * @description One timeline event: its time on the recording's clock and its type only.
+         */
+        EegMarkerOut: {
+            /** T */
+            t: number;
+            /** Type */
+            type: string;
+        };
+        /**
+         * EegMeasureOut
+         * @description One measure of a block: its catalogue key, value and unit (`glossary` says more).
+         */
+        EegMeasureOut: {
+            /** Group */
+            group: string;
+            /** Key */
+            key: string;
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: number;
+        };
+        /**
+         * EegOptionOut
+         * @description One filter value and how many archived recordings have it.
+         */
+        EegOptionOut: {
+            /** Label */
+            label: string | null;
+            /** Recordings */
+            recordings: number;
+            /** Value */
+            value: string;
+        };
+        /**
+         * EegOptionsOut
+         * @description The archive's filter values on one environment, and whether signals can be read.
+         *
+         *     `signals` is false (with `reason`) when the console has no bucket and key for the
+         *     environment: the list and the pages still open, the signal and the trail do not.
+         */
+        EegOptionsOut: {
+            caps: components["schemas"]["EegCapsOut"];
+            /** Devices */
+            devices: components["schemas"]["EegOptionOut"][];
+            /**
+             * Env
+             * @enum {string}
+             */
+            env: "dev" | "beta" | "prod";
+            /** People */
+            people: number;
+            /** Protocols */
+            protocols: components["schemas"]["EegOptionOut"][];
+            /** Qualities */
+            qualities: components["schemas"]["EegOptionOut"][];
+            /** Reason */
+            reason: string | null;
+            /** Recordings */
+            recordings: number;
+            /** Signals */
+            signals: boolean;
+        };
+        /**
+         * EegPersonFactsOut
+         * @description A person's fact sheet as data, and the same sheet as Markdown.
+         */
+        EegPersonFactsOut: {
+            /** Markdown */
+            markdown: string;
+            sheet: components["schemas"]["EegPersonSheetOut"];
+        };
+        /**
+         * EegPersonOut
+         * @description One archived person and their recordings, oldest first.
+         *
+         *     `age_band` is the band at their latest recording; `devices` every headband they
+         *     used.
+         */
+        EegPersonOut: {
+            /** Age Band */
+            age_band: string | null;
+            /** Devices */
+            devices: string[];
+            /** First Month */
+            first_month: string;
+            /** Last Month */
+            last_month: string;
+            /** Person Key */
+            person_key: string;
+            /** Recordings */
+            recordings: components["schemas"]["EegPersonRecordingOut"][];
+            /** Sex */
+            sex: string | null;
+        };
+        /**
+         * EegPersonRecordingOut
+         * @description A recording on a person's page: `day` counts from their first archived one.
+         */
+        EegPersonRecordingOut: {
+            /** Age Band */
+            age_band: string | null;
+            /** Blocks */
+            blocks: string[];
+            /** Day */
+            day: number;
+            derivatives: components["schemas"]["EegDerivativesOut"];
+            /** Device */
+            device: string;
+            /** Duration S */
+            duration_s: number | null;
+            /** Has Protocol */
+            has_protocol: boolean;
+            /** Key */
+            key: string;
+            /** Month */
+            month: string;
+            /** Person Key */
+            person_key: string;
+            /** Protocol */
+            protocol: string | null;
+            /** Protocol Shared */
+            protocol_shared: boolean;
+            /** Quality */
+            quality: string | null;
+            /** Sex */
+            sex: string | null;
+            /** Status */
+            status: string;
+        };
+        /**
+         * EegPersonSheetOut
+         * @description A person's fact sheet (`format` `brain-trails/person-facts@1`).
+         */
+        EegPersonSheetOut: {
+            /**
+             * Env
+             * @enum {string}
+             */
+            env: "dev" | "beta" | "prod";
+            /** Format */
+            format: string;
+            /** Glossary */
+            glossary: components["schemas"]["EegGlossaryOut"][];
+            /** Notes */
+            notes: string[];
+            person: components["schemas"]["EegFactPersonOut"];
+            /** Recordings */
+            recordings: components["schemas"]["EegFactPersonRecordingOut"][];
+            /** Trends */
+            trends: components["schemas"]["EegTrendOut"][];
+        };
+        /**
+         * EegProcessingOut
+         * @description How the latest analysis cut and encoded the recording.
+         */
+        EegProcessingOut: {
+            /** Channels */
+            channels: string[];
+            /** Cleaner */
+            cleaner: string | null;
+            /** Embedder */
+            embedder: string | null;
+            /** N Windows */
+            n_windows: number;
+            /** Step S */
+            step_s: number | null;
+            /** Window S */
+            window_s: number | null;
+        };
+        /**
+         * EegQualityOut
+         * @description The named numbers of the recording's quality verdict (shares are 0-1).
+         */
+        EegQualityOut: {
+            /** Artefact */
+            artefact: number | null;
+            /** Gap Count */
+            gap_count: number | null;
+            /** Gap S */
+            gap_s: number | null;
+            /** Gap Share */
+            gap_share: number | null;
+            /** Good Contact */
+            good_contact: number | null;
+            /** Good Contact By Channel */
+            good_contact_by_channel: {
+                [key: string]: number;
+            };
+            /** N Windows */
+            n_windows: number | null;
+            /** Verdict */
+            verdict: string | null;
+        };
+        /**
+         * EegRecordingFactsOut
+         * @description A recording's fact sheet as data, and the same sheet as Markdown.
+         */
+        EegRecordingFactsOut: {
+            /** Markdown */
+            markdown: string;
+            sheet: components["schemas"]["EegRecordingSheetOut"];
+        };
+        /**
+         * EegRecordingOut
+         * @description A recording in the archive: keys and categories, never an id or a date.
+         *
+         *     `protocol` is the title of an official or public protocol; a private one has
+         *     `has_protocol` true and no title. `blocks` are the distinct labels of its counted
+         *     blocks.
+         */
+        EegRecordingOut: {
+            /** Age Band */
+            age_band: string | null;
+            /** Blocks */
+            blocks: string[];
+            derivatives: components["schemas"]["EegDerivativesOut"];
+            /** Device */
+            device: string;
+            /** Duration S */
+            duration_s: number | null;
+            /** Has Protocol */
+            has_protocol: boolean;
+            /** Key */
+            key: string;
+            /** Month */
+            month: string;
+            /** Person Key */
+            person_key: string;
+            /** Protocol */
+            protocol: string | null;
+            /** Protocol Shared */
+            protocol_shared: boolean;
+            /** Quality */
+            quality: string | null;
+            /** Sex */
+            sex: string | null;
+            /** Status */
+            status: string;
+        };
+        /**
+         * EegRecordingSheetOut
+         * @description A recording's fact sheet (`format` `brain-trails/recording-facts@1`).
+         */
+        EegRecordingSheetOut: {
+            /** Blocks */
+            blocks: components["schemas"]["EegFactBlockOut"][];
+            /** Derivatives */
+            derivatives: components["schemas"]["EegDerivativeFactOut"][];
+            /**
+             * Env
+             * @enum {string}
+             */
+            env: "dev" | "beta" | "prod";
+            /** Flags */
+            flags: components["schemas"]["EegFlagOut"][];
+            /** Format */
+            format: string;
+            /** Glossary */
+            glossary: components["schemas"]["EegGlossaryOut"][];
+            /** Notes */
+            notes: string[];
+            processing: components["schemas"]["EegProcessingOut"];
+            quality: components["schemas"]["EegQualityOut"] | null;
+            recording: components["schemas"]["EegFactRecordingOut"];
+            /** Superseded Blocks */
+            superseded_blocks: number;
+        };
+        /**
+         * EegSignalOut
+         * @description A span of the raw and clean signals on one time axis, microvolts.
+         *
+         *     `raw` and `clean` hold one list per channel, aligned with `t`; `clean` is None when
+         *     the recording has no cleaned signal (`clean_missing`). `downsampled` says whether the
+         *     points are min/max pairs of buckets rather than samples.
+         */
+        EegSignalOut: {
+            /** Channels */
+            channels: string[];
+            /** Clean */
+            clean: (number | null)[][] | null;
+            /** Clean Missing */
+            clean_missing: boolean;
+            /** Downsampled */
+            downsampled: boolean;
+            /** Duration S */
+            duration_s: number;
+            /** End S */
+            end_s: number;
+            /** Markers */
+            markers: components["schemas"]["EegMarkerOut"][];
+            /** Markers Truncated */
+            markers_truncated: boolean;
+            /** Raw */
+            raw: (number | null)[][];
+            /** Sfreq */
+            sfreq: number;
+            /** Start S */
+            start_s: number;
+            /** Step S */
+            step_s: number;
+            /** T */
+            t: number[];
+        };
+        /**
+         * EegTrailOut
+         * @description The REVE trail: a 2-D PCA of the stored window embeddings, in time order.
+         *
+         *     Parallel lists, one entry per drawn window: `t` its start (s), `x`/`y` its place,
+         *     `block` the index of its block in `blocks` (None outside every block), `trial` its
+         *     trial label inside a task block. `explained` is each axis's share of the variance.
+         */
+        EegTrailOut: {
+            /** Block */
+            block: (number | null)[];
+            /** Blocks */
+            blocks: components["schemas"]["EegBlockOut"][];
+            /** Dim */
+            dim: number;
+            /** Embedder */
+            embedder: string | null;
+            /** Explained */
+            explained: number[];
+            /** N Windows */
+            n_windows: number;
+            /** T */
+            t: number[];
+            /** Thinned */
+            thinned: boolean;
+            /** Trial */
+            trial: (string | null)[];
+            /** X */
+            x: number[];
+            /** Y */
+            y: number[];
+        };
+        /**
+         * EegTrendOut
+         * @description One measure of one block (by label) across a person's sessions, oldest first.
+         *
+         *     `change` is last minus first; `slope_per_week` a least-squares change per 7 days,
+         *     from three sessions on at least two days.
+         */
+        EegTrendOut: {
+            /** Block */
+            block: string;
+            /** Change */
+            change: number;
+            /** First */
+            first: number;
+            /** Last */
+            last: number;
+            /** Max */
+            max: number;
+            /** Measure */
+            measure: string;
+            /** Min */
+            min: number;
+            /** N */
+            n: number;
+            /** Points */
+            points: components["schemas"]["EegTrendPointOut"][];
+            /** Slope Per Week */
+            slope_per_week: number | null;
+            /** Unit */
+            unit: string;
+        };
+        /**
+         * EegTrendPointOut
+         * @description One session's value of a measure (the mean when the block ran twice).
+         */
+        EegTrendPointOut: {
+            /** Day */
+            day: number;
+            /** Session */
+            session: number;
+            /** Value */
+            value: number;
         };
         /**
          * EnrollOut
@@ -1878,14 +3181,19 @@ export interface components {
         };
         /**
          * LabClassifyStep
-         * @description A against B by logistic regression on a features step, validated as `validation` says.
+         * @description A against B by ML decoding on a features step, validated as `validation` says.
          *
-         *     `new_person`: folds leave whole people out (does the state look alike across
-         *     people?). `personalized`: per person, train on their earlier sessions and test on the
-         *     next one, held out whole (once we know a person, can we read them?). Standardisation
-         *     and the model are refitted inside every fold.
+         *     `new_person`: folds leave whole people out (`StratifiedGroupKFold`).
+         *     `personalized`: per person, train on their earlier sessions and test on the next one
+         *     held out whole. Supports `logistic`, `svm_linear`, `svm_rbf`, `lda`, and
+         *     `random_forest`, refitting standardisation and the estimator inside every fold.
          */
         LabClassifyStep: {
+            /**
+             * Classifier
+             * @enum {string}
+             */
+            classifier?: "logistic" | "svm_linear" | "svm_rbf" | "lda" | "random_forest";
             /** Id */
             id: string;
             /** Input */
@@ -1917,11 +3225,41 @@ export interface components {
             value: string;
         };
         /**
+         * LabConnectivityStep
+         * @description Inter-electrode functional phase connectivity (`wpli`, `plv`, or `coherence`).
+         */
+        LabConnectivityStep: {
+            /** Bands */
+            bands?: ("theta" | "alpha" | "beta" | "gamma")[];
+            /** Id */
+            id: string;
+            /** Input */
+            input: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "connectivity";
+            /**
+             * Metric
+             * @default wpli
+             * @enum {string}
+             */
+            metric: "wpli" | "plv" | "coherence";
+            /** Sweep */
+            sweep?: {
+                [key: string]: unknown[];
+            };
+        };
+        /**
          * LabEncodeStep
          * @description The windows as vectors, from one encoding.
          *
          *     `petrus` is our encoder (the stored REVE embeddings today), `band_power` the log10
-         *     power table (5 bands x 4 channels), `alpha` its alpha columns.
+         *     power table (5 bands x 4 channels), `alpha` its alpha columns. Any other value names
+         *     a model of the zoo (`pipeline.embedders.zoo`), read from what its `zoo_embed` jobs
+         *     stored; `<id>~random` is the same model with random weights, its control. A run
+         *     inherits the licences of every model it reads (`LabGraphExperimentIn.licence`).
          */
         LabEncodeStep: {
             /** Id */
@@ -1940,6 +3278,62 @@ export interface components {
             sweep?: {
                 [key: string]: unknown[];
             };
+        };
+        /**
+         * LabErpStep
+         * @description Event-Related Potential epoching, baseline correction, peak amplitude & latency.
+         */
+        LabErpStep: {
+            /**
+             * Event Type
+             * @default stimulus
+             * @enum {string}
+             */
+            event_type: "stimulus" | "outcome" | "response" | "artefact_mark" | "any";
+            /** Id */
+            id: string;
+            /** Input */
+            input: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "erp";
+            /**
+             * Polarity
+             * @default negative
+             * @enum {string}
+             */
+            polarity: "negative" | "positive" | "abs";
+            /**
+             * Reject Uv
+             * @default 120
+             */
+            reject_uv: number;
+            /** Sweep */
+            sweep?: {
+                [key: string]: unknown[];
+            };
+            /**
+             * Tmax Ms
+             * @default 800
+             */
+            tmax_ms: number;
+            /**
+             * Tmin Ms
+             * @default -200
+             */
+            tmin_ms: number;
+            /**
+             * Win End Ms
+             * @default 350
+             */
+            win_end_ms: number;
+            /**
+             * Win Start Ms
+             * @default 200
+             */
+            win_start_ms: number;
         };
         /**
          * LabExpectationIn
@@ -1979,6 +3373,8 @@ export interface components {
          *     its step's default (`steps.DEFAULT_ROUTES`).
          */
         LabGraphExperimentIn: {
+            /** Dataset Id */
+            dataset_id?: string | null;
             /** Expectations */
             expectations?: components["schemas"]["LabExpectationIn"][];
             filters?: components["schemas"]["FiltersIn"];
@@ -1995,7 +3391,7 @@ export interface components {
                 [key: string]: "output" | "observe" | "off";
             };
             /** Steps */
-            steps: (components["schemas"]["LabEncodeStep"] | components["schemas"]["LabJoinStep"] | components["schemas"]["LabReduceStep"] | components["schemas"]["LabGraphStep"] | components["schemas"]["LabNeuroStep"] | components["schemas"]["LabClassicalStep"] | components["schemas"]["LabClassifyStep"] | components["schemas"]["LabNfTargetStep"] | components["schemas"]["LabNavigationStep"])[];
+            steps: (components["schemas"]["LabEncodeStep"] | components["schemas"]["LabJoinStep"] | components["schemas"]["LabReduceStep"] | components["schemas"]["LabGraphStep"] | components["schemas"]["LabNeuroStep"] | components["schemas"]["LabClassicalStep"] | components["schemas"]["LabClassifyStep"] | components["schemas"]["LabNfTargetStep"] | components["schemas"]["LabNavigationStep"] | components["schemas"]["LabQualityGateStep"] | components["schemas"]["LabPreprocessStep"] | components["schemas"]["LabSpectralNeuroStep"] | components["schemas"]["LabConnectivityStep"] | components["schemas"]["LabErpStep"] | components["schemas"]["LabStatsStep"] | components["schemas"]["LabMixedModelStep"])[];
             /**
              * Title
              * @default
@@ -2047,9 +3443,20 @@ export interface components {
          * LabGraphStep
          * @description A Ball Mapper cover in each reduction's space.
          *
-         *     `epsilon` is the radius in the reduced space; None picks the product's default per
-         *     group, multiplied by `scale`. A scale means the same for every group (a person's map
-         *     and another's have different units), so it is what a probe slides by default.
+         *     `method` says who belongs to a ball (`pipeline/neurometrics/ballmapper.py`;
+         *     Andrea, 2026-12-12, to compare covers before the Brain Landscape changes):
+         *
+         *     - `fixed`: every ball has radius `epsilon` (the product's cover). `epsilon` None
+         *       picks the product's default per group, multiplied by `scale`;
+         *     - `variable`: each ball's radius is `delta` times its centre's distance to its
+         *       `k`-th nearest window;
+         *     - `cknn`: a window x is in centre c's ball when `d(x, c) <= delta * sqrt(d_k(x)
+         *       d_k(c))`, the continuous k-nearest-neighbours graph of Berry and Sauer.
+         *
+         *     For the adaptive two, `delta` None picks the delta whose cover comes closest to the
+         *     same node count the fixed default aims at (`sqrt(T)`, 8 to 60), times `scale`. A
+         *     scale means the same for every group (a person's map and another's have different
+         *     units), so it is what a probe slides by default.
          */
         LabGraphStep: {
             /** Delta */
@@ -2157,6 +3564,38 @@ export interface components {
             y: number[];
         };
         /**
+         * LabMixedModelStep
+         * @description Random-intercept Linear Mixed-Effects Models (`(1 | person)`) & correlations.
+         */
+        LabMixedModelStep: {
+            /**
+             * Correlation
+             * @default pearson
+             * @enum {string}
+             */
+            correlation: "pearson" | "spearman" | "partial";
+            /** Covariates */
+            covariates?: ("focus" | "sleep" | "fatigue" | "stress")[];
+            /** Id */
+            id: string;
+            /**
+             * Include Session
+             * @default true
+             */
+            include_session: boolean;
+            /** Input */
+            input?: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "mixed_model";
+            /** Sweep */
+            sweep?: {
+                [key: string]: unknown[];
+            };
+        };
+        /**
          * LabNavigationFieldOut
          * @description One group's navigation field, for a view that draws it.
          *
@@ -2195,6 +3634,8 @@ export interface components {
          *     `1 + lam * depth` to cross in a hole that is not the target's, `Phi` is the cheapest
          *     way to the target, and each step of the windows (averaged four at a time, as the
          *     live dot) is scored `cos(step, -grad Phi)`. `lam` 0 is the straight spring.
+         *     `temperature` softens `Phi` as the product does (V4-0010 amendment 2026-12-22): a
+         *     share of the map's wider side, 0 the cheapest way alone.
          */
         LabNavigationStep: {
             /** Id */
@@ -2406,6 +3847,62 @@ export interface components {
             value: number | null;
         };
         /**
+         * LabPreprocessStep
+         * @description Configurable zero-phase bandpass, mains notch, blink removal, ASR & re-referencing.
+         */
+        LabPreprocessStep: {
+            /**
+             * Asr
+             * @default false
+             */
+            asr: boolean;
+            /**
+             * Asr Cutoff
+             * @default 12
+             */
+            asr_cutoff: number;
+            /**
+             * Blink Correction
+             * @default true
+             */
+            blink_correction: boolean;
+            /**
+             * High Hz
+             * @default 45
+             */
+            high_hz: number;
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "preprocess";
+            /**
+             * Low Hz
+             * @default 1
+             */
+            low_hz: number;
+            /**
+             * Notch Hz
+             * @default both
+             * @enum {string}
+             */
+            notch_hz: "none" | "50" | "60" | "both";
+            /**
+             * Reference
+             * @default native
+             * @enum {string}
+             */
+            reference: "native" | "average" | "linked_ears";
+            /** Reject Flags */
+            reject_flags?: ("contact" | "gap" | "blink" | "eye_movement" | "muscle_jaw" | "muscle_forehead" | "motion")[];
+            /** Sweep */
+            sweep?: {
+                [key: string]: unknown[];
+            };
+        };
+        /**
          * LabProbeIn
          * @description A sub-experiment on one step of a finished graph run: one parameter, a few stops.
          *
@@ -2487,6 +3984,78 @@ export interface components {
             name: string;
             /** Runs */
             runs: number;
+        };
+        /**
+         * LabPromoteIn
+         * @description Which encoding of the run to promote, and the pipeline's name and version.
+         *
+         *     `window_s` and `step_s` are the analysis windows the vectors line up with (the
+         *     product's: 1 s every 1 s). With `open_pull_request` false, only the file comes back.
+         */
+        LabPromoteIn: {
+            /** Name */
+            name: string;
+            /**
+             * Open Pull Request
+             * @default true
+             */
+            open_pull_request: boolean;
+            /** Step */
+            step: string;
+            /**
+             * Step S
+             * @default 1
+             */
+            step_s: number;
+            /**
+             * Version
+             * @default 1.0.0
+             */
+            version: string;
+            /**
+             * Window S
+             * @default 1
+             */
+            window_s: number;
+        };
+        /**
+         * LabPromoteOut
+         * @description The pipeline file, its path and digest, and the pull request when one was opened.
+         */
+        LabPromoteOut: {
+            /** Commercial */
+            commercial: boolean;
+            /** Digest */
+            digest: string;
+            /** Manifest */
+            manifest: string;
+            /** Path */
+            path: string;
+            /** Pull Request Number */
+            pull_request_number: number | null;
+            /** Pull Request Url */
+            pull_request_url: string | null;
+        };
+        /**
+         * LabQualityGateStep
+         * @description Mask out windows flagged for selected artefact causes in `window_flags` (OPS-0009).
+         */
+        LabQualityGateStep: {
+            /** Id */
+            id: string;
+            /** Input */
+            input: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "quality_gate";
+            /** Reject */
+            reject?: ("contact" | "gap" | "blink" | "eye_movement" | "muscle_jaw" | "muscle_forehead" | "motion")[];
+            /** Sweep */
+            sweep?: {
+                [key: string]: unknown[];
+            };
         };
         /**
          * LabReduceStep
@@ -2697,6 +4266,69 @@ export interface components {
             value: number | null;
         };
         /**
+         * LabSpectralNeuroStep
+         * @description Welch PSD, aperiodic 1/f slope & offset, iAPF, Frontal Alpha Asymmetry & ratios.
+         *
+         *     Accepts either a `preprocess` signal step (full Welch PSD + iAPF + 1/f fit) or a
+         *     band-power `features` step (fast stored-table FAA, ratios, slope proxy & topographies).
+         */
+        LabSpectralNeuroStep: {
+            /** Id */
+            id: string;
+            /** Input */
+            input: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "spectral_neuro";
+            /** Sweep */
+            sweep?: {
+                [key: string]: unknown[];
+            };
+        };
+        /**
+         * LabStatsStep
+         * @description Person-aware parametric/non-parametric hypothesis testing & FDR/Holm/permutation.
+         */
+        LabStatsStep: {
+            /**
+             * Alpha
+             * @default 0.05
+             */
+            alpha: number;
+            /**
+             * Correction
+             * @default fdr_bh
+             * @enum {string}
+             */
+            correction: "fdr_bh" | "holm" | "bonferroni" | "permutation" | "none";
+            /** Id */
+            id: string;
+            /** Input */
+            input?: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "stats";
+            /**
+             * Permutations
+             * @default 2000
+             */
+            permutations: number;
+            /** Sweep */
+            sweep?: {
+                [key: string]: unknown[];
+            };
+            /**
+             * Test
+             * @default auto
+             * @enum {string}
+             */
+            test: "auto" | "paired_t" | "welch_t" | "wilcoxon" | "mann_whitney" | "rm_anova" | "oneway_anova" | "friedman" | "kruskal";
+        };
+        /**
          * LabStopOut
          * @description One stop of a probe, summarised for a slider.
          *
@@ -2799,10 +4431,22 @@ export interface components {
         LabVariantOut: {
             /** Columns */
             columns: components["schemas"]["LabColumnOut"][];
+            /** Connectivities */
+            connectivities?: {
+                [key: string]: unknown;
+            }[];
+            /** Erps */
+            erps?: {
+                [key: string]: unknown;
+            }[];
             /** Fields */
             fields?: components["schemas"]["LabNavigationFieldOut"][];
             /** Graphs */
             graphs?: components["schemas"]["LabGroupGraphOut"][];
+            /** Mixed Models */
+            mixed_models?: {
+                [key: string]: unknown;
+            } | null;
             /** Name */
             name: string;
             /** Observations */
@@ -2811,12 +4455,24 @@ export interface components {
             overrides: {
                 [key: string]: unknown;
             };
+            /** Psds */
+            psds?: {
+                [key: string]: unknown;
+            }[];
             /** Rows */
             rows: components["schemas"]["LabUnitRowOut"][];
             /** Samples */
             samples?: components["schemas"]["LabSampleOut"][];
             /** Scores */
             scores: components["schemas"]["LabScoreValueOut"][];
+            /** Statistics */
+            statistics?: {
+                [key: string]: unknown;
+            } | null;
+            /** Topographies */
+            topographies?: {
+                [key: string]: unknown;
+            }[];
             view: components["schemas"]["LabMeasuresViewOut"] | null;
             /** Warnings */
             warnings?: string[];
@@ -2906,6 +4562,34 @@ export interface components {
             read: number;
             /** Tail */
             tail: number;
+        };
+        /**
+         * ManuscriptOut
+         * @description Grounded Methods & Results Markdown, LaTeX tables, BibTeX, and LLM prompt bundle.
+         */
+        ManuscriptOut: {
+            /** Bibtex */
+            bibtex: string;
+            /** Citations Used */
+            citations_used: string[];
+            /** Ground Truth */
+            ground_truth: {
+                [key: string]: unknown;
+            }[];
+            /** Latex Document */
+            latex_document: string;
+            /** Latex Tables */
+            latex_tables: string[];
+            /** Methods Markdown */
+            methods_markdown: string;
+            /** Results Markdown */
+            results_markdown: string;
+            /** Style */
+            style: string;
+            /** Style Description */
+            style_description: string;
+            /** Subscription Prompt */
+            subscription_prompt: string;
         };
         /**
          * MeOut
@@ -3414,6 +5098,38 @@ export interface components {
             token?: string | null;
         };
         /**
+         * ShareGrantIn
+         * @description Grant or update per-account access on a template or dataset.
+         */
+        ShareGrantIn: {
+            /** Email */
+            email: string;
+            /**
+             * Permission
+             * @default view
+             * @enum {string}
+             */
+            permission: "view" | "edit";
+        };
+        /**
+         * ShareGrantOut
+         * @description One active per-account permission entry.
+         */
+        ShareGrantOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Email */
+            email: string;
+            /**
+             * Permission
+             * @enum {string}
+             */
+            permission: "view" | "edit";
+        };
+        /**
          * SnapshotOut
          * @description A panel's stored result, the environment it was read on, and how old it is.
          */
@@ -3565,6 +5281,96 @@ export interface components {
             day: string;
             /** Text */
             text: string;
+        };
+        /**
+         * TemplateCreateIn
+         * @description Create a saved or community-shared pipeline template.
+         */
+        TemplateCreateIn: {
+            config: components["schemas"]["LabGraphExperimentIn"];
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Tags */
+            tags?: string[];
+            /** Title */
+            title: string;
+            /**
+             * Visibility
+             * @default private
+             * @enum {string}
+             */
+            visibility: "private" | "shared" | "public";
+        };
+        /**
+         * TemplateOut
+         * @description Serialized social template card and validated DAG.
+         */
+        TemplateOut: {
+            /**
+             * Access
+             * @enum {string}
+             */
+            access: "owner" | "edit" | "view";
+            /** Config */
+            config: {
+                [key: string]: unknown;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Description */
+            description: string;
+            /** Forked From Id */
+            forked_from_id: string | null;
+            /** Forks Count */
+            forks_count: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Owner Email */
+            owner_email: string | null;
+            /** Shares */
+            shares?: components["schemas"]["ShareGrantOut"][];
+            /** Starred By Me */
+            starred_by_me: boolean;
+            /** Stars Count */
+            stars_count: number;
+            /** Tags */
+            tags: string[];
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * Visibility
+             * @enum {string}
+             */
+            visibility: "private" | "shared" | "public";
+        };
+        /**
+         * TemplateUpdateIn
+         * @description Update an existing template (owner or `edit` grantee).
+         */
+        TemplateUpdateIn: {
+            config?: components["schemas"]["LabGraphExperimentIn"] | null;
+            /** Description */
+            description?: string | null;
+            /** Tags */
+            tags?: string[] | null;
+            /** Title */
+            title?: string | null;
+            /** Visibility */
+            visibility?: ("private" | "shared" | "public") | null;
         };
         /**
          * TokenIn
@@ -3995,6 +5801,363 @@ export interface operations {
             };
         };
     };
+    get_blocks_csv_ops_v1_archive_blocks_csv_get: {
+        parameters: {
+            query?: {
+                protocol?: string | null;
+                device?: string | null;
+                quality?: string | null;
+                has_reve?: boolean | null;
+            };
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+                "x-ops-env"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_csv_dictionary_ops_v1_archive_dictionary_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EegCsvDictionaryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_options_ops_v1_archive_options_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+                "x-ops-env"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EegOptionsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_person_ops_v1_archive_people__key__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+                "x-ops-env"?: string | null;
+            };
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EegPersonOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_person_facts_ops_v1_archive_people__key__facts_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+                "x-ops-env"?: string | null;
+            };
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EegPersonFactsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_recordings_ops_v1_archive_recordings_get: {
+        parameters: {
+            query?: {
+                protocol?: string | null;
+                device?: string | null;
+                quality?: string | null;
+                has_reve?: boolean | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+                "x-ops-env"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EegRecordingOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_recording_ops_v1_archive_recordings__key__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+                "x-ops-env"?: string | null;
+            };
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EegDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_recording_facts_ops_v1_archive_recordings__key__facts_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+                "x-ops-env"?: string | null;
+            };
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EegRecordingFactsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_signal_ops_v1_archive_recordings__key__signal_get: {
+        parameters: {
+            query?: {
+                start?: number;
+                duration?: number;
+                points?: number;
+            };
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+                "x-ops-env"?: string | null;
+            };
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EegSignalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_trail_ops_v1_archive_recordings__key__trail_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+                "x-ops-env"?: string | null;
+            };
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EegTrailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_documents_ops_v1_documents_get: {
         parameters: {
             query?: {
@@ -4316,6 +6479,212 @@ export interface operations {
             };
         };
     };
+    build_architect_pipeline_ops_v1_lab_architect_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArchitectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArchitectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_catalog_ops_v1_lab_catalog_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_datasets_ops_v1_lab_datasets_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatasetOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_dataset_ops_v1_lab_datasets_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DatasetCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatasetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_dataset_ops_v1_lab_datasets__dataset_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_dataset_share_ops_v1_lab_datasets__dataset_id__share_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShareGrantIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatasetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_options_ops_v1_lab_options_get: {
         parameters: {
             query?: {
@@ -4528,6 +6897,43 @@ export interface operations {
             };
         };
     };
+    get_run_manuscript_ops_v1_lab_runs__run_id__manuscript_get: {
+        parameters: {
+            query?: {
+                style?: "neuroimage" | "jneurosci" | "nature" | "apa";
+            };
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+                "x-ops-env"?: string | null;
+            };
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManuscriptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     pin_ops_v1_lab_runs__run_id__pin_post: {
         parameters: {
             query?: never;
@@ -4567,6 +6973,45 @@ export interface operations {
             };
         };
     };
+    promote_run_ops_v1_lab_runs__run_id__promote_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+                "x-ops-env"?: string | null;
+            };
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabPromoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabPromoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     rerun_ops_v1_lab_runs__run_id__rerun_post: {
         parameters: {
             query?: never;
@@ -4589,6 +7034,288 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LabRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_templates_ops_v1_lab_templates_get: {
+        parameters: {
+            query?: {
+                scope?: "all" | "mine" | "shared" | "public";
+            };
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_template_ops_v1_lab_templates_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplateCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_template_ops_v1_lab_templates__template_id__put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplateUpdateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_template_ops_v1_lab_templates__template_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_template_fork_ops_v1_lab_templates__template_id__fork_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_template_share_ops_v1_lab_templates__template_id__share_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShareGrantIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_template_share_ops_v1_lab_templates__template_id__share_delete: {
+        parameters: {
+            query: {
+                email: string;
+            };
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_template_star_ops_v1_lab_templates__template_id__star_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateOut"];
                 };
             };
             /** @description Validation Error */
