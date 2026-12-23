@@ -6,7 +6,7 @@ import { IntlEn } from "@/i18n/testing";
 import { api, ApiRequestError } from "@/lib/api";
 import { type Island, seenOf } from "@/lib/island";
 import { makePerson } from "@/lib/landscape.fixture";
-import { IslandPage } from "./IslandPage";
+import { IslandPage, PatientIslandPage } from "./IslandPage";
 import { IslandScreen } from "./IslandScreen";
 
 const workspace = vi.hoisted(() => ({
@@ -206,4 +206,22 @@ test("the page is there only with the flag, and leads home without it", async ()
   workspace.features = { island: true };
   show(<IslandPage home="/my" />);
   expect(await screen.findByText("Your places")).toBeInTheDocument();
+});
+
+test("a patient with no workspace of their own: the API says whether it is there", async () => {
+  workspace.features = undefined;
+  const asked = vi
+    .spyOn(api, "get")
+    .mockImplementation(((path: string) =>
+      path === "auth/me" ? Promise.resolve({ id: "u1" }) : answer()) as never);
+  const { unmount } = show(<PatientIslandPage home="/my" />);
+  expect(await screen.findByText("Your places")).toBeInTheDocument();
+  expect(localStorage.getItem("bt:island:seen:u1")).not.toBeNull();
+  expect(asked).toHaveBeenCalledWith("landscape/island");
+  unmount();
+
+  answer = refuse(404, "not_found");
+  const { container } = show(<PatientIslandPage home="/my" />);
+  await vi.waitFor(() => expect(workspace.replace).toHaveBeenCalledWith("/my"));
+  expect(container).not.toHaveTextContent(/\w/);
 });

@@ -1,6 +1,6 @@
-import { IslandPage } from "@/components/island/IslandPage";
+import { PatientIslandPage } from "@/components/island/IslandPage";
 
 /** The same island for somebody's patient, when their carer shares it. */
 export default function Page() {
-  return <IslandPage home="/my" />;
+  return <PatientIslandPage home="/my" />;
 }
