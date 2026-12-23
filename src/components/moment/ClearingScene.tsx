@@ -8,10 +8,10 @@ import styles from "./moment.module.css";
 
 /** The path, from the edge of the wood to the clearing: one cubic curve. */
 const PATH = [
-  [58, 262],
-  [168, 282],
-  [120, 132],
-  [274, 116],
+  [92, 258],
+  [178, 284],
+  [118, 136],
+  [240, 118],
 ] as const;
 
 function along(t: number): [number, number] {
@@ -26,15 +26,15 @@ function along(t: number): [number, number] {
 const TREES: [number, number, number][] = [
   [34, 128, 1.05],
   [84, 98, 0.85],
-  [128, 82, 0.75],
-  [186, 66, 0.7],
+  [128, 78, 0.75],
+  [180, 60, 0.7],
   [20, 196, 1.2],
-  [366, 96, 0.9],
-  [340, 66, 0.75],
-  [378, 178, 1.15],
-  [214, 244, 1.05],
-  [282, 262, 1.2],
-  [346, 268, 1.1],
+  [356, 100, 0.9],
+  [322, 66, 0.75],
+  [336, 188, 1.1],
+  [226, 240, 1.05],
+  [290, 262, 1.2],
+  [362, 268, 1.1],
   [156, 296, 1.05],
 ];
 
@@ -81,7 +81,7 @@ export function ClearingScene({
       <rect width="400" height="320" fill="#0d5b52" />
       <path d="M0 96 C90 50 250 34 400 70 V320 H0 Z" fill="#12695f" />
       <path d="M0 190 C120 130 290 160 400 130 V320 H0 Z" fill="#17776b" />
-      <ellipse cx="276" cy="124" rx="104" ry="62" fill={`url(#${id})`} />
+      <ellipse cx="248" cy="124" rx="104" ry="62" fill={`url(#${id})`} />
       <path
         d={`M${PATH[0].join(" ")} C${PATH[1].join(" ")} ${PATH[2].join(" ")} ${PATH[3].join(" ")}`}
         fill="none"
@@ -95,12 +95,12 @@ export function ClearingScene({
       ))}
       {/* a bench, for two */}
       <g fill="#a8642e">
-        <rect x="292" y="96" width="42" height="6" rx="2" />
-        <rect x="292" y="106" width="42" height="6" rx="2" />
-        <rect x="296" y="112" width="5" height="12" fill="#6b3f1f" />
-        <rect x="325" y="112" width="5" height="12" fill="#6b3f1f" />
+        <rect x="262" y="96" width="42" height="6" rx="2" />
+        <rect x="262" y="106" width="42" height="6" rx="2" />
+        <rect x="266" y="112" width="5" height="12" fill="#6b3f1f" />
+        <rect x="295" y="112" width="5" height="12" fill="#6b3f1f" />
       </g>
-      <text x="276" y="166" className={styles.there}>
+      <text x="246" y="166" className={styles.there}>
         {there}
       </text>
       <g

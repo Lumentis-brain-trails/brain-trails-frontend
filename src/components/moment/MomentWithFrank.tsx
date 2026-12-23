@@ -18,6 +18,7 @@ import {
   Screen,
   SkyHeader,
   Speech,
+  Voice,
 } from "@/components/glass";
 import type { ClearingEnd } from "@/lib/neurofeedback/moment";
 import type { EegFeed } from "@/lib/protocol/types";
@@ -35,6 +36,10 @@ export interface MomentWithFrankProps extends MomentOffer {
 
 /** Reached at this point of the path: the words change once, not at every step. */
 const NEAR = 0.85;
+/** One narrow column on any window: this is a page to rest on, not to look around. */
+const COLUMN = "max-w-[640px]";
+/** In the wood the light is in the clearing. */
+const NO_SUN = { x: 0.5, y: 0.5, r: 0 };
 
 /** The screen's title takes the focus, so a screen reader starts from the new words. */
 function useFocusOnMount() {
@@ -78,19 +83,27 @@ function Ask({ onAnswer }: { onAnswer: MomentOffer["onAnswer"] }) {
   const t = useTranslations("moment");
   const title = useFocusOnMount();
   return (
-    <Screen sky="pine" horizon={330} trail={false} label={t("label")}>
+    <Screen
+      sky="pine"
+      horizon={300}
+      trail={false}
+      label={t("label")}
+      className={COLUMN}
+    >
       <SkyHeader
         title={
-          <span ref={title} tabIndex={-1} className="outline-none">
+          <span
+            ref={title}
+            tabIndex={-1}
+            style={{ outline: "none", boxShadow: "none" }}
+          >
             {t("ask.title")}
           </span>
         }
-        height={300}
-        figure={<Character who="frank" pose="wave" size={250} headband />}
+        height={270}
+        figure={<Character who="frank" pose="wave" size={220} headband />}
       />
-      <Speech who="frank" mood="smiling">
-        {t("ask.text")}
-      </Speech>
+      <Voice who="frank">{t("ask.text")}</Voice>
       <Foot>
         {/* the same button twice: neither answer is the right one */}
         <BigButton kind="quiet" onClick={() => onAnswer("yes")}>
@@ -115,10 +128,21 @@ function InTheClearing({
   const { walk, elapsed, leave } = useClearing({ ...pause, onEnd });
   const near = walk >= NEAR;
   return (
-    <Screen sky="pine" horizon={260} trail={false} label={t("label")}>
+    <Screen
+      sky="pine"
+      horizon={260}
+      trail={false}
+      sun={NO_SUN}
+      label={t("label")}
+      className={COLUMN}
+    >
       <SkyHeader
         title={
-          <span ref={title} tabIndex={-1} className="outline-none">
+          <span
+            ref={title}
+            tabIndex={-1}
+            style={{ outline: "none", boxShadow: "none" }}
+          >
             {t("clearing.title")}
           </span>
         }
@@ -151,19 +175,23 @@ function Back({ next, onDone }: { next?: string; onDone: () => void }) {
   const t = useTranslations("moment");
   const title = useFocusOnMount();
   return (
-    <Screen sky="leaf" horizon={330} label={t("label")}>
+    <Screen sky="leaf" horizon={300} label={t("label")} className={COLUMN}>
       <SkyHeader
         title={
-          <span ref={title} tabIndex={-1} className="outline-none">
+          <span
+            ref={title}
+            tabIndex={-1}
+            style={{ outline: "none", boxShadow: "none" }}
+          >
             {t("back.title")}
           </span>
         }
-        height={300}
-        figure={<Character who="frank" pose="walk" size={250} headband />}
+        height={270}
+        figure={<Character who="frank" pose="walk" size={220} headband />}
       />
-      <Speech who="frank" mood="happy">
+      <Voice who="frank">
         {next ? t("back.textNext", { game: next }) : t("back.text")}
-      </Speech>
+      </Voice>
       <Foot>
         <BigButton icon="play" onClick={onDone}>
           {t("back.go")}
