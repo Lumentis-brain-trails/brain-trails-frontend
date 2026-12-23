@@ -62,7 +62,23 @@
     "school_details_required": "Una scuola ha bisogno di città, paese, del tuo ruolo e della tua qualifica.",
     "already_enrolled": "Questo account è già in una scuola.",
     "profile_required": "Prima aggiungi nome e anno di nascita nel tuo profilo.",
-    "minor_no_recording": "Sotto i 18 anni usi Brain Trails senza la fascia."
+    "minor_no_recording": "Sotto i 18 anni usi Brain Trails senza la fascia.",
+    "no_clinic": "Al momento nessuna clinica ti segue.",
+    "messages_off": "Questa clinica non riceve messaggi qui.",
+    "too_many_messages": "Oggi hai già scritto diversi messaggi. Riscrivi domani.",
+    "empty_message": "Prima scrivi qualcosa.",
+    "one_message_a_day": "Oggi hai già scritto. Puoi riscrivere domani, oppure appena la persona risponde.",
+    "acceptance_required": "Prima va accettata la lista di che cosa vede la clinica.",
+    "outdated_version": "Questa lista è appena cambiata. Rileggila prima di accettare.",
+    "headband_stopped": "Per ora la fascia è ferma.",
+    "not_shared": "Al momento questo non è condiviso con te.",
+    "no_program": "Qui non c'è ancora un percorso.",
+    "not_a_clinic": "Solo una clinica ha messaggi con i suoi pazienti.",
+    "no_account": "Questa persona non ha ancora un account.",
+    "no_session_today": "Oggi non c'è una sessione da giocare.",
+    "nothing_to_play": "Nessuno di questi giochi è ancora pronto.",
+    "capture_required": "Manca la registrazione della fascia.",
+    "plan_fixed": "Questa sessione segue il piano con cui è iniziata."
   },
   "application": {
     "step": "Candidatura",
@@ -1741,7 +1757,7 @@
     "premiumOnly": {
       "eyebrow": "Premium",
       "title": "Questa parte è di Premium, con la fascia",
-      "text": "Protocolli, i tuoi media, le registrazioni e il paesaggio cerebrale vanno con le sessioni registrate con una fascia EEG. I tuoi esercizi sono nella pagina iniziale.",
+      "text": "Protocolli, i tuoi media, le registrazioni e il paesaggio cerebrale vanno con le sessioni registrate con una fascia EEG. I tuoi giochi sono in Oggi.",
       "home": "Torna all'inizio",
       "plan": "Vedi il tuo piano"
     },
@@ -1759,54 +1775,13 @@
     "trialStarted": "Pro è attivo per 30 giorni."
   },
   "training": {
-    "suggestion": {
-      "eyebrow": "Il suggerimento di oggi",
-      "play": "Gioca",
-      "none": "Nessun esercizio è ancora pronto. Torna presto."
-    },
-    "catalogue": {
-      "title": "Esercizi",
-      "intro": "Gioca quello che vuoi, tutte le volte che vuoi.",
-      "play": "Gioca",
-      "playNamed": "Gioca a {title}",
-      "notHere": "Non ancora pronto qui.",
-      "empty": "Ancora nessun esercizio",
-      "emptyText": "Compariranno qui appena saranno pronti.",
-      "closed": "Gli esercizi non sono ancora aperti qui."
-    },
     "pro": {
       "title": "Cosa aggiunge Pro",
       "path": "Un percorso da seguire, con qualche sessione ogni settimana.",
-      "history": "Le tue sessioni, mostrate a te.",
-      "kept": "Tutto ciò che giochi è già conservato. Ti aspetterà.",
+      "kept": "Tutto quello che giochi è già conservato.",
       "trial": "Prova Pro per 30 giorni",
-      "trialHint": "Una volta per account, niente da pagare."
-    },
-    "program": {
-      "today": "La sessione di oggi",
-      "from": "Da {organisation}",
-      "about": "Circa {minutes, plural, one {# minuto} other {# minuti}}.",
-      "minutes": "{minutes, plural, one {# minuto} other {# minuti}}",
-      "role": {
-        "warm_up": "Per scaldarsi",
-        "core": "Esercizio principale",
-        "recall": "Per ricordare"
-      },
-      "levelOwn": "riprende da dove avevi lasciato",
-      "levelTarget": "parte da dove ha scelto chi ti segue",
-      "start": "Inizia la sessione di oggi",
-      "extra": "Gioca un'altra sessione",
-      "notYet": "Non ancora pronto",
-      "upcoming": "Il tuo percorso inizia il {date}.",
-      "doneToday": "La sessione di oggi è fatta. Ben fatto.",
-      "weekDone": "Le sessioni di questa settimana sono fatte. Ben fatto.",
-      "playMore": "Gioca un esercizio",
-      "week": "Questa settimana",
-      "rhythm": "{done} sessioni su {due} questa settimana",
-      "restWeek": "Questa settimana non c'è niente in programma. Riposa, o gioca se ti va.",
-      "path": "Il tuo percorso",
-      "weeksTrained": "{count, plural, =0 {La tua prima settimana ti aspetta} one {# settimana di allenamento} other {# settimane di allenamento}}",
-      "message": "Un messaggio da {organisation}"
+      "trialHint": "Una volta per account, niente da pagare.",
+      "progress": "Come sta andando, a parole."
     },
     "play": {
       "back": "Indietro",
@@ -1830,14 +1805,14 @@
       "go": "Andiamo",
       "pauseTitle": "Prenditi un momento.",
       "pauseText": "Poi viene {title}. Continua quando vuoi.",
-      "next": "Prossimo esercizio",
-      "stop": "Basta per oggi",
+      "next": "Avanti",
+      "stop": "Per oggi basta così",
       "saving": "Sto conservando quello che hai fatto…",
       "doneTitle": "Ben fatto.",
-      "doneText": "La sessione di oggi è fatta. Alla prossima.",
+      "doneText": "Hai fatto tutto con calma, fino in fondo.",
       "doneExtraText": "Era una sessione in più rispetto a quelle di questa settimana. Buon riposo.",
       "doneAnotherText": "Era una sessione in più per oggi. Buon riposo.",
-      "done": "Fatto",
+      "done": "Chiudi",
       "unsavedTitle": "La tua sessione non è ancora salvata.",
       "unsavedText": "Quello che hai fatto è ancora qui. Riprova tra un momento.",
       "unsavedSignedOut": "Quello che hai fatto è ancora qui. L'accesso è scaduto: accedi di nuovo e verrà salvato.",
@@ -1845,7 +1820,7 @@
       "unplayedTitle": "Gli esercizi di oggi non si sono aperti.",
       "unplayedText": "Non hai perso niente. Riprova tra un po'.",
       "retry": "Riprova",
-      "home": "Torna alla home",
+      "home": "Torna a Oggi",
       "failedTitle": "La sessione di oggi non è partita.",
       "unplayableText": "Qui non si può ancora giocare. Puoi comunque giocare un esercizio, se ti va.",
       "noSessionTitle": "Oggi nessuna sessione.",
@@ -1858,48 +1833,50 @@
       "tierText": "Puoi comunque giocare qualsiasi esercizio, tutte le volte che vuoi.",
       "proNow": "Il tuo percorso è pronto.",
       "start": "Inizia la sessione di oggi",
-      "play": "Gioca a {title}"
-    },
-    "trail": {
-      "sign": "Brain Trails",
-      "todayLabel": "I giochi di oggi",
-      "say": {
-        "none": "Oggi ti aspettano {n} giochi.",
-        "some": "Fatto {done, plural, one {# gioco} other {# giochi}} su {n}.",
-        "all": "Per oggi hai finito. A domani!"
+      "play": "Gioca a {title}",
+      "checkTitle": "Il giro del mese",
+      "checkText": "Un giro di ogni gioco. Fermati quando vuoi.",
+      "bandLostTitle": "La fascia si è scollegata",
+      "bandLostText": "Va bene così: i giochi continuano, e quello che fai resta.",
+      "rest": {
+        "open": {
+          "title": "Un minuto a occhi aperti",
+          "text": "Siediti comodamente e guarda il punto sullo schermo. Non c'è altro da fare."
+        },
+        "closed": {
+          "title": "Un minuto a occhi chiusi",
+          "text": "Chiudi gli occhi e respira. Un suono ti dice quando è finito."
+        }
       },
-      "doneSr": "fatto",
-      "start": "Comincia",
-      "continue": "Continua",
-      "next": "Avanti: {name}",
-      "empty": "Ancora nessun gioco",
-      "emptyText": "Compariranno qui appena saranno pronti.",
-      "week": {
-        "title": "Questa settimana",
-        "none": "Questa settimana ancora nessun timbro. L'obiettivo è giocare {goal} giorni su 7.",
-        "reached": "Questa settimana hai giocato {days} giorni: obiettivo dei {goal} giorni raggiunto.",
-        "some": "Questa settimana hai giocato {days, plural, one {1 giorno} other {# giorni}} su {goal}.",
-        "missing": "{n, plural, one {Ne manca uno entro domenica.} other {Ne mancano # entro domenica.}}",
-        "explain": "Un timbro per ogni giorno in cui giochi. Timbro dorato: hai fatto tutti e tre i giochi del giorno.",
-        "today": "oggi",
-        "stamps": "Giorni con un timbro: {days}.",
-        "noStamps": "Nessun timbro.",
-        "gold": "{day} con il timbro dorato",
-        "showPast": "Vedi le settimane passate",
-        "hidePast": "Nascondi le settimane passate",
-        "pastWhen": "Dal {from} al {to}: {days, plural, one {1 giorno} other {# giorni}}"
-      },
-      "path": {
-        "title": "Il percorso",
-        "intro": "Tocca una tappa per giocare quando vuoi.",
-        "level": "Livello {level} di {levels}",
-        "stars": "{stars} stelle su 5",
-        "saved": "I tuoi giri sono salvati nel tuo account: li ritrovi anche da un altro dispositivo.",
-        "stage1": "Tappa 1 · La partenza",
-        "stage2": "Tappa 2 · In città",
-        "stage3": "Tappa 3 · La casa degli amici",
-        "stage4": "Tappa 4 · La grande cena",
-        "stage5": "Tappa 5 · L'esplorazione"
+      "restGo": "Ci siamo",
+      "savingBand": "Conservo quello che hai fatto, e la registrazione della fascia…",
+      "unsavedBand": "Quello che hai fatto è ancora qui. Riprova tra un momento. Se esci ora i giochi restano, ma la registrazione della fascia no.",
+      "enoughTitle": "Per oggi va bene così",
+      "enoughText": "Quello che hai fatto resta.",
+      "close": "Chiudi",
+      "stamp": "Il timbro di oggi",
+      "again": "Ci vediamo alla prossima sessione.",
+      "doneCheckText": "Il giro del mese è fatto. I giochi tornano al tuo passo.",
+      "doneGames": "I giochi di oggi sono fatti. Domani te ne aspettano altri.",
+      "with": "Ti accompagna {name}.",
+      "pro": "Con Pro, un percorso tuo",
+      "proText": "Gratis per 30 giorni.",
+      "band": {
+        "without": "Inizia senza fascia",
+        "profile": {
+          "title": "Per la fascia ci servono due cose su di te",
+          "text": "Il tuo nome e l'anno di nascita. Oggi puoi anche giocare senza.",
+          "fix": "Aggiungili"
+        },
+        "acceptance": {
+          "title": "Prima, che cosa vede la tua clinica",
+          "text": "Leggi la lista e dicci se va bene. Oggi puoi anche giocare senza fascia.",
+          "fix": "Leggi la lista"
+        },
+        "no_band": {
+          "title": "La fascia è ferma",
+          "text": "La sessione di oggi c'è anche senza."
+        }
       }
     }
   },
@@ -2239,7 +2216,8 @@
       "export": "Esporta tutto",
       "exportHint": "Profilo, registrazioni e link ai file validi un'ora, in JSON.",
       "delete": "Elimina l'account",
-      "deleteHint": "Rimuove ogni registrazione, analisi e file archiviato."
+      "deleteHint": "Rimuove ogni registrazione, analisi e file archiviato.",
+      "deleteHintClient": "Il tuo account sparisce; ciò che la tua clinica o il tuo laboratorio ha registrato resta a loro."
     },
     "delete": {
       "title": "Eliminare il tuo account?",
@@ -2248,7 +2226,8 @@
       "keep": "Mantieni il mio account",
       "confirm": "Elimina tutto",
       "deleting": "Eliminazione…",
-      "done": "Il tuo account e i tuoi dati sono stati eliminati."
+      "done": "Il tuo account e i tuoi dati sono stati eliminati.",
+      "textClient": "Non potrai più accedere. Le tue sessioni le conserva l'organizzazione che le ha registrate: chiedi a loro di eliminarle. Conferma con la tua password."
     },
     "invitations": {
       "title": "Inviti",
@@ -2455,7 +2434,7 @@
       "asked": "Attiva",
       "notAsked": "Spenta",
       "addOption": "Aggiungi un'opzione",
-      "optionPlaceholder": "📓 Ho scritto un diario",
+      "optionPlaceholder": "Ho scritto un diario",
       "add": "Aggiungi",
       "removeOption": "Rimuovi {option}",
       "mineTitle": "Le tue domande",
@@ -2463,7 +2442,7 @@
       "remove": "Rimuovi",
       "newTitle": "Aggiungi una domanda",
       "question": "Domanda",
-      "questionHint": "Inizia con un'emoji per mostrarla accanto alla domanda.",
+      "questionHint": "Come la chiederesti a te.",
       "kind": "Risposta",
       "kinds": {
         "scale": "Da 1 a 5",
@@ -2473,7 +2452,7 @@
       "low": "1 vuol dire",
       "high": "5 vuol dire",
       "options": "Opzioni",
-      "optionsHint": "Una per riga, almeno due. Inizia una riga con un'emoji per mostrarla.",
+      "optionsHint": "Una per riga, almeno due.",
       "addQuestion": "Aggiungi domanda"
     }
   },
@@ -2500,24 +2479,6 @@
       "emptyText": "Avvia un protocollo o carica un file Muse: il suo sentiero appare qui.",
       "emptyAction": "Registra la tua prima sessione",
       "meta": "{date} · {duration}"
-    },
-    "sessions": {
-      "title": "Le tue sessioni",
-      "loadFailed": "Non è stato possibile caricare le tue sessioni.",
-      "emptyTitle": "Ancora nessuna sessione.",
-      "emptyText": "Gioca un esercizio: le tue sessioni appaiono qui.",
-      "emptyAction": "Gioca un esercizio",
-      "week": "Settimana {week}",
-      "extra": "una sessione in più",
-      "measure": {
-        "d_prime": "Precisione {value}",
-        "other": "Punteggio {value}"
-      },
-      "level": {
-        "up": "un livello su",
-        "down": "un livello giù",
-        "same": "stesso livello"
-      }
     }
   },
   "recordings": {
@@ -2820,7 +2781,6 @@
       "people": "Persone",
       "patients": "Pazienti",
       "participants": "Partecipanti",
-      "my": "Le mie sessioni",
       "neurofeedback": "Neurofeedback",
       "school": "Scuola",
       "learning": "Impara"
@@ -2850,7 +2810,8 @@
       "agree": "L'ho letta e sono d'accordo",
       "saving": "Salvataggio…",
       "decline": "Preferisci non accettare? Scrivi a {email} ed esporteremo o elimineremo tutto ciò che conserviamo su di te."
-    }
+    },
+    "ownTraining": "Il mio allenamento"
   },
   "workspaces": {
     "switcher": {
@@ -2971,7 +2932,16 @@
       "adult": "Ho almeno 18 anni",
       "create": "Crea il mio account",
       "signIn": "Ho già un account: accedi",
-      "accept": "Accetta"
+      "accept": "Accetta",
+      "sees": "Che cosa vedrà {name}",
+      "levels": "I giochi ripartono dai livelli a cui sei già. Quello che hai fatto prima resta solo tuo.",
+      "change": "Puoi cambiare idea quando vuoi, dal tuo spazio.",
+      "agree": "Va bene, entro",
+      "agreeCreate": "Va bene, crea il mio account",
+      "confirm": "Prima di iniziare",
+      "moved": "Questa lista è appena cambiata. Rileggila prima di accettare.",
+      "again": "Leggi la nuova lista",
+      "offerClinic": "{name} ti invita a un percorso di giochi per la mente, da casa."
     }
   },
   "privacy": {
@@ -4562,51 +4532,11 @@
     "myselfInstead": "Registra me"
   },
   "my": {
-    "brand": "Le tue sessioni",
-    "nav": {
-      "home": "Le mie sessioni",
-      "account": "Account",
-      "signOut": "Esci",
-      "app": "Torna all'app"
-    },
-    "title": "Le tue sessioni",
-    "intro": "Ciò che la tua clinica o il tuo laboratorio ti ha assegnato. Trova un momento tranquillo, indossa la fascia, premi Play.",
-    "empty": "Niente da fare per ora",
-    "emptyText": "Quando ti viene assegnato qualcosa, lo trovi qui.",
-    "from": "Da {name}",
-    "duration": "Circa {minutes, plural, one {# minuto} other {# minuti}}",
-    "due": "Entro il {date}",
-    "late": "La data è passata: puoi farla comunque.",
-    "left": "{left, plural, one {Ne resta #} other {Ne restano #}}",
-    "play": "Play",
-    "needs": "Ti servono la fascia e Chrome su un computer.",
-    "programWaiting": "Chi ti segue preparerà presto il tuo programma. Intanto, le tue sessioni sono qui sotto.",
-    "past": "Sessioni passate",
-    "pastNone": "Ancora nessuna.",
-    "status": {
-      "running": "Interrotta a metà",
-      "done": "Completata",
-      "aborted": "Interrotta"
-    },
     "run": {
       "saved": "Salvata. Grazie!",
       "back": "Torna alle tue sessioni",
       "carerWaiting": "Chi ti segue è nella sala d'attesa e vedrà il controllo della cuffia."
-    },
-    "account": {
-      "title": "Account",
-      "email": "Email",
-      "delete": "Elimina il mio account",
-      "deleteHint": "Il tuo account sparisce; ciò che la tua clinica o il tuo laboratorio ha registrato resta a loro. Chiedi a loro di eliminarlo.",
-      "deleteTitle": "Eliminare il tuo account?",
-      "deleteText": "Non potrai più accedere. Le tue sessioni le conserva l'organizzazione che le ha registrate.",
-      "password": "La tua password",
-      "keep": "Tienilo",
-      "confirm": "Elimina",
-      "deleting": "Elimino…",
-      "done": "Il tuo account è stato eliminato."
-    },
-    "results": "I tuoi risultati"
+    }
   },
   "therapy": {
     "timeline": {
@@ -4713,6 +4643,25 @@
       "notShared": "Al momento i tuoi risultati non sono condivisi con te.",
       "notReady": "Questi risultati non sono ancora pronti. Torna tra qualche minuto.",
       "loadFailed": "Non è stato possibile caricare i tuoi risultati. Riprova tra poco."
+    },
+    "messages": {
+      "title": "Messaggi",
+      "write": "Scrivi alla persona",
+      "hint": "La persona legge tutto. Le note cliniche vanno tra le note della sessione. Puoi iniziare una conversazione al giorno; le risposte sono sempre libere.",
+      "send": "Invia",
+      "noAccount": "I messaggi iniziano quando la persona ha un account e la sua scheda è aperta.",
+      "none": "Ancora nessun messaggio.",
+      "patient": "La persona",
+      "carer": "Chi segue la persona",
+      "waits": "In attesa di risposta"
+    },
+    "messageSettings": {
+      "title": "Messaggi dei pazienti",
+      "enabled": "I pazienti possono scrivere a chi li segue",
+      "enabledHint": "Da spenti, i messaggi non compaiono affatto nella loro app. La loro pagina dice sempre che i messaggi non sono per le emergenze.",
+      "days": "Di solito rispondete entro",
+      "daysHint": "I pazienti lo leggono accanto al riquadro in cui scrivono.",
+      "dayCount": "{days, plural, one {# giorno} other {# giorni}}"
     }
   },
   "live": {
@@ -6233,6 +6182,332 @@
           "a": "Sono Laura. Ti ho tenuto un posto in agenda: oggi si gioca."
         }
       }
+    }
+  },
+  "app": {
+    "places": {
+      "today": "Oggi",
+      "path": "Percorso",
+      "games": "Giochi",
+      "progress": "Come va",
+      "me": "Io",
+      "home": "Home"
+    },
+    "switch": {
+      "work": "Lavora in {name}"
+    },
+    "today": {
+      "title": "Oggi",
+      "loading": "Apro la tua giornata…",
+      "failed": "Non è stato possibile aprire la giornata.",
+      "waiting": "La tua clinica sta preparando il tuo percorso. Intanto i giochi sono già aperti.",
+      "hello": {
+        "morning": "Buongiorno",
+        "day": "Buon pomeriggio",
+        "evening": "Buonasera"
+      },
+      "messages": "Messaggi",
+      "session": "La sessione di oggi",
+      "games": "I giochi di oggi",
+      "minutes": "{minutes, plural, one {# minuto} other {# minuti}}",
+      "start": "Inizia la sessione",
+      "play": "Gioca",
+      "goOn": "Continua",
+      "done": {
+        "title": "Per oggi è fatto",
+        "text": "Alla prossima."
+      },
+      "week_done": {
+        "title": "La settimana è fatta",
+        "text": "Buon riposo. Presto ne comincia un'altra."
+      },
+      "more": "Un'altra sessione, se ti va",
+      "anyGame": "Scegli un gioco",
+      "upcoming": {
+        "title": "Il tuo percorso sta per iniziare",
+        "text": "Inizia il {date}. Intanto puoi giocare quello che vuoi."
+      },
+      "rest": {
+        "title": "Oggi niente in programma",
+        "text": "Riposa, oppure gioca se ti va."
+      },
+      "notReady": "I giochi di oggi stanno arrivando",
+      "notReadyText": "Saranno qui presto.",
+      "week": "Questa settimana",
+      "sessions": "{done} di {total, plural, one {# sessione} other {# sessioni}}",
+      "message": "Un messaggio da {name}",
+      "answer": "Rispondi",
+      "band": {
+        "offer": "Con la fascia",
+        "profile_required": "Per usare la fascia ci servono il tuo nome e l'anno di nascita.",
+        "profile_required_fix": "Aggiungili",
+        "acceptance_required": "Prima di usare la fascia, leggi che cosa vede la tua clinica.",
+        "acceptance_required_fix": "Leggi"
+      }
+    },
+    "assigned": {
+      "from": "Da {name}",
+      "minutes": "{minutes, plural, one {# minuto} other {# minuti}}",
+      "due": "Entro il {date}",
+      "late": "La data è passata: puoi farla comunque.",
+      "left": "{left, plural, one {Ne resta #} other {Ne restano #}}",
+      "needs": "Ti servono la fascia e Chrome su un computer.",
+      "start": "Inizia con la fascia",
+      "empty": "Questa non è più nella tua lista",
+      "emptyText": "In Oggi trovi quello che ti aspetta."
+    },
+    "path": {
+      "title": "Il tuo percorso",
+      "intro": "Cinque tappe, una alla volta.",
+      "waiting": "La tua clinica sta preparando il tuo percorso. Le tappe sono già qui per te.",
+      "upcoming": "Il tuo percorso inizia il {date}.",
+      "after": "Il tuo percorso continua",
+      "week": "Settimana {week} di {total}",
+      "rhythm": "Questa settimana",
+      "sessions": "{done} di {total, plural, one {# sessione} other {# sessioni}}",
+      "asked": "{name} ti propone {times, plural, =1 {una volta} =2 {due volte} =3 {tre volte} =4 {quattro volte} =5 {cinque volte} =6 {sei volte} other {# volte}} a settimana.",
+      "stage": "Tappa {stage}",
+      "name": {
+        "1": "La partenza",
+        "2": "In città",
+        "3": "La casa degli amici",
+        "4": "La grande cena",
+        "5": "L'esplorazione"
+      },
+      "state": {
+        "done": "Fatta",
+        "here": "Sei qui",
+        "next": "La prossima",
+        "later": "Più avanti"
+      }
+    },
+    "games": {
+      "title": "I giochi",
+      "intro": "Gioca quello che vuoi, quando vuoi.",
+      "closed": "I giochi non sono ancora aperti qui.",
+      "empty": "Ancora nessun gioco",
+      "emptyText": "Compariranno qui appena saranno pronti.",
+      "how": {
+        "attraversamento": {
+          "a": "Per un istante vedi l'omino del semaforo e un monopattino.",
+          "b": "Scegli l'omino: verde o rosso.",
+          "c": "Tocca dov'era il monopattino."
+        },
+        "rotonda-amici": {
+          "a": "Prima vedi i tuoi amici: arancioni, con un cerchio giallo.",
+          "b": "Poi arrivano gli altri e diventano tutti uguali.",
+          "c": "Quando si fermano, tocca gli amici."
+        },
+        "banco-del-mercato": {
+          "a": "I frutti compaiono per un istante.",
+          "b": "Uno è diverso dagli altri.",
+          "c": "Quando spariscono, tocca il punto dove era."
+        },
+        "cucina": {
+          "a": "Guarda bene gli oggetti sul piano della cucina.",
+          "b": "Squilla il telefono e copre tutto.",
+          "c": "Quando torni c'è un oggetto in più: toccalo."
+        },
+        "pranzo": {
+          "a": "Guarda l'ospite e il suo biglietto: dice cosa non mangia.",
+          "b": "Guarda il piatto.",
+          "c": "Di' se va bene oppure no prima che la barra si svuoti."
+        },
+        "montaggio": {
+          "a": "A sinistra il disegno, a destra il pezzo, girato.",
+          "b": "Giralo con la mente.",
+          "c": "Di' se è lo stesso oppure se è specchiato."
+        }
+      }
+    },
+    "progress": {
+      "title": "Come sta andando",
+      "intro": "A parole.",
+      "waiting": "La tua clinica sta preparando il tuo percorso. Qui troverai il racconto di come va.",
+      "none": "Gioca qualche sessione, e questa pagina comincerà a raccontare.",
+      "state": {
+        "learning": "Qui stai costruendo il tuo percorso.",
+        "steady": "Il tuo passo è costante.",
+        "moving": "Qui qualcosa è cambiato da quando hai iniziato."
+      },
+      "check": {
+        "title": "Il giro del mese",
+        "text": "Un giro di ogni gioco, sempre allo stesso passo. Ci aiuta a raccontarti come va.",
+        "minutes": "{minutes, plural, one {# minuto} other {# minuti}}",
+        "start": "Facciamolo ora",
+        "skip": "Non questo mese"
+      }
+    },
+    "me": {
+      "title": "Il tuo spazio",
+      "likes": "Come preferisci",
+      "clinicGroup": "La tua clinica",
+      "account": "Il tuo account",
+      "headband": "Con la fascia",
+      "others": "Altre pagine",
+      "messages": "Messaggi",
+      "signOut": "Esci",
+      "companion": {
+        "row": "Chi ti accompagna",
+        "title": "Chi ti accompagna?",
+        "text": "Puoi cambiare quando vuoi."
+      },
+      "look": {
+        "row": "Testo e luce",
+        "title": "Testo e luce",
+        "sample": "Leggerai tutto così.",
+        "light": "Luce",
+        "day": "Giorno",
+        "evening": "Sera",
+        "language": "Lingua"
+      },
+      "reminders": {
+        "row": "Promemoria",
+        "title": "Promemoria",
+        "text": "Al massimo un messaggio al giorno, nei giorni che scegli.",
+        "days": "Giorni",
+        "at": "Ora",
+        "pushHint": "Anche qui, oltre all'email.",
+        "kinds": "Di cosa ti scriviamo"
+      },
+      "plan": {
+        "row": "Il tuo piano",
+        "title": "Il tuo piano",
+        "yours": "il tuo",
+        "note": {
+          "free": "gratis",
+          "pro": "il percorso",
+          "premium": "con la fascia"
+        },
+        "free": {
+          "a": "Tutti i giochi, quando vuoi",
+          "b": "Un timbro per ogni giorno in cui giochi",
+          "c": "Il gruppo ti fa compagnia"
+        },
+        "pro": {
+          "a": "Un percorso a tappe, con qualche sessione a settimana",
+          "b": "Come sta andando, a parole",
+          "c": "Le tue sessioni, giorno per giorno"
+        },
+        "premium": {
+          "a": "Tutto quello di Pro",
+          "b": "Le sessioni con la fascia",
+          "c": "Il tuo paesaggio"
+        },
+        "try": "Prova Pro",
+        "tryHint": "Gratis per 30 giorni, senza carta. Poi il piano torna Free, senza che tu debba fare nulla."
+      },
+      "data": {
+        "row": "I miei dati",
+        "title": "I miei dati"
+      },
+      "sessions": {
+        "row": "Le tue sessioni",
+        "title": "Le tue sessioni",
+        "none": "Ancora nessuna",
+        "noneText": "Quelle che finisci compariranno qui.",
+        "open": "Vedi la traccia"
+      }
+    },
+    "sees": {
+      "games": "Quanto spesso giochi, e i tuoi risultati in ogni gioco.",
+      "eeg": "Quando usi la fascia, la registrazione dell'attività elettrica del tuo cervello e le statistiche che se ne ricavano.",
+      "context": "Le tue risposte prima di una sessione, per esempio come ti senti e come hai dormito.",
+      "progress": "A che punto sei del percorso, e come va in ogni area.",
+      "messages": "I messaggi che scrivi loro."
+    },
+    "accept": {
+      "above": "Prima di continuare",
+      "title": "Che cosa vede {name}",
+      "text": "Questa lista è nuova. Leggila con calma e dicci se va bene.",
+      "agree": "Va bene",
+      "later": "Non ora",
+      "oldTitle": "C'è una versione più nuova di questa pagina",
+      "oldText": "Chiudi Brain Trails e riaprilo per leggere la lista completa."
+    },
+    "clinic": {
+      "row": "Chi mi segue",
+      "title": "Chi mi segue",
+      "none": "Al momento non ti segue nessuno.",
+      "someone": "Una persona della clinica",
+      "noCarer": "La clinica sta scegliendo chi ti seguirà.",
+      "sees": "Che cosa vedono",
+      "notSees": "Non vedono quello che hai fatto prima di iniziare con loro.",
+      "accepted": "Hai accettato il {date}.",
+      "keep": "Lascia com'è",
+      "headband": {
+        "title": "La fascia",
+        "isOn": "Puoi fare le sessioni con la fascia, quando ti va.",
+        "isStopped": "Hai fermato la fascia. I giochi continuano come sempre.",
+        "stop": "Ferma la fascia",
+        "start": "Torna a usare la fascia",
+        "stopTitle": "Fermare la fascia?",
+        "stopText": "Da ora non si fanno nuove registrazioni. Quelle già fatte restano a {name}. I giochi continuano, e puoi ricominciare quando vuoi.",
+        "startTitle": "Tornare a usare la fascia?",
+        "startText": "Potrai di nuovo fare le sessioni con la fascia, e {name} vedrà le nuove registrazioni."
+      },
+      "leave": {
+        "title": "Non farti più seguire",
+        "about": "Puoi continuare per conto tuo quando vuoi.",
+        "ask": "Lascia {name}",
+        "confirmTitle": "Lasciare {name}?",
+        "confirmText": "I tuoi giochi, i timbri e i livelli restano con te. {name} conserva ciò che è stato registrato finora e non vede nulla di nuovo. Il percorso che ti ha preparato finisce.",
+        "confirm": "Sì, lascia"
+      }
+    },
+    "messages": {
+      "title": "Messaggi",
+      "off": "Qui non ci sono messaggi.",
+      "urgent": "I messaggi non sono per le emergenze. Per qualcosa di urgente chiama il tuo medico o il 112.",
+      "thread": "I tuoi messaggi",
+      "empty": "Scrivi a {name} quando vuoi.",
+      "you": "Tu",
+      "by": "{who}, {date}",
+      "write": "Scrivi un messaggio",
+      "when": "{name} di solito risponde entro {days, plural, one {# giorno} other {# giorni}}.",
+      "waiting": "Il tuo messaggio è arrivato. {name} di solito risponde entro {days, plural, one {# giorno} other {# giorni}}.",
+      "send": "Invia"
+    },
+    "welcome": {
+      "title": "Pochi minuti al giorno, in compagnia",
+      "text": "Giochi per la mente. Questo è il gruppo: giochiamo con te.",
+      "begin": "Iniziamo",
+      "companionTitle": "Chi ti accompagna?",
+      "companionText": "Li incontrerai tutti. Uno sta sempre con te, e puoi cambiare quando vuoi.",
+      "with": "Avanti con {name}",
+      "startTitle": "Come vuoi iniziare?",
+      "proTitle": "Pro, gratis per 30 giorni",
+      "pro": {
+        "a": "Un percorso di cinque tappe",
+        "b": "Come sta andando, a parole",
+        "c": "Qualche sessione a settimana, già pronta"
+      },
+      "proNote": "Senza carta. Poi il piano torna Free, senza che tu debba fare nulla, con tutti i giochi.",
+      "tryPro": "Prova Pro",
+      "free": "Inizia con Free"
+    },
+    "questions": {
+      "title": "Come va oggi?",
+      "text": "Rispondi se ti va.",
+      "go": "Avanti",
+      "skip": "Salta"
+    },
+    "band": {
+      "title": "Indossa la fascia",
+      "step1": "Accendi la fascia.",
+      "step2": "Appoggiala sulla fronte e dietro le orecchie.",
+      "step3": "Premi Collega e sceglila nell'elenco.",
+      "connect": "Collega",
+      "connecting": "Mi collego…",
+      "simulated": "Fascia simulata (solo nelle nostre versioni)",
+      "contactTitle": "Vediamo come si appoggia",
+      "contactGood": "Tutti i punti si appoggiano. Perfetto.",
+      "contactWait": "Spostala un poco finché si accendono tutti i punti.",
+      "start": "Andiamo",
+      "startAnyway": "Inizia così",
+      "without": "Gioca senza fascia",
+      "unsupportedTitle": "Per la fascia serve un altro browser",
+      "unsupportedText": "Si collega da Chrome, su un computer o un telefono Android. Qui puoi fare la stessa sessione senza."
     }
   }
 }

@@ -9,11 +9,11 @@
  */
 
 import { useQuery } from "@tanstack/react-query";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { use } from "react";
 import { TrailPlot } from "@/components/TrailPlot";
-import { Card, EmptyState, Spinner } from "@/components/ui";
+import { BackPill, Notice, Panel, SkyHeader } from "@/components/glass";
+import { AppScreen } from "@/components/shell/GlassShell";
 import { api } from "@/lib/api";
 import { resultsUnavailable } from "@/lib/therapy";
 import type { Analysis } from "@/lib/types";
@@ -31,23 +31,17 @@ export default function MyResultsPage({
     retry: false,
   });
   return (
-    <main className="mx-auto max-w-3xl px-6 py-10">
-      <Link href="/my" className="text-[14px] text-ink-2 hover:text-ink">
-        {t("back")}
-      </Link>
-      <h1 className="type-title mt-4 mb-6">{t("title")}</h1>
-      {analysis.isLoading && <Spinner />}
+    <AppScreen horizon={190}>
+      <BackPill href="/account/sessions" />
+      <SkyHeader title={t("title")} />
       {analysis.isError && (
-        <EmptyState
-          title={t("title")}
-          text={t(resultsUnavailable(analysis.error))}
-        />
+        <Notice>{t(resultsUnavailable(analysis.error))}</Notice>
       )}
       {analysis.data && (
-        <Card className="p-2 sm:p-4">
+        <Panel solid tone="strong">
           <TrailPlot analysis={analysis.data} height={400} />
-        </Card>
+        </Panel>
       )}
-    </main>
+    </AppScreen>
   );
 }

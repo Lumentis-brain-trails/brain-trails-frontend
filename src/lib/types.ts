@@ -76,11 +76,14 @@ export interface UserInfo {
   locale?: string | null;
   /**
    * Where the account lands (backend V4-0006, T3): `client` for someone's patient or
-   * participant with no seat anywhere - `/my` and nothing else - `app` for everyone else.
+   * participant with no seat anywhere, who has the training pages and nothing else;
+   * `app` for everyone else.
    */
   shell?: "app" | "client";
-  /** Whether the account is somebody's subject at all, so `/my` is offered beside the app. */
+  /** Whether the account is somebody's subject at all. */
   is_client?: boolean;
+  /** Who accompanies the person (plan V6): one of the five, Frank until they choose. */
+  companion?: string;
   /**
    * Why a school student's account waits (backend V4-0012): for the teacher, after a
    * refusal, or for their own consent at 18. Null for every other account.

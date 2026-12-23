@@ -9,7 +9,7 @@
  * field null). The pages show what the row holds and never ask for more.
  *
  * Assignments pin a protocol version to a subject; the subject's own account sees them
- * in `/my` and nothing else of the application.
+ * in Today and nothing else of the application.
  */
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";

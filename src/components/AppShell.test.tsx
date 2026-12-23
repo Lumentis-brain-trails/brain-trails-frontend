@@ -9,6 +9,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import messages from "../../messages/en.json";
+import { AppScreen } from "@/components/shell/GlassShell";
 import { AppShell, isCurrentSection, sectionsFor } from "./AppShell";
 import { SELECTED_WORKSPACE_KEY, resetPinnedWorkspace } from "@/lib/workspace";
 import { LANDSCAPE_SEEN_KEY } from "@/lib/landscapeStatus";
@@ -47,7 +48,12 @@ const entitlements = vi.fn(async () => ({
   grants: [],
   trial_available: false,
 }));
-vi.mock("@/lib/api", () => ({
+const program = vi.fn(async (): Promise<unknown> => {
+  const { ApiRequestError } = await import("@/lib/api");
+  throw new ApiRequestError(403, { code: "tier_required", message: "" });
+});
+vi.mock("@/lib/api", async (orig) => ({
+  ...(await orig<typeof import("@/lib/api")>()),
   api: {
     get: (path: string) =>
       path === "landscape/status"
@@ -56,14 +62,16 @@ vi.mock("@/lib/api", () => ({
           ? features()
           : path === "workspaces"
             ? workspaces()
-            : path === "me/entitlements"
-              ? entitlements()
-              : me(),
+            : path === "me/program"
+              ? program()
+              : path === "me/entitlements"
+                ? entitlements()
+                : me(),
     logout: async () => {},
   },
 }));
 
-function renderAt(path: string) {
+function renderAt(path: string, page: React.ReactNode = <p>page</p>) {
   pathname.mockReturnValue(path);
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -71,9 +79,7 @@ function renderAt(path: string) {
   return render(
     <NextIntlClientProvider locale="en" messages={messages}>
       <QueryClientProvider client={client}>
-        <AppShell>
-          <p>page</p>
-        </AppShell>
+        <AppShell>{page}</AppShell>
       </QueryClientProvider>
     </NextIntlClientProvider>
   );
@@ -227,7 +233,7 @@ test("with organisations on, the switcher shows the chosen clinic", async () => 
   ]);
 });
 
-test("someone's patient with no seat is sent to /my and sees no rail", async () => {
+test("someone's patient with no seat is sent to Today and sees no rail", async () => {
   me.mockResolvedValueOnce({
     email: "pat@example.com",
     role: "user",
@@ -235,22 +241,68 @@ test("someone's patient with no seat is sent to /my and sees no rail", async () 
     is_client: true,
   });
   renderAt("/protocols");
-  await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/my"));
+  await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/today"));
   expect(screen.queryByText("page")).toBeNull();
 });
 
-test("a private user who is also a patient gets a way to /my", async () => {
-  features.mockResolvedValue({ features: { assignments: true } });
+const CLINIC = {
+  id: "c",
+  kind: "practice",
+  name: "Studio Uno",
+  status: "active",
+  relations: ["member"],
+};
+const OWN = {
+  id: "p",
+  kind: "personal",
+  name: "Personal",
+  status: "active",
+  relations: ["owner"],
+};
+
+test("a carer who is also a patient goes from the clinic to their own training and back", async () => {
+  features.mockResolvedValue({ features: { workspaces_multi: true } });
+  workspaces.mockResolvedValue([OWN, CLINIC]);
   me.mockResolvedValue({
     email: "ada@lab.org",
     role: "user",
     shell: "app",
     is_client: true,
   });
-  renderAt("/home");
-  expect(await screen.findByRole("link", { name: "My sessions" })).toBeTruthy();
+  window.localStorage.setItem(SELECTED_WORKSPACE_KEY, "c");
+  const assign = vi.fn();
+  vi.stubGlobal("location", { ...window.location, assign });
+  const view = renderAt("/home");
+  fireEvent.click(await screen.findByRole("button", { name: "My training" }));
+  expect(assign).toHaveBeenCalledWith("/today");
+  expect(window.localStorage.getItem(SELECTED_WORKSPACE_KEY)).toBe("p");
+  view.unmount();
+
+  resetPinnedWorkspace();
+  function Page() {
+    return <AppScreen>page</AppScreen>;
+  }
+  renderAt("/today", <Page />);
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Work at Studio Uno" })
+  );
+  expect(assign).toHaveBeenLastCalledWith("/home");
+  expect(window.localStorage.getItem(SELECTED_WORKSPACE_KEY)).toBe("c");
+  vi.unstubAllGlobals();
   features.mockResolvedValue({ features: {} });
+  workspaces.mockResolvedValue([OWN]);
   me.mockResolvedValue({ email: "ada@lab.org", role: "user" });
+});
+
+test("a clinic's rail says nothing of a training that is not there", async () => {
+  features.mockResolvedValue({ features: { workspaces_multi: true } });
+  workspaces.mockResolvedValue([OWN, CLINIC]);
+  window.localStorage.setItem(SELECTED_WORKSPACE_KEY, "c");
+  renderAt("/home");
+  await screen.findByRole("link", { name: "Patients" });
+  expect(screen.queryByRole("button", { name: "My training" })).toBeNull();
+  features.mockResolvedValue({ features: {} });
+  workspaces.mockResolvedValue([OWN]);
 });
 
 test("the personal rail follows the tier: the headband's sections are Premium's", () => {
@@ -300,7 +352,13 @@ const rail = () =>
 
 const V5 = { exercises: true, entitlements: true, programs: true };
 
-test("a Free person's own rail has home and Exercises, no headband section", async () => {
+const places = () =>
+  screen
+    .getAllByRole("link")
+    .map((a) => a.textContent)
+    .filter((name) => name !== "");
+
+test("whoever trains has the bar with their places, and the front door leads to Today", async () => {
   features.mockResolvedValue({ features: V5 });
   entitlements.mockResolvedValue({
     enabled: true,
@@ -308,15 +366,17 @@ test("a Free person's own rail has home and Exercises, no headband section", asy
     grants: [],
     trial_available: true,
   });
-  renderAt("/home");
-  expect(await screen.findByRole("link", { name: "Exercises" })).toBeTruthy();
-  await vi.waitFor(() =>
-    expect(screen.queryByRole("link", { name: "Protocols" })).toBeNull()
-  );
-  for (const name of ["My media", "Recordings", "Brain Landscape"])
-    expect(screen.queryByRole("link", { name })).toBeNull();
-  expect(screen.getByRole("link", { name: "Home" })).toBeTruthy();
-  expect(screen.getByRole("link", { name: "Account" })).toBeTruthy();
+  replace.mockClear();
+  const view = renderAt("/home");
+  await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/today"));
+  expect(screen.queryByText("page")).toBeNull();
+  view.unmount();
+
+  renderAt("/today", <AppScreen>page</AppScreen>);
+  expect(await screen.findByRole("link", { name: "Today" })).toBeTruthy();
+  // Free: what does not exist is absent, and nothing of the headband is there
+  expect(places()).toEqual(["Today", "Games", "Me"]);
+  expect(screen.queryByRole("complementary", { name: "Sections" })).toBeNull();
   features.mockResolvedValue({ features: {} });
   entitlements.mockResolvedValue({
     enabled: true,
@@ -402,7 +462,7 @@ test("in focus mode the chrome is out of reach of the keyboard and of a reader, 
       </QueryClientProvider>
     </NextIntlClientProvider>
   );
-  pathname.mockReturnValue("/today");
+  pathname.mockReturnValue("/home");
   const view = render(shell(false));
   const rail = screen.getByRole("complementary", { name: "Sections" });
   const bar = screen
