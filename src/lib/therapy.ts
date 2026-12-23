@@ -4,8 +4,7 @@
  * sessions waiting for review, and the patient's own after-session summaries.
  *
  * The named measures are the backend's registry (QUESTIONS C1, option B); this module
- * only says how to read each one: its label comes from `therapy.metrics.<metric>` and
- * `therapy.families.<family>`, its number from `formatMeasure`.
+ * only fetches; how each one is named and written is `lib/measures.ts`.
  */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -89,24 +88,4 @@ export function useMySummaries(enabled = true) {
     queryFn: () => api.get<Summary[]>("me/summaries?limit=10"),
     enabled,
   });
-}
-
-/** A measure's value for a reader: units and rounding by what it is. */
-export function formatMeasure(metric: string, value: number): string {
-  switch (metric) {
-    case "rt_median_ms":
-      return `${Math.round(value)} ms`;
-    case "rt_cv":
-    case "accuracy":
-    case "alpha_relative":
-      return `${Math.round(value * 100)}%`;
-    case "d_prime":
-      return value.toFixed(2);
-    case "good_minutes":
-      return `${value.toFixed(1)} min`;
-    case "throughput_per_min":
-      return `${value.toFixed(1)}/min`;
-    default:
-      return String(Math.round(value * 100) / 100);
-  }
 }
