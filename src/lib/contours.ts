@@ -169,16 +169,26 @@ export function niceStep(span: number, about: number): number {
 
 /**
  * Round values strictly inside `[low, high]`, about `about` of them, a constant step
- * apart: a reader counts lines and multiplies.
+ * apart: a reader counts lines and multiplies. Never closer than `least`; where that
+ * leaves no line at all, the one roundest value says how high this flat ground is.
  */
-export function roundLevels(low: number, high: number, about = 6): number[] {
+export function roundLevels(
+  low: number,
+  high: number,
+  about = 6,
+  least = 0
+): number[] {
   if (!(high > low)) return [];
-  const step = niceStep(high - low, about);
+  const step = Math.max(least, niceStep(high - low, about));
   const digits = Math.max(0, -Math.floor(Math.log10(step)));
   const out: number[] = [];
   for (let k = Math.floor(low / step) + 1; k * step < high; k += 1)
     out.push(Number((k * step).toFixed(digits)));
-  return out;
+  if (out.length > 0 || least === 0) return out;
+  const fine = roundLevels(low, high, 1);
+  return fine.length > 0
+    ? [fine[Math.floor(fine.length / 2)]]
+    : roundLevels(low, high, 2).slice(0, 1);
 }
 
 /**
@@ -218,17 +228,44 @@ export function depths(
   return d;
 }
 
-/** The cell furthest inside, where a name goes; null when no cell is inside. */
-export function deepest(
+/**
+ * The middle of every separate piece of the ground where `inside` holds, the cell
+ * furthest from its edge, largest piece first; pieces under `least` cells are left out,
+ * except the largest.
+ */
+export function middles(
   nx: number,
   ny: number,
-  inside: (i: number, j: number) => boolean
-): { i: number; j: number; depth: number } | null {
+  inside: (i: number, j: number) => boolean,
+  least = 0
+): { i: number; j: number; depth: number; size: number }[] {
   const d = depths(nx, ny, inside);
-  let best = -1;
-  for (let c = 0; c < d.length; c += 1)
-    if (d[c] > 0 && (best < 0 || d[c] > d[best])) best = c;
-  return best < 0
-    ? null
-    : { i: best % nx, j: Math.floor(best / nx), depth: d[best] };
+  const seen = new Uint8Array(nx * ny);
+  const out: { i: number; j: number; depth: number; size: number }[] = [];
+  for (let start = 0; start < d.length; start += 1) {
+    if (seen[start] || d[start] === 0) continue;
+    let best = start;
+    let size = 0;
+    const queue = [start];
+    seen[start] = 1;
+    while (queue.length > 0) {
+      const c = queue.pop()!;
+      size += 1;
+      if (d[c] > d[best]) best = c;
+      const i = c % nx;
+      for (const next of [
+        i > 0 ? c - 1 : -1,
+        i < nx - 1 ? c + 1 : -1,
+        c - nx,
+        c + nx,
+      ])
+        if (next >= 0 && next < d.length && !seen[next] && d[next] > 0) {
+          seen[next] = 1;
+          queue.push(next);
+        }
+    }
+    out.push({ i: best % nx, j: Math.floor(best / nx), depth: d[best], size });
+  }
+  out.sort((a, b) => b.size - a.size);
+  return out.filter((piece, k) => k === 0 || piece.size >= least);
 }

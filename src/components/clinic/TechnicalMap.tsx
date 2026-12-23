@@ -223,12 +223,19 @@ export function TechnicalMap({
       to: date(`${last}T12:00:00`),
     });
   };
+  // the program writes these two blocks, in English; every other name is its author's
+  const nameOf = (task: string) =>
+    task === "Eyes open"
+      ? t("rest.open")
+      : task === "Eyes closed"
+        ? t("rest.closed")
+        : task;
   const layerWords = !choice
     ? t(`layers.${layer}`)
     : choice.layer === "band"
       ? t("is.band", { band: choice.band })
       : choice.layer === "score"
-        ? t(`is.${choice.metric}`, { task: choice.task })
+        ? t(`is.${choice.metric}`, { task: nameOf(choice.task) })
         : t(`is.${choice.layer}`);
 
   const point = (
@@ -349,7 +356,7 @@ export function TechnicalMap({
             >
               {scores.map(({ task, metric }) => (
                 <option key={`${metric}:${task}`} value={`${metric}:${task}`}>
-                  {t(`score.${metric}`, { task })}
+                  {t(`score.${metric}`, { task: nameOf(task) })}
                 </option>
               ))}
             </Select>
@@ -502,7 +509,7 @@ export function TechnicalMap({
               >
                 {k + 1}
               </i>
-              {name}
+              {nameOf(name)}
             </span>
           ))}
         <span className={styles.key}>
@@ -541,7 +548,7 @@ export function TechnicalMap({
                   <option key={s.id} value={s.recording_id!}>
                     {t("trail.session", {
                       date: date(s.started_at),
-                      title: s.title,
+                      title: s.params?.program ? t("trail.program") : s.title,
                     })}
                   </option>
                 ))}

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import {
-  deepest,
+  middles,
   niceStep,
   ringArea,
   rings,
@@ -98,8 +98,29 @@ test("levels are round numbers a constant step apart", () => {
 });
 
 test("a name goes where the ground is widest", () => {
-  const spot = deepest(21, 21, (i, j) => Math.hypot(i - 6, j - 12) < 5)!;
+  const [spot] = middles(21, 21, (i, j) => Math.hypot(i - 6, j - 12) < 5);
   expect(Math.hypot(spot.i - 6, spot.j - 12)).toBeLessThan(1.5);
   expect(spot.depth).toBeGreaterThan(3.5);
-  expect(deepest(5, 5, () => false)).toBeNull();
+  expect(middles(5, 5, () => false)).toEqual([]);
+});
+
+test("each separate piece has its middle, the largest first, a speck none", () => {
+  const near = (i: number, j: number, x: number, y: number, r: number) =>
+    Math.hypot(i - x, j - y) < r;
+  const three = (i: number, j: number) =>
+    near(i, j, 5, 5, 3) || near(i, j, 20, 20, 6) || near(i, j, 5, 24, 1);
+  const found = middles(30, 30, three, 10);
+  expect(found.map(({ i, j }) => [i, j])).toEqual([
+    [20, 20],
+    [5, 5],
+  ]);
+  // alone, a speck keeps its number: a name in the legend is always on the map
+  expect(middles(30, 30, (i, j) => i === 3 && j === 3, 10)).toHaveLength(1);
+});
+
+test("lines are never closer than what makes a difference", () => {
+  expect(roundLevels(64.2, 68.4, 6, 5)).toEqual([65]);
+  // no such value in between: one line at the roundest there is
+  expect(roundLevels(66.1, 68.4, 6, 5)).toHaveLength(1);
+  expect(roundLevels(10, 90, 6, 5)).toEqual([20, 30, 40, 50, 60, 70, 80]);
 });

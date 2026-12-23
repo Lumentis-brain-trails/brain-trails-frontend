@@ -10,9 +10,9 @@
  */
 import { useId, useMemo } from "react";
 import { type BrainLandscape } from "@/lib/brainLandscape";
-import { type Ring, deepest, ringArea, rings, ringsPath } from "@/lib/contours";
+import { type Ring, middles, ringArea, rings, ringsPath } from "@/lib/contours";
 import { INK, gameFill, tint } from "@/lib/mapInk";
-import { type MapField, type MapTrail, trailPieces } from "@/lib/technicalMap";
+import { type MapField, type MapTrail, trailPath } from "@/lib/technicalMap";
 import { trailCurve } from "@/lib/trailPath";
 import styles from "./technicalMap.module.css";
 
@@ -133,44 +133,53 @@ export function MapPlate({
         const own = field.names.indexOf(name);
         if (own < 0) return [];
         const lead = field.lead[own];
-        const spot = deepest(nx, ny, (i, j) => known(i, j) && lead[j][i] >= 0);
-        if (!spot) return [];
-        const [x, y] = at(spot.i, spot.j);
-        return [{ k, path: ringsPath(rings(lead, 0), at), x, y }];
+        // a number on every piece large enough to hold one: in grey, only it tells
+        const spots = middles(
+          nx,
+          ny,
+          (i, j) => known(i, j) && lead[j][i] >= 0,
+          nx * ny * 0.012
+        ).map(({ i, j }) => {
+          const [x, y] = at(i, j);
+          return {
+            x: Math.min(WIDTH - 18, Math.max(18, x)),
+            y: Math.min(height - 18, Math.max(18, y)),
+          };
+        });
+        if (spots.length === 0) return [];
+        return [{ k, path: ringsPath(rings(lead, 0), at), spots }];
       }),
     };
   }, [field, format, height, levels, min, names, nx, ny]);
 
   const toX = (x: number) => ((x - x0) / (x1 - x0)) * WIDTH;
   const toY = (y: number) => height - ((y - y0) / (y1 - y0)) * height;
+  const way = useMemo(
+    () => (trail ? trailPath(trail, landscape) : []),
+    [trail, landscape]
+  );
   const path = useMemo(() => {
-    if (!trail) return "";
     const px = (x: number) => ((x - x0) / (x1 - x0)) * WIDTH;
     const py = (y: number) => height - ((y - y0) / (y1 - y0)) * height;
-    return trailPieces(trail, landscape)
-      .map((piece) => {
-        // five seconds a sample: the path, not its tremor
-        const samples: { x: number; y: number }[] = [];
-        for (let k = 0; k < piece.length; k += 5) {
-          const run = piece.slice(k, k + 5);
-          samples.push({
-            x: run.reduce((s, m) => s + trail.x[m], 0) / run.length,
-            y: run.reduce((s, m) => s + trail.y[m], 0) / run.length,
-          });
-        }
-        if (samples.length < 2) return "";
-        return trailCurve(
-          samples.map((p) => ({ x: px(p.x), y: py(p.y) })) as never,
-          Math.min(900, samples.length * 5)
+    return way
+      .filter((piece) => piece.length > 1)
+      .map((piece) =>
+        trailCurve(
+          piece.map((p, k) => ({
+            x: px(p.x),
+            y: py(p.y),
+            u: k / (piece.length - 1),
+          })),
+          Math.min(900, piece.length * 5)
         )
           .map(
             (p, k) =>
               `${k === 0 ? "M" : "L"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`
           )
-          .join("");
-      })
+          .join("")
+      )
       .join("");
-  }, [trail, landscape, height, x0, x1, y0, y1]);
+  }, [way, height, x0, x1, y0, y1]);
 
   const point = (event: React.PointerEvent<SVGSVGElement>, chosen: boolean) => {
     if (!onPoint) return;
@@ -186,10 +195,10 @@ export function MapPlate({
   };
   const shown = trail && cursor != null ? cursor : null;
   const ends =
-    trail && trail.t.length > 1
+    path !== ""
       ? [
-          { k: 0, text: startLabel, square: false },
-          { k: trail.t.length - 1, text: endLabel, square: true },
+          { at: way[0][0], text: startLabel, square: false },
+          { at: way.at(-1)!.at(-1)!, text: endLabel, square: true },
         ]
       : [];
 
@@ -257,19 +266,21 @@ export function MapPlate({
           {l.text}
         </text>
       ))}
-      {ground.areas.map(({ k, x, y }) => (
-        <g key={k}>
-          <circle cx={x} cy={y} r={14} fill={INK.paper} stroke={INK.line} />
-          <text x={x} y={y + 6} className={styles.number}>
-            {k + 1}
-          </text>
-        </g>
-      ))}
-      {ends.map(({ k, text, square }) => {
-        const x = Math.min(WIDTH - 8, Math.max(8, toX(trail!.x[k])));
-        const y = Math.min(height - 8, Math.max(8, toY(trail!.y[k])));
+      {ground.areas.flatMap(({ k, spots }) =>
+        spots.map(({ x, y }, m) => (
+          <g key={`${k}-${m}`}>
+            <circle cx={x} cy={y} r={14} fill={INK.paper} stroke={INK.line} />
+            <text x={x} y={y + 6} className={styles.number}>
+              {k + 1}
+            </text>
+          </g>
+        ))
+      )}
+      {ends.map(({ at, text, square }) => {
+        const x = Math.min(WIDTH - 8, Math.max(8, toX(at.x)));
+        const y = Math.min(height - 8, Math.max(8, toY(at.y)));
         return (
-          <g key={k}>
+          <g key={square ? "end" : "start"}>
             {square ? (
               <rect
                 x={x - 6}

@@ -177,6 +177,19 @@ export function commonRange(
 }
 
 /**
+ * The least two lines may be apart. The colours always run from the palest to the darkest,
+ * so without it a map where every round scored about the same would show peaks made of
+ * fractions of a point.
+ */
+const LEAST_STEP: Record<MapUnit, number> = {
+  timeShare: 0,
+  bandShare: 1,
+  accuracy: 5,
+  dprime: 0.2,
+  ms: 20,
+};
+
+/**
  * The round values the contours are drawn at: one set for every period shown. Time
  * starts from nothing, so its lines count up from zero; the others from their lowest.
  */
@@ -189,7 +202,13 @@ export function commonLevels(
   const time = fields.some(
     (f) => f?.type === "value" && f.unit === "timeShare"
   );
-  return roundLevels(time ? 0 : range[0], range[1]);
+  const unit = fields.find((f) => f?.type === "value")?.unit;
+  return roundLevels(
+    time ? 0 : range[0],
+    range[1],
+    6,
+    unit ? LEAST_STEP[unit] : 0
+  );
 }
 
 /** The names that have ground of their own in some period, in first-seen order. */
@@ -285,22 +304,32 @@ export function windowAtTime(trail: MapTrail, t: number): number {
   return Math.max(0, low);
 }
 
-/** The trail in pieces that stay on the map: it stops at the frame, never runs along it. */
-export function trailPieces(
+/**
+ * The way a session went over the map, a point every `every` windows (their mean: the
+ * path, not its tremor), in pieces that stay on the map: a line stops at the frame and
+ * never runs along it. The mean comes first, or a restless signal that steps over the
+ * frame every other second would leave no line at all.
+ */
+export function trailPath(
   trail: MapTrail,
-  landscape: BrainLandscape
-): number[][] {
-  const pieces: number[][] = [];
-  let open: number[] | null = null;
-  for (let k = 0; k < trail.t.length; k += 1) {
-    if (!onMap(landscape, trail.x[k], trail.y[k])) {
+  landscape: BrainLandscape,
+  every = 5
+): { x: number; y: number }[][] {
+  const mean = (v: readonly number[]) =>
+    v.reduce((a, b) => a + b, 0) / v.length;
+  const pieces: { x: number; y: number }[][] = [];
+  let open: { x: number; y: number }[] | null = null;
+  for (let k = 0; k < trail.t.length; k += every) {
+    const x = mean(trail.x.slice(k, k + every));
+    const y = mean(trail.y.slice(k, k + every));
+    if (!onMap(landscape, x, y)) {
       open = null;
       continue;
     }
     if (!open) pieces.push((open = []));
-    open.push(k);
+    open.push({ x, y });
   }
-  return pieces.filter((piece) => piece.length > 1);
+  return pieces;
 }
 
 /** A stretch of days, both ends included, as `YYYY-MM-DD`; an open end is null. */

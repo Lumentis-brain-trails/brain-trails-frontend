@@ -4816,13 +4816,18 @@
       "hint": "Tocca il percorso per vedere quel secondo di segnale.",
       "outside": "Questa sessione non è in nessuno dei due periodi.",
       "start": "inizio",
-      "end": "fine"
+      "end": "fine",
+      "program": "Sessione del percorso"
     },
     "trace": {
       "aria": "Segnale dei quattro elettrodi, dal secondo {from} al secondo {to}",
       "second": "{s} s",
       "microvolts": "{v} µV",
       "unavailable": "Il segnale di questa sessione non si può mostrare."
+    },
+    "rest": {
+      "open": "Occhi aperti",
+      "closed": "Occhi chiusi"
     }
   },
   "live": {

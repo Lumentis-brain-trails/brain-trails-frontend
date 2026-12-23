@@ -4816,13 +4816,18 @@
       "hint": "Touch the trail to see that second of signal.",
       "outside": "This session is in neither period.",
       "start": "start",
-      "end": "end"
+      "end": "end",
+      "program": "Session of the program"
     },
     "trace": {
       "aria": "Signal of the four electrodes, from second {from} to second {to}",
       "second": "{s} s",
       "microvolts": "{v} µV",
       "unavailable": "The signal of this session cannot be shown."
+    },
+    "rest": {
+      "open": "Eyes open",
+      "closed": "Eyes closed"
     }
   },
   "live": {

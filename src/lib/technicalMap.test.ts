@@ -18,7 +18,7 @@ import {
   readAt,
   sameMap,
   timeField,
-  trailPieces,
+  trailPath,
   windowAtTime,
 } from "./technicalMap";
 
@@ -114,16 +114,21 @@ test("a finger finds the window under it, a second finds its window", () => {
   expect(windowAtTime(trail, -3)).toBe(0);
 });
 
-test("a trail that leaves the map stops at its edge", () => {
-  const out = {
-    t: [0, 1, 2, 3, 4, 5],
-    x: [0, 0, 99, 0, 0, 0],
-    y: [0, 0, 0, 0, 0, 0],
+test("the path stops at the frame and starts again inside it", () => {
+  const n = 30;
+  const x = Array.from({ length: n }, (_, k) => (k >= 10 && k < 15 ? 99 : 0));
+  const trail = { t: x.map((_, k) => k), x, y: x.map(() => 0) };
+  expect(trailPath(trail, map).map((piece) => piece.length)).toEqual([2, 3]);
+  // a signal that steps over the frame every other second still leaves its line
+  const [, x1] = map.bounds;
+  const restless = {
+    ...trail,
+    x: x.map((_, k) => (k % 5 === 0 ? x1 * 1.5 : 0)),
   };
-  expect(trailPieces(out, map)).toEqual([
-    [0, 1],
-    [3, 4, 5],
-  ]);
+  const [line, ...more] = trailPath(restless, map);
+  expect(more).toEqual([]);
+  expect(line).toHaveLength(6);
+  expect(line[0].x).toBeCloseTo((x1 * 1.5) / 5);
 });
 
 test("a range holds its last day whole, on the reader's own clock", () => {
