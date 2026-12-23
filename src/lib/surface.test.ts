@@ -21,7 +21,6 @@ test("each page has its frame", () => {
   expect(frameOf("/today/run/a1", "glass")).toBe("bare");
   for (const path of ["/clinic", "/patients/1", "/admin", "/pathology"])
     expect(frameOf(path, "clinic"), path).toBe("desk");
-  expect(frameOf("/organisations/new", "glass")).toBe("desk");
   expect(frameOf("/account", "glass")).toBe("glass");
   expect(frameOf("/account", "clinic")).toBe("desk");
   expect(frameOf("/account", null)).toBeNull();
@@ -32,11 +31,11 @@ test("an address of the other room leads to one's own first page", () => {
   expect(detour("/today", null, false)).toBeNull();
   for (const path of ["/clinic", "/patients/p1", "/people"])
     expect(detour(path, "glass", false), path).toBe("/today");
-  // asking for a clinic and the admin's pages are anybody's who is not a patient
-  expect(detour("/organisations/new", "glass", false)).toBeNull();
+  // the admin's pages are anybody's who is not a patient (the page asks the role)
   expect(detour("/admin", "glass", false)).toBeNull();
+  expect(detour("/account/open-clinic", "glass", false)).toBeNull();
   // a patient has the training pages and no other
-  for (const path of ["/patients/p1", "/organisations/new", "/admin"])
+  for (const path of ["/patients/p1", "/admin"])
     expect(detour(path, "glass", true), path).toBe("/today");
   expect(detour("/account/clinic", "glass", true)).toBeNull();
   expect(detour("/island", "glass", true)).toBeNull();

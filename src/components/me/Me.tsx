@@ -53,7 +53,7 @@ export function Me() {
     ? []
     : [
         ...(organisations
-          ? [{ href: "/organisations/new", title: t("askClinic") }]
+          ? [{ href: "/account/open-clinic", title: t("askClinic") }]
           : []),
         ...(me?.role === "admin"
           ? [{ href: "/admin", title: tNav("admin") }]

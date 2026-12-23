@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { firstPageOf } from "@/components/shell/OrgSwitch";
 import {
   type Workspace,
   isUsable,
@@ -27,7 +26,7 @@ function initial(workspace: Workspace | undefined, personal: string): string {
  * listed too, unselectable, so a request does not seem to vanish; a link asks for a new
  * organisation.
  *
- * Choosing reloads on that room's first page: every list of the app is scoped to the workspace, and a
+ * Choosing reloads on `/home`: every list of the app is scoped to the workspace, and a
  * full load is the one way none of them can show the old one's rows for a moment.
  * Only mounted while `workspaces_multi` is on.
  */
@@ -38,7 +37,6 @@ export function WorkspaceSwitcher({
   look?: "rail" | "column";
 }) {
   const t = useTranslations("workspaces");
-  const tMe = useTranslations("app.me");
   const workspaces = useWorkspaces().data ?? [];
   const current = useCurrentWorkspace();
   const [open, setOpen] = useState(false);
@@ -63,9 +61,7 @@ export function WorkspaceSwitcher({
   // requests still waiting or refused; an approved school is not one of them (it is
   // never switched to: its teacher reaches it from the School entry of the rail)
   const waiting = workspaces.filter(
-    (w) =>
-      w.kind === "practice" &&
-      (w.status === "pending" || w.status === "rejected")
+    (w) => w.status === "pending" || w.status === "rejected"
   );
   const nameOf = (w: Workspace) =>
     w.kind === "personal" ? t("kinds.personal") : w.name;
@@ -127,7 +123,8 @@ export function WorkspaceSwitcher({
                   if (active) return;
                   selectWorkspace(w.id);
                   // A full load: every list is scoped to the workspace, none may show the old one.
-                  window.location.assign(firstPageOf(w));
+                  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+                  window.location.assign("/home");
                 }}
                 className={cn(
                   "pressable flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left",
@@ -186,7 +183,7 @@ export function WorkspaceSwitcher({
             className="pressable flex items-center gap-3 rounded-xl px-3 py-2 text-[14px] text-ink-2 hover:bg-surface-2 hover:text-ink"
           >
             <Icon name="plus" className="h-4 w-4" />
-            {tMe("askClinic")}
+            {t("switcher.request")}
           </Link>
         </div>
       )}

@@ -6598,7 +6598,19 @@
         "open": "See the trail"
       },
       "askClinic": "Open a clinic",
-      "askClinicIntro": "A clinic is a shared space: each carer follows their own people, and whoever runs it sees the list. During the beta we approve every request by hand."
+      "askClinicIntro": "A clinic is a shared space: each carer follows their own people, and whoever runs it sees the list. During the beta we approve every request by hand.",
+      "askClinicName": "Name of the clinic",
+      "askClinicSend": "Send the request",
+      "askClinicSent": "Request sent. We will write to you when it is approved.",
+      "askClinicYours": "Your requests",
+      "askClinicNone": "None yet.",
+      "askClinicOff": "Clinics are not available here yet.",
+      "askClinicStatus": {
+        "pending": "Waiting for approval",
+        "active": "Approved",
+        "rejected": "Not approved",
+        "archived": "Closed"
+      }
     },
     "sees": {
       "games": "How often you play, and your results in each game.",

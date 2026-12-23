@@ -42,7 +42,6 @@ export const config = {
     "/patients",
     "/patients/:path*",
     "/people",
-    "/organisations/:path*",
     "/waiting",
     "/admin",
     "/admin/:path*",
@@ -69,5 +68,6 @@ export const config = {
     "/learning/:path*",
     "/school",
     "/school/:path*",
+    "/organisations/:path*",
   ],
 };

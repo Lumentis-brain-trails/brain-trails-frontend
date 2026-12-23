@@ -6598,7 +6598,19 @@
         "open": "Vedi la traccia"
       },
       "askClinic": "Apri una clinica",
-      "askClinicIntro": "Una clinica è uno spazio condiviso: ogni carer segue le proprie persone, e chi la gestisce vede l'elenco. Durante la beta approviamo ogni richiesta a mano."
+      "askClinicIntro": "Una clinica è uno spazio condiviso: ogni carer segue le proprie persone, e chi la gestisce vede l'elenco. Durante la beta approviamo ogni richiesta a mano.",
+      "askClinicName": "Nome della clinica",
+      "askClinicSend": "Invia la richiesta",
+      "askClinicSent": "Richiesta inviata. Ti scriviamo quando è approvata.",
+      "askClinicYours": "Le tue richieste",
+      "askClinicNone": "Ancora nessuna.",
+      "askClinicOff": "Le cliniche non sono ancora disponibili qui.",
+      "askClinicStatus": {
+        "pending": "In attesa di approvazione",
+        "active": "Approvata",
+        "rejected": "Non approvata",
+        "archived": "Chiusa"
+      }
     },
     "sees": {
       "games": "Quanto spesso giochi, e i tuoi risultati in ogni gioco.",

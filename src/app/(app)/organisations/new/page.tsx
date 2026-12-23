@@ -37,6 +37,7 @@ import {
   Input,
   ListRow,
   SectionTitle,
+  Segmented,
 } from "@/components/ui";
 
 type Kind = components["schemas"]["WorkspaceRequestIn"]["kind"];
@@ -52,15 +53,14 @@ const NO_SCHOOL = {
 
 export default function RequestOrganisationPage() {
   const t = useTranslations("organisationRequest");
-  const tMe = useTranslations("app.me");
   const tKinds = useTranslations("workspaces.kinds");
   const errorMessage = useErrorMessage();
   const locale = useFormatLocale();
   const enabled = useFeature("workspaces_multi");
+  const schoolsOn = useFeature("schools");
   const queryClient = useQueryClient();
   const workspaces = useWorkspaces();
-  // a clinic is the one organisation the app has (rebuilt 2026-12-23)
-  const [kind] = useState<Kind>("practice");
+  const [kind, setKind] = useState<Kind>("practice");
   const [name, setName] = useState("");
   const [school, setSchool] = useState(NO_SCHOOL);
   const isSchool = kind === "school";
@@ -111,8 +111,8 @@ export default function RequestOrganisationPage() {
   return (
     <main className="mx-auto max-w-2xl px-6 py-10">
       <header className="mb-8">
-        <h1 className="type-title">{tMe("askClinic")}</h1>
-        <p className="mt-2 text-ink-2">{tMe("askClinicIntro")}</p>
+        <h1 className="type-title">{t("title")}</h1>
+        <p className="mt-2 text-ink-2">{t("intro")}</p>
       </header>
 
       <Card>
@@ -123,7 +123,25 @@ export default function RequestOrganisationPage() {
             send.mutate();
           }}
         >
-          <p className="text-[13px] text-ink-3">{t("practiceHint")}</p>
+          <div>
+            <p className="mb-1.5 text-[13px] font-medium text-ink-2">
+              {t("kind")}
+            </p>
+            <Segmented
+              label={t("kind")}
+              size="md"
+              value={kind}
+              onChange={setKind}
+              options={[
+                { value: "practice", label: tKinds("practice") },
+                { value: "lab", label: tKinds("lab") },
+                ...(schoolsOn
+                  ? [{ value: "school" as const, label: tKinds("school") }]
+                  : []),
+              ]}
+            />
+            <p className="mt-2 text-[13px] text-ink-3">{t(`${kind}Hint`)}</p>
+          </div>
           <Field
             label={isSchool ? t("school.name") : t("name")}
             hint={isSchool ? t("school.nameHint") : t("nameHint")}

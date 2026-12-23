@@ -214,7 +214,7 @@ test("someone's patient with no seat has the training pages only", async () => {
     shell: "client",
     is_client: true,
   });
-  renderAt("/organisations/new");
+  renderAt("/admin");
   await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/today"));
   expect(screen.queryByText("page")).toBeNull();
 });
@@ -234,10 +234,29 @@ test("a clinic has its column: its day, its patients, its people, and nothing re
   for (const a of within(column).getAllByRole("link"))
     expect(isRetired(a.getAttribute("href")!)).toBe(false);
   expect(screen.getByText("page")).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: /Change workspace/ }));
+});
+
+test("a carer of two clinics goes from one to the other in the column", async () => {
+  inClinic();
+  workspaces.mockResolvedValue([
+    OWN,
+    CLINIC,
+    { ...CLINIC, id: "d", name: "Studio Due" },
+  ]);
+  const assign = vi.fn();
+  vi.stubGlobal("location", { ...window.location, assign });
+  renderAt("/clinic");
+  const other = await screen.findByRole("button", {
+    name: "Work at Studio Due",
+  });
+  // the clinic one is in is not offered as somewhere to go
   expect(
-    screen.getByRole("menuitemradio", { name: /Clinic · Member/ })
-  ).toBeTruthy();
+    screen.queryByRole("button", { name: "Work at Studio Uno" })
+  ).toBeNull();
+  fireEvent.click(other);
+  expect(assign).toHaveBeenCalledWith("/clinic");
+  expect(window.localStorage.getItem(SELECTED_WORKSPACE_KEY)).toBe("d");
+  vi.unstubAllGlobals();
 });
 
 test("a carer has no Today of the person's in the clinic: it leads to the clinic's day", async () => {

@@ -18,7 +18,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { GLASS_FONTS } from "@/components/glass/fonts";
 import { Logo } from "@/components/Logo";
-import { switchTo } from "@/components/shell/OrgSwitch";
+import { switchTo, useSeats } from "@/components/shell/OrgSwitch";
 import {
   ADMIN_SECTIONS,
   CLINIC_SECTIONS,
@@ -27,8 +27,6 @@ import {
 } from "@/components/shell/sections";
 import { SupportContacts } from "@/components/SupportContacts";
 import { BRAND, cn, Icon } from "@/components/ui";
-import { WorkspaceSwitcher } from "@/components/WorkspaceSwitcher";
-import { useFeature } from "@/lib/features";
 import { useFocusModeOn } from "@/lib/focus";
 import { useMe } from "@/lib/me";
 import { useSignOut } from "@/lib/signOut";
@@ -106,7 +104,9 @@ function Column({
   const pathname = usePathname();
   const signOut = useSignOut();
   const me = useMe();
-  const multi = useFeature("workspaces_multi");
+  const tSwitch = useTranslations("app.switch");
+  // the other clinics this account works in: one line each leads there
+  const others = useSeats().filter((w) => w.id !== clinic?.id);
   const workspaces = useWorkspaces().data;
   const own = Array.isArray(workspaces)
     ? workspaces.find((w) => w.kind === "personal")
@@ -135,13 +135,9 @@ function Column({
         </Link>
         <div className="min-w-0 flex-1">
           <p className="text-[15px] leading-5 font-bold text-ink">{BRAND}</p>
-          {clinic && multi ? (
-            <WorkspaceSwitcher look="column" />
-          ) : (
-            <p className="truncate text-[14px] leading-5 text-ink-2">
-              {clinic?.name ?? (admin ? t("nav.admin") : "")}
-            </p>
-          )}
+          <p className="truncate text-[14px] leading-5 text-ink-2">
+            {clinic?.name ?? (admin ? t("nav.admin") : "")}
+          </p>
         </div>
       </div>
 
@@ -181,6 +177,17 @@ function Column({
           section={{ href: "/account", key: "account", icon: "shield" }}
           current={isCurrentSection(pathname, "/account")}
         />
+        {others.map((w) => (
+          <button
+            key={w.id}
+            type="button"
+            onClick={() => switchTo(w)}
+            className={ENTRY}
+          >
+            <Icon name="people" />
+            {tSwitch("work", { name: w.name })}
+          </button>
+        ))}
         {own &&
           (clinic ? (
             <button

@@ -26,6 +26,7 @@ export const RETIRED = [
   "/play",
   "/learning",
   "/school",
+  "/organisations",
   "/account/import",
   "/admin/protocols",
   "/admin/review",
