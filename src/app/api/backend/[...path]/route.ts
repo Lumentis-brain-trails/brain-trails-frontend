@@ -44,6 +44,8 @@ const ALLOWED_PREFIXES = [
   // the exercises' catalogue (backend V5-0003); publishing is the CI's, straight to the
   // API with a publish token, and refuses a session's JWT anyway
   "exercises",
+  // the paths a carer may put a patient on (plan V6, sprint 5)
+  "programs",
   "transfers/exports",
   "transfers/imports",
 ];
