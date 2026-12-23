@@ -92,9 +92,15 @@ import {
 } from "./engine";
 import { Picture } from "./picture";
 import {
+  type NeuralHikeStart,
+  NeuralHikeMeter,
+  NEURAL_HIKE_START_WINDOWS,
+} from "./neuralHike";
+import {
   DEFAULT_LAMBDA,
   DEFAULT_TEMPERATURE,
   type Navigation,
+  flowDistance,
   navigationCos,
 } from "./navigation";
 
@@ -324,6 +330,18 @@ export interface LandscapeUpdate {
   x: number | null;
   y: number | null;
   distance: number | null;
+  /**
+   * The travel time to the nearest target along the navigation field's flow line
+   * (`flowDistance`), when the block has the map and the line reaches a target; null
+   * otherwise.
+   */
+  flowDistance: number | null;
+  /**
+   * The share of the way from the run's start to the target, `1 - T(now) / T(start)`
+   * along the flow (`neuralHike.ts`): 0 at the start, 1 on the target, negative further
+   * away; null before the start is fixed, without the map, or where the line stalls.
+   */
+  neuralHikeProgress: number | null;
   threshold: number | null;
   inTarget: boolean | null;
   gated: GateReason | "no_map" | null;
@@ -337,6 +355,8 @@ export interface LandscapeUpdate {
 
 export type LandscapeOutput =
   | { type: "update"; update: LandscapeUpdate }
+  /** The run's start fixed and its travel time known (or why it has none). */
+  | ({ type: "neural_hike_start" } & NeuralHikeStart)
   | Exclude<NfOutput, { type: "update" }>;
 
 /**
@@ -471,6 +491,10 @@ export class LandscapeEngine {
   private knownMapEpoch: number | null = null;
   private finished = false;
   private announced = false;
+  /** How far along the way to the target (`neuralHike.ts`); its start is the baseline's. */
+  private readonly meter: NeuralHikeMeter;
+  private startAnnounced = false;
+  private startFromBaseline = false;
 
   /** A carried threshold (V4-0013): the block starts training at it, no baseline. */
   private readonly carried: number | null;
@@ -495,6 +519,7 @@ export class LandscapeEngine {
     this.carried = carriedThreshold(config, carried);
     this.baselineEnd = this.carried === null ? config.baseline_s / STEP_S : 0;
     this.phase = this.baselineEnd > 0 ? "baseline" : "training";
+    this.meter = new NeuralHikeMeter(this.targets.points, this.targets.radius);
   }
 
   /** Whether the block took its threshold from the run's previous block (V4-0013). */
@@ -642,6 +667,8 @@ export class LandscapeEngine {
     let onPotential: boolean | null = null;
     let at: { x: number; y: number } | null = null;
     let distance: number | null = null;
+    let flow: number | null = null;
+    let neuralHikeProgress: number | null = null;
     let unread = false;
     if (gated === null) {
       value = closeness(point.x, point.y, this.targets).closeness;
@@ -671,6 +698,30 @@ export class LandscapeEngine {
       near = r.closeness;
       cos = r.cos;
       distance = r.distance;
+      // how far along the flow (Andrea, 2026-12-23), for any protocol that reads it
+      if (this.navigation) {
+        const f = flowDistance(this.navigation, at.x, at.y);
+        if (f?.along) flow = f.distance;
+      }
+      // the start is where the block sat before training (its baseline, or its first
+      // clean seconds without one); neural hike progress is read from training on
+      if (this.phase === "baseline") {
+        this.meter.add(at.x, at.y);
+        this.startFromBaseline = true;
+      } else {
+        // the baseline's mean is the start; without a baseline, the first clean seconds
+        if (!this.meter.fixed && this.startFromBaseline) this.meter.fix();
+        if (!this.meter.fixed) {
+          this.meter.add(at.x, at.y);
+          if (this.meter.collected >= NEURAL_HIKE_START_WINDOWS)
+            this.meter.fix();
+        }
+        neuralHikeProgress = this.meter.read(
+          this.navigation,
+          at.x,
+          at.y
+        ).progress;
+      }
       // a still step far away scores the closeness (~0): it says nothing of where
       // the person heads, and would drag the direction's threshold down
       unread = this.headsSomewhere && !r.read;
@@ -720,6 +771,8 @@ export class LandscapeEngine {
         x: at?.x ?? null,
         y: at?.y ?? null,
         distance,
+        flowDistance: flow,
+        neuralHikeProgress,
         threshold: this.threshold,
         inTarget,
         gated,
@@ -740,6 +793,21 @@ export class LandscapeEngine {
       if (point.i + 1 >= this.trainingEnd) {
         this.finished = true;
         out.push({ type: "done", reason: "duration" });
+      }
+    }
+    // the baseline over: its mean is the start
+    if (
+      this.phase === "training" &&
+      this.startFromBaseline &&
+      !this.meter.fixed
+    )
+      this.meter.fix();
+    // the start fixed and the map in: say where it is, once
+    if (!this.startAnnounced) {
+      const start = this.meter.start(this.navigation);
+      if (start) {
+        this.startAnnounced = true;
+        out.push({ type: "neural_hike_start", ...start });
       }
     }
     return out;

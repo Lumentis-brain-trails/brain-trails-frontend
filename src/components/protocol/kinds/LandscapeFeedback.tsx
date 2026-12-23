@@ -344,6 +344,14 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
                   x: sig(u.x),
                   y: sig(u.y),
                   distance: sig(u.distance),
+                  // along the flow to the target, when it reached one
+                  ...(u.flowDistance === null
+                    ? {}
+                    : { flow_distance: sig(u.flowDistance) }),
+                  // neural hike progress: the share of the way from the run's start
+                  ...(u.neuralHikeProgress === null
+                    ? {}
+                    : { neural_hike_progress: sig(u.neuralHikeProgress) }),
                   threshold: sig(u.threshold),
                   in_target: u.inTarget,
                   gated: u.gated,
@@ -370,6 +378,18 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
             },
           });
           return;
+        case "neural_hike_start":
+          emit.current({
+            label: "nf_neural_hike_start",
+            kind: "stage",
+            meta: {
+              x: sig(output.x),
+              y: sig(output.y),
+              time: sig(output.time),
+              missing: output.missing,
+            },
+          });
+          break;
         case "baseline_end":
           emit.current({
             label: "nf_baseline_end",

@@ -756,3 +756,50 @@ describe("the navigation reward", () => {
     expect(u.gated).toBe("no_map");
   });
 });
+
+test("neural hike progress: the baseline's mean is the start, read from training on", () => {
+  const n = 41;
+  const z: number[][] = [];
+  for (let j = 0; j < n; j += 1) {
+    const y = -4 + (8 * j) / (n - 1);
+    const row: number[] = [];
+    for (let i = 0; i < n; i += 1) {
+      const x = -4 + (8 * i) / (n - 1);
+      row.push(0.6 * Math.exp(-(x ** 2 + y ** 2) / 0.5));
+    }
+    z.push(row);
+  }
+  const engine = new LandscapeEngine(
+    config({
+      baseline_s: 10,
+      // a fixed threshold: the baseline only fixes where the run starts
+      threshold: { mode: "fixed", value: 0.5 },
+      targets: { ...TARGETS, radius: 0.5, reward: "navigation", lambda: 4 },
+    })
+  );
+  engine.setNavigation(
+    navigationField(
+      { bounds: [-4, 4, -4, 4], grid: { nx: n, ny: n, z } },
+      [[0, 0]],
+      4
+    )
+  );
+  const out: LandscapeOutput[] = [];
+  // a baseline round (-3, 1): its mean is the start
+  for (let i = 0; i < 10; i += 1)
+    out.push(
+      ...engine.push(at(i, -3 + 0.1 * Math.cos(i), 1 + 0.1 * Math.sin(i)))
+    );
+  const baseline = updates(out);
+  expect(baseline.every((u) => u.neuralHikeProgress === null)).toBe(true);
+  const start = out.find((o) => o.type === "neural_hike_start");
+  expect(start).toMatchObject({ type: "neural_hike_start", missing: null });
+  // walking to the target: progress rises past a half
+  const walk: LandscapeOutput[] = [];
+  for (let i = 10; i < 25; i += 1)
+    walk.push(...engine.push(at(i, -3 + 0.2 * (i - 9), 0)));
+  const p = updates(walk).map((u) => u.neuralHikeProgress!);
+  expect(p.every((v) => v !== null)).toBe(true);
+  expect(p.at(-1)!).toBeGreaterThan(0.5);
+  expect(p.at(-1)!).toBeGreaterThan(p[0]);
+});
