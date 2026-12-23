@@ -54,6 +54,7 @@ import {
   Title,
   WeekDots,
 } from "@/components/glass";
+import { MomentDemo } from "./MomentDemo";
 import {
   DoneScreen,
   GameScreen,
@@ -385,6 +386,10 @@ export function Gallery() {
               <TodayScreen {...sample} wide />
             </div>
           </div>
+        </Section>
+
+        <Section title={t("moment.title")}>
+          <MomentDemo />
         </Section>
 
         <Section title={t("sections.pieces")}>

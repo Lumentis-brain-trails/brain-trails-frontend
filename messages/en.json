@@ -3385,6 +3385,17 @@
         "everyone": "Everyone, in turn",
         "date": "Day"
       },
+      "moment": {
+        "title": "The moment with Frank",
+        "intro": "A minute of rest and a game that went far from it, on an invented headband. Frank comes by the real rule.",
+        "play": "Play a game that goes far",
+        "next": "The kitchen interruption",
+        "signal": "The signal in the clearing",
+        "near": "Settles",
+        "far": "Stays away",
+        "again": "A new day",
+        "events": "On the timeline"
+      },
       "sample": {
         "date": "Thursday 10 December",
         "hello": "Good morning, Anna",
@@ -4991,6 +5002,32 @@
         "lantern": "First a minute to see where you are. Then walk the path: the lantern reaches further when you get there, and the forks are for your hands. You rest between rounds."
       },
       "map": "Eyes on the screen"
+    }
+  },
+  "moment": {
+    "label": "A pause with Frank",
+    "ask": {
+      "title": "Shall we stop a moment?",
+      "text": "There is a bench in the clearing, just past the trees. Two minutes at most, then we play on.",
+      "yes": "Yes, let us stop",
+      "no": "Keep playing"
+    },
+    "clearing": {
+      "title": "Towards the clearing",
+      "below": "Two minutes at most",
+      "time": "How much of the pause has gone by",
+      "you": "you",
+      "there": "the clearing",
+      "scene": "A path through the wood, with your point on it and a sunny clearing at the end",
+      "far": "Breathe slowly. The point follows your headband: there is nothing you need to do.",
+      "near": "Here we are. Sit down, there is room for two.",
+      "leave": "Go to the game"
+    },
+    "back": {
+      "title": "There, a good breath of air",
+      "text": "I am ready when you are. The next game is waiting for us.",
+      "textNext": "I am ready when you are. The next one is {game}.",
+      "go": "Go to the game"
     }
   },
   "schools": {

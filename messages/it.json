@@ -3385,6 +3385,17 @@
         "everyone": "Tutti, a turno",
         "date": "Giorno"
       },
+      "moment": {
+        "title": "Il momento con Frank",
+        "intro": "Un minuto di riposo e un gioco che se ne allontana, con una fascia inventata. Frank arriva con la regola vera.",
+        "play": "Gioca una partita che va lontano",
+        "next": "L'interruzione in cucina",
+        "signal": "Il segnale nella radura",
+        "near": "Si posa",
+        "far": "Resta lontano",
+        "again": "Un nuovo giorno",
+        "events": "Sulla linea del tempo"
+      },
       "sample": {
         "date": "giovedì 10 dicembre",
         "hello": "Buongiorno, Anna",
@@ -4991,6 +5002,32 @@
         "lantern": "Prima un minuto per vedere dove sei. Poi percorri il sentiero: la lanterna arriva più lontano quando arrivi, e i bivi sono per le tue mani. Tra un giro e l'altro riposi."
       },
       "map": "Occhi sullo schermo"
+    }
+  },
+  "moment": {
+    "label": "Una pausa con Frank",
+    "ask": {
+      "title": "Ci fermiamo un momento?",
+      "text": "C'è una panchina nella radura, subito dopo gli alberi. Due minuti al massimo, poi si gioca ancora.",
+      "yes": "Sì, fermiamoci",
+      "no": "Continua a giocare"
+    },
+    "clearing": {
+      "title": "Verso la radura",
+      "below": "Due minuti al massimo",
+      "time": "Quanta pausa è passata",
+      "you": "tu",
+      "there": "la radura",
+      "scene": "Un sentiero nel bosco, con il tuo punto e in fondo una radura al sole",
+      "far": "Respira piano. Il punto segue la fascia: non devi fare niente.",
+      "near": "Eccoci. Siediti, c'è posto per due.",
+      "leave": "Vai al gioco"
+    },
+    "back": {
+      "title": "Ecco, una bella boccata d'aria",
+      "text": "Io sono pronto quando vuoi. Il prossimo gioco ci aspetta.",
+      "textNext": "Io sono pronto quando vuoi. Il prossimo è {game}.",
+      "go": "Vai al gioco"
     }
   },
   "schools": {
