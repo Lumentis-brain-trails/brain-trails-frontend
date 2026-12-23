@@ -52,6 +52,7 @@ const NO_SCHOOL = {
 
 export default function RequestOrganisationPage() {
   const t = useTranslations("organisationRequest");
+  const tMe = useTranslations("app.me");
   const tKinds = useTranslations("workspaces.kinds");
   const errorMessage = useErrorMessage();
   const locale = useFormatLocale();
@@ -110,8 +111,8 @@ export default function RequestOrganisationPage() {
   return (
     <main className="mx-auto max-w-2xl px-6 py-10">
       <header className="mb-8">
-        <h1 className="type-title">{t("title")}</h1>
-        <p className="mt-2 text-ink-2">{t("intro")}</p>
+        <h1 className="type-title">{tMe("askClinic")}</h1>
+        <p className="mt-2 text-ink-2">{tMe("askClinicIntro")}</p>
       </header>
 
       <Card>

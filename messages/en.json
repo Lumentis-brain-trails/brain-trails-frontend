@@ -2914,7 +2914,7 @@
       "kindAndSeat": "{kind} · {seat}",
       "pending": "Waiting for approval",
       "rejected": "Not approved",
-      "request": "Ask for a clinic"
+      "request": "Request a clinic or a laboratory"
     },
     "kinds": {
       "personal": "Personal",
@@ -6597,7 +6597,8 @@
         "noneText": "The ones you finish will be listed here.",
         "open": "See the trail"
       },
-      "askClinic": "Open a clinic"
+      "askClinic": "Open a clinic",
+      "askClinicIntro": "A clinic is a shared space: each carer follows their own people, and whoever runs it sees the list. During the beta we approve every request by hand."
     },
     "sees": {
       "games": "How often you play, and your results in each game.",
