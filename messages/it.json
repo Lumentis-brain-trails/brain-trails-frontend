@@ -1721,6 +1721,76 @@
       "hint": "Colline: più in alto, più tempo passato lì. Pozzi: la stessa mappa come un potenziale, U = −log p, quindi più in fondo, più tempo; il terreno mai raggiunto è un altopiano piatto e sbiadito."
     }
   },
+  "island": {
+    "title": "Il tuo paesaggio",
+    "loading": "Disegno la tua isola",
+    "sessions": "{count, plural, one {Disegnato da # sessione con la fascia} other {Disegnato da # sessioni con la fascia}}",
+    "picture": "La tua isola vista dall'alto, con {places}.",
+    "pictureMist": "La tua isola vista dall'alto, sotto la nebbia.",
+    "turn": {
+      "label": "Gira l'isola",
+      "short": "Gira",
+      "left": "Gira a sinistra",
+      "right": "Gira a destra"
+    },
+    "places": "I tuoi luoghi",
+    "new": "Nuovo",
+    "flag": "La bandierina è lì",
+    "place": {
+      "meadow": "il prato",
+      "wood": "il bosco",
+      "mountain": "la montagna",
+      "lake": "il lago"
+    },
+    "name": {
+      "meadow": "Il prato",
+      "wood": "Il bosco",
+      "mountain": "La montagna",
+      "lake": "Il lago"
+    },
+    "another": {
+      "meadow": "Un altro prato",
+      "wood": "Un altro bosco",
+      "mountain": "Un'altra montagna",
+      "lake": "Un altro lago"
+    },
+    "about": {
+      "meadow": "Qui eri più spesso quando qualcuno ti guidava, o mentre respiravi.",
+      "wood": "Qui eri più spesso mentre giocavi.",
+      "mountain": "Qui eri più spesso durante gli esercizi.",
+      "lake": "Qui eri più spesso mentre riposavi."
+    },
+    "mist": "Dove c'è nebbia hai trascorso solo un momento, o non ancora. Si sposta da sola, sessione dopo sessione.",
+    "what": "Ogni luogo raccoglie momenti in cui il tuo segnale si somigliava. Dice dove hai trascorso il tempo, non come è andata.",
+    "pending": "Stiamo disegnando la tua ultima sessione. L'isola cambia da sola.",
+    "news": {
+      "first": "Questa è la tua isola. Tocca un luogo e ci metto la bandierina.",
+      "redrawn": "L'isola è stata ridisegnata con tutte le tue sessioni: alcuni luoghi si sono spostati.",
+      "same": "L'isola è come l'hai lasciata. Tocca un luogo e ci metto la bandierina.",
+      "sessions": "Dalla tua ultima visita {count, plural, one {c'è una sessione in più} other {ci sono # sessioni in più}} sull'isola.",
+      "place": {
+        "meadow": "Dalla tua ultima visita c'è un prato.",
+        "wood": "Dalla tua ultima visita c'è un bosco.",
+        "mountain": "Dalla tua ultima visita c'è una montagna.",
+        "lake": "Dalla tua ultima visita c'è un lago."
+      },
+      "another": {
+        "meadow": "Dalla tua ultima visita c'è un altro prato.",
+        "wood": "Dalla tua ultima visita c'è un altro bosco.",
+        "mountain": "Dalla tua ultima visita c'è un'altra montagna.",
+        "lake": "Dalla tua ultima visita c'è un altro lago."
+      }
+    },
+    "none": {
+      "none": "La tua isola nasce dopo le prime sessioni con la fascia. Torna dopo la prossima.",
+      "notShared": "Per ora la tua isola è con chi ti segue. Se vuoi vederla, chiedi a loro.",
+      "tier": "L'isola si disegna con le sessioni con la fascia, che fanno parte del piano Premium.",
+      "off": "Qui non c'è nessuna isola. Tutto il resto è dove l'hai lasciato.",
+      "failed": "Adesso non riesco a raggiungere l'isola. Riproviamo?"
+    },
+    "retry": "Riprova",
+    "home": "Torna indietro"
+  },
   "language": {
     "title": "Lingua",
     "label": "Lingua dell'app",
@@ -5088,7 +5158,7 @@
     "label": "Una pausa con Frank",
     "ask": {
       "title": "Ci fermiamo un momento?",
-      "text": "C'è una panchina nella radura, subito dopo gli alberi. Due minuti al massimo, poi si gioca ancora.",
+      "text": "C'è una panchina nella radura. Due minuti al massimo, poi si gioca ancora.",
       "yes": "Sì, fermiamoci",
       "no": "Continua a giocare"
     },
@@ -5104,7 +5174,7 @@
       "leave": "Vai al gioco"
     },
     "back": {
-      "title": "Ecco, una bella boccata d'aria",
+      "title": "Ecco, una boccata d'aria",
       "text": "Io sono pronto quando vuoi. Il prossimo gioco ci aspetta.",
       "textNext": "Io sono pronto quando vuoi. Il prossimo è {game}.",
       "go": "Vai al gioco"

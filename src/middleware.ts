@@ -38,6 +38,7 @@ export const config = {
     "/exercises",
     "/exercises/:path*",
     "/today",
+    "/island",
     "/admin/:path*",
     "/console/:path*",
     "/live/:path*",

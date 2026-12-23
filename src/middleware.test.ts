@@ -51,6 +51,7 @@ describe("middleware", () => {
       "/exercises/:path*",
       // today's session of the person's program, without a headband (plan V5 M1)
       "/today",
+      "/island",
       "/admin/:path*",
       // the operator console and the participant's window (V3-0007)
       "/console/:path*",

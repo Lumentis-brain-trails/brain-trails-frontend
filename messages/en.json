@@ -1721,6 +1721,76 @@
       "hint": "Hills: the higher, the more time spent there. Wells: the same map as a potential, U = −log p, so the deeper, the more time; ground never reached is a flat, faded plateau."
     }
   },
+  "island": {
+    "title": "Your landscape",
+    "loading": "Drawing your island",
+    "sessions": "{count, plural, one {Drawn from # session with the headband} other {Drawn from # sessions with the headband}}",
+    "picture": "Your island seen from the air, with {places}.",
+    "pictureMist": "Your island seen from the air, under the mist.",
+    "turn": {
+      "label": "Turn the island",
+      "short": "Turn",
+      "left": "Turn left",
+      "right": "Turn right"
+    },
+    "places": "Your places",
+    "new": "New",
+    "flag": "The flag is there",
+    "place": {
+      "meadow": "the meadow",
+      "wood": "the wood",
+      "mountain": "the mountain",
+      "lake": "the lake"
+    },
+    "name": {
+      "meadow": "The meadow",
+      "wood": "The wood",
+      "mountain": "The mountain",
+      "lake": "The lake"
+    },
+    "another": {
+      "meadow": "Another meadow",
+      "wood": "Another wood",
+      "mountain": "Another mountain",
+      "lake": "Another lake"
+    },
+    "about": {
+      "meadow": "You were here most often when somebody guided you, or while you breathed.",
+      "wood": "You were here most often while you played.",
+      "mountain": "You were here most often during the exercises.",
+      "lake": "You were here most often while you rested."
+    },
+    "mist": "Where there is mist you have been only for a moment, or not yet. It moves by itself, session after session.",
+    "what": "Each place gathers moments when your signal looked alike. It says where you have been, not how you did.",
+    "pending": "Your latest session is being drawn. The island changes by itself.",
+    "news": {
+      "first": "This is your island. Touch a place and I will put the flag on it.",
+      "redrawn": "The island has been drawn again with all your sessions: some places have moved.",
+      "same": "The island is as you left it. Touch a place and I will put the flag on it.",
+      "sessions": "{count, plural, one {There is one more session on the island} other {There are # more sessions on the island}} since your last visit.",
+      "place": {
+        "meadow": "Since your last visit there is a meadow.",
+        "wood": "Since your last visit there is a wood.",
+        "mountain": "Since your last visit there is a mountain.",
+        "lake": "Since your last visit there is a lake."
+      },
+      "another": {
+        "meadow": "Since your last visit there is another meadow.",
+        "wood": "Since your last visit there is another wood.",
+        "mountain": "Since your last visit there is another mountain.",
+        "lake": "Since your last visit there is another lake."
+      }
+    },
+    "none": {
+      "none": "Your island comes up after the first sessions with the headband. Come back after the next one.",
+      "notShared": "Your island is with your carer for now. If you would like to see it, ask them.",
+      "tier": "The island is drawn from sessions with the headband, which are part of the Premium plan.",
+      "off": "There is no island here. Everything else is where you left it.",
+      "failed": "I cannot reach the island right now. Shall we try again?"
+    },
+    "retry": "Try again",
+    "home": "Go back"
+  },
   "language": {
     "title": "Language",
     "label": "App language",
@@ -5088,7 +5158,7 @@
     "label": "A pause with Frank",
     "ask": {
       "title": "Shall we stop a moment?",
-      "text": "There is a bench in the clearing, just past the trees. Two minutes at most, then we play on.",
+      "text": "There is a bench in the clearing. Two minutes at most, then we play on.",
       "yes": "Yes, let us stop",
       "no": "Keep playing"
     },
@@ -5104,7 +5174,7 @@
       "leave": "Go to the game"
     },
     "back": {
-      "title": "There, a good breath of air",
+      "title": "There, a breath of fresh air",
       "text": "I am ready when you are. The next game is waiting for us.",
       "textNext": "I am ready when you are. The next one is {game}.",
       "go": "Go to the game"
