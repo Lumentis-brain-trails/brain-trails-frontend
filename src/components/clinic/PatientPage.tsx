@@ -38,7 +38,8 @@ import { formatDate } from "@/lib/format";
 import { type Subject, subjectLabel } from "@/lib/subjects";
 import { type Workspace, managesMembers } from "@/lib/workspace";
 import { Associations } from "./Associations";
-import { PatientMapSlot } from "./PatientMapSlot";
+import { PatientLandscape } from "./PatientLandscape";
+import { PatientMap } from "./PatientMap";
 import { PatientOverview } from "./PatientOverview";
 import { PatientSessions } from "./PatientSessions";
 import { Reports } from "./Reports";
@@ -198,10 +199,11 @@ export function PatientPage({
             <SessionsTab subject={s} weeks={Number(weeks)} timeline={therapy} />
           )}
           {tab === "map" && (
-            <PatientMapSlot
+            <PatientMap
               subjectId={s.id}
               workspaceId={s.workspace_id}
               code={s.code}
+              fallback={<PatientLandscape subjectId={s.id} />}
             />
           )}
           {tab === "associations" && <Associations subjectId={s.id} />}

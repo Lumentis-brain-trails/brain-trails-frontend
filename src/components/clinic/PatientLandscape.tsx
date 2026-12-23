@@ -1,10 +1,8 @@
 "use client";
 
 /**
- * SLOT: the patient's technical map (plan V6, sprint 7, V6-0004). The branch
- * `feat/v6-map` builds it (`TechnicalMap`, chosen by `PatientMap` from the flags of the
- * patient's own workspace); it takes these same props and belongs here. Until then this
- * is the map there was before: every trail on the person's landscape.
+ * Every trail on the person's landscape: the map of a clinic that has no technical one
+ * (`PatientMap` chooses, from the flags of the patient's own workspace).
  */
 import { useTranslations } from "next-intl";
 import { LandscapeSurface } from "@/components/compare/LandscapeSurface";
@@ -12,15 +10,7 @@ import { Card, Skeleton } from "@/components/ui";
 import { trailHexAt, useChartTheme } from "@/lib/theme";
 import { useSubjectLandscape } from "@/lib/therapy";
 
-export function PatientMapSlot({
-  subjectId,
-}: {
-  subjectId: string;
-  /** The patient's workspace, whose flags say which map they have. */
-  workspaceId: string;
-  /** What a printed map carries instead of a name. */
-  code: string;
-}) {
+export function PatientLandscape({ subjectId }: { subjectId: string }) {
   const t = useTranslations("therapy.landscape");
   const tMap = useTranslations("clinic.map");
   const theme = useChartTheme();

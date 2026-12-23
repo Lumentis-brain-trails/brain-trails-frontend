@@ -1749,6 +1749,76 @@
       "hint": "Hills: the higher, the more time spent there. Wells: the same map as a potential, U = −log p, so the deeper, the more time; ground never reached is a flat, faded plateau."
     }
   },
+  "island": {
+    "title": "Your landscape",
+    "loading": "Drawing your island",
+    "sessions": "{count, plural, one {Drawn from # session with the headband} other {Drawn from # sessions with the headband}}",
+    "picture": "Your island seen from the air, with {places}.",
+    "pictureMist": "Your island seen from the air, under the mist.",
+    "turn": {
+      "label": "Turn the island",
+      "short": "Turn",
+      "left": "Turn left",
+      "right": "Turn right"
+    },
+    "places": "Your places",
+    "new": "New",
+    "flag": "The flag is there",
+    "place": {
+      "meadow": "the meadow",
+      "wood": "the wood",
+      "mountain": "the mountain",
+      "lake": "the lake"
+    },
+    "name": {
+      "meadow": "The meadow",
+      "wood": "The wood",
+      "mountain": "The mountain",
+      "lake": "The lake"
+    },
+    "another": {
+      "meadow": "Another meadow",
+      "wood": "Another wood",
+      "mountain": "Another mountain",
+      "lake": "Another lake"
+    },
+    "about": {
+      "meadow": "You were here most often when somebody guided you, or while you breathed.",
+      "wood": "You were here most often while you played.",
+      "mountain": "You were here most often during the exercises.",
+      "lake": "You were here most often while you rested."
+    },
+    "mist": "Where there is mist you have been only for a moment, or not yet. It moves by itself, session after session.",
+    "what": "Each place gathers moments when your signal looked alike. It says where you have been, not how you did.",
+    "pending": "Your latest session is being drawn. The island changes by itself.",
+    "news": {
+      "first": "This is your island. Touch a place and I will put the flag on it.",
+      "redrawn": "The island has been drawn again with all your sessions: some places have moved.",
+      "same": "The island is as you left it. Touch a place and I will put the flag on it.",
+      "sessions": "{count, plural, one {There is one more session on the island} other {There are # more sessions on the island}} since your last visit.",
+      "place": {
+        "meadow": "Since your last visit there is a meadow.",
+        "wood": "Since your last visit there is a wood.",
+        "mountain": "Since your last visit there is a mountain.",
+        "lake": "Since your last visit there is a lake."
+      },
+      "another": {
+        "meadow": "Since your last visit there is another meadow.",
+        "wood": "Since your last visit there is another wood.",
+        "mountain": "Since your last visit there is another mountain.",
+        "lake": "Since your last visit there is another lake."
+      }
+    },
+    "none": {
+      "none": "Your island comes up after the first sessions with the headband. Come back after the next one.",
+      "notShared": "Your island is with your carer for now. If you would like to see it, ask them.",
+      "tier": "The island is drawn from sessions with the headband, which are part of the Premium plan.",
+      "off": "There is no island here. Everything else is where you left it.",
+      "failed": "I cannot reach the island right now. Shall we try again?"
+    },
+    "retry": "Try again",
+    "home": "Go back"
+  },
   "language": {
     "title": "Language",
     "label": "App language",
@@ -3384,6 +3454,17 @@
         "everyone": "Everyone, in turn",
         "date": "Day"
       },
+      "moment": {
+        "title": "The moment with Frank",
+        "intro": "A minute of rest and a game that went far from it, on an invented headband. Frank comes by the real rule.",
+        "play": "Play a game that goes far",
+        "next": "The kitchen interruption",
+        "signal": "The signal in the clearing",
+        "near": "Settles",
+        "far": "Stays away",
+        "again": "A new day",
+        "events": "On the timeline"
+      },
       "sample": {
         "date": "Thursday 10 December",
         "hello": "Good morning, Anna",
@@ -4661,6 +4742,91 @@
       "dayCount": "{days, plural, one {# day} other {# days}}"
     }
   },
+  "technicalMap": {
+    "title": "The person's map",
+    "intro": "Every place gathers moments of signal that resemble one another. Nearby places are alike; up, down, left and right mean nothing.",
+    "print": "Print",
+    "show": "Show",
+    "view": "View",
+    "aria": "Map seen from above. {layer}.",
+    "layers": {
+      "time": "Time spent",
+      "band": "Band power",
+      "game": "Game",
+      "score": "Score of the round"
+    },
+    "views": {
+      "contours": "From above",
+      "relief": "3D"
+    },
+    "is": {
+      "time": "Time spent around each place, as a share of the period",
+      "band": "{band, select, delta {Delta} theta {Theta} alpha {Alpha} beta {Beta} gamma {Gamma} other {{band}}}: share of the signal's power around each place",
+      "game": "What was being done most of the time around each place",
+      "accuracy": "{task}: accuracy of the rounds that passed around each place",
+      "d_prime": "{task}: d′ of the rounds that passed around each place",
+      "rt_ms": "{task}: median response time of the rounds that passed around each place"
+    },
+    "bandLabel": "Band",
+    "band": "{band, select, delta {Delta} theta {Theta} alpha {Alpha} beta {Beta} gamma {Gamma} other {{band}}}",
+    "scoreLabel": "Round and score",
+    "score": {
+      "accuracy": "{task}, accuracy",
+      "d_prime": "{task}, d′",
+      "rt_ms": "{task}, response time"
+    },
+    "unit": {
+      "percent": "{v}%",
+      "ms": "{v} ms"
+    },
+    "few": "Fewer than {min} seconds of signal: nothing is said",
+    "read": {
+      "few": "Here: fewer than {min} seconds of signal",
+      "value": "Here: {value}, from {windows, plural, one {# second} other {# seconds}} of signal"
+    },
+    "period": {
+      "label": "Period",
+      "whole": "All sessions",
+      "two": "Two periods",
+      "name": "Period {n}",
+      "from": "Period {n}, first day",
+      "to": "Period {n}, last day",
+      "range": "{from} to {to}",
+      "heading": "Period {n}: {range}",
+      "note": "Both periods are drawn on the person's current map, with one scale. A place is the same place in both."
+    },
+    "caption": {
+      "data": "{sessions, plural, one {# session} other {# sessions}}, {minutes, number, ::precision-integer} good minutes.",
+      "map": "Drawing {epoch} of the map, {date}.",
+      "missing": "{n, plural, one {# session is} other {# sessions are}} not on the map yet."
+    },
+    "moved": "The map has just been redrawn. Asking for both periods again on the new drawing.",
+    "empty": {
+      "period": "No session in these days.",
+      "layer": "No session of this period has this measure."
+    },
+    "trail": {
+      "label": "One session's trail",
+      "none": "None",
+      "session": "{date}, {title}",
+      "second": "Second {s} of the recording",
+      "hint": "Touch the trail to see that second of signal.",
+      "outside": "This session is in neither period.",
+      "start": "start",
+      "end": "end",
+      "program": "Session of the program"
+    },
+    "trace": {
+      "aria": "Signal of the four electrodes, from second {from} to second {to}",
+      "second": "{s} s",
+      "microvolts": "{v} µV",
+      "unavailable": "The signal of this session cannot be shown."
+    },
+    "rest": {
+      "open": "Eyes open",
+      "closed": "Eyes closed"
+    }
+  },
   "live": {
     "remoteSession": "Remote session",
     "watch": "Live now",
@@ -4937,6 +5103,32 @@
         "lantern": "First a minute to see where you are. Then walk the path: the lantern reaches further when you get there, and the forks are for your hands. You rest between rounds."
       },
       "map": "Eyes on the screen"
+    }
+  },
+  "moment": {
+    "label": "A pause with Frank",
+    "ask": {
+      "title": "Shall we stop a moment?",
+      "text": "There is a bench in the clearing. Two minutes at most, then we play on.",
+      "yes": "Yes, let us stop",
+      "no": "Keep playing"
+    },
+    "clearing": {
+      "title": "Towards the clearing",
+      "below": "Two minutes at most",
+      "time": "How much of the pause has gone by",
+      "you": "you",
+      "there": "the clearing",
+      "scene": "A path through the wood, with your point on it and a sunny clearing at the end",
+      "far": "Breathe slowly. The point follows your headband: there is nothing you need to do.",
+      "near": "Here we are. Sit down, there is room for two.",
+      "leave": "Go to the game"
+    },
+    "back": {
+      "title": "There, a breath of fresh air",
+      "text": "I am ready when you are. The next game is waiting for us.",
+      "textNext": "I am ready when you are. The next one is {game}.",
+      "go": "Go to the game"
     }
   },
   "schools": {

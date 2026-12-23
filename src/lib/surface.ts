@@ -56,7 +56,14 @@ const under = (pathname: string, root: string) =>
   pathname === root || pathname.startsWith(`${root}/`);
 
 /** The addresses that exist only in the glass look. */
-const TRAINING = ["/today", "/path", "/progress", "/messages", "/welcome"];
+const TRAINING = [
+  "/today",
+  "/path",
+  "/progress",
+  "/messages",
+  "/island",
+  "/welcome",
+];
 
 /** Under the account, the pages the working side has too. */
 const EITHER = ["/account/import", "/account/security"];

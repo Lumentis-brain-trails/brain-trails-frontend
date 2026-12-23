@@ -42,6 +42,7 @@ export const config = {
     "/progress",
     "/progress/:path*",
     "/messages",
+    "/island",
     "/welcome",
     "/admin/:path*",
     "/console/:path*",

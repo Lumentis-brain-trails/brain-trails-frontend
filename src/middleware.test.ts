@@ -55,6 +55,7 @@ describe("middleware", () => {
       "/progress",
       "/progress/:path*",
       "/messages",
+      "/island",
       "/welcome",
       "/admin/:path*",
       // the operator console and the participant's window (V3-0007)

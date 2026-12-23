@@ -216,3 +216,25 @@ only kind that gets `TaskContext.signal` (the live EEG) and `TaskContext.adjustm
 `eegFeed`; with the console they cross the channel (`eeg` messages, `eegFeedFrom`).
 `schemas/neurofeedback-golden.json` is written by `engine.test.ts` (`npm run schemas`) and
 pins the backend's Python twin (`make schemas-sync` copies it).
+
+## The landscape twice, and Frank's moment (backend plan V6, sprint 7)
+
+- **The carer's map** (`technical_map`, on `/patients/[id]`): `src/components/clinic/`.
+  `PatientMap` asks for the flag of the patient's own workspace and falls back to the old
+  landscape; `TechnicalMap` is the sheet (one layer, contours at round values, hatching
+  where there are too few windows, a caption that is always there, two periods on one
+  scale). The numbers are in `src/lib/contours.ts` and `technicalMap.ts` (pure), the inks
+  in `mapInk.ts`: no red against green, and it survives a grey printer.
+- **The person's island** (`island`, on `/island`, alone or as a patient):
+  `src/components/island/`. The ways in, on Me and on `/progress`, are there only when
+  `useIslandDoor` knows it is (`GET /landscape/status`). `src/lib/island.ts` turns `GET /landscape/island` into ground,
+  trees, water and mist, always the same for the same data; `scene.ts` draws it with
+  `three`, imported only there and only on this page; `FlatIsland` is what a browser
+  without WebGL gets. "New" is told against what this device saw last (`bt:island:seen:`).
+- **The moment with Frank** (`moment` and `neurofeedback`): `src/lib/neurofeedback/moment.ts`
+  decides (pure, replayed on the recorded fixture), `src/components/moment/` is the hook
+  and the screens; how to wire them is the header of `useMoment.ts`. Not in a session yet:
+  `/admin/gallery` plays it on an invented signal.
+- `src/lib/landscape.fixture.ts` invents a person with any number of sessions and answers
+  as the API does. `src/i18n/landscapeWords.test.ts` holds the words none of the three
+  may use.

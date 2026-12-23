@@ -34,6 +34,7 @@
     "react-dom": "19.3.1",
     "react-hook-form": "^7.87.0",
     "react-plotly.js": "^4.1.0",
+    "three": "^0.188.0",
     "uplot": "^1.6.32",
     "zod": "^4.5.4"
   },
@@ -51,6 +52,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/react-plotly.js": "^2.6.4",
+    "@types/three": "^0.188.0",
     "@types/web-bluetooth": "^0.0.21",
     "@vitejs/plugin-react": "^6.1.1",
     "@vitest/coverage-v8": "5.0.5",

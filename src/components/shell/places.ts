@@ -39,7 +39,7 @@ const PLACES: Record<PlaceKey, PlaceDef> = {
     key: "me",
     href: "/account",
     icon: "me",
-    roots: ["/account", "/messages"],
+    roots: ["/account", "/messages", "/island"],
   },
   // the plain app's own, for a page of games opened from the rail
   home: { key: "home", href: "/home", icon: "back", roots: ["/home"] },

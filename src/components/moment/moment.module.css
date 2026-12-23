@@ -1,0 +1,58 @@
+.scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.you,
+.there {
+  font-family: var(--g-sans);
+  font-size: 22px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.you {
+  fill: #ffffff;
+  stroke: #0a3e38;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.there {
+  fill: #17302c;
+}
+/* one update every tenth of a second, drawn as a walk */
+.point {
+  transition: transform 0.3s linear;
+}
+.ring {
+  flex: none;
+}
+.ring circle {
+  fill: none;
+  stroke-width: 6;
+}
+.gone {
+  transition: stroke-dashoffset 0.6s linear;
+}
+.frame {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 250px;
+  max-height: 460px;
+  overflow: hidden;
+  border-radius: var(--g-r-panel);
+}
+.frame > svg {
+  position: absolute;
+  inset: 0;
+}
+:global([data-motion="off"]) .point,
+:global([data-motion="off"]) .gone {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .point,
+  .gone {
+    transition: none;
+  }
+}
