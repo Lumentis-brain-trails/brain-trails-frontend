@@ -20,6 +20,8 @@ import { useFormatLocale } from "@/i18n/formatLocale";
 import { api } from "@/lib/api";
 import type { components } from "@/lib/api-types";
 import { useErrorMessage } from "@/lib/errorMessage";
+import { MessageSettingsCard } from "@/components/therapy/MessageSettingsCard";
+import { useFeature } from "@/lib/features";
 import { formatDate } from "@/lib/format";
 import {
   type Seat,
@@ -57,6 +59,7 @@ export default function PeoplePage() {
   const workspace = useCurrentWorkspace();
   const organisation = workspace && workspace.kind !== "personal";
   const manager = managesMembers(workspace);
+  const programsOn = useFeature("programs");
   const isOwner = seatOf(workspace) === "owner";
   const base = workspace ? `workspaces/${workspace.id}` : "";
 
@@ -316,6 +319,10 @@ export default function PeoplePage() {
             ))}
           </Card>
         </>
+      )}
+
+      {programsOn && workspace.kind === "practice" && (
+        <MessageSettingsCard workspaceId={workspace.id} manager={manager} />
       )}
     </main>
   );

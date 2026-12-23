@@ -21,6 +21,7 @@ import { api } from "@/lib/api";
 import type { components } from "@/lib/api-types";
 import { useErrorMessage } from "@/lib/errorMessage";
 import { useFeature } from "@/lib/features";
+import { PatientMessages } from "@/components/therapy/PatientMessages";
 import { PatientTimeline } from "@/components/therapy/PatientTimeline";
 import { formatDate } from "@/lib/format";
 import { type ProtocolCard, isPlayable } from "@/lib/protocol/catalog";
@@ -82,6 +83,7 @@ export default function SubjectPage({
   const assignmentsOn = useFeature("assignments");
   // the therapy edition's reading of a patient (T6): a practice's, behind `therapy`
   const therapyOn = useFeature("therapy");
+  const programsOn = useFeature("programs");
 
   if (subject.isLoading)
     return (
@@ -137,6 +139,12 @@ export default function SubjectPage({
             share={s.share_results}
             canShare={s.archived_at == null}
             hasAccount={s.has_account ?? false}
+          />
+        )}
+        {s.readable && programsOn && workspace?.kind === "practice" && (
+          <PatientMessages
+            subjectId={s.id}
+            canWrite={(s.has_account ?? false) && s.archived_at == null}
           />
         )}
         {s.readable && assignmentsOn && <Assignments subject={s} />}
