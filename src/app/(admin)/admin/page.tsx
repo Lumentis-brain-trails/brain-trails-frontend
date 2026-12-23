@@ -105,6 +105,9 @@ export default function AdminDashboardPage() {
           <Link href="/admin/review" className={buttonClass("secondary")}>
             {t("links.review")}
           </Link>
+          <Link href="/admin/gallery" className={buttonClass("secondary")}>
+            {t("links.gallery")}
+          </Link>
           {exercises && (
             <Link href="/admin/exercises" className={buttonClass("secondary")}>
               {t("links.exercises")}
