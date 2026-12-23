@@ -35,7 +35,12 @@ export function OrgSwitch() {
   return (
     <div className="flex flex-wrap gap-2">
       {seats.map((w) => (
-        <Pill key={w.id} icon="people" onClick={() => switchTo(w, "/home")}>
+        <Pill
+          key={w.id}
+          icon="people"
+          className="g-pill-long"
+          onClick={() => switchTo(w, "/home")}
+        >
           {t("work", { name: w.name })}
         </Pill>
       ))}

@@ -73,7 +73,12 @@ export function Me() {
         figure={<Character who={companion} pose="intro" size={170} />}
         height={150}
       />
-      {seats.length > 0 && <OrgSwitch />}
+      {/* on a wide window it stands at the foot of the places */}
+      {seats.length > 0 && (
+        <div className="g-narrow">
+          <OrgSwitch />
+        </div>
+      )}
       <Rows label={t("likes")}>
         <ListRow
           title={t("companion.row")}

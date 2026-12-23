@@ -44,7 +44,13 @@ export function QuestionsMoment({
           <FocusTitle>{t("title")}</FocusTitle>
           <p className="g-small mt-1 mb-0">{t("text")}</p>
         </div>
-        <ContextFields items={items} answers={answers} onChange={setAnswers} />
+        <div className="g-cards">
+          <ContextFields
+            items={items}
+            answers={answers}
+            onChange={setAnswers}
+          />
+        </div>
       </Panel>
       <Foot>
         <BigButton onClick={() => onDone(answers)}>{t("go")}</BigButton>

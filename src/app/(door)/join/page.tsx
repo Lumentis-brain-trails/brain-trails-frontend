@@ -391,7 +391,7 @@ export default function JoinPage() {
   const t = useTranslations("public.footer");
   return (
     <GlassRoot text={text}>
-      <Screen horizon={170}>
+      <Screen horizon={170} trail={false}>
         <Suspense>
           <JoinContent />
         </Suspense>

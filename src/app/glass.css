@@ -302,19 +302,20 @@
 @layer components {
   [data-skin="glass"] {
     /* type */
-    .g-title,
-    .g-heading,
+    /* two games in a row on a phone, never more than three */
     .g-tiles {
       display: grid;
       grid-template-columns: repeat(
         auto-fit,
-        minmax(min(100%, calc(152px * var(--g-scale))), 1fr)
+        minmax(max(30%, min(100%, calc(152px * var(--g-scale)))), 1fr)
       );
       gap: 12px;
     }
     .g-game-scene {
       height: 340px;
     }
+    .g-title,
+    .g-heading,
     .g-tile-title {
       font-family: var(--g-serif);
       font-weight: 600;
@@ -471,6 +472,10 @@
       color: var(--g-ink);
       box-shadow: inset 0 0 0 2px var(--g-ink);
     }
+    /* the page scrolls under a foot: nothing reads through its buttons */
+    .g-foot .g-button:is([data-kind="quiet"], :disabled) {
+      background: var(--g-solid);
+    }
     .g-button:disabled {
       background: var(--g-panel-strong);
       color: var(--g-ink-2);
@@ -490,6 +495,12 @@
       line-height: 1.15;
       text-decoration: none;
       white-space: nowrap;
+    }
+    /* the name of a clinic, as long as it is */
+    .g-pill-long {
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      white-space: normal;
     }
     .g-link {
       display: inline-flex;
@@ -646,6 +657,12 @@
       align-items: flex-end;
       /* the frame is wider than the figure; below the words it climbs beside the pill */
       margin: -84px -12px calc(var(--g-gap) * -1 - 2px) -30px;
+    }
+
+    /* the account's own cards, drawn for the workspace: their small print grows here */
+    .g-cards {
+      --text-xs: calc(17px * var(--g-scale));
+      --text-sm: calc(17px * var(--g-scale));
     }
 
     /* landscape */
@@ -1016,7 +1033,47 @@
     [data-skin="glass"] .g-header-figure {
       zoom: 0.72;
     }
+    /* with the largest text there is no room for the figure and the words: the words */
+    [data-skin="glass"][data-text="xlarge"]
+      :is(.g-header-figure, .g-speech-face, .g-moment-figure) {
+      display: none !important;
+    }
+    /* and the words may be as wide as the page, so nothing is painted behind them */
+    [data-skin="glass"][data-text="xlarge"] .g-header-words {
+      max-width: 100%;
+    }
+    [data-skin="glass"][data-text="xlarge"]
+      :is(.g-backdrop-sun, .g-backdrop-trail) {
+      display: none;
+    }
+    /* and what starts the day comes before the drawings of what it holds */
+    [data-skin="glass"][data-text="xlarge"] .g-today > :first-child {
+      order: -2;
+    }
+    [data-skin="glass"][data-text="xlarge"] .g-today > .g-foot {
+      order: -1;
+    }
   }
+}
+
+/* outside the layers: the classes below are utilities, or unlayered (`globals.css`) */
+[data-skin="glass"] .g-cards .type-caption {
+  font-size: calc(17px * var(--g-scale));
+}
+/* five answers in a row leave no room for their words at this size */
+[data-skin="glass"] .g-cards .grid-cols-5 {
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(calc(92px * var(--g-scale)), 1fr)
+  );
+}
+[data-skin="glass"] .g-cards .text-\[0\.72em\] {
+  font-size: calc(17px * var(--g-scale));
+}
+[data-skin="glass"]
+  .g-cards
+  :is(.text-\[13px\], .text-\[14px\], .text-\[15px\]) {
+  font-size: calc(17px * var(--g-scale));
 }
 
 @keyframes g-rise {

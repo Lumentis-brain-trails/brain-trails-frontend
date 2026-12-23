@@ -126,7 +126,7 @@ function StagePanel({ stage, state, games, played }: Stage) {
     >
       <div className="min-w-0 flex-1 basis-40">
         <p className="g-small m-0 font-bold">{t("stage", { stage })}</p>
-        <h2 className="g-title m-0 text-[1.35em]">
+        <h2 className="g-title m-0 text-[1.35em] hyphens-auto [hyphenate-limit-chars:12_4_4]">
           {t(`name.${stage}` as "name.1")}
         </h2>
         <p className="g-small mt-1 mb-0 flex items-center gap-1.5">

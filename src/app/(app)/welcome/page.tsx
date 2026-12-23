@@ -9,7 +9,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Group } from "@/components/cast/Group";
-import { NAME, WHO } from "@/components/cast/shapes";
+import { NAME } from "@/components/cast/shapes";
 import { lineOf } from "@/components/cast/voice";
 import {
   BigButton,
@@ -46,8 +46,12 @@ export default function WelcomePage() {
   if (step === "group")
     return (
       <Screen key="group" horizon={430} sun={{ x: 0.78, y: 0.2, r: 56 }}>
-        <div className="g-welcome-group mt-auto overflow-hidden">
-          <Group people={WHO} size={230} />
+        {/* all five, as in a photograph: the tall ones behind */}
+        <div className="g-welcome-group mt-auto">
+          <Group people={["paolo", "rosa"]} size={176} />
+          <div className="-mt-[78px]">
+            <Group people={["frank", "maria", "laura"]} size={176} />
+          </div>
         </div>
         <Panel tone="strong" className="flex flex-col gap-2.5">
           <FocusTitle>{t("title")}</FocusTitle>

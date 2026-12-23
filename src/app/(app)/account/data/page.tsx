@@ -16,7 +16,7 @@ export default function DataPage() {
   const schools = useFeature("schools");
   const client = me?.shell === "client";
   return (
-    <SubPage title={t("title")}>
+    <SubPage title={t("title")} trail={false}>
       {me && (
         <div className="g-cards flex flex-col gap-6">
           {multi && <InvitationsCard />}

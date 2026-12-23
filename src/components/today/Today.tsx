@@ -183,7 +183,7 @@ function ProgramDay({ program }: { program: MyProgram }) {
   if (today.kind === "session")
     return (
       <Page>
-        <Panel as="section" className="flex flex-col gap-4">
+        <Panel as="section" className="g-today flex flex-col gap-4">
           <SectionTitle note={t("minutes", { minutes: today.minutes })}>
             {t("session")}
           </SectionTitle>
@@ -267,7 +267,7 @@ function TrailDay() {
   return (
     <>
       {next ? (
-        <Panel as="section" className="flex flex-col gap-4">
+        <Panel as="section" className="g-today flex flex-col gap-4">
           <SectionTitle>{t("games")}</SectionTitle>
           <Games
             games={games.map((card) => ({
@@ -312,14 +312,11 @@ function Games({
 }: {
   games: React.ComponentProps<typeof GameRow>["games"];
 }) {
-  const locale = useLocale();
   return (
     <div className="flex flex-col gap-2">
       <GameRow games={games} />
       <p className="g-small m-0 text-center" aria-hidden>
-        {new Intl.ListFormat(locale, { type: "unit" }).format(
-          games.map((g) => g.title)
-        )}
+        {games.map((g) => g.title).join(" · ")}
       </p>
     </div>
   );
