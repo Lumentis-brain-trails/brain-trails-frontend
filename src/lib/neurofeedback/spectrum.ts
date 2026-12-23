@@ -67,17 +67,79 @@ export function fft(re: Float64Array, im: Float64Array): void {
 }
 
 const hannCache = new Map<number, Float64Array>();
+const hannEnergyCache = new Map<number, number>();
 
 /** Symmetric Hann window, `0.5 - 0.5 cos(2 pi n / (N - 1))`, as numpy's `hanning(N)`. */
 export function hann(n: number): Float64Array {
   let w = hannCache.get(n);
   if (!w) {
     w = new Float64Array(n);
-    for (let i = 0; i < n; i++)
-      w[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (n - 1));
+    let energy = 0;
+    for (let i = 0; i < n; i++) {
+      const v = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (n - 1));
+      w[i] = v;
+      energy += v * v;
+    }
     hannCache.set(n, w);
+    hannEnergyCache.set(n, energy);
   }
   return w;
+}
+
+/** Sum of squared weights `sum(w[i]^2)` of `hann(n)`, for Parseval RMS conversion. */
+export function hannEnergy(n: number): number {
+  hann(n);
+  return hannEnergyCache.get(n) ?? n * 0.375;
+}
+
+/**
+ * Time-domain spread (`ptp` and `std`, in µV) of the signal reconstructed from `band`
+ * (`[low, high)` Hz) alone.
+ *
+ * Raw wearable samples carry < 1 Hz skin-potential drift and 50/60 Hz mains hum (which
+ * on a dry ear electrode can exceed 150 µV peak-to-peak even when the EEG itself is
+ * quiet, and lands above 60 Hz in sample-index frequency whenever the band's clock runs
+ * slow). Measuring the amplitude gate inside the 1-45 Hz EEG band removes both without
+ * hiding blinks, eye movements or electrode pops.
+ */
+export function inBandStats(
+  samples: ArrayLike<number>,
+  sfreq: number,
+  [low, high]: Band = TOTAL_BAND
+): { ptp: number; std: number } {
+  const n = samples.length;
+  let mean = 0;
+  for (let i = 0; i < n; i++) mean += samples[i];
+  mean /= n;
+  const re = new Float64Array(n);
+  const im = new Float64Array(n);
+  for (let i = 0; i < n; i++) re[i] = samples[i] - mean;
+  fft(re, im);
+  const binHz = sfreq / n;
+  const half = n >> 1;
+  for (let k = 0; k <= half; k++) {
+    const f = k * binHz;
+    if (f < low || f >= high) {
+      re[k] = 0;
+      im[k] = 0;
+      if (k > 0 && k < half) {
+        re[n - k] = 0;
+        im[n - k] = 0;
+      }
+    }
+  }
+  for (let k = 0; k < n; k++) im[k] = -im[k];
+  fft(re, im);
+  let lo = Infinity;
+  let hi = -Infinity;
+  let sq = 0;
+  for (let i = 0; i < n; i++) {
+    const v = re[i] / n;
+    if (v < lo) lo = v;
+    if (v > hi) hi = v;
+    sq += v * v;
+  }
+  return { ptp: hi - lo, std: Math.sqrt(sq / n) };
 }
 
 /**

@@ -694,4 +694,65 @@ describe("the navigation reward", () => {
     expect(after[0].onPotential).toBe(true);
     expect(after[0].cos).not.toBeNull();
   });
+
+  test("sitting calmly in one resting basin during baseline succeeds with neutral c0, and holding inside the target well climbs to full altitude", () => {
+    const engine = new LandscapeEngine(
+      config({
+        baseline_s: 15,
+        duration_s: 30,
+        targets: {
+          ...TARGETS,
+          radius: 1,
+          epoch: 3,
+          reward: "navigation",
+          gain: 0.2,
+        },
+      })
+    );
+    const baseOut: LandscapeOutput[] = [];
+    // Calm stationary baseline far away at x = 5: steps < STILL_SHARE, yet clean EEG on map
+    for (let i = 0; i < 15; i += 1)
+      baseOut.push(...engine.push(at(i, 5 + (i % 2) * 0.005, 0)));
+    expect(baseOut.some((o) => o.type === "baseline_end")).toBe(true);
+    expect(engine.currentThreshold).toBeCloseTo(0.5, 4);
+
+    // Approach and hold steady inside the target circle (x = 0.2 < radius = 1)
+    let lastLevel = 0.5;
+    for (let i = 15; i < 38; i += 1) {
+      const ups = updates(engine.push(at(i, 0.2 + (i % 2) * 0.01, 0)));
+      lastLevel = ups.at(-1)!.level;
+    }
+    expect(lastLevel).toBeGreaterThan(0.8);
+  });
+
+  test("a single slightly noisy ear electrode does not hold a landscape window when the other three are clean", () => {
+    const engine = new LandscapeEngine(
+      config({ baseline_s: 0, threshold: { mode: "fixed", value: 0.5 } })
+    );
+    for (let p = 0; p < 24; p += 1) {
+      for (const channel of ["TP9", "AF7", "AF8", "TP10"] as const) {
+        const amp = channel === "TP9" ? 65 : 12; // TP9 ptp ~130 uV (>100, <180 severe); others 24 uV clean
+        engine.pushEeg({
+          channel,
+          sampleIndex: p * 12,
+          samples: Array.from(
+            { length: 12 },
+            (_, k) => amp * Math.sin((2 * Math.PI * 10 * (p * 12 + k)) / 256)
+          ),
+          hostMs: 1000 + p * 47,
+        });
+      }
+    }
+    const [u] = updates(engine.push(at(2, 0)));
+    expect(u.gated).toBeNull();
+  });
+
+  test("setMapEpoch detects a redrawn map on the very first window", () => {
+    const engine = new LandscapeEngine(
+      config({ baseline_s: 0, threshold: { mode: "fixed", value: 0.5 } })
+    );
+    engine.setMapEpoch(4); // target was chosen on epoch 3
+    const [u] = updates(engine.push(at(0, 0)));
+    expect(u.gated).toBe("no_map");
+  });
 });

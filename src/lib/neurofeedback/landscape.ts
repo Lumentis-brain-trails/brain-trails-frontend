@@ -124,13 +124,20 @@ export const MAX_THRESHOLD = 0.9;
 
 /**
  * A step between two averaged positions shorter than this share of the radius is
- * standing still: noise, not a direction (the mean of four windows still wanders a
- * little), so the closeness stands in for the direction.
+ * standing still: noise, not a direction (the 4-window moving average divides a
+ * one-second step by four), so the closeness stands in for the direction.
  */
-export const STILL_SHARE = 0.05;
+export const STILL_SHARE = 0.02;
 
 /** Closer to a target than this share of the radius is being on it: direction 1. */
 export const ON_TARGET_SHARE = 0.1;
+
+/** Fallback end-to-end live placement lag (ms) when a frame carries `lagMs: null`. */
+const DEFAULT_PLACE_LAG_MS = 500;
+
+/** Bounds on a baseline-derived direction threshold (`(1 + c0) / 2`), so net baseline drift cannot poison training. */
+export const MIN_DIRECTION_THRESHOLD = 0.35;
+export const MAX_DIRECTION_THRESHOLD = 0.65;
 
 /** Every electrode: a blink at the forehead moves the whole window's embedding. */
 const GATE_CHANNELS: readonly EegChannel[] = ["TP9", "AF7", "AF8", "TP10"];
@@ -332,36 +339,93 @@ export type LandscapeOutput =
   | { type: "update"; update: LandscapeUpdate }
   | Exclude<NfOutput, { type: "update" }>;
 
-/** The artefact gate over the raw EEG, as `[arrival, gated]` per hop. */
+/**
+ * The artefact gate over the raw EEG, as `[arrival, gated]` per hop.
+ *
+ * REVE embeds all four cleaned channels together, so a single slightly loud dry ear
+ * electrode should not hold every window while the other three are clean. A hop is gated
+ * when at least two electrodes fail `artefact`, any electrode drops packets (`gap`), or
+ * any single electrode hits a severe spike (`1.8x` the ptp ceiling).
+ */
 class EegGate {
-  private readonly engine: NeurofeedbackEngine;
+  private readonly channels: Map<EegChannel, NeurofeedbackEngine>;
+  private readonly severe: NeurofeedbackEngine;
+  private readonly pending = new Map<
+    number,
+    {
+      hostMs: number;
+      failed: number;
+      gap: boolean;
+      severe: boolean;
+      seen: number;
+    }
+  >();
   readonly hops: [number, boolean][] = [];
 
   constructor(artefact: NeurofeedbackConfig["artefact"]) {
-    // the band engine, for its gate only: a fixed threshold and no baseline, so it
-    // computes every hop and never ends before the block does
-    this.engine = new NeurofeedbackEngine({
-      signal: "alpha",
-      feedback: "video",
-      channels: [...GATE_CHANNELS],
-      effect: "brightness",
-      duration_s: 1800,
+    const base = {
+      signal: "alpha" as const,
+      feedback: "video" as const,
+      effect: "brightness" as const,
+      duration_s: 3600,
       baseline_s: 0,
-      threshold: { mode: "fixed", value: 1 },
-      window_s: 1,
+      threshold: { mode: "fixed" as const, value: 1 },
+      window_s: 1 as const,
       smoothing_s: 1,
       ramp_s: 3,
       min_level: 0.4,
-      artefact,
+    };
+    this.channels = new Map(
+      GATE_CHANNELS.map((c) => [
+        c,
+        new NeurofeedbackEngine({ ...base, channels: [c], artefact }),
+      ])
+    );
+    this.severe = new NeurofeedbackEngine({
+      ...base,
+      channels: [...GATE_CHANNELS],
+      artefact: {
+        max_ptp_uv: Math.min(1000, artefact.max_ptp_uv * 1.8),
+        max_muscle: Math.min(0.9, artefact.max_muscle * 1.6),
+      },
     });
   }
 
   push(packet: EegPacket): void {
-    for (const out of this.engine.push(packet))
-      if (out.type === "update") {
-        this.hops.push([packet.hostMs, out.update.gated !== null]);
-        if (this.hops.length > 200) this.hops.shift();
+    const chEngine = this.channels.get(packet.channel);
+    if (chEngine) {
+      for (const out of chEngine.push(packet)) {
+        if (out.type !== "update") continue;
+        const entry = this.pending.get(out.update.sampleEnd) ?? {
+          hostMs: packet.hostMs,
+          failed: 0,
+          gap: false,
+          severe: false,
+          seen: 0,
+        };
+        entry.hostMs = Math.max(entry.hostMs, packet.hostMs);
+        entry.seen += 1;
+        if (out.update.gated !== null) entry.failed += 1;
+        if (out.update.gated === "gap") entry.gap = true;
+        this.pending.set(out.update.sampleEnd, entry);
       }
+    }
+    for (const out of this.severe.push(packet)) {
+      if (out.type !== "update") continue;
+      const entry = this.pending.get(out.update.sampleEnd);
+      if (entry && out.update.gated !== null) entry.severe = true;
+      if (entry && entry.seen >= GATE_CHANNELS.length) {
+        this.pending.delete(out.update.sampleEnd);
+        const isGated = entry.gap || entry.severe || entry.failed >= 2;
+        this.hops.push([entry.hostMs, isGated]);
+        if (this.hops.length > 400) this.hops.shift();
+      }
+    }
+    // Bound pending map if one channel never delivered
+    if (this.pending.size > 64) {
+      const firstKey = this.pending.keys().next().value;
+      if (firstKey !== undefined) this.pending.delete(firstKey);
+    }
   }
 
   /** Whether most hops that arrived in `[from, to]` were gated; null with none there. */
@@ -396,11 +460,15 @@ export class LandscapeEngine {
   private lastArrival: number | null = null;
   private baselineEnd: number;
   private baselineCount = 0;
+  /** Baseline windows that were neither noisy nor off-map (`gated === null`). */
+  private baselineUngated = 0;
   /** Baseline windows under `direction` whose direction could not be read. */
   private baselineUnread = 0;
   private baselineValues: number[] = [];
   private extended = false;
+  private trainingStart: number | null = null;
   private trainingEnd: number | null = null;
+  private knownMapEpoch: number | null = null;
   private finished = false;
   private announced = false;
 
@@ -477,6 +545,42 @@ export class LandscapeEngine {
     this.navigation = navigation;
   }
 
+  /** Record the stored map's current epoch (`GET /landscape`) so epoch mismatches are caught before a live redraw. */
+  setMapEpoch(epoch: number): void {
+    this.knownMapEpoch = epoch;
+  }
+
+  /** Progress `[0, 1]` through the active phase (`baseline` or `training`). */
+  get phaseProgress(): number {
+    if (this.finished) return 1;
+    if (this.phase === "baseline") {
+      if (
+        this.baselineEnd <= 0 ||
+        this.firstWindow === null ||
+        this.lastWindow === null
+      )
+        return 0;
+      const elapsed = (this.lastWindow - this.firstWindow + 1) * STEP_S;
+      return Math.max(0, Math.min(1, elapsed / this.baselineEnd));
+    }
+    if (
+      this.trainingStart === null ||
+      this.trainingEnd === null ||
+      this.lastWindow === null
+    )
+      return 0;
+    const span = Math.max(1, this.trainingEnd - this.trainingStart);
+    return Math.max(
+      0,
+      Math.min(1, (this.lastWindow + 1 - this.trainingStart) / span)
+    );
+  }
+
+  /** Whether the baseline was extended once due to noisy initial windows. */
+  get isBaselineExtended(): boolean {
+    return this.extended;
+  }
+
   /** The raw EEG, for the artefact gate only. */
   pushEeg(packet: EegPacket): void {
     this.gate.push(packet);
@@ -521,10 +625,13 @@ export class LandscapeEngine {
     this.lastArrival = arrival;
 
     // the second of EEG this window was made of, on this page's clock
-    const end = point.hostMs - (point.lagMs ?? 0);
+    const effectiveLag =
+      point.lagMs ?? (point.hostMs >= 1500 ? DEFAULT_PLACE_LAG_MS : 0);
+    const end = point.hostMs - effectiveLag;
     const eegGated = this.gate.gatedBetween(end - 1000 * STEP_S, end);
     // targets chosen on another drawing of the map are somewhere else on this one
-    const otherMap = point.epoch !== null && point.epoch !== this.targets.epoch;
+    const mapEpoch = point.epoch ?? this.knownMapEpoch;
+    const otherMap = mapEpoch !== null && mapEpoch !== this.targets.epoch;
     const gated: LandscapeUpdate["gated"] =
       !point.ownMap || otherMap ? "no_map" : eegGated ? "amplitude" : null;
 
@@ -573,6 +680,7 @@ export class LandscapeEngine {
     let inTarget: boolean | null = null;
     if (phase === "baseline") {
       this.baselineCount += 1;
+      if (gated === null) this.baselineUngated += 1;
       if (unread) this.baselineUnread += 1;
       else if (smoothed !== null) this.baselineValues.push(smoothed);
       this.picture.step("neutral", dt);
@@ -581,9 +689,16 @@ export class LandscapeEngine {
       smoothed !== null &&
       this.threshold !== null
     ) {
-      // cos - c0 = 2 (value - threshold); a still step says nothing: only the leak
-      const push = unread ? 0 : 2 * this.gain * (smoothed - this.threshold);
-      if (!unread) inTarget = smoothed > this.threshold;
+      // cos - c0 = 2 (value - threshold); once inside the target ring (near >= 0.5),
+      // proximity sustains lift so settling into the target well keeps the picture up
+      // rather than leaking back to 1/2 or dropping on small jitter around the minimum.
+      const dirPush = unread ? 0 : 2 * this.gain * (smoothed - this.threshold);
+      const inWell = near !== null && near >= 0.5;
+      const wellPush =
+        near !== null && near >= 0.5 ? this.gain * ((near - 0.5) / 0.5) : 0;
+      const push = inWell ? Math.max(dirPush, wellPush) : dirPush;
+      if (inWell) inTarget = push > 0;
+      else if (!unread) inTarget = smoothed > this.threshold;
       this.picture.drive(push * dt, dt, LEAK_S);
     } else if (smoothed !== null && this.threshold !== null) {
       inTarget = smoothed > this.threshold;
@@ -620,6 +735,7 @@ export class LandscapeEngine {
     if (phase === "baseline" && elapsed >= this.baselineEnd)
       out.push(...this.closeBaseline(point.i));
     else if (phase === "training") {
+      this.trainingStart ??= point.i;
       this.trainingEnd ??= point.i + this.config.duration_s / STEP_S;
       if (point.i + 1 >= this.trainingEnd) {
         this.finished = true;
@@ -665,11 +781,14 @@ export class LandscapeEngine {
   private closeBaseline(window: number): LandscapeOutput[] {
     const updates = this.baselineCount;
     const clean = this.baselineValues.length;
-    // an unread direction is neither clean nor gated: it does not count against the
-    // share, only towards nothing
-    const usable =
-      clean >= BASELINE_MIN_UPDATES &&
-      clean >= BASELINE_MIN_CLEAN * (updates - this.baselineUnread);
+    // Under direction/navigation, sitting still in a resting basin yields unread steps
+    // even when the EEG and map placement are completely clean (`baselineUngated`): that
+    // calm baseline is valid (with neutral c0 ~ 0), never a reason to abort the block.
+    const usable = this.headsSomewhere
+      ? this.baselineUngated >= BASELINE_MIN_UPDATES &&
+        this.baselineUngated >= BASELINE_MIN_CLEAN * updates
+      : clean >= BASELINE_MIN_UPDATES &&
+        clean >= BASELINE_MIN_CLEAN * (updates - this.baselineUnread);
     if (!usable && this.config.threshold.mode !== "fixed") {
       if (!this.extended) {
         this.extended = true;
@@ -683,24 +802,38 @@ export class LandscapeEngine {
       ];
     }
     this.phase = "training";
+    this.trainingStart = window + 1;
     this.trainingEnd = window + 1 + this.config.duration_s / STEP_S;
     const out: LandscapeOutput[] = [
       { type: "baseline_end", updates, clean, extended: this.extended },
     ];
     if (this.config.threshold.mode !== "fixed") {
       const previous = this.threshold;
-      // a direction's threshold is the baseline's mean (c0): what the integration
-      // takes away; the closeness keeps the quantile and its floor
-      const q = this.headsSomewhere
-        ? this.baselineValues.reduce((a, v) => a + v, 0) /
-          this.baselineValues.length
-        : Math.max(
-            MIN_THRESHOLD,
-            quantile(
-              this.baselineValues,
-              1 - this.config.threshold.target_fraction
-            )
-          );
+      // a direction's threshold is the baseline's mean (c0), shrink-blended toward 0.5
+      // when fewer than BASELINE_MIN_UPDATES steps moved and bounded to
+      // [MIN_DIRECTION_THRESHOLD, MAX_DIRECTION_THRESHOLD] so a one-way drift during
+      // baseline cannot make training impossible; closeness keeps its quantile and floor.
+      let q: number;
+      if (this.headsSomewhere) {
+        const sum = this.baselineValues.reduce((a, v) => a + v, 0);
+        const mean =
+          clean >= BASELINE_MIN_UPDATES
+            ? sum / clean
+            : (sum + (BASELINE_MIN_UPDATES - clean) * 0.5) /
+              BASELINE_MIN_UPDATES;
+        q = Math.max(
+          MIN_DIRECTION_THRESHOLD,
+          Math.min(MAX_DIRECTION_THRESHOLD, mean)
+        );
+      } else {
+        q = Math.max(
+          MIN_THRESHOLD,
+          quantile(
+            this.baselineValues,
+            1 - this.config.threshold.target_fraction
+          )
+        );
+      }
       this.threshold = Math.min(MAX_THRESHOLD, q);
       out.push({
         type: "threshold",

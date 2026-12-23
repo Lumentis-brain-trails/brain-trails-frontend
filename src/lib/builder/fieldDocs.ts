@@ -190,6 +190,11 @@ const BY_KIND: Record<string, Record<string, FieldDoc>> = {
     confidence: {},
     ready_s: { advanced: true },
   },
+  "artefact-check": {
+    countdown_s: {},
+    eye_span_s: {},
+    end_tone: {},
+  },
   breathing: {
     cycles: {},
     inhaleMs: {},
