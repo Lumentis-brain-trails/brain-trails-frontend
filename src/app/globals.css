@@ -463,3 +463,18 @@ html[data-focus] .app-main {
     animation: none;
   }
 }
+
+/* a page with a sheet meant for paper (the spare codes of a sign-in) prints that alone */
+@media print {
+  body:has([data-print-only]) * {
+    visibility: hidden;
+  }
+  body:has([data-print-only]) [data-print-only],
+  body:has([data-print-only]) [data-print-only] * {
+    visibility: visible;
+  }
+  [data-print-only] {
+    position: absolute;
+    inset: 0 0 auto;
+  }
+}

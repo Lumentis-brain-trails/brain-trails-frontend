@@ -13,6 +13,7 @@ import { ListRow, Rows, SectionTitle, SkyHeader } from "@/components/glass";
 import { AppScreen } from "@/components/shell/GlassShell";
 import { useIslandDoor } from "@/components/island/useIslandDoor";
 import { OrgSwitch, useSeats } from "@/components/shell/OrgSwitch";
+import { SupportContacts } from "@/components/SupportContacts";
 import { useMyClinic } from "@/lib/clinic";
 import { atLeast, useEntitlements, useOwnTier } from "@/lib/entitlements";
 import { useFeature } from "@/lib/features";
@@ -30,6 +31,7 @@ export function Me() {
   const tClinic = useTranslations("app.clinic");
   const tNav = useTranslations("shell.nav");
   const tText = useTranslations("glass.text");
+  const tMfa = useTranslations("mfa");
   const tTier = useTranslations("plan.tier");
   const tIsland = useTranslations("island");
   const signOut = useSignOut();
@@ -127,6 +129,13 @@ export function Me() {
           <ListRow title={t("sessions.row")} href="/account/sessions" />
         )}
         {island && <ListRow title={tIsland("title")} href="/island" />}
+        {me?.mfa && (
+          <ListRow
+            title={tMfa("row")}
+            value={tMfa(me.mfa === "on" ? "state.on" : "state.off")}
+            href="/account/security"
+          />
+        )}
         <ListRow title={t("data.row")} href="/account/data" />
       </Rows>
       {headband.length > 0 && (
@@ -146,6 +155,7 @@ export function Me() {
           ))}
         </Rows>
       )}
+      <SupportContacts look="glass" />
       <Rows>
         <ListRow title={t("signOut")} onClick={() => void signOut()} />
       </Rows>

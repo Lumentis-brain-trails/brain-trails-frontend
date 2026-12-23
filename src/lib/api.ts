@@ -43,6 +43,20 @@ function redirectToLogin(): void {
   window.location.assign(`/login?${login}`);
 }
 
+/** The one page of an account that owes its second factor (`src/lib/mfa.ts`). */
+export const SECURITY_PATH = "/account/security";
+
+/**
+ * Lead an account the backend refuses until its second factor is on (403
+ * `mfa_setup_required`) to the page where it is set up. The shell does the same from
+ * `GET /auth/me`; this is for a page that was open when the rule came into force.
+ */
+function redirectToSetup(): void {
+  if (typeof window === "undefined") return;
+  if (window.location.pathname === SECURITY_PATH) return;
+  window.location.assign(SECURITY_PATH);
+}
+
 /**
  * How many things on the page asked not to be thrown away by that full load. While any
  * does, a lost sign-in redirects nobody: every call fails like any other, and the one
@@ -122,6 +136,7 @@ async function request<T>(
       isSessionLost(path, response.status, error)
     )
       redirectToLogin();
+    if (stays === 0 && error.code === "mfa_setup_required") redirectToSetup();
     throw new ApiRequestError(response.status, error);
   }
   // 204 No Content (e.g. storing a session's plan) has no body to parse.
@@ -167,10 +182,11 @@ export const api = {
     write<T>("PUT", path, body, options),
   patch: <T>(path: string, body?: unknown, options?: WriteOptions) =>
     write<T>("PATCH", path, body, options),
-  login: (email: string, password: string) =>
+  /** `code` is the second factor's, asked for with a 401 `mfa_code_required`. */
+  login: (email: string, password: string, code?: string) =>
     request<{ status: string }>("/api/auth/login", {
       method: "POST",
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, ...(code ? { code } : {}) }),
     }),
   delete: <T>(path: string, body?: unknown, options?: WriteOptions) =>
     write<T>("DELETE", path, body, options),

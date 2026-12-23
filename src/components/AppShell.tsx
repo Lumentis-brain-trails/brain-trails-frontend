@@ -17,6 +17,7 @@ import { useFeature } from "@/lib/features";
 import { useFocusModeOn } from "@/lib/focus";
 import { useMe } from "@/lib/me";
 import { useTrainingScreens } from "@/lib/programs";
+import { SECURITY_PATH, mfaRedirect } from "@/lib/mfa";
 import { heldRedirect, taughtSchools } from "@/lib/schools";
 import { ClassGameCall } from "@/components/classgame/ClassGameCall";
 import { useSignOut } from "@/lib/signOut";
@@ -183,11 +184,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // A school student's account waiting for the teacher, refused, or owing its own
   // consent at 18 (backend V4-0012): the API refuses everything else, so the shell shows
   // the one page that works instead of a screen of errors.
-  const held = heldRedirect(me.data?.hold, pathname);
+  // it stays so for as long as that page is open: the frame changing under it would
+  // start it again, and the spare codes it is showing exist only there
+  const mfa = me.data?.mfa;
+  const [owesFactor, setOwesFactor] = useState(false);
+  if (mfa === "required" && !owesFactor) setOwesFactor(true);
+  if (owesFactor && mfa && mfa !== "required" && pathname !== SECURITY_PATH)
+    setOwesFactor(false);
+  const held =
+    heldRedirect(me.data?.hold, pathname) ??
+    // whoever can open other people's data and owes a second factor: that page alone
+    mfaRedirect(mfa, pathname);
   // Somebody's patient has the training pages and no other: the API would refuse the
   // rest. And each surface has its own first page.
   const elsewhere =
-    held ?? detour(pathname, surface, me.data?.shell === "client");
+    held ??
+    (owesFactor
+      ? null
+      : detour(pathname, surface, me.data?.shell === "client"));
   useEffect(() => {
     if (elsewhere) router.replace(elsewhere);
   }, [elsewhere, router]);
@@ -209,6 +223,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (elsewhere) return null;
   if (stale && consent.data) return <PolicyUpdateGate consent={consent.data} />;
 
+  if (owesFactor) return children;
   const frame = frameOf(pathname, surface);
   if (frame === null) return null;
   if (frame === "bare") return children;

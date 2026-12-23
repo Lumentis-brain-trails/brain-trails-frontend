@@ -65,6 +65,9 @@ const TRAINING = [
   "/welcome",
 ];
 
+/** Under the account, the pages the working side has too. */
+const EITHER = ["/account/import", "/account/security"];
+
 /** Whether an address belongs to the person who trains and to nobody else's shell. */
 export function isTrainingPath(pathname: string): boolean {
   return TRAINING.some((root) => under(pathname, root));
@@ -103,7 +106,7 @@ export function detour(
   if (surface === "glass" && pathname === "/home") return "/today";
   if (surface === "classic") {
     if (isTrainingPath(pathname)) return "/home";
-    if (pathname.startsWith("/account/") && pathname !== "/account/import")
+    if (pathname.startsWith("/account/") && !EITHER.includes(pathname))
       return "/account";
   }
   return null;

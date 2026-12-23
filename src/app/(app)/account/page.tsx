@@ -4,6 +4,7 @@
  * The account, on the two surfaces: "Me" for the person who trains (`components/me`),
  * the plain page of cards for a clinic, a laboratory, a school, an admin.
  */
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { DataCards } from "@/components/account/DataCards";
 import { FrankMessagesCard } from "@/components/account/FrankMessagesCard";
@@ -12,7 +13,8 @@ import { LanguageCard } from "@/components/account/LanguageCard";
 import { PlanCard } from "@/components/account/PlanCard";
 import { SchoolCard } from "@/components/account/SchoolCard";
 import { Me } from "@/components/me/Me";
-import { Card, KeyValue, SectionTitle, Skeleton } from "@/components/ui";
+import { SupportContacts } from "@/components/SupportContacts";
+import { Card, Icon, KeyValue, SectionTitle, Skeleton } from "@/components/ui";
 import { useFormatLocale } from "@/i18n/formatLocale";
 import { useFeature } from "@/lib/features";
 import { useMe } from "@/lib/me";
@@ -26,6 +28,7 @@ export default function AccountPage() {
 
 function PlainAccount() {
   const t = useTranslations("account");
+  const tMfa = useTranslations("mfa");
   const locale = useFormatLocale();
   const schoolsOn = useFeature("schools");
   const multiOn = useFeature("workspaces_multi");
@@ -68,6 +71,26 @@ function PlainAccount() {
           </Card>
         </section>
 
+        {me.data?.mfa && (
+          <section>
+            <SectionTitle>{tMfa("title")}</SectionTitle>
+            <Card inset>
+              <Link
+                href="/account/security"
+                className="pressable flex items-center gap-4 px-5 py-3.5 hover:bg-surface-2"
+              >
+                <span className="flex-1">
+                  {tMfa(me.data.mfa === "on" ? "on.text" : "intro")}
+                </span>
+                <span className="font-medium">
+                  {tMfa(me.data.mfa === "on" ? "state.on" : "state.off")}
+                </span>
+                <Icon name="chevron" className="text-ink-3" />
+              </Link>
+            </Card>
+          </section>
+        )}
+
         <section>
           <LanguageCard />
         </section>
@@ -81,6 +104,7 @@ function PlainAccount() {
         )}
         {engagementOn && <FrankMessagesCard />}
         <DataCards />
+        <SupportContacts />
       </div>
     </main>
   );
