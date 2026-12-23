@@ -320,6 +320,10 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
                   x: sig(u.x),
                   y: sig(u.y),
                   distance: sig(u.distance),
+                  // along the flow to the target, when it reached one
+                  ...(u.flowDistance === null
+                    ? {}
+                    : { flow_distance: sig(u.flowDistance) }),
                   threshold: sig(u.threshold),
                   in_target: u.inTarget,
                   gated: u.gated,

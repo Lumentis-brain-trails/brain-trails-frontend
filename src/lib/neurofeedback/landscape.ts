@@ -95,6 +95,7 @@ import {
   DEFAULT_LAMBDA,
   DEFAULT_TEMPERATURE,
   type Navigation,
+  flowDistance,
   navigationCos,
 } from "./navigation";
 
@@ -317,6 +318,12 @@ export interface LandscapeUpdate {
   x: number | null;
   y: number | null;
   distance: number | null;
+  /**
+   * The travel time to the nearest target along the navigation field's flow line
+   * (`flowDistance`), when the block has the map and the line reaches a target; null
+   * otherwise.
+   */
+  flowDistance: number | null;
   threshold: number | null;
   inTarget: boolean | null;
   gated: GateReason | "no_map" | null;
@@ -535,6 +542,7 @@ export class LandscapeEngine {
     let onPotential: boolean | null = null;
     let at: { x: number; y: number } | null = null;
     let distance: number | null = null;
+    let flow: number | null = null;
     let unread = false;
     if (gated === null) {
       value = closeness(point.x, point.y, this.targets).closeness;
@@ -564,6 +572,11 @@ export class LandscapeEngine {
       near = r.closeness;
       cos = r.cos;
       distance = r.distance;
+      // how far along the flow (Andrea, 2026-12-23), for any protocol that reads it
+      if (this.navigation) {
+        const f = flowDistance(this.navigation, at.x, at.y);
+        if (f?.along) flow = f.distance;
+      }
       // a still step far away scores the closeness (~0): it says nothing of where
       // the person heads, and would drag the direction's threshold down
       unread = this.headsSomewhere && !r.read;
@@ -605,6 +618,7 @@ export class LandscapeEngine {
         x: at?.x ?? null,
         y: at?.y ?? null,
         distance,
+        flowDistance: flow,
         threshold: this.threshold,
         inTarget,
         gated,

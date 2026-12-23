@@ -3,6 +3,7 @@ import path from "node:path";
 import { expect, test } from "vitest";
 import {
   type NavigationMap,
+  flowDistance,
   flowLines,
   descent,
   navigationCos,
@@ -152,6 +153,40 @@ test("flow lines run unbroken downhill, most of them to the target", () => {
  * two-hollow map, and what this module says of it at a few lambdas. `npm run schemas`
  * rewrites it; the backend's copy is checked by `make schemas-check`.
  */
+test("the distance along the flow is Phi on the cheapest way, longer than straight past a hollow", () => {
+  const map = twoHollows(81);
+  const sharp = navigationField(map, TARGET, 6, 0)!;
+  for (const [x, y] of [
+    [-1.5, 0.4],
+    [-1, 1.2],
+    [1.0, -1.5],
+    [0.6, 0.6],
+  ]) {
+    const d = flowDistance(sharp, x, y)!;
+    expect(d.along, `${x}, ${y}`).toBe(true);
+    // the eikonal's own travel time, up to the tracing's and the first-order
+    // marching's error (largest near the target, where Phi starts straight)
+    expect(d.distance / phiAt(sharp, x, y)!).toBeGreaterThan(0.9);
+    expect(d.distance / phiAt(sharp, x, y)!).toBeLessThan(1.05);
+  }
+  // the hollow in the way makes the target farther than its straight distance
+  const soft = navigationField(map, TARGET, 6, 0.08)!;
+  // straight behind the hollow is a ridge (the ways around split): Phi there
+  expect(flowDistance(soft, -1.5, 0)!.along).toBe(false);
+  const behind = flowDistance(soft, -1.5, 0.05)!;
+  expect(behind.along).toBe(true);
+  expect(behind.distance).toBeGreaterThan(2.7 * 1.05);
+  // with lambda 0 nothing costs extra: the straight distance
+  const free = navigationField(map, TARGET, 0, 0)!;
+  expect(flowDistance(free, -1.5, 0)!.distance).toBeCloseTo(2.7, 1);
+});
+
+test("the distance along the flow: off the grid none, at the target nothing", () => {
+  const nav = navigationField(twoHollows(), TARGET, 4, 0.08)!;
+  expect(flowDistance(nav, 5, 5)).toBeNull();
+  expect(flowDistance(nav, 1.2, 0)!.distance).toBeCloseTo(0, 6);
+});
+
 const GOLDEN_PATH = "schemas/navigation-golden.json";
 
 function golden() {
@@ -189,6 +224,10 @@ function golden() {
           y,
           phi: r(phiAt(nav, x, y)),
           descent: descent(nav, x, y)?.map((v) => r(v)) ?? null,
+          flow: ((f) =>
+            f ? { distance: r(f.distance), along: f.along } : null)(
+            flowDistance(nav, x, y)
+          ),
         })),
       };
     }),
