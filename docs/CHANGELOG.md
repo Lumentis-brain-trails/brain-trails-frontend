@@ -2,6 +2,31 @@
 
 ## Unreleased
 
+- The person's room wears the Lumentis palette, as the phone app does (`docs/DESIGN.md`,
+  "The palette"; the values are the phone app's `docs/PALETTE.md`). The logo's blues are
+  what is read and pressed, its orange is "here" and "yours", cream is the paper. There
+  is **no red** any more: a problem is told by an amber mark and its words in ink,
+  something new by an amber dot, and a test holds the palette to it. **One landscape**
+  stands behind every screen and changes with the hour, three times a day: morning and
+  day, a soft sunset, the night. No page has a sky of its own. In "Text and light" the
+  light is now By the hour, Day, Sunset or Night; whoever had chosen Day or Evening
+  keeps the day or the night. The only thing drawn on the hills is a small flag on the
+  highest one. **One typeface** in the person's room and on the entry screens, Atkinson
+  Hyperlegible Next in two weights and four sizes: a title is larger and bold, no longer
+  a serif. The clinic's desk and the admin's pages are as they were.
+- **Today** is rebuilt as in the phone app: the date and the greeting at the top with a
+  bell at the right, whoever comes along standing on the land beside a real speech
+  balloon, and the day's session as one card that starts it when pressed (the separate
+  start button is gone); the week under it. The same card stands at the head of the
+  path. Behind the bell, **Notifications** (`/notices`): the clinic's message while it
+  is news, the monthly round when it is ready, and the ways to the messages and to the
+  reminders' settings. Every other day the balloon tells something about the app itself
+  (why trails, what the headband hears, what a plan adds), never about a plan the
+  person is already on, and never about a plan to a clinic's patient.
+- The path's stages are rows in one panel, the six games stand two across on the room's
+  paper (each coin is the only thing in its game's colour), and the areas of "how it is
+  going" are rows in one panel with the monthly round's two buttons side by side, so
+  that these pages are read on a phone without scrolling at the usual text size.
 - "Why trails" (`/account/trails`, from a row in Me): six cards, read one at a time, on
   how the brain's pathways are like mountain trails - clear where they are walked, closed
   by brambles where nobody passes, kept open by a little practice often - each with its
