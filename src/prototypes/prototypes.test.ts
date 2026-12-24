@@ -38,3 +38,21 @@ test("every game still to be made has a package name of its own", () => {
   for (const slug of slugs)
     expect(slug).toMatch(/^[a-z][a-z0-9-]{1,46}[a-z0-9]$/);
 });
+
+test("each prototype of the list has its page among the site's files, and only they do", async () => {
+  // the list as it is on disk, not the one this file stands in for it
+  const { readFileSync, readdirSync, existsSync } = await import("node:fs");
+  const listed = Object.keys(
+    JSON.parse(readFileSync("src/prototypes/games.json", "utf8"))
+  ).sort();
+  const pages = existsSync("public/prototypes")
+    ? readdirSync("public/prototypes").sort()
+    : [];
+  expect(pages).toEqual(listed);
+  for (const slug of listed) {
+    expect(FUTURE_GAMES.map((game) => game.slug)).toContain(slug);
+    expect(
+      readFileSync(`public/prototypes/${slug}/index.html`, "utf8")
+    ).toMatch(/^<!doctype html>/i);
+  }
+});

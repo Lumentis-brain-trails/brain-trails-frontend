@@ -36,6 +36,7 @@ import { standingOf, trailOrder } from "@/lib/exercises/trail";
 import { useAppConfig } from "@/lib/features";
 import { useStory } from "@/lib/story";
 import { playedToday } from "@/lib/today";
+import { isPrototype } from "@/prototypes";
 import { FUTURE_GAMES, PAGES_PER_NOTEBOOK, storyLocale } from "@/story";
 
 export default function GamesPage() {
@@ -127,6 +128,7 @@ function Tiles() {
               title={game.title[storyLocale(locale)]}
               area={game.area[storyLocale(locale)]}
               page={game.page}
+              prototype={isPrototype(game.slug)}
             />
           </li>
         ))}
@@ -172,10 +174,13 @@ function BuildingTile({
   title,
   area,
   page,
+  prototype,
 }: {
   title: string;
   area: string;
   page: number;
+  /** There is a stand-in for it: the tile says so, and its page offers it. */
+  prototype: boolean;
 }) {
   const t = useTranslations("story.games");
   return (
@@ -185,7 +190,9 @@ function BuildingTile({
     >
       <span className="g-body font-bold">{title}</span>{" "}
       <span className="g-small">{area}</span>{" "}
-      <span className="g-small font-bold">{t("building")}</span>
+      <span className="g-small font-bold">
+        {t(prototype ? "prototype" : "building")}
+      </span>
     </Link>
   );
 }

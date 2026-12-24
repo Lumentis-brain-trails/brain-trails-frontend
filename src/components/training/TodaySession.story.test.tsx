@@ -170,7 +170,9 @@ test("the game still being built has its place before the games and is passed by
   at(3); // the fourth page: the school, "The right word"
   renderApp(<TodaySession backHref="/today" />);
   expect(await screen.findByText("The right word")).toBeTruthy();
-  expect(screen.getByText(t.games.building)).toBeTruthy();
+  // it has a try-out, offered and never pressed on the person
+  expect(screen.getByText(t.games.prototype)).toBeTruthy();
+  expect(screen.getByRole("button", { name: t.games.try })).toBeTruthy();
   // nothing was started for it
   expect(post).not.toHaveBeenCalled();
   await press(t.games.skip);

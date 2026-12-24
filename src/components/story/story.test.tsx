@@ -292,8 +292,9 @@ describe("the games", () => {
     // at page 5 the roundabout is open; the two others are not links
     expect(screen.getByRole("link", { name: /The roundabout/ })).toBeTruthy();
     expect(screen.queryByRole("link", { name: /Lunch/ })).toBeNull();
+    // the six still to be made, each with its try-out today
     const building = screen.getAllByRole("link", {
-      name: new RegExp(t.games.building),
+      name: new RegExp(t.games.prototype),
     });
     expect(building.map((a) => a.getAttribute("href"))).toEqual(
       [1, 4, 7, 10, 11, 12].map((n) => `/path/building/${n}`)
@@ -320,7 +321,9 @@ describe("the games", () => {
   test("one still being built has a calm page and the way back", async () => {
     await open(<BuildingPage params={params(4)} />);
     expect(await screen.findByText("The right word")).toBeTruthy();
-    expect(screen.getByText(t.games.building)).toBeTruthy();
+    // it has a try-out: the page says so and offers it, and the way back is still there
+    expect(screen.getByText(t.games.prototype)).toBeTruthy();
+    expect(screen.getByRole("button", { name: t.games.try })).toBeTruthy();
     expect(
       screen.getByRole("link", { name: "Back" }).getAttribute("href")
     ).toBe("/exercises");
