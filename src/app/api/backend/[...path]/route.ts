@@ -48,6 +48,12 @@ const ALLOWED_PREFIXES = [
   "programs",
   "transfers/exports",
   "transfers/imports",
+  // buying Pro or Premium (backend V6-0006): what is on offer, and the addresses of
+  // Stripe's pages. The webhook and the return page are Stripe's and the browser's own,
+  // straight to the API: never through here
+  "billing/plans",
+  "billing/checkout",
+  "billing/portal",
 ];
 /** Request headers the backend reads besides auth and content type. */
 const FORWARDED_REQUEST_HEADERS = ["if-match"];

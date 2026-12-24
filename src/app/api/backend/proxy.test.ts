@@ -193,6 +193,37 @@ describe("BFF proxy", () => {
   // Left off the allow-list once, and every closed-list menu in the app rendered
   // disabled with no way to tell why: the registration form needs these before anyone
   // has an account, so they cannot ride on an authenticated path.
+  test("allows what a plan's purchase asks, and nothing else of billing (V6-0006)", async () => {
+    cookieValue = "jwt-123";
+    const plans = new NextRequest(
+      "http://localhost/api/backend/billing/plans?platform=web"
+    );
+    expect((await GET(plans, ctx(["billing", "plans"]))).status).toBe(200);
+    expect(String(fetchSpy.mock.calls[0][0])).toBe(
+      "http://localhost:8000/billing/plans?platform=web"
+    );
+    for (const door of ["checkout", "portal"]) {
+      const req = new NextRequest(
+        `http://localhost/api/backend/billing/${door}`,
+        { method: "POST", body: JSON.stringify({ platform: "web" }) }
+      );
+      expect((await POST(req, ctx(["billing", door]))).status).toBe(200);
+    }
+    // Stripe's own door and the page it sends people back through are not the browser's
+    const calls = fetchSpy.mock.calls.length;
+    for (const path of [
+      ["billing", "stripe", "webhook"],
+      ["billing", "return"],
+    ]) {
+      const req = new NextRequest(
+        `http://localhost/api/backend/${path.join("/")}`,
+        { method: "POST", body: "{}" }
+      );
+      expect((await POST(req, ctx(path))).status).toBe(403);
+    }
+    expect(fetchSpy.mock.calls.length).toBe(calls);
+  });
+
   test("allows the public answer lists", async () => {
     const req = new NextRequest("http://localhost/api/backend/taxonomies");
     const res = await GET(req, ctx(["taxonomies"]));
