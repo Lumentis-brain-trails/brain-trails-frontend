@@ -4731,6 +4731,76 @@ export interface components {
       };
     };
     /**
+     * LabStateEdgeOut
+     * @description `source` was left for `target` `n` times; `p` = P(target | leaving source).
+     */
+    LabStateEdgeOut: {
+      /** N */
+      n: number;
+      /** P */
+      p: number;
+      /** Source */
+      source: number;
+      /** Target */
+      target: number;
+    };
+    /**
+     * LabStateGraphOut
+     * @description One group's states and the steps between them, for a view that draws the graph.
+     *
+     *     Transitions are read on the fitting windows at `lag` windows (the step's
+     *     `graph_lag`). Only the `STATE_GRAPH_MAX_STATES` largest states and, of their
+     *     edges, those with `p` >= `STATE_GRAPH_MIN_P`, at most `STATE_GRAPH_MAX_EDGES` by
+     *     count, are sent: `states_cut` and `edges_cut` say how many were left out (an edge
+     *     to a state left out counts as cut; `p` still uses every departure).
+     */
+    LabStateGraphOut: {
+      /** Edges */
+      edges: components["schemas"]["LabStateEdgeOut"][];
+      /**
+       * Edges Cut
+       * @default 0
+       */
+      edges_cut: number;
+      /** Group */
+      group: string;
+      /** Lag */
+      lag: number;
+      /** States */
+      states: components["schemas"]["LabStateOut"][];
+      /**
+       * States Cut
+       * @default 0
+       */
+      states_cut: number;
+      /** Step */
+      step: string;
+    };
+    /**
+     * LabStateOut
+     * @description One state of a `dynamic_states` graph.
+     *
+     *     `id` is the state's number in the step (stable within one run only); `windows` all
+     *     its windows, `share` of the group's; `xy` a 2-D position for drawing (the first two
+     *     principal axes of the states' centres, weighted by size); `dwell_s` the mean stay in
+     *     seconds (fitting windows over departures, None when never left); `order` how much
+     *     past its exits keep (1 none, 2 the state before, 3 the two before; `memory_orders`).
+     */
+    LabStateOut: {
+      /** Dwell S */
+      dwell_s: number | null;
+      /** Id */
+      id: number;
+      /** Order */
+      order: number;
+      /** Share */
+      share: number;
+      /** Windows */
+      windows: number;
+      /** Xy */
+      xy: number[];
+    };
+    /**
      * LabStatsStep
      * @description Person-aware parametric/non-parametric hypothesis testing & FDR/Holm/permutation.
      */
@@ -4919,6 +4989,8 @@ export interface components {
       samples?: components["schemas"]["LabSampleOut"][];
       /** Scores */
       scores: components["schemas"]["LabScoreValueOut"][];
+      /** State Graphs */
+      state_graphs?: components["schemas"]["LabStateGraphOut"][];
       /** Statistics */
       statistics?: {
         [key: string]: unknown;

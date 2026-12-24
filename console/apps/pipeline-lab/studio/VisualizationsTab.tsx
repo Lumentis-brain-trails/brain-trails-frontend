@@ -9,6 +9,7 @@ import {
   measureByLabel,
   percolationCurves,
   psdCurves,
+  stateGraphs,
   topographies,
   travelCurves,
 } from "./lib/charts";
@@ -24,6 +25,7 @@ import {
   CoverGraphChart,
   EffectBars,
   PercolationChart,
+  StateGraphChart,
   TravelChart,
   ErpChart,
   PsdChart,
@@ -88,6 +90,7 @@ export function VisualizationsTab() {
   const [channel, setChannel] = useState("AF7");
   const [percIndex, setPercIndex] = useState(0);
   const [graphIndex, setGraphIndex] = useState(0);
+  const [stateIndex, setStateIndex] = useState(0);
 
   if (!result || result.variants.length === 0) return <NoResult />;
   const variant =
@@ -123,6 +126,8 @@ export function VisualizationsTab() {
   const conn = conns[Math.min(connIndex, Math.max(0, conns.length - 1))];
   const erps = erpWaves(variant);
   const channels = [...new Set(erps.flatMap((e) => e.channels))];
+  const sgraphs = stateGraphs(variant);
+  const sgraph = sgraphs[Math.min(stateIndex, Math.max(0, sgraphs.length - 1))];
   const travels = travelCurves(
     variant,
     experiment.steps as { id: string; kind: string; lag?: number }[]
@@ -301,6 +306,58 @@ export function VisualizationsTab() {
           )}
         </FigureCard>
       )}
+      {sgraph && (
+        <FigureCard
+          title={t("statesTitle", { step: sgraph.step, group: sgraph.group })}
+          caption={[
+            t("statesCaption", {
+              states: sgraph.states.length,
+              edges: sgraph.edges.length,
+              lag: sgraph.lag,
+            }),
+            sgraph.states_cut > 0 || sgraph.edges_cut > 0
+              ? t("statesCut", {
+                  states: sgraph.states_cut,
+                  edges: sgraph.edges_cut,
+                })
+              : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
+        >
+          {(ref) => (
+            <div>
+              {sgraphs.length > 1 && (
+                <Select
+                  className="mb-3 h-8 w-72 text-[13px]"
+                  value={stateIndex}
+                  onChange={(e) => setStateIndex(Number(e.target.value))}
+                >
+                  {sgraphs.map((g, i) => (
+                    <option key={`${g.step}-${g.group}`} value={i}>
+                      {`${g.step} · ${g.group}`}
+                    </option>
+                  ))}
+                </Select>
+              )}
+              <StateGraphChart
+                svgRef={ref}
+                graph={sgraph}
+                label={t("statesTitle", {
+                  step: sgraph.step,
+                  group: sgraph.group,
+                })}
+                dwellLabel={(id, dwell) =>
+                  dwell === null
+                    ? t("stateNeverLeft", { id })
+                    : t("stateDwell", { id, s: dwell.toFixed(1) })
+                }
+              />
+            </div>
+          )}
+        </FigureCard>
+      )}
+
       {travels.length > 0 && (
         <FigureCard title={t("travelTitle")} caption={t("travelCaption")}>
           {(ref) => (

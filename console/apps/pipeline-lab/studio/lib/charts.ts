@@ -4,7 +4,7 @@
  * The components in `src/components/studio/charts/` only draw what these functions return,
  * so every number on a figure can be unit-tested without a DOM.
  */
-import type { LabVariant } from "./types";
+import type { LabStateGraph, LabVariant } from "./types";
 
 /** A linear map from a data domain onto a pixel range; a flat domain maps to the middle. */
 export function linearScale(
@@ -437,4 +437,64 @@ export function logScale(
   const l1 = Math.log10(d1);
   const span = l1 - l0 || 1;
   return (v) => r0 + ((Math.log10(v) - l0) / span) * (r1 - r0);
+}
+
+/**
+ * The graphs between `dynamic_states`'s final states (`LabStateGraphOut`, backend PR
+ * 292): one per group, states placed on `xy` (already in -1..1), edges
+ * `P(target | leaving source)`. Edges naming a state the step left out are dropped.
+ */
+export function stateGraphs(variant: LabVariant): LabStateGraph[] {
+  const raw = variant.state_graphs ?? [];
+  return raw
+    .filter((g) => Array.isArray(g.states) && g.states.length > 0)
+    .map((g) => {
+      const ids = new Set(g.states.map((s) => s.id));
+      return {
+        ...g,
+        edges: (g.edges ?? []).filter(
+          (e) => e.source !== e.target && ids.has(e.source) && ids.has(e.target)
+        ),
+      };
+    });
+}
+
+/**
+ * An arrow from `a` to `b` bowed to its left, so the two directions of a pair do not
+ * overlap, stopped short of both circles (`ra`, `rb`). Returns the path and the point
+ * and angle of its head.
+ */
+export function bowedArrow(
+  a: { x: number; y: number },
+  b: { x: number; y: number },
+  ra: number,
+  rb: number,
+  bow = 0.18
+): { d: string; hx: number; hy: number; angle: number } {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len;
+  const ny = dx / len;
+  const cx = (a.x + b.x) / 2 + nx * len * bow;
+  const cy = (a.y + b.y) / 2 + ny * len * bow;
+  const toward = (
+    p: { x: number; y: number },
+    q: { x: number; y: number },
+    r: number
+  ) => {
+    const vx = q.x - p.x;
+    const vy = q.y - p.y;
+    const l = Math.hypot(vx, vy) || 1;
+    return { x: p.x + (vx / l) * r, y: p.y + (vy / l) * r };
+  };
+  const s = toward(a, { x: cx, y: cy }, ra);
+  const e = toward(b, { x: cx, y: cy }, rb);
+  const angle = (Math.atan2(e.y - cy, e.x - cx) * 180) / Math.PI;
+  return {
+    d: `M ${s.x} ${s.y} Q ${cx} ${cy} ${e.x} ${e.y}`,
+    hx: e.x,
+    hy: e.y,
+    angle,
+  };
 }

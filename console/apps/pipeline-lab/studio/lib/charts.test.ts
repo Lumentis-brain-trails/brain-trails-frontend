@@ -12,7 +12,9 @@ import {
   measureByLabel,
   niceTicks,
   pairedPersonMeans,
+  bowedArrow,
   logScale,
+  stateGraphs,
   percolationCurves,
   psdCurves,
   runValue,
@@ -287,5 +289,68 @@ describe("lab dynamics figures", () => {
   test("logScale maps decades evenly", () => {
     const s = logScale([1, 100], [0, 200]);
     expect(s(10)).toBeCloseTo(100);
+  });
+});
+
+describe("state graph", () => {
+  test("drops self-loops and edges to states left out", () => {
+    const variant = {
+      state_graphs: [
+        {
+          step: "dyn",
+          group: "run",
+          lag: 1,
+          states: [
+            {
+              id: 0,
+              windows: 10,
+              share: 0.5,
+              xy: [0, 0],
+              dwell_s: 3,
+              order: 1,
+            },
+            {
+              id: 1,
+              windows: 10,
+              share: 0.5,
+              xy: [1, 1],
+              dwell_s: null,
+              order: 2,
+            },
+          ],
+          edges: [
+            { source: 0, target: 1, n: 4, p: 1 },
+            { source: 1, target: 1, n: 1, p: 0.1 },
+            { source: 1, target: 9, n: 1, p: 0.1 },
+          ],
+          states_cut: 3,
+          edges_cut: 0,
+        },
+        {
+          step: "dyn",
+          group: "p2",
+          lag: 1,
+          states: [],
+          edges: [],
+          states_cut: 0,
+          edges_cut: 0,
+        },
+      ],
+    } as unknown as LabVariant;
+    const graphs = stateGraphs(variant);
+    expect(graphs).toHaveLength(1);
+    expect(graphs[0].edges).toEqual([{ source: 0, target: 1, n: 4, p: 1 }]);
+  });
+
+  test("a bowed arrow stops at both circles and its reverse bows the other way", () => {
+    const a = { x: 0, y: 0 };
+    const b = { x: 100, y: 0 };
+    const there = bowedArrow(a, b, 10, 10);
+    const back = bowedArrow(b, a, 10, 10);
+    expect(Math.hypot(there.hx - b.x, there.hy - b.y)).toBeCloseTo(10);
+    expect(there.d).not.toEqual(back.d);
+    expect(Math.sign(there.d.split(" ")[5] as unknown as number)).not.toBe(
+      Math.sign(back.d.split(" ")[5] as unknown as number)
+    );
   });
 });
