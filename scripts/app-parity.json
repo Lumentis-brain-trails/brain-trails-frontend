@@ -157,6 +157,10 @@
     {
       "app": "native.errors",
       "web": "errors"
+    },
+    {
+      "app": "native.hike",
+      "web": "hike"
     }
   ],
   "appOnlyMessages": {
@@ -347,15 +351,19 @@
     {
       "what": "What the clinic sees, with a line this version has no words for",
       "why": "Both refuse the agreement; the app also hides the list and says a newer version of the page is needed, this site keeps the lines it can say."
+    },
+    {
+      "what": "The headband of the trail to the flag",
+      "why": "The app's is simulated, in its test builds only; here it is a real one over Web Bluetooth, so the walk is offered only in a session recorded with one."
+    },
+    {
+      "what": "The walk's clock",
+      "why": "The app stamps packets, windows and markers on wall time (its games run in a web view); this site on `performance.now()`, the clock of its run log (`src/lib/protocol/hostClock.ts`). Each side uses one clock for all three."
+    },
+    {
+      "what": "The walker's size on a wide window",
+      "why": "62 points everywhere on the phone; here it grows with the picture beyond a phone's width, so that it is no smaller on the island than there."
     }
   ],
-  "owed": [
-    {
-      "what": "The trail to the flag: neurofeedback as a walk on the person's own island (app `src/features/hike`, `src/lib/hike`, words `native.hike`)",
-      "why": "It stands on the neural hike progress and the flow distance of frontend PRs 260 and 265, which are in `beta` and not in this branch. Once the branch holds them: copy the app's pure modules (`npm run twins`), draw the stage for the DOM, mount it after the last game of a session with the headband.",
-      "messages": [
-        "hike"
-      ]
-    }
-  ]
+  "owed": []
 }

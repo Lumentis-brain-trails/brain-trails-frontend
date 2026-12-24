@@ -7654,5 +7654,66 @@
     },
     "level": "Livello {level}",
     "open": "Sessione, ore {time}"
+  },
+  "hike": {
+    "offer": {
+      "title": "Il tuo sentiero fino alla bandierina",
+      "text": "{minutes, plural, one {# minuto} other {# minuti}} con la fascia: una passeggiata sul tuo paesaggio, fino alla bandierina.",
+      "yes": "Percorro il mio sentiero",
+      "no": "Oggi no"
+    },
+    "notice": {
+      "title": "Avviso di fotosensibilità",
+      "body": "Questo protocollo mostra immagini lampeggianti, ad alto contrasto o in movimento. Se tu o la persona registrata soffrite di epilessia fotosensibile, o avete mai avuto crisi con luci lampeggianti, non procedete.",
+      "stop": "Puoi interrompere in qualsiasi momento. Fermati subito se avverti capogiri, contrazioni muscolari, disturbi della vista o qualsiasi malessere.",
+      "agree": "Ho letto l'avviso e voglio procedere.",
+      "no": "Oggi no"
+    },
+    "ready": {
+      "title": "Mettiti a tuo agio e guarda il tuo paesaggio",
+      "text": "Circa un minuto, per vedere dove sei oggi.",
+      "connecting": "Sto preparando il tuo paesaggio…",
+      "extended": "Ancora un po', per sentirti bene."
+    },
+    "walk": {
+      "title": "Ecco il sentiero di oggi",
+      "text": "{name} lo percorre con te. Resta a tuo agio e guarda.",
+      "onCourse": "In cammino verso la bandierina."
+    },
+    "held": {
+      "amplitude": "Rilassa il viso e la mascella. {name} ti aspetta.",
+      "no_map": "Il tuo paesaggio è stato appena ridisegnato. {name} aspetta qui."
+    },
+    "picture": {
+      "ready": "La tua isola vista dall'alto, con una bandierina.",
+      "walk": "La tua isola vista dall'alto: un sentiero tratteggiato porta alla bandierina, e {name} lo percorre."
+    },
+    "end": {
+      "duration": {
+        "title": "Oggi hai percorso il tuo sentiero",
+        "text": "Grazie per questi minuti tranquilli."
+      },
+      "on_flag": {
+        "title": "Oggi sei già alla bandierina",
+        "text": "Non c'è un sentiero da percorrere: parti proprio da dove sta la bandierina."
+      },
+      "no_line": {
+        "title": "Oggi niente sentiero",
+        "text": "Da dove sei oggi non si è potuto tracciare un sentiero. Il tuo paesaggio continua a crescere: ce ne sarà uno un altro giorno."
+      },
+      "baseline_failed": {
+        "title": "La fascia non è riuscita a sentirti bene",
+        "text": "Non si è perso nulla. Il sentiero aspetta un altro giorno."
+      },
+      "unavailable": {
+        "title": "Oggi il sentiero non è pronto",
+        "text": "Non si è perso nulla. Aspetta un altro giorno."
+      },
+      "headband_lost": {
+        "title": "La fascia si è scollegata",
+        "text": "Va bene così. Quello che hai percorso resta."
+      },
+      "continue": "Continua"
+    }
   }
 }

@@ -97,6 +97,41 @@ vi.mock("@/components/moment/useMoment", async () => {
     },
   };
 });
+/** The trail to the flag is tested where it lives; here, when it is offered and what follows. */
+const hike = {
+  offer: null as null | Record<string, unknown>,
+  asked: [] as boolean[],
+};
+vi.mock("@/components/hike/useHikeOffer", () => ({
+  useHikeOffer: (headband: boolean) => {
+    hike.asked.push(headband);
+    return headband ? hike.offer : null;
+  },
+}));
+vi.mock("@/components/hike/HikeMoment", () => ({
+  HikeMoment: ({
+    sessionId,
+    connected,
+    emit,
+    onDone,
+  }: {
+    sessionId: string;
+    connected: boolean;
+    emit: (d: { label: string }) => void;
+    onDone: (how: string) => void;
+  }) => (
+    <button
+      type="button"
+      onClick={() => {
+        emit({ label: "hike_offered" });
+        log.push(["hike", sessionId, connected]);
+        onDone("duration");
+      }}
+    >
+      end of the trail
+    </button>
+  ),
+}));
 vi.mock("@/lib/protocol/runLog", () => ({
   createRunLog: () => ({
     closed: false,
@@ -261,6 +296,8 @@ beforeEach(() => {
   seen.length = 0;
   start = BANDED;
   features = {};
+  hike.offer = null;
+  hike.asked = [];
   window.localStorage.clear();
   put.mockReset().mockResolvedValue({});
   upload.mockReset().mockResolvedValue({ original: "k" });
@@ -381,6 +418,64 @@ test("with the headband: put on, two rests, one round without a second, then the
   });
   expect(finish().headband_lost ?? false).toBe(false);
   expect(screen.queryByText(s.bandLostTitle)).toBeNull();
+});
+
+/** A session with the headband, from its start to the end of its last game. */
+async function bandedToLastGame() {
+  open({ headband: true });
+  await tap(s.go);
+  await tap(en.app.band.start);
+  await tap(s.restGo);
+  await tap("end of baseline");
+  await tap(s.restGo);
+  await tap("end of baseline");
+  await tap(s.next);
+  await tap("end of exercise");
+  await tap(s.next);
+  await tap("end of exercise");
+}
+
+test("where the trail to the flag is offered it comes after the last game, and the session then ends as always", async () => {
+  hike.offer = {
+    person: "u1",
+    baseUrl: "https://live.example",
+    map: {},
+    target: {},
+  };
+  await bandedToLastGame();
+  // the plan is done and nothing is saved yet: the walk stands before the session's end
+  expect(
+    await screen.findByRole("button", { name: "end of the trail" })
+  ).toBeTruthy();
+  expect(post.mock.calls.some(([path]) => path === "sessions/s1/finish")).toBe(
+    false
+  );
+  expect(upload).not.toHaveBeenCalled();
+  await tap("end of the trail");
+  // it wrote between the steps, on this session, with the headband still on
+  expect(log).toContainEqual(["between", "hike_offered"]);
+  expect(log).toContainEqual(["hike", "s1", true]);
+  expect(await heading(s.doneTitle)).toBeTruthy();
+  expect(upload).toHaveBeenCalledTimes(1);
+  expect(finish()).toMatchObject({
+    aborted: false,
+    capture: { original: "k" },
+  });
+});
+
+test("a session without the headband never asks whether the trail is offered", async () => {
+  hike.offer = {
+    person: "u1",
+    baseUrl: "https://live.example",
+    map: {},
+    target: {},
+  };
+  start = { ...BANDED, capture: "none", upload: null };
+  open();
+  await tap(s.go);
+  await waitFor(() => expect(body("me/program/today/start")).toHaveLength(1));
+  expect(hike.asked.length).toBeGreaterThan(0);
+  expect(hike.asked.every((headband) => headband === false)).toBe(true);
 });
 
 test("a headband lost on the way takes nothing away: said once, the rests left out, headband_lost at the end", async () => {

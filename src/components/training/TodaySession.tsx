@@ -50,6 +50,8 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Medal } from "@/components/coins/CoinRow";
 import { BackPill, BigButton, Notice, Panel, Screen } from "@/components/glass";
+import { HikeMoment } from "@/components/hike/HikeMoment";
+import { useHikeOffer } from "@/components/hike/useHikeOffer";
 import { MomentWithFrank } from "@/components/moment/MomentWithFrank";
 import { useMoment, useMomentAllowed } from "@/components/moment/useMoment";
 import { BandMoment } from "@/components/moments/BandMoment";
@@ -84,7 +86,8 @@ import {
 } from "@/lib/exercises/catalogue";
 import { useFocusMode } from "@/lib/focus";
 import { useHeadband } from "@/lib/headband";
-import { useMe } from "@/lib/me";
+import { useCompanion, useMe } from "@/lib/me";
+import type { BandPacket } from "@/lib/muse/band";
 import {
   type StoppedCapture,
   buildCaptureFiles,
@@ -183,6 +186,8 @@ type Phase =
   | { at: "playing"; index: number }
   // `again`: `next` is a rest just recorded in vain, to be done once more
   | { at: "between"; next: number; again?: boolean }
+  /** After the last game of a session with the headband: the trail to the flag. */
+  | { at: "hike" }
   // `band`: a headband's recording is still to go up with it
   | { at: "saving"; band: boolean }
   // not saved yet; `signedOut` when the sign-in ran out and only signing in saves it
@@ -412,6 +417,15 @@ export function TodaySession({
     signal,
     emit: emitBetween,
   });
+  // The trail to the flag: offered after the last game where everything allows it
+  // (`useHikeOffer`). Like Frank's pause it is no step of the plan and writes between
+  // the steps, after the last game's end and before the session's.
+  const hike = useHikeOffer(!!run?.upload && !lost && !checking);
+  const hikeSignal = useCallback(
+    (listener: (packet: BandPacket) => void) => signal.subscribe(listener),
+    [signal]
+  );
+  const companion = useCompanion();
   const results = useRef<TaskResult[]>([]);
   const ending = useRef<Ending | null>(null);
   // The session from its start until its ending has reached the server (or was handed
@@ -794,6 +808,13 @@ export function TodaySession({
     }
     const next = following(index);
     if (next >= run.plan.steps.length) {
+      // the plan is done; with the headband still on, the trail to the flag is offered
+      // before the session closes
+      if (hike && !latest.current.lost) {
+        void run.sink.flush().catch(() => undefined);
+        where.current = { stepIndex: index, between: true };
+        return setPhase({ at: "hike" });
+      }
       log.current.end();
       return close(false);
     }
@@ -1001,6 +1022,23 @@ export function TodaySession({
         </div>
       );
     }
+
+    if (phase.at === "hike" && hike)
+      return (
+        <HikeMoment
+          {...hike}
+          who={companion}
+          sessionId={run.id}
+          signal={hikeSignal}
+          connected={!lost}
+          emit={emitBetween}
+          onDone={() => {
+            // walked, declined or ended early: the session closes as it always does
+            log.current?.end();
+            close(false);
+          }}
+        />
+      );
 
     if (phase.at === "between") {
       const { next } = phase;

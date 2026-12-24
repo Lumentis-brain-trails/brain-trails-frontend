@@ -356,6 +356,18 @@ pins the backend's Python twin (`make schemas-sync` copies it).
   `scene.ts` draws it with `three`, imported only there and only on this page;
   `FlatIsland` is what a browser without WebGL gets. "New" is told against what this
   device saw last (`bt:island:seen:`).
+- **The trail to the flag** (`neurofeedback` and `live`, never a clinic's patient):
+  neurofeedback as a walk, twin of the phone app's (its `docs/NEUROFEEDBACK.md`;
+  `docs/APP-PARITY.md`, "The trail to the flag"). After the last game of a session with
+  the headband `TodaySession` offers it (`useHikeOffer`: the app's `hikeOffered` on this
+  site's doors) and mounts `components/hike/HikeMoment`: the offer, the notice the first
+  time, then the stage. The person's island is the picture of its 3D model when there is
+  one (flat otherwise), a flag stands on `presets.performance` (else `focus`), and the
+  companion walks the set trail: their place is the neural hike progress, clipped to
+  0..1, never faster than a sixth of the luminance limit. `src/lib/hike/`, the position
+  room and the scene's shapes are the app's files (`npm run twins`); the block is no
+  step of the plan and writes between the steps as `kind: "moment"`, before the
+  session's end. Its tests run on the app's test world (`src/bench/`, tests only).
 - **The moment with Frank** (`moment` and `neurofeedback`): `src/lib/neurofeedback/moment.ts`
   decides (pure, replayed on the recorded fixture), `src/components/moment/` is the hook
   and the screens; `TodaySession` mounts it between two games, writing through

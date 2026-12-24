@@ -1,0 +1,91 @@
+/* The trail to the flag: a still picture, a few words under it, one thing that moves. */
+.column {
+  max-width: 560px;
+}
+.top {
+  display: flex;
+  min-height: 48px;
+  justify-content: flex-end;
+}
+.pause {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 2px solid var(--g-ink);
+  border-radius: 50%;
+  background: var(--g-solid);
+  color: var(--g-ink);
+  cursor: pointer;
+}
+.scene {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+.ground {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+.walker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  transition-property: transform;
+  transition-timing-function: linear;
+}
+/* one quiet line, with its room kept so that nothing jumps when it comes */
+.note {
+  display: flex;
+  min-height: 2.9em;
+  align-items: center;
+}
+/* how much of this part is behind: a line, not a figure to watch */
+.track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--g-line, color-mix(in srgb, var(--g-ink) 18%, transparent));
+}
+.gone {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--g-active);
+}
+.paused {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  background: var(--g-solid);
+  color: var(--g-ink);
+  text-align: center;
+}
+.pausedButtons {
+  display: grid;
+  width: 100%;
+  max-width: 420px;
+  gap: 12px;
+  margin-top: 12px;
+}
+/* with motion off the walker stands where the reading says, without the glide */
+:global([data-motion="off"]) .walker {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .walker {
+    transition: none;
+  }
+}

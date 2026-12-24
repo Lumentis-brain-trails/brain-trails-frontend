@@ -7654,5 +7654,66 @@
     },
     "level": "Level {level}",
     "open": "Session at {time}"
+  },
+  "hike": {
+    "offer": {
+      "title": "Your trail to the flag",
+      "text": "{minutes, plural, one {# minute} other {# minutes}} with the headband: a walk on your own landscape, up to the flag.",
+      "yes": "Walk my trail",
+      "no": "Not today"
+    },
+    "notice": {
+      "title": "Photosensitivity warning",
+      "body": "This protocol shows flashing, high-contrast or moving images. If you or the person being recorded have photosensitive epilepsy, or have ever had a seizure with flashing lights, do not continue.",
+      "stop": "You can stop at any time. Stop at once if you feel dizzy, notice twitching or changes in your vision, or feel unwell in any way.",
+      "agree": "I have read this warning and want to continue.",
+      "no": "Not today"
+    },
+    "ready": {
+      "title": "Sit still and look at your landscape",
+      "text": "About a minute, to see where you are today.",
+      "connecting": "Getting your landscape ready…",
+      "extended": "A little longer, to hear you well."
+    },
+    "walk": {
+      "title": "Here is today's trail",
+      "text": "{name} walks it with you. Stay at ease and watch.",
+      "onCourse": "On the way to the flag."
+    },
+    "held": {
+      "amplitude": "Relax your face and jaw. {name} waits for you.",
+      "no_map": "Your landscape was drawn again just now. {name} waits here."
+    },
+    "picture": {
+      "ready": "Your island seen from the air, with a flag on it.",
+      "walk": "Your island seen from the air: a dotted trail leads to the flag, and {name} walks along it."
+    },
+    "end": {
+      "duration": {
+        "title": "You walked your trail today",
+        "text": "Thank you for these quiet minutes."
+      },
+      "on_flag": {
+        "title": "You are already at the flag today",
+        "text": "There is no trail to walk: you begin right where the flag stands."
+      },
+      "no_line": {
+        "title": "No trail today",
+        "text": "From where you are today no trail could be drawn. Your landscape keeps growing: there will be one another day."
+      },
+      "baseline_failed": {
+        "title": "The headband could not hear you well enough",
+        "text": "Nothing is lost. The trail waits for another day."
+      },
+      "unavailable": {
+        "title": "The trail is not ready today",
+        "text": "Nothing is lost. It waits for another day."
+      },
+      "headband_lost": {
+        "title": "The headband is off",
+        "text": "That is fine. What you walked is kept."
+      },
+      "continue": "Continue"
+    }
   }
 }

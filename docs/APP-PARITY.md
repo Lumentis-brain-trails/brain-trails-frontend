@@ -72,18 +72,32 @@ made from; `npm run story` writes it. The check says when the app has moved on s
 3. `npm run parity`. What it still lists is either brought in step or written down in
    `scripts/app-parity.json` with its reason.
 
+## The trail to the flag
+
+The app's one neurofeedback block (its `docs/NEUROFEEDBACK.md`) is here too: after the
+last game of a session with the headband the person is offered a walk on their own
+island, to a flag on the place where they do best in the games. What is whose:
+
+- **The app's, copied as it is** (`npm run twins`): the block and who is offered it
+  (`src/lib/hike/block.ts`), the trail, the walker's pace, the ground, the whole run
+  without React (`run.ts`), the position room and its socket door (`src/lib/live/`), the
+  scene as shapes (`src/components/hike/scene.ts`), the flat island as shapes
+  (`src/components/island/flat.ts`), and the app's test world as far as the tests stand
+  on it (`src/bench/`: an invented island and map, a live room in memory).
+- **This site's, copied by the app**: the mathematics under it (neural hike progress,
+  the navigation field, the landscape engine, the live room's reducer).
+- **Written here for a browser**: the stage, the scene and the offer
+  (`src/components/hike/`), and four small doors the copies come through:
+  `src/lib/storage.ts` (the browser's storage), `src/lib/muse/band.ts` (a packet of the
+  headband), `src/lib/protocol/hostClock.ts` (`performance.now()`, the clock of this
+  site's markers), `LandscapePreset` in `src/lib/brainLandscape.ts`.
+
+What cannot be verified without a real headband and a real landscape is the app's own
+list, and it holds here word for word: nothing shows that the progress moves with a
+person's state; the real live service was never reached from this block; the backend's
+picture was never fetched. On this site the walk ran on the app's test world only: in
+the unit tests, and in a browser with the picture of the app's own test island.
+
 ## What is owed today
 
-The trail to the flag, the app's neurofeedback as a walk on the person's own island
-(`src/features/hike`, `src/lib/hike` there), is not on this site. It stands on the
-neural hike progress and the flow distance (`src/lib/neurofeedback/neuralHike.ts`,
-`navigation.ts`), which reached `beta` with frontend PRs 260 and 265 after the branch
-of the complete app was cut. With those in the branch the work is: copy the app's pure
-modules (`trail.ts`, `walk.ts`, `block.ts`, `ground.ts`, `run.ts`, the scene's shapes)
-as twins, give them this site's signal (`useCapture`'s packets) and live room, draw
-the stage for the DOM on the island's picture (`IslandModel` already places a point by
-the camera's numbers), and mount it in `TodaySession` after the last game of a session
-with the headband, writing between the steps as the moment with Frank does. What a
-browser cannot do as the phone does: nothing in the walk itself; the headband here is a
-real one over Web Bluetooth (the app's is simulated, in its test builds only), so the
-walk can only be tried with a headband on, a map with a preset, and the live service.
+Nothing: `owed` in `scripts/app-parity.json` is empty.
