@@ -35,7 +35,7 @@ export function RunStatusPill({ status }: { status: string }) {
         status === "done" && "bg-emerald-500/15 text-emerald-300",
         status === "failed" && "bg-rose-500/15 text-rose-300",
         (status === "queued" || status === "running") &&
-          "bg-sky-500/15 text-sky-300"
+          "bg-surface-3 text-ink-2"
       )}
     >
       {(status === "queued" || status === "running") && (
@@ -53,9 +53,9 @@ function HistoryDrawer({ onClose }: { onClose: () => void }) {
   return (
     <aside
       aria-label={t("title")}
-      className="fixed inset-y-0 right-0 z-40 flex w-full max-w-sm flex-col border-l border-white/10 bg-slate-950/95 shadow-2xl backdrop-blur"
+      className="fixed inset-y-0 right-0 z-40 flex w-full max-w-sm flex-col border-l border-hairline bg-surface/95 shadow-2xl backdrop-blur"
     >
-      <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+      <div className="flex items-center justify-between border-b border-hairline px-4 py-3">
         <h2 className="text-sm font-semibold">{t("title")}</h2>
         <Button variant="ghost" size="sm" onClick={onClose}>
           {t("close")}
@@ -63,10 +63,10 @@ function HistoryDrawer({ onClose }: { onClose: () => void }) {
       </div>
       <ul className="flex-1 overflow-y-auto">
         {runs.length === 0 && (
-          <li className="px-4 py-6 text-sm text-slate-400">{t("empty")}</li>
+          <li className="px-4 py-6 text-sm text-ink-2">{t("empty")}</li>
         )}
         {runs.map((r) => (
-          <li key={r.id} className="border-b border-white/5">
+          <li key={r.id} className="border-b border-hairline">
             <button
               type="button"
               onClick={() => {
@@ -79,15 +79,15 @@ function HistoryDrawer({ onClose }: { onClose: () => void }) {
                 onClose();
               }}
               className={cn(
-                "w-full px-4 py-3 text-left hover:bg-white/5",
-                r.id === runId && "bg-white/10"
+                "w-full px-4 py-3 text-left hover:bg-surface-2",
+                r.id === runId && "bg-surface-3"
               )}
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="truncate text-sm font-medium">{r.title}</span>
                 <RunStatusPill status={r.status} />
               </div>
-              <div className="mt-1 text-[12px] text-slate-400">
+              <div className="mt-1 text-[12px] text-ink-2">
                 {t("meta", {
                   when: new Date(r.created_at).toLocaleString(),
                   who: r.created_by ?? "—",
@@ -140,21 +140,18 @@ export function StudioShell() {
   }, [submit, submitting]);
 
   return (
-    <div
-      data-theme="dark"
-      className="flex min-h-0 flex-1 flex-col bg-slate-950 text-slate-100"
-    >
-      <header className="border-b border-white/10 bg-slate-950/80">
+    <div className="flex min-h-0 flex-1 flex-col bg-surface text-ink">
+      <header className="bg-surface">
         <div className="flex flex-wrap items-center gap-3 px-4 py-3 md:px-6">
           <div className="mr-auto min-w-0">
-            <div className="text-[11px] font-semibold tracking-[0.18em] text-sky-300 uppercase">
+            <div className="text-[11px] font-semibold tracking-[0.18em] text-ink-2 uppercase">
               {t("eyebrow")}
             </div>
             <h1 className="truncate text-lg font-semibold">
               {experiment.title || t("untitled")}
             </h1>
           </div>
-          <label className="flex items-center gap-2 text-[12px] text-slate-400">
+          <label className="flex items-center gap-2 text-[12px] text-ink-2">
             <span>{t("dataset")}</span>
             <Select
               className="h-8 w-48 text-[13px]"
@@ -207,8 +204,8 @@ export function StudioShell() {
               className={cn(
                 "border-b-2 px-3 py-2 text-[13px] font-medium whitespace-nowrap",
                 tab === id
-                  ? "border-sky-400 text-white"
-                  : "border-transparent text-slate-400 hover:text-slate-200"
+                  ? "border-ink text-ink"
+                  : "border-transparent text-ink-2 hover:text-ink"
               )}
             >
               {t(`tabs.${id}`)}
@@ -216,6 +213,10 @@ export function StudioShell() {
           ))}
         </nav>
       </header>
+      <div
+        aria-hidden
+        className="h-0.5 bg-[linear-gradient(90deg,var(--trail-a),var(--trail-b)_33%,var(--trail-c)_66%,var(--trail-d))] opacity-70"
+      />
       {submitError ? (
         <div className="px-4 pt-4 md:px-6">
           <ErrorBanner message={errorText(submitError)} />

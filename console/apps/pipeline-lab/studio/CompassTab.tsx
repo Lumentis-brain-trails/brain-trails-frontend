@@ -68,14 +68,14 @@ function ProposalView({
 }) {
   const t = useTranslations("console.pipelineLab.studio.compass");
   return (
-    <div className="mt-4 space-y-3 rounded-xl border border-sky-400/20 bg-sky-400/5 p-4">
+    <div className="mt-4 space-y-3 rounded-xl bg-surface-2 p-4">
       <div className="text-sm font-semibold">{proposal.config.title}</div>
-      <ol className="space-y-1 text-[13px] text-slate-300">
+      <ol className="space-y-1 text-[13px] text-ink">
         {proposal.config.steps.map((s) => (
           <li key={s.id}>
-            <span className="font-mono text-sky-300">{s.id}</span> · {s.kind}
+            <span className="font-mono text-ink-2">{s.id}</span> · {s.kind}
             {proposal.rationale.find((r) => r.step_id === s.id)?.why && (
-              <span className="text-slate-400">
+              <span className="text-ink-2">
                 {" — "}
                 {proposal.rationale.find((r) => r.step_id === s.id)?.why}
               </span>
@@ -104,7 +104,7 @@ function LlmSettingsModal({
   const [draft, setDraft] = useState(settings);
   return (
     <Modal title={t("title")} onClose={onClose}>
-      <p className="mb-4 text-[13px] text-slate-400">{t("privacy")}</p>
+      <p className="mb-4 text-[13px] text-ink-2">{t("privacy")}</p>
       <div className="space-y-3">
         <Field label={t("provider")}>
           <Select
@@ -233,7 +233,7 @@ export function CompassTab() {
   return (
     <div className="grid gap-6 xl:grid-cols-2">
       <Panel title={t("title")}>
-        <p className="mb-4 text-[13px] text-slate-400">{t("intro")}</p>
+        <p className="mb-4 text-[13px] text-ink-2">{t("intro")}</p>
         <div className="space-y-4">
           <Field label={t("q1")}>
             <Select
@@ -316,18 +316,16 @@ export function CompassTab() {
             </Field>
           </div>
         </div>
-        <div className="mt-5 rounded-xl border border-white/10 bg-black/20 p-4">
+        <div className="mt-5 rounded-xl border border-hairline bg-black/20 p-4">
           <div className="text-sm font-semibold">
             {recommendation.experiment.title}
           </div>
-          <p className="mt-1 text-[13px] text-slate-300">
-            {recommendation.summary}
-          </p>
+          <p className="mt-1 text-[13px] text-ink">{recommendation.summary}</p>
           <ol className="mt-3 space-y-1.5 text-[13px]">
             {recommendation.whySteps.map((w) => (
               <li key={w.stepId}>
-                <span className="font-medium text-sky-300">{w.title}</span>
-                <span className="text-slate-400">
+                <span className="font-medium text-ink-2">{w.title}</span>
+                <span className="text-ink-2">
                   {" — "}
                   {w.reason}
                 </span>
@@ -411,11 +409,11 @@ export function CompassTab() {
             </div>
           )}
 
-          <div className="mt-5 border-t border-white/10 pt-4">
+          <div className="mt-5 border-t border-hairline pt-4">
             <div className="text-[13px] font-semibold">
               {t("architect.subscriptionTitle")}
             </div>
-            <p className="mt-1 text-[12px] text-slate-400">
+            <p className="mt-1 text-[12px] text-ink-2">
               {t("architect.subscriptionIntro")}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -429,7 +427,7 @@ export function CompassTab() {
                   href={target.url}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="inline-flex h-8 items-center rounded-full border border-white/15 px-3.5 text-[13px] hover:bg-white/5"
+                  className="inline-flex h-8 items-center rounded-full border border-hairline-strong px-3.5 text-[13px] hover:bg-surface-2"
                 >
                   {target.name}
                 </a>
@@ -488,15 +486,15 @@ export function CompassTab() {
               return (
                 <li
                   key={b.id}
-                  className="rounded-xl border border-white/10 p-3"
+                  className="rounded-xl border border-hairline p-3"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="text-sm font-medium">{b.title}</div>
-                      <div className="mt-0.5 text-[12px] text-slate-400">
+                      <div className="mt-0.5 text-[12px] text-ink-2">
                         {b.category} · {b.difficulty}
                       </div>
-                      <p className="mt-1.5 text-[13px] text-slate-300">
+                      <p className="mt-1.5 text-[13px] text-ink">
                         {b.description}
                       </p>
                     </div>

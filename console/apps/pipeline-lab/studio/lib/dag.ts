@@ -530,11 +530,11 @@ export const MAX_VARIANTS = 6;
 
 /** Visual hex color for each port data type on the DAG canvas. */
 export const PORT_COLORS: Record<PortType, string> = {
-  signal: "#38bdf8",
-  features: "#a78bfa",
-  reduced: "#f472b6",
-  graph: "#fb923c",
-  measures: "#34d399",
+  signal: "var(--trail-a)",
+  features: "var(--trail-b)",
+  reduced: "color-mix(in srgb, var(--trail-b) 45%, var(--trail-c))",
+  graph: "var(--trail-c)",
+  measures: "var(--trail-d)",
 };
 
 /** Extract upstream input step IDs for any step kind. */

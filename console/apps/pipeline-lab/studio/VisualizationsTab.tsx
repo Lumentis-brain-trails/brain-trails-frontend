@@ -64,7 +64,7 @@ export function NoResult() {
   const { run } = useStudio();
   if (runIsActive(run)) {
     return (
-      <div className="flex items-center gap-3 py-16 text-slate-300">
+      <div className="flex items-center gap-3 py-16 text-ink">
         <Spinner /> {t("running")}
       </div>
     );
@@ -150,7 +150,7 @@ export function VisualizationsTab() {
               ))}
             </Select>
           </Field>
-          <p className="text-[12px] text-slate-400">
+          <p className="text-[12px] text-ink-2">
             {t("units", { n: variant.rows.length, columns: columns.length })}
           </p>
         </div>
@@ -211,8 +211,8 @@ export function VisualizationsTab() {
                     onClick={() => setBand(b)}
                     className={
                       b === band
-                        ? "rounded-full bg-sky-500/80 px-3 py-1 text-[12px] text-white"
-                        : "rounded-full bg-white/5 px-3 py-1 text-[12px] text-slate-300"
+                        ? "rounded-full bg-ink px-3 py-1 text-[12px] text-surface"
+                        : "rounded-full bg-surface-2 px-3 py-1 text-[12px] text-ink"
                     }
                   >
                     {b}
