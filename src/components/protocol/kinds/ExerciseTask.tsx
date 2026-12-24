@@ -12,6 +12,10 @@
  * game, are its rounds (`round_result` markers, `POST /me/exercise-rounds/{slug}`), which
  * it is handed back at `init` (`history`) to draw its stamps, records and charts.
  *
+ * A prototype (`src/prototypes`: a stand-in for a game still to be made) is mounted the
+ * same way from a page of this site's own, and counts nowhere: its version is not asked
+ * of the catalogue, and neither its rounds nor its level are read or kept.
+ *
  * Without `allow-same-origin` the browser gives the frame's document an opaque origin,
  * whatever URL it was loaded from: its messages arrive with `origin === "null"`, and a
  * message for it is delivered only when addressed to `"*"`. So a message is the
@@ -60,6 +64,7 @@ import {
   exerciseRef,
 } from "@/lib/protocol/blocks";
 import type { TaskContext, TaskKind } from "@/lib/protocol/types";
+import { isPrototype, prototypeGame } from "@/prototypes";
 import { Stage, useFinish, useLatest } from "./shared";
 
 /**
@@ -165,17 +170,21 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
 
   useEffect(() => {
     let cancelled = false;
+    // a prototype is the site's own page: nothing of it is asked for or kept
+    const own = prototypeGame(slug);
     // the person's own rounds go with their own level and with a program's training
     // game (`warm`): none where a carer's protocol fixes the level or where a round
     // measures, and a round runs without them when they cannot be read
     const rounds =
-      fixedLevel === undefined || warm
+      !own && (fixedLevel === undefined || warm)
         ? fetchRounds(slug)
             .then((kept) => (Array.isArray(kept) ? historyOf(kept) : undefined))
             .catch(() => undefined)
         : Promise.resolve(undefined);
     Promise.all([
-      api.get<ExerciseDetail>(`exercises/${slug}/${version}`),
+      own
+        ? Promise.resolve(own)
+        : api.get<ExerciseDetail>(`exercises/${slug}/${version}`),
       rounds,
     ])
       .then(([d, kept]) => {
@@ -211,6 +220,8 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
     });
     over.current = false;
     counts.current = () => session.counts;
+    // what a prototype plays is no round, no level and no statistic
+    const kept = !isPrototype(slug);
     // "*": the only address an opaque origin answers to (see the header)
     const send = (message: HostToExercise) =>
       frame.current?.contentWindow?.postMessage(envelope(message), "*");
@@ -285,6 +296,7 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
         } else if (effect.kind === "marker") {
           emit.current(effect.draft, effect.atHostMs);
           const round =
+            kept &&
             (init.fixedLevel === undefined || init.warm) &&
             effect.draft.label === "round_result"
               ? roundFromMarker(effect.draft.meta ?? {})
@@ -306,7 +318,7 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
           setPhase("incompatible");
         } else if (effect.kind === "end") {
           over.current = true;
-          if (init.fixedLevel === undefined) {
+          if (kept && init.fixedLevel === undefined) {
             void api
               .put(`me/exercise-levels/${slug}`, { level: effect.level })
               .catch(() => undefined); // the next round starts from the stored level

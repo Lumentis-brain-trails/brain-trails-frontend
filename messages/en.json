@@ -7288,7 +7288,10 @@
       "buildingText": "We are building it. Until it is ready, the page is walked with the other games.",
       "skip": "Skip",
       "begin": "Begin",
-      "place": "Its place in the valley: {from} → {to}."
+      "place": "Its place in the valley: {from} → {to}.",
+      "try": "Try it",
+      "prototype": "First try-out",
+      "prototypeText": "This is a first try-out of the game: you can play it, and it does not count in your results."
     },
     "opening": {
       "picture": "A house in the mountains at first light, one window lit.",

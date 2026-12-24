@@ -29,11 +29,14 @@ function noEmit() {
 export function FreeGame({
   card,
   level,
+  seconds = VISIT_S,
   onEnd,
 }: {
   card: Pick<ExerciseCard, "slug" | "version" | "title">;
   /** A carer's starting level; the person's own when absent. */
   level?: number | null;
+  /** How long the visit may last; the game's manifest has the last word. */
+  seconds?: number;
   /** The visit's summary: `rounds` played, `left` when the person left from the pause. */
   onEnd: (summary: Record<string, unknown>) => void;
 }) {
@@ -52,7 +55,7 @@ export function FreeGame({
       <Renderer
         config={{
           exercise: `${card.slug}@${card.version}`,
-          round_s: VISIT_S,
+          round_s: seconds,
           ...(level ? { level } : {}),
         }}
         stepId="practice"

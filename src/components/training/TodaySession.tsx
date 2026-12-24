@@ -57,7 +57,8 @@ import { GameRow, type RowGame } from "@/components/moments/GameRow";
 import { HeadbandFit } from "@/components/moments/HeadbandFit";
 import { Moment } from "@/components/moments/Moment";
 import { QuestionsMoment } from "@/components/moments/QuestionsMoment";
-import { BuildingMoment } from "@/components/story/Building";
+import { BuildingMoment, PrototypeStage } from "@/components/story/Building";
+import { isPrototype } from "@/prototypes";
 import { StoryEnd, WalkPicture } from "@/components/story/SessionStory";
 import { partsAfter } from "@/components/story/art";
 import type { Who } from "@/components/cast/shapes";
@@ -357,6 +358,8 @@ export function TodaySession({
   const [told, setTold] = useState(0);
   /** The game still being built that is this page's own was passed, by hand. */
   const [skipped, setSkipped] = useState(false);
+  /** The person is trying that game's prototype, before the session's games. */
+  const [trying, setTrying] = useState(false);
   // the home read it a moment ago: the first screen is there at once. An ending still
   // held on this device is sent before it is read (`useMyProgram`).
   const program = useMyProgram(!checking);
@@ -916,7 +919,15 @@ export function TodaySession({
       // of it is written on the session's timeline or sent: no game was played.
       const building = buildingOn(walk);
       if (building && walk && page && !skipped && phase.at === "ready")
-        return (
+        // its prototype, where there is one, is played here and then passed like the
+        // card: no step of the plan, no marker, no round
+        return trying ? (
+          <PrototypeStage
+            key="prototype"
+            slug={building.slug}
+            onEnd={() => setSkipped(true)}
+          />
+        ) : (
           <BuildingMoment
             key="building"
             game={building}
@@ -926,11 +937,12 @@ export function TodaySession({
               place: page.place,
               year: page.year,
             }}
-          >
-            <BigButton onClick={() => setSkipped(true)}>
-              {tBuilding("skip")}
-            </BigButton>
-          </BuildingMoment>
+            button={tBuilding("skip")}
+            action={{ onClick: () => setSkipped(true) }}
+            onPlay={
+              isPrototype(building.slug) ? () => setTrying(true) : undefined
+            }
+          />
         );
       const first = offer.kind === "session" ? offer.slots[0].exercise : null;
       return (

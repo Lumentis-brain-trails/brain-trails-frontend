@@ -7288,7 +7288,10 @@
       "buildingText": "Lo stiamo costruendo. Finché non è pronto, la pagina si percorre con gli altri giochi.",
       "skip": "Salta",
       "begin": "Comincia",
-      "place": "Il suo posto nella valle: {from} → {to}."
+      "place": "Il suo posto nella valle: {from} → {to}.",
+      "try": "Provalo",
+      "prototype": "Prima prova",
+      "prototypeText": "È una prima prova del gioco: si gioca, e non conta nei tuoi risultati."
     },
     "opening": {
       "picture": "Una casa in montagna alle prime luci, con una finestra accesa.",
