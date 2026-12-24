@@ -79,8 +79,8 @@ export function ParamInput({
               className={cn(
                 "rounded-md border px-2 py-0.5 font-mono text-[12px]",
                 chosen.has(o)
-                  ? "border-sky-400 bg-sky-400/15"
-                  : "border-white/10 text-slate-400"
+                  ? "border-ink bg-surface-3"
+                  : "border-hairline text-ink-2"
               )}
             >
               {o}

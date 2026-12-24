@@ -45,7 +45,7 @@ const MD = {
     <h4 className="mt-3 mb-1.5 text-sm font-semibold" {...p} />
   ),
   p: (p: React.ComponentProps<"p">) => (
-    <p className="mb-2 text-[14px] leading-relaxed text-slate-200" {...p} />
+    <p className="mb-2 text-[14px] leading-relaxed text-ink" {...p} />
   ),
   ul: (p: React.ComponentProps<"ul">) => (
     <ul className="mb-2 list-disc pl-5 text-[14px]" {...p} />
@@ -54,7 +54,7 @@ const MD = {
     <table className="my-3 text-[13px]" {...p} />
   ),
   th: (p: React.ComponentProps<"th">) => (
-    <th className="border-b border-white/10 py-1 pr-4 text-left" {...p} />
+    <th className="border-b border-hairline py-1 pr-4 text-left" {...p} />
   ),
   td: (p: React.ComponentProps<"td">) => <td className="py-1 pr-4" {...p} />,
 };
@@ -105,11 +105,11 @@ function TemplateCard({ template }: { template: TemplateOut }) {
   const error = star.error ?? fork.error ?? share.error;
 
   return (
-    <li className="rounded-xl border border-white/10 p-4">
+    <li className="rounded-xl border border-hairline p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="text-sm font-semibold">{template.title}</div>
-          <div className="mt-0.5 text-[12px] text-slate-400">
+          <div className="mt-0.5 text-[12px] text-ink-2">
             {t("meta", {
               owner: template.owner_email ?? "—",
               visibility: template.visibility,
@@ -117,15 +117,13 @@ function TemplateCard({ template }: { template: TemplateOut }) {
             })}
           </div>
           {template.description && (
-            <p className="mt-2 text-[13px] text-slate-300">
-              {template.description}
-            </p>
+            <p className="mt-2 text-[13px] text-ink">{template.description}</p>
           )}
           <div className="mt-2 flex flex-wrap gap-1">
             {template.tags.map((tag) => (
               <span
                 key={tag}
-                className="rounded-full bg-white/5 px-2 py-0.5 text-[11px] text-slate-300"
+                className="rounded-full bg-surface-2 px-2 py-0.5 text-[11px] text-ink"
               >
                 {tag}
               </span>
@@ -226,7 +224,7 @@ function Gallery() {
       {templates.isPending && env !== null && <Spinner />}
       {templates.error && <ErrorBanner message={errorText(templates.error)} />}
       {templates.data && shown.length === 0 && (
-        <p className="text-[13px] text-slate-400">{t("empty")}</p>
+        <p className="text-[13px] text-ink-2">{t("empty")}</p>
       )}
       <ul className="space-y-3">
         {shown.map((tpl) => (
@@ -285,7 +283,7 @@ function ManuscriptStudio() {
   if (!done) {
     return (
       <Panel title={t("title")}>
-        <p className="text-[13px] text-slate-400">{t("needsRun")}</p>
+        <p className="text-[13px] text-ink-2">{t("needsRun")}</p>
       </Panel>
     );
   }
@@ -315,7 +313,7 @@ function ManuscriptStudio() {
       )}
       {m && (
         <div className="space-y-5">
-          <p className="text-[12px] text-slate-400">{m.style_description}</p>
+          <p className="text-[12px] text-ink-2">{m.style_description}</p>
           <article className="max-w-none">
             <ReactMarkdown remarkPlugins={[remarkGfm]} components={MD}>
               {m.methods_markdown}
@@ -357,11 +355,9 @@ function ManuscriptStudio() {
             </Button>
           </div>
 
-          <div className="border-t border-white/10 pt-4">
+          <div className="border-t border-hairline pt-4">
             <div className="text-[13px] font-semibold">{t("polishTitle")}</div>
-            <p className="mt-1 text-[12px] text-slate-400">
-              {t("polishIntro")}
-            </p>
+            <p className="mt-1 text-[12px] text-ink-2">{t("polishIntro")}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <CopyButton
                 text={m.subscription_prompt}
@@ -373,7 +369,7 @@ function ManuscriptStudio() {
                   href={target.url}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="inline-flex h-8 items-center rounded-full border border-white/15 px-3.5 text-[13px] hover:bg-white/5"
+                  className="inline-flex h-8 items-center rounded-full border border-hairline-strong px-3.5 text-[13px] hover:bg-surface-2"
                 >
                   {target.name}
                 </a>

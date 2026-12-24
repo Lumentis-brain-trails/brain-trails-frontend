@@ -6,7 +6,7 @@ import { Button, cn } from "@/components/ui";
 import { fileSlug } from "./lib/studio";
 import { downloadTextArtifact, serializeSvgElement } from "./lib/svgExport";
 
-/** A dark glass panel, the studio's card. */
+/** A section of the Studio: a title over a hairline, no box (flat, as lumentis.ca). */
 export function Panel({
   title,
   action,
@@ -19,12 +19,7 @@ export function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section
-      className={cn(
-        "rounded-2xl border border-white/10 bg-white/[0.03] p-5 shadow-[0_8px_30px_rgba(0,0,0,0.25)]",
-        className
-      )}
-    >
+    <section className={cn("border-t border-hairline pt-4", className)}>
       {(title || action) && (
         <div className="mb-4 flex items-center justify-between gap-3">
           {title && <h2 className="text-[15px] font-semibold">{title}</h2>}
@@ -72,7 +67,7 @@ export function FigureCard({
       }
     >
       <div className="overflow-x-auto">{children(ref)}</div>
-      {caption && <p className="mt-3 text-[12px] text-slate-400">{caption}</p>}
+      {caption && <p className="mt-3 text-[12px] text-ink-2">{caption}</p>}
     </Panel>
   );
 }
@@ -116,11 +111,11 @@ export function Modal({
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
       onKeyDown={(e) => e.key === "Escape" && onClose()}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/10 bg-slate-900 p-6 text-slate-100 shadow-2xl">
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-hairline bg-surface-2 p-6 text-ink shadow-2xl">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-base font-semibold">{title}</h2>
           <Button variant="ghost" size="sm" onClick={onClose}>

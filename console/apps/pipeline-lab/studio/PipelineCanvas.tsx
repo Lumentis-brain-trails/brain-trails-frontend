@@ -21,12 +21,14 @@ import {
 /** The data type a palette drag carries, so other drags (files, text) are ignored. */
 export const STEP_DRAG_TYPE = "application/x-lumentis-step";
 
+/** Each lane's colour: the Lumentis trail, amber where the data comes in to pink at the
+ * tests (lumentis.ca), deepened in the light theme by the console's own tokens. */
 export const CATEGORY_TINT: Record<StepCategory, string> = {
-  clean: "#38bdf8",
-  describe: "#34d399",
-  map: "#fbbf24",
-  dynamics: "#fb923c",
-  test: "#f472b6",
+  clean: "var(--trail-a)",
+  describe: "var(--trail-b)",
+  map: "color-mix(in srgb, var(--trail-b) 45%, var(--trail-c))",
+  dynamics: "var(--trail-c)",
+  test: "var(--trail-d)",
 };
 
 interface Wire {
@@ -136,8 +138,8 @@ export function PipelineCanvas({
         onDropKind(kind, nodeAt(layout, p.x, p.y)?.step.id);
       }}
       className={
-        "relative mt-4 overflow-auto rounded-xl border bg-[radial-gradient(circle,rgba(255,255,255,0.06)_1px,transparent_1px)] [background-size:18px_18px] outline-none focus-visible:ring-2 focus-visible:ring-sky-400/60 " +
-        (over ? "border-sky-400/70 bg-sky-400/[0.04]" : "border-white/10")
+        "relative mt-4 overflow-auto rounded-xl border bg-surface-2 bg-[radial-gradient(circle,var(--hairline-strong)_1px,transparent_1px)] [background-size:20px_20px] outline-none focus-visible:ring-2 focus-visible:ring-ink/40 " +
+        (over ? "border-ink/40" : "border-hairline")
       }
     >
       <svg
@@ -173,7 +175,7 @@ export function PipelineCanvas({
             <path
               d={e.pathD}
               fill="none"
-              stroke={e.color}
+              style={{ stroke: e.color }}
               strokeWidth={e.id === edgeId ? 3.5 : 2}
               strokeOpacity={e.id === edgeId ? 1 : 0.8}
             />
@@ -204,7 +206,12 @@ export function PipelineCanvas({
               setEdgeId(null);
             }}
           >
-            <circle r={10} fill="#0f172a" stroke="#f87171" strokeWidth={1.5} />
+            <circle
+              r={10}
+              style={{ fill: "var(--surface)" }}
+              stroke="#f87171"
+              strokeWidth={1.5}
+            />
             <path
               d="M -4 -4 L 4 4 M 4 -4 L -4 4"
               stroke="#f87171"
@@ -240,8 +247,12 @@ export function PipelineCanvas({
                   width={n.width + 10}
                   height={n.height + 10}
                   rx={18}
-                  fill={target ? "rgba(56,189,248,0.12)" : "none"}
-                  stroke="#38bdf8"
+                  style={{
+                    fill: target
+                      ? "color-mix(in srgb, var(--trail-b) 12%, transparent)"
+                      : "none",
+                    stroke: "var(--trail-b)",
+                  }}
                   strokeWidth={target ? 2.5 : 1.5}
                   strokeDasharray={target ? undefined : "6 5"}
                 />
@@ -250,18 +261,36 @@ export function PipelineCanvas({
                 width={n.width}
                 height={n.height}
                 rx={14}
-                fill="rgba(15,23,42,0.92)"
-                stroke={active ? "#38bdf8" : tint}
+                style={{
+                  fill: active
+                    ? `color-mix(in srgb, ${tint} 10%, var(--surface))`
+                    : "var(--surface)",
+                  stroke: active ? tint : "var(--hairline-strong)",
+                  filter: active
+                    ? `drop-shadow(0 0 10px color-mix(in srgb, ${tint} 45%, transparent))`
+                    : undefined,
+                }}
                 strokeWidth={active ? 2.5 : 1.2}
               />
-              <rect width={6} height={n.height} rx={3} fill={tint} />
-              <text x={18} y={26} fill="#e2e8f0" fontSize={14} fontWeight={600}>
+              <rect
+                width={n.width}
+                height={3}
+                rx={1.5}
+                style={{ fill: tint }}
+              />
+              <text
+                x={18}
+                y={26}
+                style={{ fill: "var(--ink)" }}
+                fontSize={14}
+                fontWeight={600}
+              >
                 {n.step.id}
               </text>
               <text
                 x={18}
                 y={46}
-                fill="#94a3b8"
+                style={{ fill: "var(--ink-3)" }}
                 fontSize={12}
                 fontFamily="monospace"
               >
@@ -271,14 +300,14 @@ export function PipelineCanvas({
                 <text
                   x={18}
                   y={66}
-                  fill="#cbd5e1"
+                  style={{ fill: "var(--ink-2)" }}
                   fontSize={11}
                   fontFamily="monospace"
                 >
                   {summary.length > 27 ? `${summary.slice(0, 26)}…` : summary}
                 </text>
               )}
-              <text x={18} y={90} fill={tint} fontSize={11}>
+              <text x={18} y={90} style={{ fill: tint }} fontSize={11}>
                 {t("produces", { port: meta.produces })}
               </text>
               {meta.accepts.length > 0 && (
@@ -286,8 +315,10 @@ export function PipelineCanvas({
                   cx={0}
                   cy={n.height / 2}
                   r={6}
-                  fill="#0f172a"
-                  stroke={PORT_COLORS[meta.accepts[0]]}
+                  style={{
+                    fill: "var(--surface)",
+                    stroke: PORT_COLORS[meta.accepts[0]],
+                  }}
                   strokeWidth={2}
                 >
                   <title>
@@ -300,8 +331,10 @@ export function PipelineCanvas({
                 cx={n.width}
                 cy={n.height / 2}
                 r={7}
-                fill={PORT_COLORS[meta.produces]}
-                stroke="#0f172a"
+                style={{
+                  fill: PORT_COLORS[meta.produces],
+                  stroke: "var(--surface)",
+                }}
                 strokeWidth={2}
                 className="cursor-crosshair"
                 onPointerDown={(e) => {
@@ -329,7 +362,7 @@ export function PipelineCanvas({
           <path
             d={wirePath(wire.x1, wire.y1, wire.x, wire.y)}
             fill="none"
-            stroke={PORT_COLORS[STEP_META[wire.kind].produces]}
+            style={{ stroke: PORT_COLORS[STEP_META[wire.kind].produces] }}
             strokeWidth={2}
             strokeDasharray="6 4"
             pointerEvents="none"
@@ -337,12 +370,12 @@ export function PipelineCanvas({
         )}
       </svg>
       {steps.length === 0 && (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-[13px] text-slate-400">
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-[13px] text-ink-2">
           {t("dropEmpty")}
         </div>
       )}
       {draggingKind && (
-        <div className="pointer-events-none absolute top-2 left-3 rounded-md bg-slate-900/90 px-2 py-1 text-[12px] text-sky-100">
+        <div className="pointer-events-none absolute top-2 left-3 rounded-md bg-surface/95 shadow-sm px-2 py-1 text-[12px] text-ink">
           {dropOnHovered && hovered
             ? t("dropOnNode", { kind: draggingKind, id: hovered.id })
             : t("dropHere", { kind: draggingKind })}

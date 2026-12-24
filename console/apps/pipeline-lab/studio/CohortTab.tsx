@@ -289,7 +289,7 @@ export function CohortTab() {
           </div>
         )}
         {options && (
-          <p className="mb-4 text-[13px] text-slate-400">
+          <p className="mb-4 text-[13px] text-ink-2">
             {t("counts", {
               recordings: options.research_recordings,
               people: options.people,
@@ -335,19 +335,19 @@ export function CohortTab() {
         }
       >
         {experiment.dataset_id && (
-          <p className="mb-3 rounded-lg bg-sky-400/10 px-3 py-2 text-[13px] text-sky-200">
+          <p className="mb-3 rounded-lg bg-surface-2 px-3 py-2 text-[13px] text-ink">
             {t("usingDataset")}
           </p>
         )}
         {archive.isPending && env !== null && <Spinner />}
         {archive.error && <ErrorBanner message={errorText(archive.error)} />}
         {archive.data && archive.data.length === 0 && (
-          <p className="text-[13px] text-slate-400">{t("archiveEmpty")}</p>
+          <p className="text-[13px] text-ink-2">{t("archiveEmpty")}</p>
         )}
         {archive.data && archive.data.length > 0 && (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[13px]">
-              <thead className="text-[12px] text-slate-400">
+              <thead className="text-[12px] text-ink-2">
                 <tr>
                   <th className="py-2 pr-3">{t("cols.person")}</th>
                   <th className="py-2 pr-3">{t("cols.month")}</th>
@@ -360,7 +360,7 @@ export function CohortTab() {
               </thead>
               <tbody>
                 {archive.data.map((r) => (
-                  <tr key={r.key} className="border-t border-white/5">
+                  <tr key={r.key} className="border-t border-hairline">
                     <td className="py-1.5 pr-3 font-mono text-[12px]">
                       {r.person_key.slice(0, 8)}
                     </td>

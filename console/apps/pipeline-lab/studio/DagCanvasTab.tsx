@@ -242,7 +242,7 @@ export function DagCanvasTab() {
   return (
     <div className="grid gap-6 2xl:grid-cols-[14rem_minmax(0,1fr)_22rem] xl:grid-cols-[14rem_minmax(0,1fr)]">
       <Panel title={t("palette")}>
-        <p className="mb-3 text-[12px] text-slate-400">{t("paletteHint")}</p>
+        <p className="mb-3 text-[12px] text-ink-2">{t("paletteHint")}</p>
         {CATEGORIES.map((cat) => {
           const kinds = ALL_STEP_KINDS.filter(
             (k) => STEP_META[k].category === cat
@@ -252,7 +252,7 @@ export function DagCanvasTab() {
             laneToggles[cat] ??
             laneOpenByDefault(cat, hasRecommended, steps.length);
           return (
-            <section key={cat} className="mb-1 border-b border-white/5 pb-1">
+            <section key={cat} className="mb-1 border-b border-hairline pb-1">
               <button
                 type="button"
                 aria-expanded={open}
@@ -260,12 +260,12 @@ export function DagCanvasTab() {
                 onClick={() =>
                   setLaneToggles((prev) => ({ ...prev, [cat]: !open }))
                 }
-                className="flex w-full items-center gap-2 rounded-md px-1 py-1.5 text-left hover:bg-white/5"
+                className="flex w-full items-center gap-2 rounded-md px-1 py-1.5 text-left hover:bg-surface-2"
               >
                 <span
                   aria-hidden
                   className={cn(
-                    "text-[10px] text-slate-500 transition-transform",
+                    "text-[10px] text-ink-3 transition-transform",
                     open && "rotate-90"
                   )}
                 >
@@ -279,13 +279,11 @@ export function DagCanvasTab() {
                 </span>
                 {hasRecommended && !open && (
                   <span
-                    className="h-1.5 w-1.5 rounded-full bg-sky-400"
+                    className="h-1.5 w-1.5 rounded-full bg-ink"
                     title={t("recommended")}
                   />
                 )}
-                <span className="text-[11px] text-slate-500">
-                  {kinds.length}
-                </span>
+                <span className="text-[11px] text-ink-3">{kinds.length}</span>
               </button>
               {open && (
                 <div className="space-y-1 pt-1 pb-2">
@@ -305,8 +303,8 @@ export function DagCanvasTab() {
                       className={cn(
                         "flex w-full cursor-grab items-start gap-2 rounded-lg border px-2 py-1.5 text-left active:cursor-grabbing",
                         recommended.has(k)
-                          ? "border-sky-400 bg-sky-400/15 text-sky-100"
-                          : "border-white/10 text-slate-300 hover:bg-white/5"
+                          ? "border-ink bg-surface-3 text-ink"
+                          : "border-hairline text-ink hover:bg-surface-2"
                       )}
                       title={recommended.has(k) ? t("recommended") : undefined}
                     >
@@ -319,7 +317,7 @@ export function DagCanvasTab() {
                       />
                       <span className="min-w-0">
                         <span className="block font-mono text-[12px]">{k}</span>
-                        <span className="block text-[11px] leading-snug text-slate-400">
+                        <span className="block text-[11px] leading-snug text-ink-2">
                           {t(`kinds.${k}`)}
                         </span>
                       </span>
@@ -336,7 +334,7 @@ export function DagCanvasTab() {
         title={t("title")}
         action={
           <div className="flex gap-2">
-            <span className="self-center text-[12px] text-slate-400">
+            <span className="self-center text-[12px] text-ink-2">
               {t("variants", { n: variants })}
             </span>
             <Button
@@ -369,7 +367,7 @@ export function DagCanvasTab() {
             setDraggingKind(null);
           }}
         />
-        <p className="mt-2 text-[12px] text-slate-400">{t("canvasHint")}</p>
+        <p className="mt-2 text-[12px] text-ink-2">{t("canvasHint")}</p>
         {issues.length > 0 && (
           <ul className="mt-4 space-y-1 text-[13px] text-amber-200">
             {issues.map((i, idx) => (
@@ -402,12 +400,12 @@ export function DagCanvasTab() {
           <div className="mb-4 space-y-2 rounded-xl border border-emerald-400/20 bg-emerald-400/5 p-3 text-[13px]">
             {catalog.isPending && <Spinner />}
             {!catalog.isPending && !guide && (
-              <p className="text-slate-400">{t("guide.none")}</p>
+              <p className="text-ink-2">{t("guide.none")}</p>
             )}
             {guide && (
               <>
                 <div className="font-semibold">{guide.title}</div>
-                <p className="text-slate-300">{guide.tagline}</p>
+                <p className="text-ink">{guide.tagline}</p>
                 <div>
                   <span className="font-medium text-emerald-300">
                     {t("guide.measures")}
@@ -431,7 +429,7 @@ export function DagCanvasTab() {
                     <div className="font-medium text-emerald-300">
                       {t("guide.pros")}
                     </div>
-                    <ul className="list-disc pl-4 text-slate-300">
+                    <ul className="list-disc pl-4 text-ink">
                       {guide.pros.map((p) => (
                         <li key={p}>{p}</li>
                       ))}
@@ -441,14 +439,14 @@ export function DagCanvasTab() {
                     <div className="font-medium text-rose-300">
                       {t("guide.cons")}
                     </div>
-                    <ul className="list-disc pl-4 text-slate-300">
+                    <ul className="list-disc pl-4 text-ink">
                       {guide.cons.map((c) => (
                         <li key={c}>{c}</li>
                       ))}
                     </ul>
                   </div>
                 </div>
-                <div className="font-mono text-[12px] text-slate-400">
+                <div className="font-mono text-[12px] text-ink-2">
                   {t("guide.citation", { key: guide.citation_key })}
                 </div>
               </>
@@ -464,7 +462,7 @@ export function DagCanvasTab() {
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {sources.length === 0 && (
-                    <span className="text-[12px] text-slate-400">
+                    <span className="text-[12px] text-ink-2">
                       {t("noSources")}
                     </span>
                   )}
@@ -482,8 +480,8 @@ export function DagCanvasTab() {
                       className={cn(
                         "rounded-md border px-2 py-1 font-mono text-[12px]",
                         wired.has(s.id)
-                          ? "border-sky-400 bg-sky-400/15"
-                          : "border-white/10 text-slate-400"
+                          ? "border-ink bg-surface-3"
+                          : "border-hairline text-ink-2"
                       )}
                     >
                       {s.id}
@@ -506,7 +504,7 @@ export function DagCanvasTab() {
               ))}
             </div>
             {STEP_META[selected.kind].sweepable.length > 0 && (
-              <div className="rounded-xl border border-white/10 p-3">
+              <div className="rounded-xl border border-hairline p-3">
                 <div className="mb-2 text-[13px] font-medium">
                   {t("sweep.title")}
                 </div>

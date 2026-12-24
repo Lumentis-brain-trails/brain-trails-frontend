@@ -51,7 +51,7 @@ function ExportButtons({
 }
 
 const TH =
-  "py-2 pr-4 text-left text-[12px] font-medium text-slate-400 whitespace-nowrap";
+  "py-2 pr-4 text-left text-[12px] font-medium text-ink-2 whitespace-nowrap";
 const TD = "py-1.5 pr-4 text-[13px] whitespace-nowrap tabular-nums";
 
 /**
@@ -92,7 +92,7 @@ export function TablesTab() {
         }
       >
         {pairwise.length === 0 ? (
-          <p className="text-[13px] text-slate-400">{t("hypothesisEmpty")}</p>
+          <p className="text-[13px] text-ink-2">{t("hypothesisEmpty")}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full">
@@ -122,7 +122,7 @@ export function TablesTab() {
                 {pairwise.map((r) => (
                   <tr
                     key={`${r.measure}-${r.label_a}-${r.label_b}`}
-                    className="border-t border-white/5"
+                    className="border-t border-hairline"
                   >
                     <td className={TD}>{r.measure}</td>
                     <td className={TD}>{r.test}</td>
@@ -164,7 +164,7 @@ export function TablesTab() {
         }
       >
         {lmm.length === 0 ? (
-          <p className="text-[13px] text-slate-400">{t("lmmEmpty")}</p>
+          <p className="text-[13px] text-ink-2">{t("lmmEmpty")}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full">
@@ -195,7 +195,7 @@ export function TablesTab() {
                 {lmm.map((r) => (
                   <tr
                     key={`${r.measure}-${r.term}`}
-                    className="border-t border-white/5"
+                    className="border-t border-hairline"
                   >
                     <td className={TD}>{r.measure}</td>
                     <td className={TD}>{r.term}</td>
@@ -220,7 +220,7 @@ export function TablesTab() {
 
       <Panel title={t("decodingTitle")}>
         {decoding.length === 0 ? (
-          <p className="text-[13px] text-slate-400">{t("decodingEmpty")}</p>
+          <p className="text-[13px] text-ink-2">{t("decodingEmpty")}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full">
@@ -249,7 +249,7 @@ export function TablesTab() {
                 {decoding.map((r) => (
                   <tr
                     key={`${r.variant}-${r.metric}-${r.classifier}`}
-                    className="border-t border-white/5"
+                    className="border-t border-hairline"
                   >
                     <td className={TD}>{r.variant}</td>
                     <td className={TD}>{r.metric}</td>
@@ -288,7 +288,7 @@ export function TablesTab() {
           </Button>
         }
       >
-        <p className="text-[13px] text-slate-400">
+        <p className="text-[13px] text-ink-2">
           {t("unitsText", {
             rows: variant.rows.length,
             columns: variant.columns.length,
