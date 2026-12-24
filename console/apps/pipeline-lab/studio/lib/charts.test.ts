@@ -12,7 +12,11 @@ import {
   measureByLabel,
   niceTicks,
   pairedPersonMeans,
+  logScale,
+  percolationCurves,
   psdCurves,
+  runValue,
+  travelCurves,
   ribbonPath,
   sequentialColor,
   topographies,
@@ -223,5 +227,65 @@ describe("variant shaping", () => {
     expect(topographies(empty)).toEqual([]);
     expect(connectivities(empty)).toEqual([]);
     expect(erpWaves(empty)).toEqual([]);
+  });
+});
+
+describe("lab dynamics figures", () => {
+  const variant = {
+    scores: [{ name: "dyn.travel_radius", value: 0.8, detail: {} }],
+    observations: [
+      { name: "dyn.travel_1s", value: 0.3, status: "info", detail: {} },
+      { name: "dyn.travel_16s", value: 1.9, status: "info", detail: {} },
+      { name: "dyn.travel_64s", value: null, status: "info", detail: {} },
+    ],
+    percolations: [
+      {
+        step: "perc",
+        group: "run",
+        k: 10,
+        curve: [
+          [2, 0.9, 0.8],
+          [0.5, 0.1, 0.05],
+          [1, 0.5, 0.4],
+        ],
+        balls: [],
+        marks: { jump: 1, share: null },
+      },
+      {
+        step: "bad",
+        group: "run",
+        k: 10,
+        curve: [[1, 0.5, 0.4]],
+        balls: [],
+        marks: {},
+      },
+    ],
+  } as unknown as LabVariant;
+
+  test("the travel curve reads scores and observations, drops empty points", () => {
+    const [c] = travelCurves(variant, [
+      { id: "dyn", kind: "dynamic_states", lag: 4 },
+    ]);
+    expect(c.points).toEqual([
+      { seconds: 1, distance: 0.3 },
+      { seconds: 4, distance: 0.8 },
+      { seconds: 16, distance: 1.9 },
+    ]);
+    expect(travelCurves(variant, [])[0].lag).toBe(4);
+    expect(travelCurves({ ...variant, scores: [] } as LabVariant, [])).toEqual(
+      []
+    );
+    expect(runValue(variant, "dyn", "missing")).toBeNull();
+  });
+
+  test("percolation curves are sorted by delta and need two rows", () => {
+    const curves = percolationCurves(variant);
+    expect(curves).toHaveLength(1);
+    expect(curves[0].curve.map((r) => r[0])).toEqual([0.5, 1, 2]);
+  });
+
+  test("logScale maps decades evenly", () => {
+    const s = logScale([1, 100], [0, 200]);
+    expect(s(10)).toBeCloseTo(100);
   });
 });

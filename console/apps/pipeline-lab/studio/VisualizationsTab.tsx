@@ -7,8 +7,10 @@ import {
   connectivities,
   erpWaves,
   measureByLabel,
+  percolationCurves,
   psdCurves,
   topographies,
+  travelCurves,
 } from "./lib/charts";
 import {
   graphResultOf,
@@ -19,7 +21,10 @@ import {
 import { extractPairwiseRows, sigStars } from "./lib/tables";
 import {
   ConnectivityHeatmap,
+  CoverGraphChart,
   EffectBars,
+  PercolationChart,
+  TravelChart,
   ErpChart,
   PsdChart,
   Raincloud,
@@ -81,6 +86,8 @@ export function VisualizationsTab() {
   const [band, setBand] = useState("alpha");
   const [connIndex, setConnIndex] = useState(0);
   const [channel, setChannel] = useState("AF7");
+  const [percIndex, setPercIndex] = useState(0);
+  const [graphIndex, setGraphIndex] = useState(0);
 
   if (!result || result.variants.length === 0) return <NoResult />;
   const variant =
@@ -116,6 +123,14 @@ export function VisualizationsTab() {
   const conn = conns[Math.min(connIndex, Math.max(0, conns.length - 1))];
   const erps = erpWaves(variant);
   const channels = [...new Set(erps.flatMap((e) => e.channels))];
+  const travels = travelCurves(
+    variant,
+    experiment.steps as { id: string; kind: string; lag?: number }[]
+  );
+  const percs = percolationCurves(variant);
+  const perc = percs[Math.min(percIndex, Math.max(0, percs.length - 1))];
+  const covers = variant.graphs ?? [];
+  const cover = covers[Math.min(graphIndex, Math.max(0, covers.length - 1))];
 
   return (
     <div className="space-y-6">
@@ -281,6 +296,88 @@ export function VisualizationsTab() {
                 channel={channels.includes(channel) ? channel : channels[0]}
                 xLabel={t("ms")}
                 yLabel={t("uv")}
+              />
+            </div>
+          )}
+        </FigureCard>
+      )}
+      {travels.length > 0 && (
+        <FigureCard title={t("travelTitle")} caption={t("travelCaption")}>
+          {(ref) => (
+            <TravelChart
+              svgRef={ref}
+              curves={travels}
+              xLabel={t("seconds")}
+              yLabel={t("distance")}
+              lagLabel={t("travelLag")}
+            />
+          )}
+        </FigureCard>
+      )}
+
+      {perc && (
+        <FigureCard
+          title={t("percTitle", { step: perc.step, group: perc.group })}
+          caption={t("percCaption", { k: perc.k })}
+        >
+          {(ref) => (
+            <div>
+              {percs.length > 1 && (
+                <Select
+                  className="mb-3 h-8 w-72 text-[13px]"
+                  value={percIndex}
+                  onChange={(e) => setPercIndex(Number(e.target.value))}
+                >
+                  {percs.map((c, i) => (
+                    <option key={`${c.step}-${c.group}`} value={i}>
+                      {`${c.step} · ${c.group}`}
+                    </option>
+                  ))}
+                </Select>
+              )}
+              <PercolationChart
+                svgRef={ref}
+                curve={perc}
+                xLabel={t("delta")}
+                yLabel={t("largestPiece")}
+                allLabel={t("allLinks")}
+                apartLabel={t("apartLinks")}
+              />
+            </div>
+          )}
+        </FigureCard>
+      )}
+
+      {cover && (
+        <FigureCard
+          title={t("coverTitle", { step: cover.step, group: cover.group })}
+          caption={t("coverCaption", {
+            balls: cover.x.length,
+            links: cover.edges.length,
+          })}
+        >
+          {(ref) => (
+            <div>
+              {covers.length > 1 && (
+                <Select
+                  className="mb-3 h-8 w-72 text-[13px]"
+                  value={graphIndex}
+                  onChange={(e) => setGraphIndex(Number(e.target.value))}
+                >
+                  {covers.map((g, i) => (
+                    <option key={`${g.step}-${g.group}`} value={i}>
+                      {`${g.step} · ${g.group}`}
+                    </option>
+                  ))}
+                </Select>
+              )}
+              <CoverGraphChart
+                svgRef={ref}
+                graph={cover}
+                label={t("coverTitle", {
+                  step: cover.step,
+                  group: cover.group,
+                })}
               />
             </div>
           )}

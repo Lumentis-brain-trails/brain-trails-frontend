@@ -251,6 +251,10 @@ export function buildCompassPipeline(
         delta: null,
         k: 12,
         scale: 1.0,
+        delta_from: "nodes",
+        k_scope: "recording",
+        k_per_windows: 480,
+        density_power: 1.0,
       },
       {
         id: "nm",
