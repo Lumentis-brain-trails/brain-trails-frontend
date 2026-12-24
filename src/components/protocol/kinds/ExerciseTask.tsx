@@ -26,6 +26,13 @@
  * marks the trial under way invalid) and the host's own deadlines stand still.
  *
  * A measurement round (`singleRound`) is one round: the block ends with its first result.
+ *
+ * What the host waits for, and for how long. Before the round, the teaching: a length
+ * of time (`TEACH_S`). During a round, the exercise's silence, not the round's length:
+ * the round has its seconds and `GRACE_S` from `round_start`, and every message from
+ * the exercise leaves it at least `QUIET_S` more, so a person who goes slowly is never
+ * cut in the middle of a question and a frame that stopped answering is still left
+ * behind. A wait that runs out ends the block with `timed_out` and no result.
  */
 
 import { useLocale, useTranslations } from "next-intl";
@@ -76,8 +83,20 @@ const SANDBOX_ORIGIN = "null";
 /** How long after its result an exercise may take to say its round is over. */
 const RESULT_MS = 1500;
 
-/** Past the round's end by this much with no `end`, the host stops waiting. */
+/**
+ * Past the round's length by this much with no word from the exercise, the host stops
+ * waiting: the least a round is given, counted from its `round_start`.
+ */
 const GRACE_S = 30;
+/**
+ * How long an exercise may say nothing during a round before the host gives up. The
+ * round's deadline counts the game's silence, not the round's length: a game still
+ * being played is never closed in the middle of a question, however slowly the person
+ * goes (24 questions in a 180 s slot took one of them longer than that). Every message
+ * from the exercise leaves it at least this long; it never brings the deadline nearer.
+ * The phone app's host has the same rule and the same number.
+ */
+export const QUIET_S = 120;
 /**
  * Before the round starts the person is taught (instruction, demonstration, practice)
  * at their own pace; the host waits this long for `round_start` before it gives up.
@@ -193,6 +212,8 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
     const send = (message: HostToExercise) =>
       frame.current?.contentWindow?.postMessage(envelope(message), "*");
     // The deadline the host is waiting on, which stands still while the person pauses.
+    // Before the round it is a length of time (the teaching, at the person's pace);
+    // during a round it is a silence: `heard` moves it on while the exercise speaks.
     let deadline = 0;
     let waiting = { why: "", untilMs: 0, leftMs: 0 };
     let ready = false; // `init` sent: the exercise can be told to pause
@@ -218,6 +239,16 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
         arm(waiting.leftMs, waiting.why);
       }
       if (ready) send({ type: on ? "pause" : "resume" });
+    };
+    // The exercise said something during a round: it is being played, so the host
+    // waits at least `QUIET_S` from now. Never less than what was left; and while the
+    // person pauses, what is left is only noted (`arm` starts no clock then).
+    const heard = () => {
+      if (waiting.why !== "round") return;
+      const leftMs = paused
+        ? waiting.leftMs
+        : waiting.untilMs - performance.now();
+      if (leftMs < QUIET_S * 1000) arm(QUIET_S * 1000, "round");
     };
     // A measurement round ends here, at its first result: the exercise is told to stop
     // before it can offer another, and what comes next is the host's to say.
@@ -281,6 +312,8 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
           finish({ ...effect.summary, exercise, level: effect.level });
         }
       }
+      // after the effects, so that `round_start` counts as the round's first word
+      if (!over.current) heard();
     };
     window.addEventListener("message", onMessage);
     waitFor(TEACH_S + seconds + GRACE_S, "teaching");

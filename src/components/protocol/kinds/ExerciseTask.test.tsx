@@ -11,7 +11,7 @@ import messages from "../../../../messages/en.json";
 import "./index";
 import { api } from "@/lib/api";
 import type { ExerciseDetail } from "@/lib/exercises/host";
-import { controlCorner, mountsAsObject } from "./ExerciseTask";
+import { QUIET_S, controlCorner, mountsAsObject } from "./ExerciseTask";
 import { envelope } from "@/lib/exercises/protocol";
 import type { MarkerDraft } from "@/lib/protocol/marker";
 import { getTaskKind } from "@/lib/protocol/registry";
@@ -255,6 +255,121 @@ test("the host's deadline stands still while the person pauses, and goes on from
     expect(results).toEqual([]);
     act(() => void vi.advanceTimersByTime(2_000));
     expect(results[0].summary).toMatchObject({ timed_out: "round" });
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+/** One answer of a trial, as the game reports it while a round is played. */
+function trial(frame: HTMLIFrameElement) {
+  fromExercise(frame, {
+    type: "event",
+    event: {
+      t_host_ms: performance.timeOrigin + performance.now(),
+      type: "response",
+      payload: { correct: true },
+    },
+  });
+}
+
+test("a round still being played is not closed at its length: the deadline counts the game's silence", async () => {
+  vi.useFakeTimers();
+  try {
+    // 180 s and 30 s of grace: before, the host gave up 210 s after `round_start`
+    const { results } = await mount(DETAIL, { round_s: 180 });
+    const frame = screen.getByTitle("Exercise") as HTMLIFrameElement;
+    fromExercise(frame, { type: "ready", sdk: 1 });
+    fromExercise(frame, { type: "round_start", round: 1 });
+    // somebody slow: an answer every 20 s, for ten minutes
+    for (let s = 0; s < 600; s += 20) {
+      act(() => void vi.advanceTimersByTime(20_000));
+      trial(frame);
+    }
+    expect(results).toEqual([]);
+    // then nothing: the host gives up `QUIET_S` after the last word, not before
+    act(() => void vi.advanceTimersByTime(QUIET_S * 1000 - 1000));
+    expect(results).toEqual([]);
+    act(() => void vi.advanceTimersByTime(2_000));
+    expect(results).toHaveLength(1);
+    expect(results[0].summary).toMatchObject({ timed_out: "round" });
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("a round gone silent is closed at its old deadline or QUIET_S after its last word, whichever is later", async () => {
+  vi.useFakeTimers();
+  try {
+    // silent early: the last word at 50 s leaves the old deadline (210 s) standing
+    const early = await mount(DETAIL, { round_s: 180 });
+    let frame = screen.getByTitle("Exercise") as HTMLIFrameElement;
+    fromExercise(frame, { type: "ready", sdk: 1 });
+    fromExercise(frame, { type: "round_start", round: 1 });
+    act(() => void vi.advanceTimersByTime(50_000));
+    trial(frame);
+    act(() => void vi.advanceTimersByTime(159_000));
+    expect(early.results).toEqual([]);
+    act(() => void vi.advanceTimersByTime(2_000));
+    expect(early.results[0].summary).toMatchObject({ timed_out: "round" });
+    cleanup();
+
+    // silent late: the last word at 150 s moves it to 150 + QUIET_S = 270 s
+    const late = await mount(DETAIL, { round_s: 180 });
+    frame = screen.getByTitle("Exercise") as HTMLIFrameElement;
+    fromExercise(frame, { type: "ready", sdk: 1 });
+    fromExercise(frame, { type: "round_start", round: 1 });
+    act(() => void vi.advanceTimersByTime(150_000));
+    trial(frame);
+    act(() => void vi.advanceTimersByTime(119_000));
+    expect(late.results).toEqual([]);
+    act(() => void vi.advanceTimersByTime(2_000));
+    expect(late.results[0].summary).toMatchObject({ timed_out: "round" });
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("a pause does not count against the game's silence either", async () => {
+  vi.useFakeTimers();
+  try {
+    const { results } = await mount(
+      DETAIL,
+      { round_s: 180 },
+      { pausable: true }
+    );
+    const frame = screen.getByTitle("Exercise") as HTMLIFrameElement;
+    fromExercise(frame, { type: "ready", sdk: 1 });
+    fromExercise(frame, { type: "round_start", round: 1 });
+    // 10 s before the old deadline the game speaks: QUIET_S from there
+    act(() => void vi.advanceTimersByTime(200_000));
+    trial(frame);
+    act(() => void vi.advanceTimersByTime(50_000));
+    act(() => screen.getByRole("button", { name: "Pause" }).click());
+    act(() => void vi.advanceTimersByTime(60 * 60 * 1000));
+    expect(results).toEqual([]);
+    act(() => screen.getByRole("button", { name: "Carry on" }).click());
+    // 70 s of the silence were left
+    act(() => void vi.advanceTimersByTime(69_000));
+    expect(results).toEqual([]);
+    act(() => void vi.advanceTimersByTime(2_000));
+    expect(results[0].summary).toMatchObject({ timed_out: "round" });
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("before the round the wait is a length of time: the teaching is not held open by messages", async () => {
+  vi.useFakeTimers();
+  try {
+    // 600 s of teaching, the round's 180 s and its grace: 810 s without a `round_start`
+    const { results } = await mount(DETAIL, { round_s: 180 });
+    const frame = screen.getByTitle("Exercise") as HTMLIFrameElement;
+    fromExercise(frame, { type: "ready", sdk: 1 });
+    act(() => void vi.advanceTimersByTime(800_000));
+    trial(frame);
+    expect(results).toEqual([]);
+    act(() => void vi.advanceTimersByTime(11_000));
+    expect(results[0].summary).toMatchObject({ timed_out: "teaching" });
   } finally {
     vi.useRealTimers();
   }
