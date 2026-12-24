@@ -12,6 +12,7 @@ import { goNoGoTaskKind } from "./GoNoGoTask";
 import { imageSequenceTaskKind } from "./ImageSequenceTask";
 import { promptTaskKind } from "./PromptTask";
 import { videoTaskKind } from "./VideoTask";
+import { artefactCheckTaskKind } from "./ArtefactCheckTask";
 import { audioTaskKind } from "./AudioTask";
 import { baselineTaskKind } from "./BaselineTask";
 import { countdownTaskKind } from "./CountdownTask";
@@ -70,6 +71,8 @@ export function registerBuiltInKinds(): void {
   if (!hasTaskKind(heartbeatTaskKind.name)) registerTaskKind(heartbeatTaskKind);
   if (!hasTaskKind(neurofeedbackTaskKind.name))
     registerTaskKind(neurofeedbackTaskKind);
+  if (!hasTaskKind(artefactCheckTaskKind.name))
+    registerTaskKind(artefactCheckTaskKind);
 }
 
 registerBuiltInKinds();

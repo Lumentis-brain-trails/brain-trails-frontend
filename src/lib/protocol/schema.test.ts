@@ -15,6 +15,7 @@ import { parseProtocol, safeParseProtocol } from "./schema";
 describe("registry", () => {
   test("registers the built-in kinds", () => {
     expect(knownKinds()).toEqual([
+      "artefact-check",
       "audio",
       "baseline",
       "breathing",

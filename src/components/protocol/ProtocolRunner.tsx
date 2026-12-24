@@ -313,8 +313,8 @@ export function ProtocolRunner({
   );
 
   const emitForStep = useCallback(
-    (draft: MarkerDraft, atHostMs?: number) => {
-      if (!step || closedRef.current) return;
+    (draft: MarkerDraft, atHostMs?: number): Marker | undefined => {
+      if (!step || closedRef.current) return undefined;
       const trial = draft.meta?.trial_id;
       if (typeof trial === "number") {
         lastTrialRef.current = trial;
@@ -337,9 +337,12 @@ export function ProtocolRunner({
         draft.kind === "stimulus" && draft.meta?.timing_source === undefined
           ? timingMeta("ui", UI_UNCERTAINTY_MS)
           : {};
-      sink.push(
-        stamp(draft, atHostMs, { ...protocolMeta(protocol, step), ...timing })
-      );
+      const stamped = stamp(draft, atHostMs, {
+        ...protocolMeta(protocol, step),
+        ...timing,
+      });
+      sink.push(stamped);
+      return stamped;
     },
     [protocol, sink, stamp, step]
   );
@@ -923,7 +926,9 @@ export function ProtocolRunner({
           reducedMotion={reducedMotion}
           {...(isNeurofeedback(step)
             ? { signal, position, motion, adjustments, carry }
-            : {})}
+            : step.kind === "artefact-check"
+              ? { signal, motion }
+              : {})}
         />
       )}
       {message && (

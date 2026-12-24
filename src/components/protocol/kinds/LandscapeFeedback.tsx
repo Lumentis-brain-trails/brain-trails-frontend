@@ -89,7 +89,11 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
   );
   const pictureRef = useRef<HTMLElement | null>(null);
   const frameRef = useRef<FeedbackFrame>(
-    restingFrame(engine.restingBrightness)
+    restingFrame(
+      engine.restingBrightness,
+      engine.isCarried || config.baseline_s === 0 ? "training" : "baseline",
+      true
+    )
   );
   const [notice, setNotice] = useState<Notice>(position ? null : "unavailable");
   const game = useGameRound({
@@ -194,6 +198,7 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
       .get<BrainLandscape>("landscape")
       .then((map) => {
         if (!live) return;
+        engine.setMapEpoch(map.epoch);
         const same = map.epoch === targets.epoch;
         // another drawing puts the targets somewhere else: no ground to show them on
         if (same) setGround(map);
@@ -250,18 +255,31 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
       live = false;
     };
   }, [emit, engine, showsMap, targets]);
+  const hud = useMemo(
+    () => ({
+      connecting: t("neurofeedback.status.connecting"),
+      calibrating: t("neurofeedback.status.calibrating"),
+      extended: t("neurofeedback.status.extended"),
+      onCourse: t("neurofeedback.status.onCourse"),
+      notes: {
+        amplitude: t("neurofeedback.held.amplitude"),
+        muscle: t("neurofeedback.held.muscle"),
+        flat: t("neurofeedback.held.flat"),
+        gap: t("neurofeedback.held.gap"),
+        no_map: t("neurofeedback.held.no_map"),
+      },
+    }),
+    [t]
+  );
   const mapProps = useMemo(
     () => ({
       ground,
       points: targets.points,
       radius: targets.radius,
       lines,
-      notes: {
-        amplitude: t("neurofeedback.held.amplitude"),
-        no_map: t("neurofeedback.held.no_map"),
-      },
+      notes: hud.notes,
     }),
-    [ground, lines, t, targets]
+    [ground, hud.notes, lines, targets]
   );
 
   // the raw EEG, for the artefact gate only
@@ -293,6 +311,12 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
             blurPx: u.blurPx,
             inTarget: u.inTarget,
             phase: u.phase,
+            progress: engine.phaseProgress,
+            baselineExtended: engine.isBaselineExtended,
+            waitingForLive: false,
+            closeness: u.closeness,
+            cos: u.cos,
+            held: u.gated,
             // a gated window keeps the point where it was
             x: u.x ?? frameRef.current.x ?? null,
             y: u.y ?? frameRef.current.y ?? null,
@@ -320,6 +344,14 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
                   x: sig(u.x),
                   y: sig(u.y),
                   distance: sig(u.distance),
+                  // along the flow to the target, when it reached one
+                  ...(u.flowDistance === null
+                    ? {}
+                    : { flow_distance: sig(u.flowDistance) }),
+                  // neural hike progress: the share of the way from the run's start
+                  ...(u.neuralHikeProgress === null
+                    ? {}
+                    : { neural_hike_progress: sig(u.neuralHikeProgress) }),
                   threshold: sig(u.threshold),
                   in_target: u.inTarget,
                   gated: u.gated,
@@ -346,6 +378,18 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
             },
           });
           return;
+        case "neural_hike_start":
+          emit.current({
+            label: "nf_neural_hike_start",
+            kind: "stage",
+            meta: {
+              x: sig(output.x),
+              y: sig(output.y),
+              time: sig(output.time),
+              missing: output.missing,
+            },
+          });
+          break;
         case "baseline_end":
           emit.current({
             label: "nf_baseline_end",
@@ -494,6 +538,7 @@ export function LandscapeRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
       }}
       videoStyle={style}
       map={mapProps}
+      hud={hud}
       game={game}
       minLevel={config.min_level}
       reducedMotion={ctx.reducedMotion}

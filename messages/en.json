@@ -233,7 +233,11 @@
       "falseDocks": "False docks",
       "medianRt": "Median RT",
       "rtVariability": "RT variability",
-      "criterion": "Criterion"
+      "criterion": "Criterion",
+      "artefactTitle": "Artefact time sequence",
+      "artefactBody": "{count} millisecond timestamps recorded on the session clock for preprocessing verification.",
+      "downloadCsv": "Download CSV (ms)",
+      "downloadJson": "Download JSON (ms)"
     }
   },
   "signals": {
@@ -282,10 +286,12 @@
     "preview": {
       "stage": "Signal stage",
       "cleaned": "Cleaned",
-      "standardized": "Standardized",
+      "standardized": "Raw (pre-clean)",
       "range": "{start}–{end} s",
       "windowStart": "Window start",
-      "unavailable": "Signal not available."
+      "unavailable": "Signal not available.",
+      "overlay": "Overlay (Raw + Cleaned)",
+      "rawShort": "raw"
     }
   },
   "kinds": {
@@ -453,7 +459,16 @@
       "needsLive": "This part follows where you are on your brain landscape, and the live service is not on for this session. It will be skipped.",
       "held": {
         "amplitude": "Your signal is noisy right now: keep your face and jaw relaxed and still.",
+        "muscle": "Jaw or forehead tension detected: relax your brow and jaw.",
+        "flat": "Electrode contact lost: gently press the headband against your skin.",
+        "gap": "Bluetooth packets dropped: keep the headband close to this device.",
         "no_map": "Your map was redrawn since you chose this place: choose it again on the Neurofeedback page."
+      },
+      "status": {
+        "connecting": "Connecting to your live landscape…",
+        "calibrating": "Calibrating baseline",
+        "extended": "Extending baseline for a cleaner reading",
+        "onCourse": "In target zone"
       },
       "baselineFailedMap": "Your landscape did not come through clearly enough to start this part. Let's move on.",
       "soundOn": "Turn the sound on",
@@ -467,6 +482,106 @@
           "levelUp": "Level {level} → {next}: the forks come faster.",
           "levelDown": "Level {level} → {next}: the forks come slower.",
           "levelSame": "Level {level} again."
+        }
+      }
+    },
+    "artefactCheck": {
+      "title": "Artefact & baseline check",
+      "subtitle": "Click any button below in any order. One-minute baselines record start and stop markers with a closing tone; brief actions count down and stamp the tracker right when the countdown reaches NOW.",
+      "actions": {
+        "eyes_closed": "Eyes closed",
+        "eyes_open": "Eyes open",
+        "blink": "Blink",
+        "eye_movement_lr": "Left–right eye movement",
+        "jaw_clench": "Jaw clench",
+        "nod_head": "Nod head",
+        "turn_head": "Turn head",
+        "adjust_headband": "Adjusting the headband"
+      },
+      "modeSpan": "{seconds} s · start/stop + tone",
+      "modeSpanSilent": "{seconds} s · start/stop",
+      "modeCountdown": "{seconds} s countdown → mark at end",
+      "countBadge": "×{count}",
+      "shortcutKey": "Key {key}",
+      "codeBadge": "{code})",
+      "getReady": "Get ready — perform at the end of the countdown:",
+      "doItNow": "NOW — {action}!",
+      "stampedAt": "Tracker stamped at {ms} ms ({clock})",
+      "spanEyesClosed": "Keep your eyes closed and relax until the tone",
+      "spanEyesClosedSilent": "Keep your eyes closed and relax until the timer ends",
+      "spanEyesOpen": "Rest your eyes gently on the cross",
+      "secondsRemaining": "{seconds} s",
+      "stopSpanEarly": "Stop span now",
+      "cancelCountdown": "Cancel",
+      "logTitle": "Recorded time sequence ({count})",
+      "logEmpty": "No markers recorded yet. Click any action above (or press keys 1–8) to begin.",
+      "colIndex": "#",
+      "colAction": "Action",
+      "colMarker": "Marker",
+      "colTimeMs": "Time (ms)",
+      "colClock": "Clock",
+      "colDurationMs": "Span (ms)",
+      "edge": {
+        "start": "START",
+        "stop": "STOP",
+        "stopEarly": "STOP (early)",
+        "mark": "MARK"
+      },
+      "clock": {
+        "eeg": "EEG",
+        "run": "Run"
+      },
+      "msCell": "{ms} ms",
+      "emptyCell": "—",
+      "downloadCsv": "Download CSV (ms)",
+      "downloadJson": "Download JSON (ms)",
+      "finish": "Finish calibration",
+      "colDetected": "Live preprocessing",
+      "monitor": {
+        "title": "Live EEG & preprocessing inspector",
+        "scaleHint": "±{uv} µV · {seconds} s window",
+        "gyroReadout": "Gyro {dps} °/s",
+        "viewModeLabel": "EEG trace stage",
+        "canvasAria": "Live four-channel EEG waveform monitor",
+        "modes": {
+          "raw": "Raw EEG",
+          "cleaned": "Cleaned (1–45 Hz)",
+          "overlay": "Overlay (Raw + Cleaned)"
+        },
+        "chRaw": "{ptp} µV ptp",
+        "chBand": "{ptp} µV · EMG {emg} µV",
+        "handlingLabel": "Live handling:",
+        "cleanPill": "Clean EEG — kept for spectra, REVE & Brain Landscape",
+        "cleanShort": "Clean",
+        "flags": {
+          "blink": {
+            "pill": "Blink (AF7+AF8)",
+            "handling": "→ template-subtracted in batch (BLINK_CORRECTED); window kept"
+          },
+          "eye_movement": {
+            "pill": "Eye L–R (AF8−AF7)",
+            "handling": "→ flagged EYE_MOVEMENT; excluded from clean landscape"
+          },
+          "muscle_jaw": {
+            "pill": "Jaw EMG (TP9/TP10)",
+            "handling": "→ live-gated & flagged MUSCLE_JAW; excluded from landscape"
+          },
+          "muscle_forehead": {
+            "pill": "Forehead EMG (AF7/AF8)",
+            "handling": "→ live-gated & flagged MUSCLE_FOREHEAD; excluded from landscape"
+          },
+          "motion": {
+            "pill": "Head motion (IMU)",
+            "handling": "→ flagged MOTION; excluded from clean landscape"
+          },
+          "contact": {
+            "pill": "Contact / rail",
+            "handling": "→ bridged in cleaner & flagged CONTACT; masked from landscape"
+          },
+          "mains_hum": {
+            "pill": "50/60 Hz line hum",
+            "handling": "→ stripped by notch + 1–45 Hz filter (stays CLEAN)"
+          }
         }
       }
     }
@@ -722,6 +837,10 @@
       "neurofeedback": {
         "label": "Neurofeedback",
         "hint": "A video that brightens while the chosen brain rhythm is in its target zone."
+      },
+      "artefact-check": {
+        "label": "Artefact check",
+        "hint": "Timed eyes-closed/open baselines and countdown-cued blinks, jaw, eye and head movements, with millisecond export."
       }
     },
     "palette": {
@@ -783,6 +902,9 @@
       "neurofeedback": {
         "label": "Neurofeedback",
         "hint": "Pick its video in the settings. A baseline comes first and sets the threshold."
+      },
+      "artefact-check": {
+        "label": "Artefact check"
       }
     },
     "fields": {
@@ -1447,6 +1569,20 @@
         "targets/gain": {
           "label": "How fast the picture follows",
           "help": "Navigation and heading only. Each second the picture moves by this times how much better than in the baseline the step headed, and drifts back to the middle over about 10 s. Higher reacts faster and wobbles more. Left empty: 0.15."
+        }
+      },
+      "artefact-check": {
+        "countdown_s": {
+          "label": "Countdown before brief actions (seconds)",
+          "help": "How many seconds count down before NOW appears and the tracker stamps the movement."
+        },
+        "eye_span_s": {
+          "label": "Eyes open / closed span (seconds)",
+          "help": "Length of each timed eyes-closed or eyes-open baseline between its start and stop markers."
+        },
+        "end_tone": {
+          "label": "Play a tone when a span ends",
+          "help": "Plays a gentle tone at the end of the eyes-closed and eyes-open baselines so you know when to open your eyes."
         }
       }
     }
@@ -2449,13 +2585,13 @@
         }
       },
       "focus": {
-        "label": "How focused are you?",
+        "label": "How focused do you feel?",
         "points": {
-          "1": "Not focused",
-          "2": "Slightly",
-          "3": "Focused",
-          "4": "Very",
-          "5": "Extremely"
+          "1": "Very distracted",
+          "2": "Distracted",
+          "3": "Neutral",
+          "4": "Focused",
+          "5": "Deeply focused"
         }
       },
       "sleep": {
@@ -2483,13 +2619,13 @@
         }
       },
       "stress": {
-        "label": "How stressed are you?",
+        "label": "How calm or stressed do you feel?",
         "points": {
-          "1": "Extremely stressed",
+          "1": "Very stressed",
           "2": "Stressed",
           "3": "Neutral",
           "4": "Calm",
-          "5": "Relaxed"
+          "5": "Very calm"
         }
       },
       "last_2h": {
@@ -2500,14 +2636,18 @@
           "meal": "Ate a meal",
           "exercise": "Exercised",
           "meditation": "Meditated",
-          "nap": "Napped"
+          "nap": "Napped",
+          "water": "Drank water",
+          "screen": "Heavy screen work"
         }
       },
       "last_24h": {
         "label": "In the last 24 hours I…",
         "options": {
           "alcohol": "Drank alcohol",
-          "cannabis": "Used cannabis"
+          "cannabis": "Used cannabis",
+          "caffeine_6h": "Had caffeine 2–8 h ago",
+          "jetlag": "Late night or time-zone shift"
         }
       },
       "medication": {
@@ -2521,6 +2661,17 @@
       },
       "hours_awake": {
         "label": "Hours since you woke up"
+      },
+      "physical": {
+        "label": "Physical state right now",
+        "options": {
+          "headache": "Headache or migraine",
+          "eye_strain": "Dry or strained eyes",
+          "jaw_tension": "Jaw or neck tension",
+          "congestion": "Cold, congestion or allergies",
+          "hungry": "Hungry",
+          "dehydrated": "Thirsty or dehydrated"
+        }
       }
     },
     "settings": {
@@ -4353,6 +4504,35 @@
       "blocks": {
         "free_recording": {
           "label": "Free recording"
+        }
+      }
+    },
+    "artefact-calibration": {
+      "title": "Artefact calibration",
+      "summary": "Interactive baselines and cued blinks, eye, jaw, head and headband checks, with millisecond export.",
+      "description": "Click any of the eight calibration checks in any order: one-minute eyes-closed and eyes-open spans with a closing tone, plus countdown-cued blinks, left-right eye movements, jaw clenches, head nods, head turns and headband adjustments stamped to the exact millisecond for preprocessing audit.",
+      "blocks": {
+        "intro": {
+          "label": "How it works",
+          "config": {
+            "lines": {
+              "0": {
+                "text": "Trigger controlled baselines and movements to verify EEG preprocessing."
+              },
+              "1": {
+                "text": "Eyes closed and Eyes open run for one minute, stamp start and stop markers, and end with a tone."
+              },
+              "2": {
+                "text": "For countdown actions, perform the movement right when the countdown reaches NOW.\nYou can download the exact millisecond sequence as CSV or JSON at any time."
+              }
+            },
+            "advance": {
+              "label": "Open board"
+            }
+          }
+        },
+        "calibration": {
+          "label": "Artefact check"
         }
       }
     }

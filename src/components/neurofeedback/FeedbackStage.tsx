@@ -19,6 +19,14 @@ import { PlaneFeedback } from "./PlaneFeedback";
 import { RibbonsFeedback } from "./RibbonsFeedback";
 import { TuningFeedback } from "./TuningFeedback";
 
+export interface StageHudText {
+  connecting?: string;
+  calibrating?: string;
+  extended?: string;
+  onCourse?: string;
+  notes?: Record<string, string>;
+}
+
 export function FeedbackStage({
   feedback,
   src,
@@ -26,6 +34,7 @@ export function FeedbackStage({
   videoRef,
   videoStyle,
   map,
+  hud,
   game,
   minLevel = 0.4,
   reducedMotion = false,
@@ -43,6 +52,8 @@ export function FeedbackStage({
     lines: readonly (readonly (readonly number[])[])[] | null;
     notes?: Record<string, string>;
   };
+  /** Localized status & held-signal copy for the canvas HUDs. */
+  hud?: StageHudText;
   /** A game's round (V4-0013); inert for the video and the animations. */
   game?: GameRound;
   /** The block's `min_level`: the brightness fully out of target. */
@@ -66,11 +77,19 @@ export function FeedbackStage({
           className="max-h-full max-w-full"
         />
       )}
-      {feedback === "plane" && <PlaneFeedback frameRef={frameRef} />}
-      {feedback === "tuning" && <TuningFeedback frameRef={frameRef} />}
+      {feedback === "plane" && (
+        <PlaneFeedback
+          frameRef={frameRef}
+          hud={hud}
+          reducedMotion={reducedMotion}
+        />
+      )}
+      {feedback === "tuning" && (
+        <TuningFeedback frameRef={frameRef} hud={hud} />
+      )}
       {feedback === "ribbons" && <RibbonsFeedback frameRef={frameRef} />}
       {feedback === "map" && map && (
-        <MapFeedback frameRef={frameRef} {...map} />
+        <MapFeedback frameRef={frameRef} {...map} hud={hud} />
       )}
       {feedback === "lantern" && game?.lantern && (
         <LanternGame

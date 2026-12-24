@@ -256,6 +256,7 @@ export function applyFrame(
       return {
         ...room,
         map: { x, y },
+        lagMs: typeof frame.lag_ms === "number" ? frame.lag_ms : room.lagMs,
         since: { ...room.since, windows: later(room.since.windows, frame.id) },
       };
     }
