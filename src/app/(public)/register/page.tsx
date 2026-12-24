@@ -229,6 +229,8 @@ export default function RegisterPage() {
 
         {step === "account" && (
           <form
+            // a submit before the page's script has loaded must not put what was typed in the address
+            method="post"
             key="account"
             noValidate
             className="enter-up max-w-sm space-y-4"
@@ -279,6 +281,8 @@ export default function RegisterPage() {
 
         {step === "you" && (
           <form
+            // a submit before the page's script has loaded must not put what was typed in the address
+            method="post"
             key="you"
             noValidate
             className="enter-up max-w-lg space-y-8"

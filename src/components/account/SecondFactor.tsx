@@ -80,6 +80,8 @@ function SetUp({ onCodes }: { onCodes: (codes: string[]) => void }) {
   if (!setup.data)
     return (
       <form
+        // a submit before the page's script has loaded must not put what was typed in the address
+        method="post"
         className="space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
@@ -213,6 +215,8 @@ function CodeForm({
   const [code, setCode] = useState("");
   return (
     <form
+      // a submit before the page's script has loaded must not put what was typed in the address
+      method="post"
       className="mt-1 space-y-4"
       onSubmit={(e) => {
         e.preventDefault();

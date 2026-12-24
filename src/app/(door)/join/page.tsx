@@ -321,6 +321,8 @@ function ClientJoin({
             </BigButton>
           ) : (
             <form
+              // a submit before the page's script has loaded must not put what was typed in the address
+              method="post"
               className="flex flex-col gap-3"
               onSubmit={(e) => {
                 e.preventDefault();

@@ -81,6 +81,8 @@ function LoginForm() {
       </p>
       <AuthPanel className="mt-9 w-full">
         <form
+          // a submit before the page's script has loaded must not put what was typed in the address
+          method="post"
           onSubmit={form.handleSubmit(onSubmit)}
           className="space-y-5"
           noValidate
