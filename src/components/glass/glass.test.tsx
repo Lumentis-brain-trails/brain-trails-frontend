@@ -1,4 +1,6 @@
 /** What the pieces promise to a keyboard and to a screen reader. */
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import {
   cleanup,
   fireEvent,
@@ -126,6 +128,31 @@ test("a screen has one main region, its title and the bar beside it", () => {
   // one landscape for every screen: none carries a sky of its own
   expect(container.querySelector(".g-backdrop")).toBeTruthy();
   expect(container.querySelector("[data-sky]")).toBeNull();
+});
+
+test("a page that asks for it shares its spare room between its parts, on a phone only", () => {
+  show(
+    <Screen spread>
+      <p>one</p>
+      <p>two</p>
+    </Screen>
+  );
+  expect(screen.getByRole("main").className).toContain("g-spread");
+  cleanup();
+  show(<Screen>one</Screen>);
+  expect(screen.getByRole("main").className).not.toContain("g-spread");
+  // the rule: between the parts, and inside a container query for a phone's width
+  const css = readFileSync(
+    path.resolve(__dirname, "../../app/glass.css"),
+    "utf8"
+  );
+  const rule =
+    /@container g-screen \(max-width: (\d+)rem\) \{\s*\.g-spread \{([^}]*)\}/.exec(
+      css
+    );
+  expect(rule?.[2]).toContain("justify-content: space-between");
+  // narrower than the width at which the bar becomes a column
+  expect(Number(rule?.[1])).toBeLessThan(60);
 });
 
 test("nothing small is painted on the landscape: no dotted trail behind a page", () => {

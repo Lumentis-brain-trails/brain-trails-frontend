@@ -380,9 +380,15 @@ Arranged as in the phone app (`TodayScreen` there, `components/today/Today.tsx` 
 - **the day's session is one card that starts it when pressed** (`SessionCard`): its
   name, how long, the coins, a round play mark. The card carries the button's name for
   a screen reader and what it holds as its description; there is no separate large
-  button. The headband, where it may be used, is a second and quieter way in at the
-  card's foot. The same card stands at the head of the path, and starts from there too.
+  button. The headband, where it may be used, is **a row at the card's foot**, under a
+  line: its mark on a round, "With the headband" in bold, what it adds in a few words,
+  an arrow. What stands in its way (the profile, what the clinic sees) is the same row
+  with its sentence and what to do; where no headband can connect from this device the
+  row says from where one does, and is not pressed. The same card stands at the head of
+  the path, and starts from there too.
 - **the week's rhythm** under it; then, for a clinic's patient, what the clinic assigned.
+- on a phone the page **shares the room that is left between its parts** (`Screen`'s
+  `spread`), instead of leaving it all above the bar.
 
 ### The cast
 

@@ -192,7 +192,9 @@ to, is met the first time they enter their own room and never on the way to the 
   app's (`docs/DESIGN.md`, "Today"): the date and the greeting with the bell, whoever
   comes along standing on the land beside a speech balloon (`Saying`), and the day's
   session as one card that is the button (`components/today/SessionCard`), which also
-  stands at the head of the path. There is no separate start button.
+  stands at the head of the path. There is no separate start button; the headband is a
+  row at the card's foot (`Band`), and on a phone the page shares its spare height
+  between its parts (`spread`).
 - **The bell** (`Bell`, `/notices`, `components/notices/Notices.tsx`): the clinic's
   message while it is news, the monthly round when it is ready, the ways to the messages
   and to the reminders' settings. Today tells the bell whether there is something

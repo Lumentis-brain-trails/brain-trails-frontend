@@ -13,6 +13,7 @@ export function Screen({
   sun,
   bar,
   label,
+  spread = false,
   className,
   children,
 }: Omit<BackdropProps, "fixed"> & {
@@ -20,6 +21,14 @@ export function Screen({
   bar?: React.ReactNode;
   /** The main region's name, when the title does not say it. */
   label?: string;
+  /**
+   * On a phone, the column shares the room that is left between its parts instead of
+   * leaving it all at the foot: for a page with few things on it, so that they stand
+   * evenly down the screen. In CSS (`.g-spread`), since the column already takes the
+   * height it has; a page taller than the screen is not changed. The phone app's
+   * `Screen` has the same prop.
+   */
+  spread?: boolean;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -27,7 +36,10 @@ export function Screen({
     <div className="g-screen">
       <Backdrop horizon={horizon} sun={sun} />
       <div className="g-screen-in" data-bar={bar ? "" : undefined}>
-        <main aria-label={label} className={cn("g-screen-main", className)}>
+        <main
+          aria-label={label}
+          className={cn("g-screen-main", spread && "g-spread", className)}
+        >
           {children}
         </main>
         {bar && <div className="g-screen-bar">{bar}</div>}

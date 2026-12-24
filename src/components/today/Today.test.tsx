@@ -119,21 +119,53 @@ test("the headband is a second and quieter choice at the card's foot, when it ma
   renderApp(<Today />);
   const offer = await screen.findByRole("link", { name: t.band.offer });
   expect(offer.getAttribute("href")).toBe("/today/session?headband=1");
-  expect(offer.dataset.kind).toBe("quiet");
   expect(main()).toEqual(["/today/session"]);
-  // about how much longer it takes is said before the tap
-  expect(screen.getByText(t.band.longer)).toBeTruthy();
+  // a row at the card's foot, under a line: not a button of its own beside the card
+  expect(offer.closest(".g-session-foot")).toBeTruthy();
+  expect(document.querySelector(".g-button")).toBeNull();
+  // about how much longer it takes is said before the tap, as the row's second line
+  expect(
+    document.getElementById(offer.getAttribute("aria-describedby")!)
+      ?.textContent
+  ).toBe(t.band.longer);
+  // its mark and its arrow are drawn, and say nothing
+  expect(
+    offer.querySelectorAll("svg[aria-hidden], [aria-hidden] svg")
+  ).toHaveLength(2);
   // in the same card as the session, and not inside its link: a link holds no other
   const card = offer.closest(".g-session")!;
   expect(card.querySelector("a.g-session-go")).toBeTruthy();
   expect(offer.closest("a.g-session-go")).toBeNull();
 });
 
+test("a card with nothing to say about the headband has no foot", async () => {
+  world.tier = "pro";
+  world.answers["me/program"] = PROGRAM;
+  renderApp(<Today />);
+  await screen.findByRole("link", { name: t.start });
+  expect(document.querySelector(".g-session-foot")).toBeNull();
+  expect(document.querySelector(".g-band")).toBeNull();
+  expect(
+    document.querySelector("a.g-session-go")!.hasAttribute("data-foot")
+  ).toBe(false);
+});
+
+test("on a phone the page shares its spare room between its parts", async () => {
+  renderApp(<Today />);
+  await screen.findByRole("link", { name: t.play });
+  // the rule is the stylesheet's (`.g-spread`, `glass.test.tsx`): the page asks for it
+  expect(screen.getByRole("main").classList.contains("g-spread")).toBe(true);
+});
+
 test("on a device that cannot reach a headband there is no choice, and one line says why", async () => {
   here.headband = false;
   world.answers["me/program"] = { ...PROGRAM, headband: null };
   renderApp(<Today />);
-  expect(await screen.findByText(t.band.elsewhere)).toBeTruthy();
+  const why = await screen.findByText(t.band.elsewhere);
+  // the same row at the card's foot, with its mark, and nothing to press
+  expect(why.closest(".g-session-foot")).toBeTruthy();
+  expect(why.closest(".g-band")!.querySelector(".g-band-mark")).toBeTruthy();
+  expect(why.closest("a")).toBeNull();
   expect(link(t.band.offer)).toBeNull();
   expect(main()).toEqual(["/today/session"]);
 });
@@ -144,8 +176,13 @@ test.each([
 ] as const)("%s says what the person can do", async (bar, href) => {
   world.answers["me/program"] = { ...PROGRAM, headband: bar };
   renderApp(<Today />);
-  const fix = await screen.findByRole("link", { name: t.band[`${bar}_fix`] });
+  // the whole row is the way to it: the sentence, then what to do in bold
+  const fix = await screen.findByRole("link", {
+    name: `${t.band[bar]} ${t.band[`${bar}_fix`]}`,
+  });
   expect(fix.getAttribute("href")).toBe(href);
+  expect(fix.closest(".g-session-foot")).toBeTruthy();
+  expect(fix.querySelector("b")?.textContent).toBe(t.band[`${bar}_fix`]);
 });
 
 test("today done, the week done, the day before: said, with games to play if one likes", async () => {

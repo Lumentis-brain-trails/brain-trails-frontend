@@ -754,7 +754,7 @@
     }
 
     /* the day's session: one card that is the button. Its foot, when it has one (the
-       headband), is a second and quieter way in under a line. */
+       headband), is its own thing to press, under a line as wide as the card's words. */
     .g-session-go {
       display: flex;
       flex-direction: column;
@@ -762,15 +762,43 @@
       border-radius: var(--g-r-panel);
       text-decoration: none;
     }
+    .g-session-go[data-foot] {
+      padding-bottom: 12px;
+    }
     .g-session-foot:empty {
       display: none;
     }
     .g-session-foot {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding: 12px 20px 16px;
+      margin-inline: 20px;
       border-top: 1.5px solid var(--g-line);
+    }
+    /* the headband at the card's foot: its mark on a round, what it adds in a few
+       words, and an arrow when pressing leads somewhere */
+    .g-band {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-block: 10px;
+      border-radius: 14px;
+      color: inherit;
+      text-decoration: none;
+    }
+    .g-band-mark {
+      display: flex;
+      flex: none;
+      width: 40px;
+      height: 40px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: var(--g-tone-leaf);
+      color: var(--g-paper-ink);
+    }
+    .g-band-next {
+      color: var(--g-control);
+    }
+    .g-band-fix {
+      color: var(--g-strong);
     }
     .g-play {
       display: flex;
@@ -1110,6 +1138,15 @@
     }
     .g-sheet[open] {
       animation: g-rise var(--m-base) var(--m-out) both;
+    }
+
+    /* a phone: a page with few things on it shares the room that is left between its
+       parts, instead of leaving it all above the bar. Wider, the column is as tall as
+       the window and its parts would drift apart. */
+    @container g-screen (max-width: 30rem) {
+      .g-spread {
+        justify-content: space-between;
+      }
     }
 
     /* phones: each place is as wide as its word, and two words never touch, at any text */

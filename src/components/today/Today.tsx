@@ -6,26 +6,30 @@
  * What it says is decided in `lib/today.ts`. With a program it is the program's session
  * of today, and nothing else asks to be played (gap L3); without one, the trail's games.
  * A clinic's patient also finds, under the session, what the clinic assigned. The
- * headband is a second and quieter choice, there only when the account may use it, and
- * otherwise not mentioned unless the person can do something.
+ * headband is a row at the foot of the session's card, there only when the account may
+ * use it, and otherwise not mentioned unless the person can do something.
  *
  * How it is arranged (the phone app's `TodayScreen`, the same): the date and the
  * greeting on the sky with the bell at the top right; the land starting low, and whoever
  * comes along standing on it, whole, beside what they say in a balloon; the day's
  * session as one card that starts it when pressed (`SessionCard`); the week under it.
+ * On a phone the page takes the height it has and shares the room that is left between
+ * its parts (`AppScreen`'s `spread`), instead of leaving it all above the bar.
  * What is new (the clinic's message, the monthly round) is behind the bell
  * (`components/notices`), and the day tells the bell: a bell that watched the program
  * itself would ask for it again each time this page is redrawn.
  */
 import { useLocale, useTranslations } from "next-intl";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import type { Pose } from "@/components/cast/figure";
 import type { Moment as MomentName } from "@/components/cast/voice";
 import { Medal } from "@/components/coins/CoinRow";
 import {
   Bell,
   BigButton,
+  GlassIcon,
   GoalDots,
   Notice,
   Panel,
@@ -186,6 +190,7 @@ function Page({
     // a wide sky with the greeting and the bell at its top, the land starting low, and
     // whoever comes along standing on it beside what they say
     <AppScreen
+      spread
       horizon={300}
       sun={{ x: 0.8, y: 0.55, r: 62 }}
       label={t("title")}
@@ -249,7 +254,7 @@ function ProgramDay({
             title: localized(slot.title, locale) || slot.exercise,
             state: i === 0 ? "next" : "ready",
           }))}
-          foot={<Band offer={today.band} />}
+          foot={today.band !== null ? <Band offer={today.band} /> : undefined}
         />
         <Week goal={today.goal} />
         {after}
@@ -381,36 +386,60 @@ function Week({ goal }: { goal: Goal }) {
   );
 }
 
-/** The headband, when it may be used or the person can make it so. */
-function Band({ offer }: { offer: BandOffer }) {
+/**
+ * The headband, at the foot of the day's session card: a second way to start it, with
+ * what it adds in a few words, or the one thing the person can do to have it. Each is
+ * the same row: its mark on a round, the words, and an arrow when pressing leads
+ * somewhere. Nothing at all when it is not theirs to use (the card then has no foot).
+ *
+ * The web's own rule (gap L12): on a device that cannot reach a headband there is
+ * nothing to press, and the row says from where one connects. The phone app, which
+ * always can, shows nothing there.
+ */
+function Band({ offer }: { offer: Exclude<BandOffer, null> }) {
   const t = useTranslations("app.today.band");
   const here = useHeadbandHere();
-  if (offer === null) return null;
-  // nothing to choose on a device that cannot reach a headband: why, and no button (L12)
-  if (!here) return <p className="g-small m-0 text-center">{t("elsewhere")}</p>;
+  const id = useId();
+  const mark = (
+    <span className="g-band-mark" aria-hidden>
+      <GlassIcon name="headband" />
+    </span>
+  );
+  if (!here)
+    return (
+      <p className="g-band g-small m-0">
+        {mark}
+        <span className="min-w-0 flex-1">{t("elsewhere")}</span>
+      </p>
+    );
   if (offer === "offered")
     return (
-      <div className="flex flex-col gap-1.5">
-        <BigButton
-          kind="quiet"
-          icon="headband"
-          href="/today/session?headband=1"
-        >
-          {t("offer")}
-        </BigButton>
-        <p className="g-small m-0 text-center">{t("longer")}</p>
-      </div>
+      <Link
+        href="/today/session?headband=1"
+        aria-label={t("offer")}
+        aria-describedby={id}
+        className="g-band pressable"
+      >
+        {mark}
+        <span className="min-w-0 flex-1">
+          <b className="g-body block">{t("offer")}</b>
+          <span id={id} className="g-small block">
+            {t("longer")}
+          </span>
+        </span>
+        <GlassIcon name="next" size={22} className="g-band-next" />
+      </Link>
     );
   return (
-    <p className="g-small m-0 text-center">
-      {t(offer)}{" "}
-      <TextLink
-        href={
-          offer === "profile_required" ? "/account/data" : "/account/clinic"
-        }
-      >
-        {t(`${offer}_fix`)}
-      </TextLink>
-    </p>
+    <Link
+      href={offer === "profile_required" ? "/account/data" : "/account/clinic"}
+      className="g-band pressable"
+    >
+      {mark}
+      <span className="g-small min-w-0 flex-1">
+        {t(offer)} <b className="g-band-fix">{t(`${offer}_fix`)}</b>
+      </span>
+      <GlassIcon name="next" size={22} className="g-band-next" />
+    </Link>
   );
 }

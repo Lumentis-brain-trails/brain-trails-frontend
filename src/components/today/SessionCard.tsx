@@ -8,8 +8,9 @@
  * card stands on Today and at the head of the path: the session is one, wherever it is
  * met. `compact` leaves the names under the coins out, where the page has more to show.
  *
- * `foot` is a second and quieter way in (the headband), under a line and outside the
- * link: a link cannot hold another.
+ * `foot` is another way to start it, or what stands in its way (the headband): at the
+ * card's foot under a line, its own thing to press and so outside the link, which
+ * cannot hold another. The card's upper part is the button; the foot is not inside it.
  *
  * The same piece as the phone app's `SessionCard`.
  */
@@ -46,6 +47,7 @@ export function SessionCard({
         href={href}
         aria-label={label}
         aria-describedby={id}
+        data-foot={foot ? "" : undefined}
         className={cn("g-session-go g-pad pressable", compact && "py-3.5")}
       >
         <span className="flex items-center gap-3">
