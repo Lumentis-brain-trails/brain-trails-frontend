@@ -7,15 +7,13 @@
  * screen it is on, so it follows the hour and the evening), and what is drawn on them
  * keeps its colour. Always decoration: the card's words say what it shows.
  *
- * The shared data has two hills, and its trails climb higher than both: drawn on those
- * alone, the upper half of every trail, with its cairns and posts, hangs in the sky. So
- * this renderer puts a mountain behind them (`MOUNTAIN`, the far shape of every glass
- * landscape, in `--sky-far`) for the trail to climb. It belongs in `art.ts`, in both
- * apps, the day that file is next changed.
+ * The mountain the trail climbs is painted in `--sky-far`, the far shape of every glass
+ * landscape.
  */
 import {
   TRAIL_ART_SIZE,
   TRAIL_HILLS,
+  TRAIL_SUN,
   TRAIL_SCENES,
   type TrailCard,
   type TrailScene,
@@ -37,11 +35,6 @@ const INK = {
  * Where the sun stands when it is up: in the open sky, clear of the trail, and low
  * enough to stay whole in a frame that leaves out the top of the sky (`.g-trail-art`).
  */
-const SUN = { cx: 52, cy: 52, r: 19 } as const;
-
-/** The mountain the trail climbs, behind the two hills: every trail's end lies on it. */
-const MOUNTAIN = "M30 170 C90 60 170 18 250 22 S310 30 320 36 V170 Z";
-
 function Mark({ x, y, kind }: TrailScene["marks"][number]) {
   if (kind === "post")
     return (
@@ -127,8 +120,8 @@ export function TrailArt({
       preserveAspectRatio="xMidYMax slice"
     >
       <rect width={width} height={height} fill="var(--sky, #62BDB1)" />
-      {scene.sun && <circle {...SUN} fill="var(--sun, #F9CB46)" />}
-      <path d={MOUNTAIN} fill="var(--sky-far, #4DAB9F)" />
+      {scene.sun && <circle {...TRAIL_SUN} fill="var(--sun, #F9CB46)" />}
+      <path d={TRAIL_HILLS.mountain} fill="var(--sky-far, #4DAB9F)" />
       <path d={TRAIL_HILLS.far} fill="var(--meadow, #A9D16B)" />
       <path d={TRAIL_HILLS.near} fill="var(--hill, #7FAE3F)" />
       <g fill="none" stroke={INK.dots} strokeLinecap="round">

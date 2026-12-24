@@ -6594,7 +6594,7 @@
         "row": "Your sessions",
         "title": "Your sessions",
         "none": "None yet",
-        "noneText": "The ones you finish will be listed here.",
+        "noneText": "The days you play will be listed here.",
         "open": "See the trail"
       },
       "askClinic": "Open a clinic",
@@ -6745,7 +6745,7 @@
       "again": "Try again"
     },
     "trails": {
-      "row": "How the trails work",
+      "row": "Why trails",
       "title": "Why trails",
       "next": "Go on",
       "previous": "Previous",

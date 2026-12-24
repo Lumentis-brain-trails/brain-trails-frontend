@@ -6594,7 +6594,7 @@
         "row": "Le tue sessioni",
         "title": "Le tue sessioni",
         "none": "Ancora nessuna",
-        "noneText": "Quelle che finisci compariranno qui.",
+        "noneText": "I giorni in cui giochi compariranno qui.",
         "open": "Vedi la traccia"
       },
       "askClinic": "Apri una clinica",
@@ -6745,7 +6745,7 @@
       "again": "Prova ancora"
     },
     "trails": {
-      "row": "Come funzionano i sentieri",
+      "row": "Perché i sentieri",
       "title": "Perché i sentieri",
       "next": "Avanti",
       "previous": "Precedente",

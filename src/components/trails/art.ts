@@ -1,6 +1,6 @@
 /**
- * The six small pictures of "Why trails", as data: hills, the trail drawn in
- * dots, brambles, and the marks people leave on a trail. No renderer here, so
+ * The six small pictures of "Why trails", as data: a mountain and two hills,
+ * the sun, the trail drawn in dots, brambles, and the marks people leave on a trail. No renderer here, so
  * the webapp and the phone app draw the very same shapes (this file is copied
  * as it is between the two; change it in both).
  *
@@ -33,11 +33,18 @@ export interface TrailScene {
   marks: { x: number; y: number; kind: "post" | "cairn" | "sign" }[];
 }
 
-/** The ground every picture shares: a far hill and a near one, as closed paths. */
+/**
+ * The ground every picture shares, back to front: the mountain the trail
+ * climbs (every trail's end lies on it), a far hill and a near one.
+ */
 export const TRAIL_HILLS = {
+  mountain: "M30 170 C90 60 170 18 250 22 S310 30 320 36 V170 Z",
   far: "M0 112 C60 72 122 62 190 86 S290 72 320 60 V170 H0 Z",
   near: "M0 142 C80 112 150 152 220 126 S300 120 320 132 V170 H0 Z",
 } as const;
+
+/** Where the sun stands when it is up: over the open sky, clear of the mountain. */
+export const TRAIL_SUN = { cx: 52, cy: 52, r: 19 } as const;
 
 const START = "M20 160 C70 150 80 120 130 118";
 const MIDDLE = "M130 118 C165 116 200 110 215 85";
