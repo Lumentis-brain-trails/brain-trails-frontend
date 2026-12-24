@@ -26,6 +26,11 @@ export interface AppManifest {
    * of the console's own data (work log, roadmap, documents) leave it out.
    */
   followsEnv?: boolean;
+  /**
+   * Whether the app takes the whole window: the console's header and side rail give way
+   * to a thin bar with the app's name, the environment switch and the way back.
+   */
+  fullWindow?: boolean;
   /** By widget id, as the backend manifest exports them. */
   widgets: Record<string, WidgetRenderer>;
 }

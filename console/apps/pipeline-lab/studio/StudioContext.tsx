@@ -64,13 +64,20 @@ export function useStudio(): StudioState {
  * console's switch (`useOpsEnv`); changing it drops the selected run, which belongs to
  * the environment it read.
  */
-export function StudioProvider({ children }: { children: React.ReactNode }) {
+export function StudioProvider({
+  initial,
+  children,
+}: {
+  initial?: LabGraphExperiment;
+  children: React.ReactNode;
+}) {
   const queryClient = useQueryClient();
   const { env } = useOpsEnv();
   const client = useOps();
-  const [experiment, setExperiment] =
-    useState<LabGraphExperiment>(defaultExperiment);
-  const [tab, setTab] = useState<StudioTab>("compass");
+  const [experiment, setExperiment] = useState<LabGraphExperiment>(
+    initial ?? defaultExperiment
+  );
+  const [tab, setTab] = useState<StudioTab>(initial ? "canvas" : "compass");
   const [runId, setRunId] = useState<string | null>(null);
   const [runEnv, setRunEnv] = useState(env);
   if (runEnv !== env) {
