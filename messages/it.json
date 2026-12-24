@@ -6696,7 +6696,9 @@
       },
       "proNote": "Senza carta. Poi il piano torna Free, senza che tu debba fare nulla, con tutti i giochi.",
       "tryPro": "Prova Pro",
-      "free": "Inizia con Free"
+      "free": "Inizia con Free",
+      "skip": "Salta",
+      "go": "Avanti"
     },
     "questions": {
       "title": "Come va oggi?",

@@ -510,28 +510,56 @@ test("Free has no such page: its address leads to Today", async () => {
 
 const w = en.app.welcome;
 
-test("the first opening: the group, who comes along, how to start; then Today", async () => {
+test("the first opening: the group, why trails, how to start, who comes along; then Today", async () => {
   renderApp(<WelcomePage />);
   await waitFor(() => expect(get).toHaveBeenCalledWith("me/entitlements"));
   fireEvent.click(await screen.findByRole("button", { name: w.begin }));
-  fireEvent.click(
-    await screen.findByRole("button", { name: "Go on with Frank" })
-  );
+  // the six cards, read one at a time: the last one's button goes on
+  const trails = en.app.trails;
+  expect(
+    await screen.findByRole("heading", { name: trails.cards.walked.title })
+  ).toBeTruthy();
+  for (let card = 1; card < 6; card += 1)
+    fireEvent.click(screen.getByRole("button", { name: trails.next }));
+  expect(
+    screen.getByRole("heading", { name: trails.cards.honest.title })
+  ).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: w.go }));
   // both ways are there, and Free is one tap
   expect(await screen.findByRole("button", { name: w.tryPro })).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: w.free }));
+  expect(replace).not.toHaveBeenCalled();
+  // last of all, who comes along
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Go on with Frank" })
+  );
   expect(replace).toHaveBeenCalledWith("/today");
   expect(window.localStorage.getItem("bt-welcomed")).toBe("1");
   expect(post).not.toHaveBeenCalled();
 });
 
-test("with no trial to take, the welcome offers none", async () => {
+test("with no trial to take, the welcome offers none; the cards can be skipped", async () => {
   world.trial = false;
   renderApp(<WelcomePage />);
   await waitFor(() => expect(get).toHaveBeenCalledWith("me/entitlements"));
   fireEvent.click(await screen.findByRole("button", { name: w.begin }));
+  fireEvent.click(await screen.findByRole("button", { name: w.skip }));
   fireEvent.click(
     await screen.findByRole("button", { name: "Go on with Frank" })
   );
+  expect(screen.queryByRole("button", { name: w.tryPro })).toBeNull();
   expect(replace).toHaveBeenCalledWith("/today");
+});
+
+test("a clinic's patient is offered no trial, even where the plan has one", async () => {
+  world = patientWorld();
+  world.trial = true;
+  renderApp(<WelcomePage />);
+  await waitFor(() => expect(get).toHaveBeenCalledWith("me/entitlements"));
+  fireEvent.click(await screen.findByRole("button", { name: w.begin }));
+  fireEvent.click(await screen.findByRole("button", { name: w.skip }));
+  expect(
+    await screen.findByRole("button", { name: "Go on with Frank" })
+  ).toBeTruthy();
+  expect(screen.queryByRole("button", { name: w.tryPro })).toBeNull();
 });

@@ -48,6 +48,7 @@ import { formatDate } from "@/lib/format";
 import { forgetJoinToken, useJoinToken } from "@/lib/joinToken";
 import { useTextSize } from "@/lib/look";
 import type { UserInfo } from "@/lib/types";
+import { expectWelcome } from "@/lib/welcome";
 import { type Workspace, selectWorkspace } from "@/lib/workspace";
 
 type Preview = components["schemas"]["InvitationPreview"];
@@ -233,6 +234,8 @@ function ClientJoin({
         locale: language,
         accepted_version: offer.sees_version ?? null,
       });
+      // a new account, made here: its first Today opens the welcome
+      expectWelcome(offer.email);
       await api.login(offer.email, password);
     },
     onSuccess: () => {

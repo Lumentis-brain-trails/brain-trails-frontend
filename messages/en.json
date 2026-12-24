@@ -6696,7 +6696,9 @@
       },
       "proNote": "No card asked. Afterwards the plan goes back to Free by itself, with all the games.",
       "tryPro": "Try Pro",
-      "free": "Start with Free"
+      "free": "Start with Free",
+      "skip": "Skip",
+      "go": "Go on"
     },
     "questions": {
       "title": "How are you today?",

@@ -40,6 +40,7 @@ import {
 import { isMinor } from "@/lib/subjects";
 import { useTaxonomies } from "@/lib/taxonomies";
 import { useValidationMessage } from "@/lib/validationMessage";
+import { expectWelcome } from "@/lib/welcome";
 import { AuthPanel } from "@/components/AuthPanel";
 import { ListField } from "@/components/form/ListField";
 import {
@@ -204,6 +205,8 @@ export default function RegisterPage() {
       // email, open outright, or still an application waiting for an admin - and, for a
       // student under 18, waiting for their teacher as well.
       const teacher = student && minor ? "&teacher=1" : "";
+      // whoever just made an account here meets the group at their first sign-in
+      expectWelcome(account.email);
       router.push(`/pending?status=${user.status}${teacher}`);
     } catch (e) {
       setError(e);
