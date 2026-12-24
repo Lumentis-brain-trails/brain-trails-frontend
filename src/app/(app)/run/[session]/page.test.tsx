@@ -105,6 +105,41 @@ test("the participant's window runs what the console boots, and obeys its comman
   console_.close();
 });
 
+test("a command that follows the boot at once is obeyed, not lost while the runner mounts", async () => {
+  const console_ = new BroadcastChannel(channelName("run-4"));
+  const heard: ChannelMessage[] = [];
+  console_.onmessage = (event) => heard.push(event.data);
+  await act(async () => {
+    render(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <Suspense fallback="loading">
+          <ParticipantRunPage params={Promise.resolve({ session: "run-4" })} />
+        </Suspense>
+      </NextIntlClientProvider>
+    );
+  });
+  await waitFor(() => expect(heard).toContainEqual({ type: "hello" }));
+  console_.postMessage({
+    type: "boot",
+    boot: {
+      sessionId: "s4",
+      plan,
+      seed: 1,
+      officialSlug: null,
+      warningShown: true,
+      firstSampleIndex: 0,
+      fit: { hostMsAtIndex0: 0, msPerSample: 1000 / 256 },
+      origin: performance.timeOrigin,
+    },
+  });
+  console_.postMessage({
+    type: "command",
+    command: { id: "m4", type: "message", text: "Nearly there" },
+  });
+  expect(await screen.findByText("Nearly there")).toBeInTheDocument();
+  console_.close();
+});
+
 test("a window opened after the run began says it cannot resume", async () => {
   const console_ = new BroadcastChannel(channelName("run-3"));
   console_.onmessage = (event) => {

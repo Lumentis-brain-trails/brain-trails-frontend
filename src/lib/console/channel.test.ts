@@ -85,6 +85,22 @@ describe("console channel", () => {
     expect(heard.map((c) => c.id)).toEqual(["1"]);
   });
 
+  test("a command that comes before the runner listens waits for it, once", () => {
+    const [a, b] = pair();
+    const console_ = openChannel("k", () => a)!;
+    const port = commandPortFrom(openChannel("k", () => b)!);
+    console_.post({
+      type: "command",
+      command: { id: "1", type: "pause", source: "console" },
+    });
+    const heard: string[] = [];
+    const stop = port.subscribe((c) => heard.push(c.id));
+    expect(heard).toEqual(["1"]);
+    stop();
+    port.subscribe((c) => heard.push(c.id));
+    expect(heard).toEqual(["1"]);
+  });
+
   test("a fit crosses windows on the shared machine clock", () => {
     // the console opened 1500 ms before the participant's window
     const consoleOrigin = 1_000_000;
