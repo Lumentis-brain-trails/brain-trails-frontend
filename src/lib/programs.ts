@@ -186,10 +186,20 @@ export function trainingView(
   entitlements: { data?: MyEntitlements; error: unknown; isError: boolean },
   program: { data?: MyProgram; error: unknown; isError: boolean }
 ): TrainingView {
-  if (entitlements.isError) return { kind: "error", error: entitlements.error };
+  // what is known stands when asking again failed (no connection): only a first ask
+  // that failed is an error
+  if (entitlements.isError && !entitlements.data)
+    return { kind: "error", error: entitlements.error };
   if (!entitlements.data) return { kind: "loading" };
   const ent = entitlements.data;
   const history = atLeast(ent.tier, "pro");
+  // The backend's latest word wins over what was shown before: a trial that ended or a
+  // clinic that was left answers 403 or 404 while the old program is still in memory,
+  // and the person must not go on seeing a path they no longer have.
+  if (program.isError && isTierRequired(program.error))
+    return { kind: "free", entitlements: ent };
+  if (program.isError && isNoProgram(program.error))
+    return { kind: "waiting", entitlements: ent, history };
   if (program.data)
     return {
       kind: "program",
@@ -198,9 +208,6 @@ export function trainingView(
       history,
     };
   if (!program.isError) return { kind: "loading" };
-  if (isTierRequired(program.error)) return { kind: "free", entitlements: ent };
-  if (isNoProgram(program.error))
-    return { kind: "waiting", entitlements: ent, history };
   return { kind: "error", error: program.error };
 }
 

@@ -30,6 +30,7 @@ function LoginForm() {
   // the phone, or one of the spare codes for who does not have it at hand
   const [asking, setAsking] = useState<"app" | "spare" | null>(null);
   const [code, setCode] = useState("");
+  const [shown, setShown] = useState(false);
   const form = useForm<AccountForm>({ resolver: zodResolver(accountSchema) });
   // each field is named by reference too (`Field`'s `htmlFor`): the password's label
   // was found by a browser and by nothing else that read the page
@@ -128,12 +129,25 @@ function LoginForm() {
                 htmlFor={`${id}-password`}
                 error={fieldError(form.formState.errors.password?.message)}
               >
-                <Input
-                  id={`${id}-password`}
-                  type="password"
-                  autoComplete="current-password"
-                  {...form.register("password")}
-                />
+                <span className="relative block">
+                  <Input
+                    id={`${id}-password`}
+                    type={shown ? "text" : "password"}
+                    autoComplete="current-password"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    className="pr-24"
+                    {...form.register("password")}
+                  />
+                  {/* typed blind on a tablet, a long password is seldom right */}
+                  <button
+                    type="button"
+                    onClick={() => setShown((s) => !s)}
+                    className="absolute inset-y-0 right-0 min-w-20 px-4 text-[15px] font-semibold text-ink"
+                  >
+                    {t(shown ? "hide" : "show")}
+                  </button>
+                </span>
               </Field>
             </>
           )}

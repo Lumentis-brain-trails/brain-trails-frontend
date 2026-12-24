@@ -40,7 +40,7 @@ export default function BackpackPage() {
   const progress = useProgress(useTrainingScreens() === true);
   const page = backpackPage(progress.data?.picture?.pack);
   return (
-    <SubPage title={t("title")} back="/progress" returns>
+    <SubPage title={t("title")} back="/progress">
       {page && (
         <div className="g-backpack">
           <div className="flex flex-col gap-3.5">

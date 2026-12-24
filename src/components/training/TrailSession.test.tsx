@@ -3,13 +3,19 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import en from "../../../messages/en.json";
 import { answer, newWorld, renderApp } from "@/test/person";
 import { TrailSession } from "./TrailSession";
+import { leadsTo } from "@/test/leads";
 
 let world = newWorld();
+const push = vi.fn();
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
+  useRouter: () => ({ push, replace: vi.fn(), back: vi.fn() }),
+}));
 vi.mock("@/lib/api", async (orig) => ({
   ...(await orig<typeof import("@/lib/api")>()),
   api: { get: (p: string) => answer(world, p), post: vi.fn() },
 }));
-let summary: Record<string, unknown> = { rounds: 1 };
+let summary: Record<string, unknown> = { rounds: 1, level: 2 };
 vi.mock("@/components/protocol/kinds/ExerciseTask", () => ({
   exerciseTaskKind: {
     Renderer: (ctx: {
@@ -26,7 +32,7 @@ vi.mock("@/components/protocol/kinds/ExerciseTask", () => ({
 const s = en.training.session;
 beforeEach(() => {
   world = newWorld();
-  summary = { rounds: 1 };
+  summary = { rounds: 1, level: 2 };
 });
 afterEach(cleanup);
 const tap = async (name: string | RegExp) =>
@@ -74,9 +80,7 @@ test("the day's three games, a moment around each that only the person ends", as
   expect(note()).toBe("h");
   expect(screen.getByText(en.app.trails.notes.h)).toBeTruthy();
   expect(why()?.getAttribute("href")).toBe("/account/trails");
-  expect(screen.getByRole("link", { name: s.done }).getAttribute("href")).toBe(
-    "/today"
-  );
+  leadsTo(push, s.done, "/today");
 });
 
 test("leaving a game, or stopping between two, is said to be fine", async () => {
@@ -89,7 +93,7 @@ test("leaving a game, or stopping between two, is said to be fine", async () => 
   ).toBeTruthy();
   view.unmount();
 
-  summary = { rounds: 1 };
+  summary = { rounds: 1, level: 2 };
   renderApp(<TrailSession backHref="/today" />);
   await tap(s.go);
   await tap(/@/);

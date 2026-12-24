@@ -3,11 +3,13 @@
 /**
  * Changing the group's messages (backend V5-0005), for both pages that do: every change
  * is saved at once as the whole preference, and turning push on asks the browser first.
+ * The page shows a change before the backend has answered, so several can be made one
+ * after the other: the last one stands, and an answer to an older one is not listened to.
  * Null while the preferences are asked, or where the backend reports them off.
  */
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { useErrorMessage } from "@/lib/errorMessage";
 import {
@@ -41,15 +43,30 @@ export function useReminders() {
     void hasPushSubscription().then(setSubscribed);
   }, []);
 
-  const save = useMutation({
-    mutationFn: (body: FrankPrefs) =>
+  const sent = useRef(0);
+  const saving = useMutation({
+    mutationFn: ({ body }: { body: FrankPrefs; n: number }) =>
       api.put<FrankPrefsOut>("me/notification-prefs", prefsBody(body)),
-    onSuccess: (data) => {
+    onMutate: ({ body }) => {
       setError(null);
-      queryClient.setQueryData(PREFS_QUERY_KEY, data);
+      const before = queryClient.getQueryData<FrankPrefsOut>(PREFS_QUERY_KEY);
+      if (before)
+        queryClient.setQueryData(PREFS_QUERY_KEY, { ...before, ...body });
     },
-    onError: (e) => setError(errorMessage(e)),
+    onSuccess: (data, { n }) => {
+      if (n === sent.current) queryClient.setQueryData(PREFS_QUERY_KEY, data);
+    },
+    onError: (e, { n }) => {
+      setError(errorMessage(e));
+      // what the backend really holds, once the last change has been answered
+      if (n === sent.current)
+        void queryClient.invalidateQueries({ queryKey: PREFS_QUERY_KEY });
+    },
   });
+  const save = (body: FrankPrefs) => {
+    sent.current += 1;
+    saving.mutate({ body, n: sent.current });
+  };
 
   const pushToggle = useMutation({
     mutationFn: async (on: boolean) => {
@@ -65,7 +82,7 @@ export function useReminders() {
       if (data) queryClient.setQueryData(PUSH_QUERY_KEY, data);
       const current = prefs.data;
       if (current && current.push !== on)
-        save.mutate({
+        save({
           ...current,
           timezone: browserTimeZone(current.timezone),
           push: on,
@@ -84,7 +101,7 @@ export function useReminders() {
 
   function change(patch: Partial<FrankPrefs>) {
     // The first save carries the browser's zone: the default is the backend's.
-    save.mutate({
+    save({
       ...data,
       timezone: browserTimeZone(data.timezone),
       ...patch,
@@ -107,7 +124,8 @@ export function useReminders() {
 
   return {
     data,
-    busy: save.isPending || pushToggle.isPending,
+    /** Only while the browser is being asked about push: a save holds nothing. */
+    busy: pushToggle.isPending,
     error,
     change,
     toggleDay,

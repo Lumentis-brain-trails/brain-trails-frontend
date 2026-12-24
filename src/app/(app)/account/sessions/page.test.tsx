@@ -10,7 +10,6 @@ import {
   renderApp,
 } from "@/test/person";
 import { regionalLocale } from "@/i18n/formatLocale";
-import { formatDate } from "@/lib/format";
 import { resetPinnedWorkspace } from "@/lib/workspace";
 import SessionsPage from "./page";
 
@@ -43,7 +42,10 @@ const at = (day: number, hour: number) =>
   new Date(2026, 11, day, hour).toISOString();
 /** That day as the page writes it, in this browser's flavour of English. */
 const date = (day: number) =>
-  formatDate(at(day, 12), regionalLocale("en", navigator.languages));
+  new Date(at(day, 12)).toLocaleDateString(
+    regionalLocale("en", navigator.languages),
+    { weekday: "long", day: "numeric", month: "long" }
+  );
 const session = (
   id: string,
   status: string,
@@ -68,10 +70,12 @@ const ROUNDS = [
   { slug: "montaggio", at: at(17, 15) },
 ];
 
-/** Each row as "date | what", in the order shown. */
+/** Each day as "date | what", in the order shown. */
 const rows = () =>
-  [...document.querySelectorAll(".g-row")].map((row) =>
-    [...row.children].map((part) => part.textContent).join(" | ")
+  [...document.querySelectorAll("section")].map((panel) =>
+    [panel.querySelector("h2"), panel.querySelector("p")]
+      .map((part) => part?.textContent)
+      .join(" | ")
   );
 const s = en.app.me.sessions;
 
@@ -81,11 +85,12 @@ test("every day played is listed: a session left early, a game played on its own
   renderApp(<SessionsPage />);
   await waitFor(() => expect(rows()).toHaveLength(3));
   expect(rows()).toEqual([
-    `${date(20)} | The crossing, The kitchen`,
+    `${date(20)} | The crossing · The kitchen`,
     `${date(18)} | Lunch`,
     `${date(17)} | Assembly`,
   ]);
-  // dates and names of games, and nothing that measures: no time, level or count
+  // the games as coins, done; no level and no count; nothing to open without statistics
+  expect(screen.getByRole("img", { name: "The crossing, done" })).toBeTruthy();
   expect(screen.queryByRole("link", { name: s.open })).toBeNull();
   expect(get).toHaveBeenCalledWith("me/exercise-rounds");
 });
@@ -96,7 +101,7 @@ test("rounds that cannot be read take nothing away: the sessions alone are shown
   renderApp(<SessionsPage />);
   await waitFor(() => expect(rows()).toHaveLength(2));
   expect(rows()).toEqual([
-    `${date(20)} | The crossing, The kitchen`,
+    `${date(20)} | The crossing · The kitchen`,
     `${date(18)} | Lunch`,
   ]);
   expect(screen.queryByRole("alert")).toBeNull();
@@ -130,7 +135,8 @@ test("a clinic's patient: their days from the clinic's list and their rounds, a 
   ];
   renderApp(<SessionsPage />);
   await waitFor(() => expect(rows()).toHaveLength(3));
-  expect(rows()[0].startsWith(`${date(20)} | ${s.open}`)).toBe(true);
+  // it had no game, and is there all the same: its result can be opened
+  expect(rows()[0].startsWith(`${date(20)} | `)).toBe(true);
   expect(
     screen.getByRole("link", { name: new RegExp(s.open) }).getAttribute("href")
   ).toBe("/today/results/rec-1");
@@ -152,7 +158,22 @@ test("a patient's sessions are listed by their games: a program's session, and o
   renderApp(<SessionsPage />);
   await waitFor(() => expect(rows()).toHaveLength(2));
   expect(rows()).toEqual([
-    `${date(21)} | The crossing, The kitchen, Assembly`,
+    `${date(21)} | The crossing · The kitchen · Assembly`,
     `${date(19)} | Lunch`,
   ]);
+});
+
+test("where the statistics are open, each session of a day is a row by its hour, the first one first", async () => {
+  sessions = [
+    { ...session("later", "done", 20, "pranzo"), started_at: at(20, 17) },
+    { ...session("sooner", "done", 20, "cucina"), started_at: at(20, 9) },
+  ];
+  world.answers["me/exercise-rounds"] = [];
+  world.answers["me/statistics?window=month"] = { games: [] };
+  renderApp(<SessionsPage />);
+  await waitFor(() =>
+    expect(
+      screen.queryAllByRole("link").map((a) => a.getAttribute("href"))
+    ).toEqual(["/account/sessions/sooner", "/account/sessions/later"])
+  );
 });

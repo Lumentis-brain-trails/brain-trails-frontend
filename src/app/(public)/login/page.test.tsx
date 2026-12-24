@@ -75,7 +75,7 @@ test("the code is asked on the same page and goes with the password", async () =
   login.mockRejectedValueOnce(refusal(401, "mfa_code_invalid"));
   fireEvent.change(field, { target: { value: "123 456" } });
   fireEvent.click(screen.getByRole("button", { name: words.submit }));
-  expect(await screen.findByText(en.errors.mfa_code_invalid)).toBeTruthy();
+  expect(await screen.findByText(en.auth.status.mfa_code_invalid)).toBeTruthy();
   expect(login).toHaveBeenLastCalledWith(
     "ada@example.com",
     "correct horse",
@@ -101,7 +101,7 @@ test("too many wrong codes: how long to wait", async () => {
     target: { value: "000000" },
   });
   fireEvent.click(screen.getByRole("button", { name: words.submit }));
-  expect(await screen.findByText(en.errors.mfa_locked)).toBeTruthy();
+  expect(await screen.findByText(en.auth.status.mfa_locked)).toBeTruthy();
 });
 
 test("whom to call: only when there is somebody", async () => {
@@ -114,4 +114,16 @@ test("whom to call: only when there is somebody", async () => {
   const call = await screen.findByRole("link", { name: /\+39 02 123 45 67/ });
   expect(call.getAttribute("href")).toBe("tel:+39021234567");
   expect(screen.queryByText(en.support.write)).toBeNull();
+});
+
+test("the password can be read while it is written, and hidden again", async () => {
+  renderApp(<LoginPage />);
+  const field = (await screen.findByLabelText(
+    words.password
+  )) as HTMLInputElement;
+  expect(field.type).toBe("password");
+  fireEvent.click(screen.getByRole("button", { name: en.public.login.show }));
+  expect(field.type).toBe("text");
+  fireEvent.click(screen.getByRole("button", { name: en.public.login.hide }));
+  expect(field.type).toBe("password");
 });

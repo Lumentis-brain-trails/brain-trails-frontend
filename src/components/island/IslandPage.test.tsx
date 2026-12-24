@@ -14,6 +14,7 @@ import {
 } from "@/test/person";
 import { IslandPage } from "./IslandPage";
 import { islandIsThere } from "./useIslandDoor";
+import { leadsTo } from "@/test/leads";
 
 let world = newWorld();
 const get = vi.fn((path: string) =>
@@ -25,7 +26,8 @@ vi.mock("@/lib/api", async (orig) => ({
   api: { get: (p: string) => get(p) },
 }));
 const replace = vi.fn();
-const router = { replace, push: vi.fn(), refresh: vi.fn() };
+const push = vi.fn();
+const router = { replace, push, refresh: vi.fn() };
 vi.mock("next/navigation", () => ({
   usePathname: () => "/island",
   useRouter: () => router,
@@ -143,10 +145,7 @@ test("the page: the island, remembered for this account", async () => {
   renderApp(<IslandPage />);
   expect(await screen.findByText("Your places")).toBeInTheDocument();
   expect(localStorage.getItem("bt:island:seen:u2")).not.toBeNull();
-  expect(screen.getByRole("link", { name: "Back" })).toHaveAttribute(
-    "href",
-    "/account"
-  );
+  leadsTo(push, "Back", "/account");
 });
 
 test("before the first map the page says when the island comes up, and asks once", async () => {

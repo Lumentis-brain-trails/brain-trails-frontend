@@ -2,6 +2,9 @@ import { renderHook } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { expect, test, vi } from "vitest";
 import { OUTBOX_KEY } from "./sessionOutbox";
+import { isPutOff, putOff } from "./clinic";
+import { JOIN_TOKEN_KEY, rememberJoinToken } from "./joinToken";
+import { holdLevel, roundsHeld } from "./roundOutbox";
 import { useSignOut } from "./signOut";
 
 const push = vi.fn();
@@ -63,4 +66,21 @@ test("a failed sign-out still forgets the cache and leaves", async () => {
   await expect(result.current()).rejects.toThrow("network");
   expect(client.getQueryData(["subjects"])).toBeUndefined();
   expect(push).toHaveBeenCalledWith("/login");
+});
+
+test("signing out forgets the rounds, the list put off and the invitation of who leaves", async () => {
+  holdLevel("cucina", 3);
+  putOff("v2");
+  rememberJoinToken("k".repeat(32));
+  const { result } = renderHook(() => useSignOut(), {
+    wrapper: ({ children }) => (
+      <QueryClientProvider client={new QueryClient()}>
+        {children}
+      </QueryClientProvider>
+    ),
+  });
+  await result.current();
+  expect(roundsHeld()).toBe(0);
+  expect(isPutOff("v2")).toBe(false);
+  expect(window.sessionStorage.getItem(JOIN_TOKEN_KEY)).toBeNull();
 });

@@ -16,6 +16,7 @@ import it from "../../../messages/it.json";
 import { ApiRequestError } from "@/lib/api";
 import { OUTBOX_KEY, SAVE_TIMEOUT_MS, heldEndings } from "@/lib/sessionOutbox";
 import { TodaySession } from "./TodaySession";
+import { leadsTo } from "@/test/leads";
 
 const get = vi.fn();
 const post = vi.fn();
@@ -40,8 +41,9 @@ vi.mock("@/lib/api", async (orig) => ({
 }));
 
 const replace = vi.fn();
+const push = vi.fn();
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace, push: vi.fn() }),
+  useRouter: () => ({ replace, push }),
 }));
 
 interface Ctx {
@@ -362,9 +364,7 @@ const holdsFocus = async (name: string) =>
 /** The person stopped: said to be fine, and closed by them, never by itself. */
 async function saidEnough() {
   expect(await heading(s.enoughTitle)).toBeTruthy();
-  expect(screen.getByRole("link", { name: s.close }).getAttribute("href")).toBe(
-    "/today"
-  );
+  leadsTo(push, s.close, "/today");
   expect(replace).not.toHaveBeenCalled();
 }
 /** Play the two exercises of the plan to their end. */
@@ -461,9 +461,7 @@ test("one tap starts the session; each exercise in order, a pause the person end
   expect(screen.getByText(s.doneText)).toBeTruthy();
   // no score, no level, no number in the person's view
   expect(container.textContent).not.toMatch(/\d/);
-  expect(screen.getByRole("link", { name: s.done }).getAttribute("href")).toBe(
-    "/today"
-  );
+  leadsTo(push, s.done, "/today");
 
   // finished, not aborted, with each step's summary and the level it ended on
   expect(finishes()).toEqual([
@@ -522,9 +520,7 @@ test("one tap starts the session; each exercise in order, a pause the person end
 test("looking and going back starts nothing and leaves nothing behind", async () => {
   const view = renderToday({ strict: true });
   await screen.findByRole("heading", { name: s.title });
-  expect(screen.getByRole("link", { name: s.back }).getAttribute("href")).toBe(
-    "/today"
-  );
+  leadsTo(push, s.back, "/today");
   await tick();
   view.unmount();
   await tick();
@@ -943,9 +939,7 @@ test("a day that asks for nothing is said kindly, with an exercise to play freel
       await screen.findByRole("link", { name: "Play The garden gate" })
     ).getAttribute("href")
   ).toBe("/exercises/garden-gate?v=0.2.0");
-  expect(screen.getByRole("link", { name: s.home }).getAttribute("href")).toBe(
-    "/today"
-  );
+  leadsTo(push, s.home, "/today");
   expect(screen.queryByRole("alert")).toBeNull();
   // nothing was started to find that out
   expect(post).not.toHaveBeenCalled();
@@ -999,8 +993,8 @@ test("with no exercise to play here the way home is the one button", async () =>
   });
   renderToday();
   await screen.findByRole("heading", { name: s.noSessionTitle });
-  const home = await screen.findByRole("link", { name: s.home });
-  expect(home.getAttribute("href")).toBe("/today");
+  await screen.findByRole("button", { name: s.home });
+  leadsTo(push, s.home, "/today");
   expect(screen.queryByRole("link", { name: /^Play/ })).toBeNull();
 });
 
@@ -1050,9 +1044,7 @@ test("a program the carer has not finished setting up is said, with the way home
     await screen.findByRole("heading", { name: s.waitingTitle })
   ).toBeTruthy();
   expect(screen.getByText(s.waitingText)).toBeTruthy();
-  expect(screen.getByRole("link", { name: s.home }).getAttribute("href")).toBe(
-    "/today"
-  );
+  leadsTo(push, s.home, "/today");
   view.unmount();
 
   // the clinic has not attested the person's consent yet: only the start knows
@@ -1072,9 +1064,7 @@ test("no connection when the page opens: said, with a retry that reads the progr
     await screen.findByRole("heading", { name: s.failedTitle })
   ).toBeTruthy();
   expect(screen.getByRole("alert").textContent).toBe(en.errors.network);
-  expect(screen.getByRole("link", { name: s.home }).getAttribute("href")).toBe(
-    "/today"
-  );
+  leadsTo(push, s.home, "/today");
   backend();
   click(s.retry);
   expect(await screen.findByRole("heading", { name: s.title })).toBeTruthy();
@@ -1116,9 +1106,7 @@ test("a session whose plan cannot be run here is closed, and offers no retry tha
   expect(
     await screen.findByRole("link", { name: "Play The garden gate" })
   ).toBeTruthy();
-  expect(screen.getByRole("link", { name: s.home }).getAttribute("href")).toBe(
-    "/today"
-  );
+  leadsTo(push, s.home, "/today");
   await waitFor(() =>
     expect(finishes()).toEqual([{ summary: {}, aborted: true }])
   );
@@ -1184,9 +1172,7 @@ test("a session in which no exercise could be opened is not one done", async () 
   ).toBeTruthy();
   expect(screen.queryByText(s.doneTitle)).toBeNull();
   expect(finishes()[0].aborted).toBe(true);
-  expect(screen.getByRole("link", { name: s.home }).getAttribute("href")).toBe(
-    "/today"
-  );
+  leadsTo(push, s.home, "/today");
 });
 
 // --- a session is never lost without a word (review of 2026-12-10) ---------------------
@@ -1208,9 +1194,7 @@ test("not saved yet, then back home: the finished session is kept on the device 
   await heading(s.unsavedTitle);
   // on this device, with both levels, before the person chooses anything
   expect(heldEndings()).toMatchObject([{ sessionId: "s1", ...BOTH_LEVELS }]);
-  expect(screen.getByRole("link", { name: s.home }).getAttribute("href")).toBe(
-    "/today"
-  );
+  leadsTo(push, s.home, "/today");
   // "Back home": this screen goes, and the ending is tried once more on the way out
   const before = finishes().length;
   view.unmount();

@@ -6,18 +6,20 @@ import JoinPage from "./page";
 
 const post = vi.fn();
 const login = vi.fn(async () => ({}));
+const logout = vi.fn(async () => ({}));
 vi.mock("@/lib/api", async (orig) => ({
   ...(await orig<typeof import("@/lib/api")>()),
   api: {
     get: async () => ({ features: {} }),
     post: (p: string, b?: unknown) => post(p, b),
+    logout: () => logout(),
     login: (...a: unknown[]) => login(...(a as [])),
   },
 }));
 const TOKEN = "a-token-long-enough-to-look-up";
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams({ token: TOKEN }),
-  useRouter: () => ({ refresh: vi.fn(), replace: vi.fn() }),
+  useRouter: () => ({ refresh: vi.fn(), replace: vi.fn(), push: vi.fn() }),
   usePathname: () => "/join",
 }));
 
@@ -158,4 +160,17 @@ test("an invitation that is over, or somebody else's, cannot be taken", async ()
   renderApp(<JoinPage />);
   expect(await screen.findByText(/You are signed in as bob/)).toBeTruthy();
   expect(screen.queryByRole("button", { name: j.agree })).toBeNull();
+});
+
+test("signed in as somebody else: what the clinic sees is there to read, and one button signs out", async () => {
+  signedIn = "bob@example.com";
+  offer = { ...OFFER, has_account: true };
+  renderApp(<JoinPage />);
+  expect(await screen.findByText("What Studio Uno will see")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: en.join.signOut }));
+  await waitFor(() => expect(logout).toHaveBeenCalledTimes(1));
+  // the invitation is still in hand for the sign-in that follows
+  await waitFor(() =>
+    expect(window.sessionStorage.getItem("bt-join-token")).toBe(TOKEN)
+  );
 });

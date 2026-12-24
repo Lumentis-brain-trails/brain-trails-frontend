@@ -9,16 +9,16 @@ import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import {
   BigButton,
-  Initials,
   Message,
   Notice,
   Panel,
+  SectionTitle,
 } from "@/components/glass";
 import { SubPage } from "@/components/me/SubPage";
 import { ApiRequestError } from "@/lib/api";
 import { useFormatLocale } from "@/i18n/formatLocale";
 import { useErrorMessage } from "@/lib/errorMessage";
-import { formatDateTime } from "@/lib/format";
+import { formatDayTime } from "@/lib/format";
 import {
   MESSAGE_MAX,
   type MyThread,
@@ -38,6 +38,9 @@ export default function MessagesPage() {
     (thread.error instanceof ApiRequestError && thread.error.status === 404);
   return (
     <SubPage title={t("title")} below={thread.data?.organisation} back="/today">
+      <Panel tone="sun" role="note">
+        <p className="g-body m-0 font-bold">{t("urgent")}</p>
+      </Panel>
       {off && <Notice>{t("off")}</Notice>}
       {thread.isError && !off && (
         <Notice kind="problem">{errorMessage(thread.error)}</Notice>
@@ -58,17 +61,12 @@ function Thread({ thread }: { thread: MyThread }) {
   const body = text.trim();
   return (
     <>
-      <Panel tone="sun" role="note" className="flex items-center gap-3">
-        <p className="g-body m-0 font-bold">{t("urgent")}</p>
-      </Panel>
-      <section aria-label={t("thread")} className="flex flex-col gap-3">
+      <Panel as="section" tone="strong" className="flex flex-col gap-3">
+        <SectionTitle>{t("thread")}</SectionTitle>
         {thread.messages.length === 0 && (
-          <Panel className="flex items-center gap-3">
-            <Initials name={thread.organisation} size={48} />
-            <p className="g-body m-0">
-              {t("empty", { name: thread.organisation })}
-            </p>
-          </Panel>
+          <p className="g-body m-0">
+            {t("empty", { name: thread.organisation })}
+          </p>
         )}
         {!all && thread.messages.length > RECENT && (
           <BigButton kind="quiet" onClick={() => setAll(true)}>
@@ -88,13 +86,13 @@ function Thread({ thread }: { thread: MyThread }) {
                     ? t("you")
                     : (message.author ?? thread.organisation),
                 // with its hour, as in the phone app: two messages of one day say which came first
-                date: formatDateTime(message.created_at, locale),
+                date: formatDayTime(message.created_at, locale),
               })}
             >
               <span className="whitespace-pre-line">{message.body}</span>
             </Message>
           ))}
-      </section>
+      </Panel>
       <form
         className="flex flex-col gap-3"
         onSubmit={(e) => {

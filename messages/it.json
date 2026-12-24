@@ -144,12 +144,14 @@
   "auth": {
     "waitlisted": "La tua candidatura è in lista d'attesa. Ti scriveremo appena si libera un posto.",
     "status": {
-      "account_pending": "La tua registrazione è ancora in attesa della revisione di un admin.",
+      "account_pending": "Il tuo account non è ancora aperto. Ti scriviamo appena lo è.",
       "account_rejected": "La tua registrazione non è stata approvata.",
-      "account_waitlisted": "La tua candidatura è in lista d'attesa. Ti scriveremo appena si libera un posto.",
-      "email_not_verified": "Il tuo account è approvato, ma l'email non è ancora verificata. Chiedi il link a un admin.",
-      "invalid_credentials": "Email o password errata.",
-      "rate_limited": "Troppi tentativi. Aspetta un minuto e riprova."
+      "account_waitlisted": "Il tuo account non è ancora aperto. Ti scriviamo appena lo è.",
+      "email_not_verified": "Apri il link nell'email che ti abbiamo mandato, poi accedi.",
+      "invalid_credentials": "L'email o la password non sono giuste. Riprova.",
+      "rate_limited": "Troppi tentativi. Aspetta un minuto e riprova.",
+      "mfa_code_invalid": "Quel codice non è giusto. Prova con il prossimo che mostra la tua app.",
+      "mfa_locked": "Troppi codici sbagliati. Aspetta un quarto d'ora e riprova."
     }
   },
   "run": {
@@ -2958,7 +2960,9 @@
         "havePhone": "Ho il telefono",
         "lost": "Non hai nemmeno i codici di riserva? Chi gestisce la tua clinica può fartelo impostare di nuovo.",
         "back": "Indietro"
-      }
+      },
+      "show": "Mostra",
+      "hide": "Nascondi"
     },
     "pending": {
       "approved": {
@@ -3200,7 +3204,8 @@
       "moved": "Questa lista è appena cambiata. Rileggila prima di accettare.",
       "again": "Leggi la nuova lista",
       "offerClinic": "{name} ti invita a un percorso di giochi per la mente, da casa."
-    }
+    },
+    "signOut": "Esci"
   },
   "privacy": {
     "metaTitle": "Privacy",
@@ -6754,7 +6759,11 @@
         "days": "Giorni",
         "at": "Ora",
         "pushHint": "Anche qui, oltre all'email.",
-        "kinds": "Di cosa ti scriviamo"
+        "kinds": "Di cosa ti scriviamo",
+        "earlier": "Prima",
+        "later": "Dopo",
+        "email": "Per email",
+        "emailHint": "All'indirizzo con cui accedi."
       },
       "plan": {
         "row": "Il tuo piano",
@@ -6825,7 +6834,8 @@
         "active": "Approvata",
         "rejected": "Non approvata",
         "archived": "Chiusa"
-      }
+      },
+      "signedInAs": "Hai fatto l'accesso come {email}"
     },
     "sees": {
       "games": "Quanto spesso giochi, e i tuoi risultati in ogni gioco.",
@@ -7022,6 +7032,11 @@
       "premiumBand": "Con una fascia l'app può ascoltare il ritmo del tuo cervello mentre giochi. È quello che aggiunge Premium.",
       "premiumLandscape": "Da quello che la fascia sente, l'app disegna un paesaggio tutto tuo: i sentieri che percorri spesso sono quelli che si vedono.",
       "landscapeGrows": "Ogni sessione con la fascia aggiunge qualcosa al tuo paesaggio. Dove passi spesso, il sentiero si fa chiaro."
+    },
+    "broken": {
+      "title": "Questa pagina non si è aperta",
+      "text": "Il resto dell'app funziona. L'errore ci è arrivato: lo sistemiamo.",
+      "again": "Riprova"
     }
   },
   "mfa": {

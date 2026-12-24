@@ -52,15 +52,6 @@ export function TrailCards({
         className="flex flex-col gap-2"
       >
         <TrailArt card={card} className="g-trail-art" />
-        <div className="g-steps" aria-hidden>
-          {TRAIL_CARDS.map((each, i) => (
-            <span
-              key={each}
-              className="g-step"
-              data-on={i === index || undefined}
-            />
-          ))}
-        </div>
         <h2
           ref={title}
           id="trail-card"
@@ -73,6 +64,15 @@ export function TrailCards({
         </h2>
         <p className="g-body m-0">{t(`cards.${card}.text`)}</p>
       </Panel>
+      <div className="g-steps" aria-hidden>
+        {TRAIL_CARDS.map((each, i) => (
+          <span
+            key={each}
+            className="g-step"
+            data-on={i === index || undefined}
+          />
+        ))}
+      </div>
       <p role="status" className="sr-only">
         {t("step", { n: index + 1, total })}
       </p>

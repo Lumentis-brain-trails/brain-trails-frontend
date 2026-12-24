@@ -37,11 +37,12 @@ import {
   type MyEntitlements,
   type Tier,
   atLeast,
+  endingGrant,
   useEntitlements,
   useStartTrial,
 } from "@/lib/entitlements";
 import { useErrorMessage } from "@/lib/errorMessage";
-import { formatDate } from "@/lib/format";
+import { formatLongDate } from "@/lib/format";
 
 const TIERS: Tier[] = ["free", "pro", "premium"];
 /** How long the plan is asked again after a payment, and how often. */
@@ -133,6 +134,12 @@ export default function PlanPage() {
   const offer = plans.data;
   const subscription = offer?.subscription ?? null;
   const canBuy = offer?.can_buy === true && offer.plans.length > 0;
+  // what the plan comes from is said only when it ends, and only by a name we have
+  const ending = data?.enabled ? endingGrant(data.grants) : null;
+  const sourced =
+    ending && tPlan.has(`source.${ending.source}`)
+      ? tPlan(`source.${ending.source}`, { tier: tPlan(`tier.${ending.tier}`) })
+      : null;
   const busy = paying.at === "opening" || paying.at === "confirming";
   const failed = trial.error ?? checkout.error ?? portal.error;
   return (
@@ -156,7 +163,7 @@ export default function PlanPage() {
       {subscription && (
         <Subscribed
           subscription={subscription}
-          day={(iso) => formatDate(iso, locale)}
+          day={(iso) => formatLongDate(iso, locale)}
         />
       )}
       {subscription && (
@@ -167,6 +174,11 @@ export default function PlanPage() {
         >
           {tBuy("manage")}
         </BigButton>
+      )}
+      {!subscription && ending?.ends_at && sourced && (
+        <Notice>
+          {`${sourced}, ${tPlan("until", { date: formatLongDate(ending.ends_at, locale) })}`}
+        </Notice>
       )}
       {data?.enabled &&
         canBuy &&
@@ -186,7 +198,6 @@ export default function PlanPage() {
       {data?.enabled &&
         TIERS.map((tier) => {
           const current = data.tier === tier;
-          const grant = data.grants.find((g) => g.tier === tier);
           const offered =
             tier !== "free" &&
             canBuy &&
@@ -207,15 +218,6 @@ export default function PlanPage() {
                   {current ? t("yours") : t(`note.${tier}`)}
                 </span>
               </div>
-              {current && grant && !subscription && (
-                <p className="g-small m-0">
-                  {tPlan(`source.${grant.source}`, {
-                    tier: tPlan(`tier.${tier}`),
-                  })}
-                  {grant.ends_at &&
-                    ` · ${tPlan("until", { date: formatDate(grant.ends_at, locale) })}`}
-                </p>
-              )}
               <Ticks items={[t(`${tier}.a`), t(`${tier}.b`), t(`${tier}.c`)]} />
               {tier === "pro" && data.trial_available && (
                 <>
@@ -250,7 +252,6 @@ export default function PlanPage() {
       {data?.enabled && canBuy && !subscription && (
         <p className="g-small m-0">{tBuy("pay")}</p>
       )}
-      {trial.isSuccess && <Notice kind="done">{tPlan("trialStarted")}</Notice>}
     </SubPage>
   );
 }

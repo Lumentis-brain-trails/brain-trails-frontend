@@ -30,14 +30,14 @@ export default function NotebookPage({
   const position = view && positionAt(view.story, page);
   if (!view || !position?.content)
     return (
-      <AppScreen horizon={200}>
+      <AppScreen horizon={200} inner>
         <WayBack href="/path" />
       </AppScreen>
     );
   const { content } = position;
   const coloured = position.page <= view.progress.pagesTurned;
   return (
-    <AppScreen horizon={210}>
+    <AppScreen horizon={210} inner>
       <WayBack href="/path" />
       <div className="g-open-page">
         <PageDrawing

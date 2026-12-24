@@ -242,6 +242,7 @@ to, is met the first time they enter their own room and never on the way to the 
   a card fits a phone. A session's pauses carry one sentence from the trail (`TrailNote`,
   through `Moment`'s `extra`): between two games and at the end, in `TodaySession` and
   `TrailSession`, never in a game, the questions, the headband's moments or a rest.
+  The pause after the rests, before the first game, has one too.
   `src/lib/trailNotes.ts` picks it from the day and the pause; the closing one is the
   end's only, and so is the way to the page (a link there would leave a running session).
   The pictures' shapes are data in `components/trails/art.ts`, the same file as the phone
@@ -294,7 +295,18 @@ to, is met the first time they enter their own room and never on the way to the 
 - **The games' tiles** say where the person stands (`standingOf`: "Level 3", or "New").
 - **Your sessions** (`/account/sessions`): one entry per calendar day played, from the
   sessions (finished, or left early after a game) and the rounds kept for the person
-  (`sessionDays` in `src/lib/sessionHistory.ts`); dates and names of games, nothing else.
+  (`sessionDays` in `src/lib/sessionHistory.ts`): a panel for each day with the games as
+  coins, a row for each session by its hour where the statistics are open, and a clinic's
+  patient's shared result. No measure and no level.
+- **The way back** (`components/me/WayBack.tsx`): a button that goes where the person came
+  from, and to its `href` for whoever arrived by a link (`src/lib/appHistory.ts`). In a
+  game and in a session under way the browser's own Back is held (`src/lib/heldBack.ts`):
+  in a game it opens the pause, elsewhere it does nothing. In a test, mock
+  `next/navigation` and use `leadsTo` (`src/test/leads.ts`).
+- **A round or a level that could not be sent** waits on the device
+  (`src/lib/exercises/keep.ts`, `src/lib/roundOutbox.ts`) and goes when the room opens, is
+  looked at again or is back online; signing out forgets it. A page that breaks is
+  `src/app/(app)/error.tsx`, and is reported without names (`src/lib/clientErrors.ts`).
 
 ## The clinic's area (backend plan V6, sprints 5 and 8)
 

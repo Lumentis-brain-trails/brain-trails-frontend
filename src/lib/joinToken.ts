@@ -22,6 +22,15 @@ function stored(): string | null {
   }
 }
 
+/** Keep the token for this tab. */
+export function rememberJoinToken(token: string): void {
+  try {
+    window.sessionStorage.setItem(JOIN_TOKEN_KEY, token);
+  } catch {
+    /* storage blocked: the token still works for this page load */
+  }
+}
+
 /** Forget the token once its invitation was taken. */
 export function forgetJoinToken(): void {
   try {
@@ -45,11 +54,7 @@ export function useJoinToken(): { token: string; ready: boolean } {
   );
   useEffect(() => {
     if (!fromUrl) return;
-    try {
-      window.sessionStorage.setItem(JOIN_TOKEN_KEY, fromUrl);
-    } catch {
-      /* storage blocked: the token still works for this page load */
-    }
+    rememberJoinToken(fromUrl);
     window.history.replaceState(window.history.state, "", "/join");
   }, [fromUrl]);
   return { token: fromUrl ?? kept ?? "", ready: fromUrl !== null || inBrowser };

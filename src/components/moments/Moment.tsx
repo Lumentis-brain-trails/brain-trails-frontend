@@ -15,7 +15,7 @@ import {
   type Moment as MomentName,
   pick,
 } from "@/components/cast/voice";
-import { Foot, ListenPill, Panel, Screen } from "@/components/glass";
+import { Foot, ListenPill, Panel, Screen, Speech } from "@/components/glass";
 import { useCompanion } from "@/lib/me";
 import { useStoryJoined } from "@/lib/story";
 import { useVoice } from "@/lib/voices";
@@ -141,15 +141,23 @@ export function Moment({
       )}
       <Panel tone="strong" className="flex flex-col gap-2.5">
         <FocusTitle>{title}</FocusTitle>
-        {(said || speech) && (
-          <div>
-            <b className="g-who mb-1">{NAME[speech?.who ?? person]}</b>
-            <p className="g-body m-0">{speech?.text ?? t(said!.key)}</p>
-          </div>
-        )}
         {text && <div className="g-body m-0">{text}</div>}
-        {said && <Listen line={said.key} />}
       </Panel>
+      {speech && picture ? (
+        // they stand beside the page already: their words need no second face
+        <Panel tone="strong" className="py-3">
+          <b className="g-who mb-1">{NAME[speech.who]}</b>
+          <p className="g-body m-0">{speech.text}</p>
+        </Panel>
+      ) : speech ? (
+        <Speech who={speech.who}>{speech.text}</Speech>
+      ) : (
+        said && (
+          <Speech who={said.who}>
+            {t(said.key)} <Listen line={said.key} />
+          </Speech>
+        )
+      )}
       {extra}
       <Foot>{children}</Foot>
     </Screen>

@@ -7,9 +7,15 @@ import { api, ApiRequestError } from "@/lib/api";
 import { type Island, seenOf } from "@/lib/island";
 import { makePerson } from "@/lib/landscape.fixture";
 import { IslandScreen } from "./IslandScreen";
+import { leadsTo } from "@/test/leads";
 
 // jsdom has no WebGL: what a browser without it does is what is seen here
 const scene = vi.hoisted(() => ({ make: vi.fn() }));
+const push = vi.fn();
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
+  useRouter: () => ({ push, replace: vi.fn(), back: vi.fn() }),
+}));
 vi.mock("./scene", () => ({ createIslandView: scene.make }));
 
 const { island } = makePerson({ sessions: 12, n: 60 });
@@ -162,10 +168,7 @@ test.each([
   answer = refuse(status, code);
   show();
   expect(await screen.findByText(words)).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Go back" })).toHaveAttribute(
-    "href",
-    "/account"
-  );
+  leadsTo(push, "Go back", "/account");
 });
 
 test("out of reach: it can be tried again", async () => {

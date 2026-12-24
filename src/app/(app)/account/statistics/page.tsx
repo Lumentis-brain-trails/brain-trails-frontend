@@ -27,7 +27,6 @@ import {
 } from "@/components/statistics/parts";
 import { isTierRequired } from "@/lib/entitlements";
 import { useErrorMessage } from "@/lib/errorMessage";
-import { useTrainingScreens } from "@/lib/programs";
 import {
   DEFAULT_WINDOW,
   type GameStatistics,
@@ -48,7 +47,7 @@ export default function StatisticsPage() {
   const t = useTranslations("statistics");
   const errorMessage = useErrorMessage();
   const [span, setSpan] = useState<StatWindow>(DEFAULT_WINDOW);
-  const statistics = useStatistics(span, useTrainingScreens() === true);
+  const statistics = useStatistics(span);
   // a refusal is the latest word, also over numbers kept from before
   const refused = isTierRequired(statistics.error);
   const data = refused ? undefined : statistics.data;
@@ -61,7 +60,11 @@ export default function StatisticsPage() {
     data.days_played === 0 &&
     data.sessions === 0;
   return (
-    <SubPage title={t("title")} returns>
+    <SubPage
+      title={t("title")}
+      // how to read every chart, said once, and only when there is one
+      below={drawn.length > 0 ? t("how") : undefined}
+    >
       {refused ? (
         <ComesWithPro />
       ) : (
@@ -77,12 +80,6 @@ export default function StatisticsPage() {
               onChange={setSpan}
             />
           </Panel>
-          {/* how to read every chart, said once, and only when there is one */}
-          {drawn.length > 0 && (
-            <Panel className="py-3">
-              <p className="g-small m-0">{t("how")}</p>
-            </Panel>
-          )}
           {statistics.isError && !data && (
             <Notice kind="problem">{errorMessage(statistics.error)}</Notice>
           )}

@@ -30,6 +30,7 @@ export function FreeGame({
   card,
   level,
   seconds = VISIT_S,
+  leaveLabel,
   onEnd,
 }: {
   card: Pick<ExerciseCard, "slug" | "version" | "title">;
@@ -37,7 +38,9 @@ export function FreeGame({
   level?: number | null;
   /** How long the visit may last; the game's manifest has the last word. */
   seconds?: number;
-  /** The visit's summary: `rounds` played, `left` when the person left from the pause. */
+  /** What leaving from the pause is called, where it means more than leaving the game. */
+  leaveLabel?: string;
+  /** The visit's summary: its `level` when it was played, `left` when the person left from the pause. */
   onEnd: (summary: Record<string, unknown>) => void;
 }) {
   const locale = useLocale();
@@ -66,6 +69,7 @@ export function FreeGame({
         reducedMotion={prefersReducedMotion()}
         appearance={appearance}
         pausable
+        leaveLabel={leaveLabel}
       />
     </div>
   );

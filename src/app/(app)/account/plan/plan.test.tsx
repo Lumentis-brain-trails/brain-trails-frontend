@@ -205,3 +205,24 @@ test("a payment that did not go through is said, with where to look", async () =
   renderApp(<PlanPage />);
   expect(await screen.findByText(t.buy.pastDue)).toBeTruthy();
 });
+
+test("a plan that ends says where it comes from and until when, the date in words", async () => {
+  const grant = (ends_at: string | null) => ({
+    enabled: true,
+    tier: "pro",
+    grants: [
+      { tier: "pro", source: "licence", starts_at: "2026-12-01", ends_at },
+    ],
+    trial_available: false,
+  });
+  world.answers["me/entitlements"] = grant("2027-01-31T12:00:00Z");
+  const view = renderApp(<PlanPage />);
+  expect(
+    await screen.findByText(/^Pro from your clinic, until .*January.*2027/)
+  ).toBeTruthy();
+  view.unmount();
+  world.answers["me/entitlements"] = grant(null);
+  renderApp(<PlanPage />);
+  await screen.findAllByText(/Pro/);
+  expect(screen.queryByText(/from your clinic/)).toBeNull();
+});

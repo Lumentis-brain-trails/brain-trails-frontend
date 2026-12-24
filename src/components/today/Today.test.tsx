@@ -537,9 +537,9 @@ test("a clinic still preparing the path: said, and the games are there", async (
   world.tier = "pro";
   renderApp(<Today />);
   expect(await screen.findByText(t.waiting)).toBeTruthy();
+  // the card of a day with no path, whole, as in the phone app
   const card = await screen.findByRole("link", { name: t.play });
-  // under the notice the card is the short one, so the day stays on a phone's screen
-  expect(card.querySelector("[aria-hidden].g-small")).toBeNull();
+  expect(card.querySelector("[aria-hidden].g-small")).not.toBeNull();
 });
 
 test("whoever may have a landscape finds the way to it beside the week, before it is drawn too", async () => {
@@ -566,4 +566,21 @@ test("with no landscape to have, the week is alone on its line", async () => {
   expect(await screen.findByText(t.week)).toBeTruthy();
   await waitFor(() => expect(get).toHaveBeenCalledWith("landscape/status"));
   expect(screen.queryByRole("link", { name: en.island.title })).toBeNull();
+});
+
+test("the list of what the clinic sees keeps one order, whatever the backend's", async () => {
+  world = patientWorld();
+  const seen = async (sees: string[]) => {
+    world.answers["me/clinic"] = { ...CLINIC, needs_acceptance: true, sees };
+    const view = renderApp(<Today />);
+    const list = await screen.findByRole("list");
+    const lines = within(list)
+      .getAllByRole("listitem")
+      .map((line) => line.textContent);
+    view.unmount();
+    return lines;
+  };
+  const one = await seen(["messages", "eeg", "games"]);
+  expect(one).toHaveLength(3);
+  expect(await seen(["games", "messages", "eeg"])).toEqual(one);
 });

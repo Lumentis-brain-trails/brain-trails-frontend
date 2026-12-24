@@ -5,12 +5,17 @@ import { cn } from "@/components/ui";
 import { Panel, type Tone } from "./Panel";
 import { GlassIcon } from "./icons";
 
-/** Rows on one panel, with a line between them. */
+/**
+ * Rows on one panel, with a line between them. Their `label` names the group to whoever
+ * listens; with `heading` it is also written above them, where a page has several.
+ */
 export function Rows({
   label,
+  heading = false,
   children,
 }: {
   label?: string;
+  heading?: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -21,6 +26,7 @@ export function Rows({
       aria-label={label}
       className="g-rows overflow-hidden"
     >
+      {heading && label && <h2 className="g-rows-title g-heading">{label}</h2>}
       {children}
     </Panel>
   );

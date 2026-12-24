@@ -4,6 +4,7 @@
 import { useTranslations } from "next-intl";
 import { use, useState } from "react";
 import { Screen } from "@/components/glass";
+import { useWayBack } from "@/components/me/WayBack";
 import { BuildingMoment, PrototypeStage } from "@/components/story/Building";
 import { useStoryPage } from "@/components/story/useStoryPage";
 import { isPrototype } from "@/prototypes";
@@ -16,6 +17,7 @@ export default function BuildingPage({
 }) {
   const page = Number(use(params).page);
   const t = useTranslations("glass");
+  const back = useWayBack("/exercises");
   const game = futureGameAt(page);
   const view = useStoryPage(game !== null);
   const [playing, setPlaying] = useState(false);
@@ -29,7 +31,7 @@ export default function BuildingPage({
       teller={view.teller}
       place={content && { page, place: content.place, year: content.year }}
       button={t("back")}
-      action={{ href: "/exercises" }}
+      action={{ onClick: back }}
       onPlay={isPrototype(game.slug) ? () => setPlaying(true) : undefined}
     />
   );

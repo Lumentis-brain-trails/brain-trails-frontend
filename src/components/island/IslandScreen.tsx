@@ -17,7 +17,6 @@ import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { Character } from "@/components/cast/Character";
 import {
-  BackPill,
   BigButton,
   Foot,
   Notice,
@@ -37,6 +36,7 @@ import {
   writeSeen,
 } from "@/lib/island";
 import { pictureOf } from "@/lib/islandPicture";
+import { BackButton, WayBack } from "@/components/me/WayBack";
 import { AppScreen } from "@/components/shell/GlassShell";
 import { Island3D } from "./Island3D";
 import { IslandModel } from "./IslandModel";
@@ -93,8 +93,8 @@ export function IslandView({
       />
     );
   return (
-    <AppScreen horizon={420}>
-      <BackPill href={back} />
+    <AppScreen horizon={420} inner>
+      <WayBack href={back} />
       <SkyHeader title={t("title")} below={t("loading")} height={380} />
     </AppScreen>
   );
@@ -138,10 +138,11 @@ function Shown({
   return (
     <AppScreen
       horizon={420}
+      inner
       sun={{ x: 0.84, y: 0.2, r: 34 }}
       className={styles.main}
     >
-      <BackPill href={back} />
+      <WayBack href={back} />
       <SkyHeader
         title={t("title")}
         below={t("sessions", { count: island.sessions })}
@@ -247,7 +248,7 @@ function NoIsland({
 }) {
   const t = useTranslations("island");
   return (
-    <AppScreen horizon={360}>
+    <AppScreen horizon={360} inner>
       <SkyHeader
         title={t("title")}
         height={320}
@@ -260,9 +261,9 @@ function NoIsland({
             {t("retry")}
           </BigButton>
         ) : (
-          <BigButton kind="quiet" href={back}>
+          <BackButton kind="quiet" href={back}>
             {t("home")}
-          </BigButton>
+          </BackButton>
         )}
       </Foot>
     </AppScreen>

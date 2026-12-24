@@ -11,6 +11,7 @@ import {
 } from "@/test/person";
 import { resetPinnedWorkspace } from "@/lib/workspace";
 import { Notices } from "./Notices";
+import { leadsTo } from "@/test/leads";
 
 let world = newWorld();
 const get = vi.fn((path: string) => answer(world, path));
@@ -18,9 +19,10 @@ vi.mock("@/lib/api", async (orig) => ({
   ...(await orig<typeof import("@/lib/api")>()),
   api: { get: (p: string) => get(p), post: vi.fn(async () => ({})) },
 }));
+const push = vi.fn();
 vi.mock("next/navigation", () => ({
   usePathname: () => "/notices",
-  useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
+  useRouter: () => ({ replace: vi.fn(), push }),
 }));
 
 const t = en.app.notices;
@@ -53,11 +55,9 @@ test("nothing new: it says so, with the way back to Today", async () => {
   renderApp(<Notices />);
   expect(await screen.findByText(t.none)).toBeTruthy();
   expect(screen.getByRole("heading", { level: 1, name: t.title })).toBeTruthy();
-  expect(
-    screen.getByRole("link", { name: en.glass.back }).getAttribute("href")
-  ).toBe("/today");
+  leadsTo(push, en.glass.back, "/today");
   // nobody's patient and no reminders here: no row that leads nowhere
-  expect(hrefs()).toEqual(["/today"]);
+  expect(hrefs()).toEqual([]);
 });
 
 test("it never says 'nothing new' while it is still asking", async () => {

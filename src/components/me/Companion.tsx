@@ -20,14 +20,16 @@ export function ChooseCompanion() {
   const save = useMutation({
     mutationFn: (who: Who) =>
       api.put<UserInfo>("auth/me/companion", { companion: who }),
-    // shown at once; a refusal puts the old one back and says why
+    // Shown at once; a refusal puts the old one back and says why. Only the companion
+    // changes: the answer of this call does not carry what `GET /auth/me` says of the
+    // person's room (their shell, their clinic, their second factor), so it never takes
+    // the place of what is known about them.
     onMutate: (who) => {
       const before = queryClient.getQueryData<UserInfo>(ME_QUERY_KEY);
       if (before)
         queryClient.setQueryData(ME_QUERY_KEY, { ...before, companion: who });
       return before;
     },
-    onSuccess: (me) => queryClient.setQueryData(ME_QUERY_KEY, me),
     onError: (_error, _who, before) =>
       queryClient.setQueryData(ME_QUERY_KEY, before),
   });

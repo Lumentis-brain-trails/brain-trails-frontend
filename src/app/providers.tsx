@@ -3,7 +3,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { recordNavigation } from "@/lib/appHistory";
+import { recordNavigation, resetNavigationHistory } from "@/lib/appHistory";
 import { ToastProvider } from "@/components/Toast";
 
 /**
@@ -14,15 +14,30 @@ import { ToastProvider } from "@/components/Toast";
  * Its own component, rendering nothing: reading the pathname in `Providers` would
  * re-render the whole tree on every navigation.
  */
+const WAY_IN = ["/login", "/register", "/pending", "/verify", "/join"];
+const isWayIn = (pathname: string) => WAY_IN.includes(pathname);
+
 function NavigationRecorder() {
   const pathname = usePathname();
   // the route the document was loaded on; comparing against it rather than
   // counting runs keeps this correct under StrictMode's double-invoked effects
   const last = useRef(pathname);
+  // the browser's history moved, and the route change it brings is still to come
+  const moved = useRef(false);
+  useEffect(() => {
+    const onPopState = () => {
+      if (window.location.pathname !== last.current) moved.current = true;
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
   useEffect(() => {
     if (last.current === pathname) return;
+    // whoever has just signed in has only the way in behind them: no place to go back to
+    if (last.current && isWayIn(last.current)) resetNavigationHistory();
+    else recordNavigation(moved.current);
+    moved.current = false;
     last.current = pathname;
-    recordNavigation();
   }, [pathname]);
   return null;
 }

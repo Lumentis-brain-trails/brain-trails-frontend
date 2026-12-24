@@ -2,7 +2,8 @@
 
 /**
  * The frame of the person who trains: the glass look with their choices, and the bar
- * with their places, which every screen shows through `AppScreen`.
+ * with their places, which every screen shows through `AppScreen`: the places themselves
+ * at any width, the pages inside them (`inner`) only in a wide window.
  *
  * The bar is drawn once it is known which places exist for this account, so nothing in
  * it appears late or goes away. A carer who also trains has their way back to the clinic
@@ -15,6 +16,7 @@ import { BottomBar, GlassRoot, Screen } from "@/components/glass";
 import { Logo } from "@/components/Logo";
 import { BRAND } from "@/components/ui";
 import { useOwnTier } from "@/lib/entitlements";
+import { useRoundsDelivery } from "@/lib/exercises/useRoundsDelivery";
 import { useFeature } from "@/lib/features";
 import { useTextSize } from "@/lib/look";
 import { useTrainingScreens, useTrainingView } from "@/lib/programs";
@@ -38,6 +40,7 @@ export function GlassShell({
   const exercises = useFeature("exercises");
   const tier = useOwnTier();
   const view = useTrainingView(screens && surface === "glass");
+  useRoundsDelivery(surface === "glass");
   const known = surface !== null && (!screens || view.kind !== "loading");
   const places =
     known &&
@@ -75,9 +78,16 @@ export function GlassShell({
   );
 }
 
-/** A screen with the person's places under it. */
-export function AppScreen(
-  props: Omit<React.ComponentProps<typeof Screen>, "bar">
-) {
-  return <Screen {...props} bar={useContext(Bar)} />;
+/**
+ * A screen with the person's places under it. An `inner` page, reached from a place and
+ * left by its own Back, has them only where they stand beside it (a wide window), as in
+ * the phone app.
+ */
+export function AppScreen({
+  inner = false,
+  ...props
+}: Omit<React.ComponentProps<typeof Screen>, "bar" | "barWhenWide"> & {
+  inner?: boolean;
+}) {
+  return <Screen {...props} bar={useContext(Bar)} barWhenWide={inner} />;
 }

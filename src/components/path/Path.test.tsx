@@ -61,8 +61,8 @@ test("today's session stands at the head of the path, as the same card, and star
     expect(
       start.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
-  // without the names under the coins here: the stages below need the room
-  expect(start.textContent).not.toContain("The crossing · The kitchen");
+  // with the names under the coins, as on Today
+  expect(start.textContent).toContain("The crossing · The kitchen");
 });
 
 test("the stages are rows in one panel: where I have been, where I am, what comes next", async () => {
@@ -111,7 +111,7 @@ test("the stages are rows in one panel: where I have been, where I am, what come
   ).toBeTruthy();
 });
 
-test("the week and its rhythm are one line; what the clinic asks is said once, under the title", async () => {
+test("the week and its rhythm are one line; what the clinic asks is said once, under them", async () => {
   world.answers["me/program"] = {
     ...PROGRAM,
     targets: { sessions_per_week: 3 },
@@ -120,16 +120,14 @@ test("the week and its rhythm are one line; what the clinic asks is said once, u
   const week = await screen.findByText("Week 2 of 8");
   const where = week.closest("section")!;
   expect(within(where).getByText("1 of 3 sessions")).toBeTruthy();
-  // the sentence says whose path it is and what they ask for: on the sky, under the
-  // title, in place of the page's own line and of the clinic's name above it
+  // the clinic is named above the title; what it asks for stands with the week, as in
+  // the phone app
   const asked = screen.getByText("Studio Uno suggests three times a week.");
   const header = screen.getByRole("heading", { level: 1 }).closest("header")!;
-  expect(header.contains(asked)).toBe(true);
-  expect(where.contains(asked)).toBe(false);
-  expect(screen.queryByText(t.intro)).toBeNull();
-  expect(screen.queryByText("Studio Uno")).toBeNull();
-  // the week's panel is its one line, and the page stands closer on a phone
-  expect(where.querySelectorAll("p")).toHaveLength(0);
+  expect(header.contains(asked)).toBe(false);
+  expect(where.contains(asked)).toBe(true);
+  expect(header.contains(screen.getByText(t.intro))).toBe(true);
+  expect(header.contains(screen.getByText("Studio Uno"))).toBe(true);
   expect(screen.getByRole("main").classList.contains("g-fit")).toBe(true);
 });
 

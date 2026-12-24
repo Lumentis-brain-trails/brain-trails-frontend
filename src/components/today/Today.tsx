@@ -62,7 +62,7 @@ import { useErrorMessage } from "@/lib/errorMessage";
 import { localized, useExercises } from "@/lib/exercises/catalogue";
 import { useExerciseRounds } from "@/lib/exercises/rounds";
 import { useFeature } from "@/lib/features";
-import { formatDate } from "@/lib/format";
+import { formatDay } from "@/lib/format";
 import { useHeadbandHere } from "@/lib/headband";
 import { useCompanion, useMe } from "@/lib/me";
 import { useProgress } from "@/lib/progress";
@@ -99,6 +99,7 @@ const LONG_SENTENCE = 90;
 
 export function Today() {
   const t = useTranslations("app.today");
+  const tGames = useTranslations("app.games");
   const errorMessage = useErrorMessage();
   const screens = useTrainingScreens();
   const view = useTrainingView(screens === true);
@@ -119,7 +120,7 @@ export function Today() {
   if (!screens)
     return (
       <Page>
-        {games && <TrailDay />}
+        {games ? <TrailDay /> : <Notice>{tGames("closed")}</Notice>}
         <Assigned />
       </Page>
     );
@@ -145,8 +146,7 @@ export function Today() {
   return (
     <Page plan={view.entitlements}>
       {view.kind === "waiting" && <Notice>{t("waiting")}</Notice>}
-      {/* under a notice the card is the short one: the page has more to show */}
-      <TrailDay compact={view.kind === "waiting"} />
+      <TrailDay />
       <Assigned />
       {view.kind === "free" && <StoryComes />}
     </Page>
@@ -219,8 +219,7 @@ function Page({
   const date = new Intl.DateTimeFormat(locale, {
     weekday: "long",
     day: "numeric",
-    // beside a pack there is less room, and the date keeps its one line
-    month: pack ? "short" : "long",
+    month: "long",
   }).format(now);
   // on the days for it, whoever comes along tells something about the app itself
   // instead of their own line; only when greeting, never over a "well done" or a day
@@ -378,9 +377,13 @@ function ProgramDay({
           />
         )}
         <Week goal={today.goal} />
-        <Panel className="flex flex-col items-center gap-1 text-center">
-          <TextLink href="/today/session">{t("more")}</TextLink>
-          <TextLink href="/exercises">{t("anyGame")}</TextLink>
+        <Panel className="flex flex-col gap-2.5">
+          <BigButton kind="quiet" href="/today/session">
+            {t("more")}
+          </BigButton>
+          <BigButton kind="quiet" icon="games" href="/exercises">
+            {t("anyGame")}
+          </BigButton>
         </Panel>
         {after}
       </Page>
@@ -400,7 +403,7 @@ function ProgramDay({
         </h2>
         <p className="g-body mt-1.5 mb-4">
           {today.kind === "upcoming"
-            ? t("upcoming.text", { date: formatDate(today.startsOn, dates) })
+            ? t("upcoming.text", { date: formatDay(today.startsOn, dates) })
             : t(today.kind === "rest" ? "rest.text" : "notReadyText")}
         </p>
         <BigButton kind="quiet" icon="games" href="/exercises">
@@ -477,9 +480,7 @@ function StoryDay({
       figure={156}
     >
       <SessionCard
-        // a card with more to say leaves the names under its coins out: they are in
-        // "Why these tasks", and the page is still read whole on a phone
-        compact={more || band !== false || moved !== undefined}
+        compact={more}
         above={
           page
             ? tStory("page", {
@@ -634,7 +635,7 @@ function DoneCard({
 }
 
 /** Without a program: the trail's games of today, and the week's days. */
-function TrailDay({ compact = false }: { compact?: boolean }) {
+function TrailDay() {
   const t = useTranslations("app.today");
   const errorMessage = useErrorMessage();
   const locale = useLocale();
@@ -643,9 +644,10 @@ function TrailDay({ compact = false }: { compact?: boolean }) {
   const kept = useExerciseRounds();
   const rounds = kept.data ?? [];
   const days = useWeekDays(rounds, now);
-  if (cards.isError)
+  // asking again may have failed (no connection): what is known is still shown
+  if (cards.isError && !cards.data)
     return <Notice kind="problem">{errorMessage(cards.error)}</Notice>;
-  if (!cards.data || kept.isPending) return null;
+  if (!cards.data || (kept.isPending && !kept.data)) return null;
   const { games, done, next } = trailToday(cards.data, rounds, now);
   if (games.length === 0)
     return <Notice title={t("notReady")}>{t("notReadyText")}</Notice>;
@@ -653,7 +655,6 @@ function TrailDay({ compact = false }: { compact?: boolean }) {
     <>
       {next ? (
         <SessionCard
-          compact={compact}
           title={t("games")}
           label={t(done.size > 0 ? "goOn" : "play")}
           games={games.map((card) => ({

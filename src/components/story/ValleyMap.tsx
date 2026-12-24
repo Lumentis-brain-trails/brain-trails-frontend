@@ -34,6 +34,7 @@ export function ValleyMap({
   teller,
   label,
   caption,
+  shown = true,
 }: {
   progress: StoryProgress;
   /** Whose story it is: the one who walks. */
@@ -42,6 +43,8 @@ export function ValleyMap({
   label: string;
   /** What today's stretch is, written across the map's top. */
   caption: string;
+  /** Whether it is the view chosen: it opens on today's stretch each time it is. */
+  shown?: boolean;
 }) {
   const t = useTranslations("story.map");
   const scene = useScene();
@@ -54,7 +57,7 @@ export function ValleyMap({
   );
   const [, focus] = onValley(focusOf(trail));
   const scroller = useRef<HTMLDivElement>(null);
-  // opened on today's stretch, and again when the day's stretch or the window's shape
+  // opened on today's stretch, each time it is looked at, and again when the day's stretch or the window's shape
   // changes; the land has its height before its drawing is here
   useEffect(() => {
     const view = scroller.current;
@@ -66,7 +69,7 @@ export function ValleyMap({
     open();
     window.addEventListener("resize", open);
     return () => window.removeEventListener("resize", open);
-  }, [focus]);
+  }, [focus, shown]);
   // the friends who have joined stand at their own doors; the one followed walks. Whoever
   // is followed lives on the terrace, and Frank in the house that was theirs
   const friends = placesFor(teller).filter(

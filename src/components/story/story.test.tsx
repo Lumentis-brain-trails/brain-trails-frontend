@@ -33,6 +33,7 @@ import {
   renderApp,
   storyWorld,
 } from "@/test/person";
+import { leadsTo } from "@/test/leads";
 
 let world: World = newWorld();
 const get = vi.fn((path: string) => answer(world, path));
@@ -46,9 +47,10 @@ vi.mock("@/lib/api", async (orig) => ({
   },
 }));
 const replace = vi.fn();
+const push = vi.fn();
 vi.mock("next/navigation", () => ({
   usePathname: () => "/path",
-  useRouter: () => ({ replace, push: vi.fn() }),
+  useRouter: () => ({ replace, push }),
 }));
 vi.mock("@/lib/headband", () => ({ useHeadbandHere: () => true }));
 
@@ -126,6 +128,21 @@ describe("the path", () => {
     expect(views.dataset.shown).toBe("map");
     fireEvent.click(screen.getByRole("radio", { name: t.path.book }));
     expect(views.dataset.shown).toBe("book");
+    // the way back from a page of the notebook leads to the notebook again
+    cleanup();
+    renderApp(<Path />);
+    await screen.findByRole("img", { name: /map of the/ });
+    expect(
+      document.querySelector<HTMLElement>(".g-story-views")!.dataset.shown
+    ).toBe("book");
+    fireEvent.click(screen.getByRole("radio", { name: t.path.map }));
+  });
+
+  test("whoever arrives here first, by a link, reads the story's opening first", async () => {
+    window.localStorage.removeItem("bt-story-opened");
+    world = storyWorld(0, NOW);
+    renderApp(<Path />);
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/path/opening"));
   });
 
   test("a friend reached stands at their own door", async () => {
@@ -324,9 +341,7 @@ describe("the games", () => {
     // it has a try-out: the page says so and offers it, and the way back is still there
     expect(screen.getByText(t.games.prototype)).toBeTruthy();
     expect(screen.getByRole("button", { name: t.games.try })).toBeTruthy();
-    expect(
-      screen.getByRole("link", { name: "Back" }).getAttribute("href")
-    ).toBe("/exercises");
+    leadsTo(push, "Back", "/exercises");
   });
 
   test("a game's place in the story is said before it starts", async () => {

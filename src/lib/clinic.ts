@@ -77,3 +77,32 @@ export function useStopHeadband() {
 export function useLeaveClinic() {
   return useMutation({ mutationFn: () => api.post("me/clinic/leave") });
 }
+
+const LATER = "bt-sees-later";
+
+/** Whether the list of this version was put off since this tab was opened. */
+export function isPutOff(version: string): boolean {
+  try {
+    return window.sessionStorage.getItem(LATER) === version;
+  } catch {
+    return false;
+  }
+}
+
+/** Ask about this version again at the next opening, not before. */
+export function putOff(version: string): void {
+  try {
+    window.sessionStorage.setItem(LATER, version);
+  } catch {
+    // storage blocked: put off for as long as the screen that asked lives
+  }
+}
+
+/** Forget what was put off: the next person on this browser is asked afresh. */
+export function forgetPutOff(): void {
+  try {
+    window.sessionStorage.removeItem(LATER);
+  } catch {
+    // storage blocked: nothing was kept
+  }
+}

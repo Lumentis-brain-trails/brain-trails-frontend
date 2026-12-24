@@ -57,42 +57,33 @@ export function playedSlugs(session: { block_scores?: unknown }): string[] {
   return [...new Set(slugs)];
 }
 
-/**
- * The sessions worth showing as history, in the order listed: the ones finished, and the
- * ones the person left early after playing something. The backend scores the blocks of
- * a session that was stopped too, so its games are known; one stopped before any game
- * was played is nothing the person did, and one still running is not history yet.
- */
-export function finished<S extends { status: string; block_scores?: unknown }>(
-  sessions: readonly S[]
-): S[] {
-  return sessions.filter(
-    (s) =>
-      s.status === "done" ||
-      (s.status === "aborted" && playedSlugs(s).length > 0)
-  );
+/** What a day keeps of a session of it. */
+export interface DaySession {
+  id: string;
+  /** When it began (ISO): the hour that names it. */
+  at: string;
 }
 
 /** Something the person played at a moment: a session, or one round kept for them. */
 export interface Played {
-  /** ISO time: a session's start, a round's end. */
+  /** ISO time: a session's end (its start while no end is known), a round's end. */
   at: string;
   /** The games, in the order they ran. */
   slugs: readonly string[];
   /** The session it was, when it was one. */
-  session?: string;
+  session?: DaySession;
 }
 
 /** A calendar day on which the person played. */
 export interface PlayedDay {
   /** The day in the person's own calendar, `YYYY-MM-DD`. */
   day: string;
-  /** Its latest moment (ISO), for the date written on screen. */
+  /** Its first moment (ISO), for the date written on screen. */
   at: string;
   /** The games played that day, each once, in the order first played. */
   slugs: string[];
-  /** The sessions of the day, the latest first. */
-  sessions: string[];
+  /** The sessions of the day, in the order played. */
+  sessions: DaySession[];
 }
 
 /**
@@ -124,37 +115,46 @@ export function playedDays(played: readonly Played[]): PlayedDay[] {
       slugs: [],
       sessions: [],
     };
-    day.at = p.at;
     for (const slug of p.slugs)
       if (!day.slugs.includes(slug)) day.slugs.push(slug);
-    if (p.session !== undefined) day.sessions.unshift(p.session);
+    if (p.session !== undefined) day.sessions.push(p.session);
     days.set(p.day, day);
   }
   return [...days.values()].sort((a, b) => (a.day < b.day ? 1 : -1));
 }
 
 /**
- * A person's own days of play, from both places they are kept: their sessions
- * (`finished`: left early too, once a game was played) and the rounds kept for them, which
- * is where a game played on its own is found. The same for whoever trains alone
+ * A person's own days of play, from both places they are kept: their sessions, finished
+ * or left early, in which a game was played, and the rounds kept for them, which is where
+ * a game played on its own is found. The same for whoever trains alone
  * (`GET /sessions?mine=true`) and for a clinic's patient (`GET /me/sessions`): both lists
  * name the games finished in each session (`block_scores`), a stopped one included.
+ *
+ * A session with no game in it is not a day played, with one exception (`keep`): one
+ * whose result a clinic shares, which is there to be opened.
  */
-export function sessionDays(
-  sessions: readonly {
+export function sessionDays<
+  S extends {
     id: string;
     status: string;
     started_at: string;
+    ended_at?: string | null;
     block_scores?: unknown;
-  }[],
-  rounds: readonly { slug: string; at: string }[]
+  },
+>(
+  sessions: readonly S[],
+  rounds: readonly { slug: string; at: string }[],
+  keep: (session: S) => boolean = () => false
 ): PlayedDay[] {
   return playedDays([
-    ...finished(sessions).map((s) => ({
-      at: s.started_at,
-      slugs: playedSlugs(s),
-      session: s.id,
-    })),
+    ...sessions
+      .filter((s) => s.status === "done" || s.status === "aborted")
+      .filter((s) => playedSlugs(s).length > 0 || keep(s))
+      .map((s) => ({
+        at: s.ended_at ?? s.started_at,
+        slugs: playedSlugs(s),
+        session: { id: s.id, at: s.started_at },
+      })),
     ...rounds.map((r) => ({ at: r.at, slugs: [r.slug] })),
   ]);
 }

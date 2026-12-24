@@ -712,3 +712,23 @@ test("a measurement round is one: it ends at its first result, before the game o
   // a fixed level is never the person's own
   expect(put).not.toHaveBeenCalled();
 });
+
+test("going back in the browser holds the game, and never leaves it", async () => {
+  window.history.pushState(null, "", "/exercises/garden-gate");
+  const { results } = await mount(DETAIL, {}, { pausable: true });
+  const frame = screen.getByTitle("Exercise") as HTMLIFrameElement;
+  fromExercise(frame, { type: "ready", sdk: 1 });
+  const back = () =>
+    act(async () => {
+      window.history.back();
+      await new Promise((done) => setTimeout(done, 30));
+    });
+  await back();
+  expect(screen.getByRole("dialog", { name: "Paused" })).toBeTruthy();
+  expect(window.location.pathname).toBe("/exercises/garden-gate");
+  // again while it is held: the pause stays, its two buttons are the way on
+  await back();
+  expect(screen.getByRole("dialog", { name: "Paused" })).toBeTruthy();
+  expect(window.location.pathname).toBe("/exercises/garden-gate");
+  expect(results).toEqual([]);
+});

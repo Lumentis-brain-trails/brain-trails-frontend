@@ -28,6 +28,8 @@ const ALLOWED_PREFIXES = [
   "landscape",
   // the browser's batched page views and feature uses (backend V4-0007)
   "usage",
+  // an error the person met, for whoever has to fix it (`lib/clientErrors.ts`)
+  "client-errors",
   // opening an invitation link: what it offers (public) and taking the seat (V4-0001)
   "invitations/",
   // an organisation's patients or participants, their care team, assignments (T3)

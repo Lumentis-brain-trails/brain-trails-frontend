@@ -12,6 +12,7 @@ export function Screen({
   horizon,
   sun,
   bar,
+  barWhenWide = false,
   label,
   spread = false,
   className,
@@ -19,6 +20,8 @@ export function Screen({
 }: Omit<BackdropProps, "fixed"> & {
   /** The five places (`BottomBar`); none during a moment or before a game. */
   bar?: React.ReactNode;
+  /** The bar only where it stands beside the page: an inner page, on a phone, has none. */
+  barWhenWide?: boolean;
   /** The main region's name, when the title does not say it. */
   label?: string;
   /**
@@ -35,7 +38,10 @@ export function Screen({
   return (
     <div className="g-screen">
       <Backdrop horizon={horizon} sun={sun} />
-      <div className="g-screen-in" data-bar={bar ? "" : undefined}>
+      <div
+        className="g-screen-in"
+        data-bar={bar ? (barWhenWide ? "wide" : "") : undefined}
+      >
         <main
           aria-label={label}
           className={cn("g-screen-main", spread && "g-spread", className)}

@@ -6,21 +6,19 @@
  * pages. A row for something this account does not have is absent (gap L25).
  */
 import { useTranslations } from "next-intl";
-import { Character } from "@/components/cast/Character";
+import { Portrait } from "@/components/cast/Character";
 import { NAME } from "@/components/cast/shapes";
-import { ListRow, Rows, SkyHeader } from "@/components/glass";
+import { BigButton, ListRow, Rows, SkyHeader } from "@/components/glass";
 import { AppScreen } from "@/components/shell/GlassShell";
 import { useIslandDoor } from "@/components/island/useIslandDoor";
 import { OrgSwitch, useSeats } from "@/components/shell/OrgSwitch";
 import { SupportContacts } from "@/components/SupportContacts";
 import { useMyClinic } from "@/lib/clinic";
-import { atLeast, useEntitlements, useOwnTier } from "@/lib/entitlements";
+import { atLeast, useEntitlements } from "@/lib/entitlements";
 import { useFeature } from "@/lib/features";
-import { hhmm, useFrankPrefs } from "@/lib/frankMessages";
-import { useTextSize } from "@/lib/look";
+import { useFrankPrefs } from "@/lib/frankMessages";
 import { useCompanion, useMe } from "@/lib/me";
 import { useMyMessages } from "@/lib/messages";
-import { useTrainingScreens } from "@/lib/programs";
 import { useSignOut } from "@/lib/signOut";
 import { useStatisticsDoor } from "@/lib/statistics";
 
@@ -28,7 +26,6 @@ export function Me() {
   const t = useTranslations("app.me");
   const tClinic = useTranslations("app.clinic");
   const tNav = useTranslations("shell.nav");
-  const tText = useTranslations("glass.text");
   const tMfa = useTranslations("mfa");
   const tTier = useTranslations("plan.tier");
   const tIsland = useTranslations("island");
@@ -38,10 +35,7 @@ export function Me() {
   const me = useMe().data;
   const client = me?.shell === "client";
   const companion = useCompanion();
-  const text = useTextSize();
-  const screens = useTrainingScreens() === true;
-  const tier = useOwnTier();
-  const plan = useEntitlements(screens && me !== undefined && !client).data;
+  const plan = useEntitlements().data;
   const clinic = useMyClinic().data;
   const messages = useMyMessages().data;
   const engagement = useFeature("engagement");
@@ -50,8 +44,9 @@ export function Me() {
   const seats = useSeats();
   const island = useIslandDoor();
   // open, or Pro's to tell a Free person about; a patient is told of no plan
-  const statistics = useStatisticsDoor(screens);
-  const history = client || (tier !== null && atLeast(tier, "pro"));
+  const statistics = useStatisticsDoor();
+  const history =
+    me?.is_client === true || (plan !== undefined && atLeast(plan.tier, "pro"));
 
   // somebody's patient works nowhere; anybody else may ask for a clinic of their own
   const others = client
@@ -68,10 +63,20 @@ export function Me() {
   return (
     <AppScreen horizon={250}>
       <SkyHeader
-        above={me && <span className="break-all">{me.email}</span>}
         title={t("title")}
-        figure={<Character who={companion} pose="intro" size={170} />}
-        height={150}
+        below={
+          me && (
+            <span className="break-words">
+              {t("signedInAs", { email: me.email })}
+            </span>
+          )
+        }
+        figure={
+          <span className="mb-4 block rounded-full bg-white p-1">
+            <Portrait who={companion} size={84} />
+          </span>
+        }
+        height={120}
       />
       {/* on a wide window it stands at the foot of the places */}
       {seats.length > 0 && (
@@ -79,31 +84,21 @@ export function Me() {
           <OrgSwitch />
         </div>
       )}
-      <Rows label={t("likes")}>
+      <Rows label={t("likes")} heading>
         <ListRow
           title={t("companion.row")}
           value={NAME[companion]}
           href="/account/companion"
         />
-        <ListRow
-          title={t("look.row")}
-          value={tText(text)}
-          href="/account/look"
-        />
+        <ListRow title={t("look.row")} href="/account/look" />
+        {/* why the app speaks of trails: for everybody, a clinic's patient included */}
+        <ListRow title={tTrails("row")} href="/account/trails" />
         {reminders?.enabled && (
-          <ListRow
-            title={t("reminders.row")}
-            value={hhmm(reminders.at)}
-            href="/account/reminders"
-          />
+          <ListRow title={t("reminders.row")} href="/account/reminders" />
         )}
       </Rows>
-      {/* why the app speaks of trails: for everybody, a clinic's patient included */}
-      <Rows>
-        <ListRow title={tTrails("row")} href="/account/trails" />
-      </Rows>
       {(clinic || messages?.enabled) && (
-        <Rows label={t("clinicGroup")}>
+        <Rows label={t("clinicGroup")} heading>
           {clinic && (
             <ListRow
               title={tClinic("row")}
@@ -116,7 +111,7 @@ export function Me() {
           )}
         </Rows>
       )}
-      <Rows label={t("account")}>
+      <Rows label={t("account")} heading>
         {!client && plan?.enabled && (
           <ListRow
             title={t("plan.row")}
@@ -145,16 +140,16 @@ export function Me() {
         <ListRow title={t("data.row")} href="/account/data" />
       </Rows>
       {others.length > 0 && (
-        <Rows label={t("others")}>
+        <Rows label={t("others")} heading>
           {others.map((s) => (
             <ListRow key={s.href} title={s.title} href={s.href} />
           ))}
         </Rows>
       )}
       <SupportContacts look="glass" />
-      <Rows>
-        <ListRow title={t("signOut")} onClick={() => void signOut()} />
-      </Rows>
+      <BigButton kind="quiet" onClick={() => void signOut()}>
+        {t("signOut")}
+      </BigButton>
     </AppScreen>
   );
 }

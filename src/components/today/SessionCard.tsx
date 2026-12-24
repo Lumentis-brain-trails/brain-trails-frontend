@@ -6,7 +6,9 @@
  * the room of everything else, so there is none; the card carries the button's name for
  * whoever listens instead of looking, and what it holds as its description. The same
  * card stands on Today and at the head of the path: the session is one, wherever it is
- * met. `compact` leaves the names under the coins out, where the page has more to show.
+ * met. The names of the games stand under their coins; on a day a level moved, that line
+ * takes their place. `compact` leaves the names out where something of a clinic's stands
+ * under the card, which only this site's Today has.
  *
  * `foot` is another way to start it, or what stands in its way (the headband): at the
  * card's foot under a line, its own thing to press and so outside the link, which
@@ -67,15 +69,16 @@ export function SessionCard({
           </span>
         </span>
         <GameRow games={games} size={compact ? 56 : 72} />
-        {!compact && (
-          <span className="g-small block text-center" aria-hidden>
-            {names.join(" · ")}
-          </span>
-        )}
-        {moved && (
+        {moved ? (
           <span className="g-small block text-center font-bold" aria-hidden>
             {moved}
           </span>
+        ) : (
+          !compact && (
+            <span className="g-small block text-center" aria-hidden>
+              {names.join(" · ")}
+            </span>
+          )
         )}
         <span id={id} className="sr-only">
           {[above, title, note, ...names, moved].filter(Boolean).join(", ")}

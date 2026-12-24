@@ -12,7 +12,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { use } from "react";
 import { TrailPlot } from "@/components/TrailPlot";
-import { BackPill, Notice, Panel, SkyHeader } from "@/components/glass";
+import { Notice, Panel, SkyHeader } from "@/components/glass";
+import { WayBack } from "@/components/me/WayBack";
 import { AppScreen } from "@/components/shell/GlassShell";
 import { api } from "@/lib/api";
 import { resultsUnavailable } from "@/lib/therapy";
@@ -31,8 +32,8 @@ export default function MyResultsPage({
     retry: false,
   });
   return (
-    <AppScreen horizon={190}>
-      <BackPill href="/account/sessions" />
+    <AppScreen horizon={190} inner>
+      <WayBack href="/account/sessions" />
       <SkyHeader title={t("title")} />
       {analysis.isError && (
         <Notice>{t(resultsUnavailable(analysis.error))}</Notice>

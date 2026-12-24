@@ -29,6 +29,9 @@
  * the pause a way out. While held, the exercise is told to pause (it hides the task and
  * marks the trial under way invalid) and the host's own deadlines stand still.
  *
+ * Going back in the browser holds the game too, where the person plays on their own: it
+ * is never lost to a hand that brushed the edge (`lib/heldBack.ts`).
+ *
  * A measurement round (`singleRound`) is one round: the block ends with its first result.
  *
  * What the host waits for, and for how long. Before the round, the teaching: a length
@@ -49,8 +52,10 @@ import {
   useState,
 } from "react";
 import { Button } from "@/components/ui";
+import { GAME_TEXT_SCALE } from "@/components/glass/tokens";
 import { api } from "@/lib/api";
 import { type ExerciseDetail, ExerciseSession } from "@/lib/exercises/host";
+import { keepLevel, keepRound } from "@/lib/exercises/keep";
 import { type HostToExercise, envelope } from "@/lib/exercises/protocol";
 import {
   type HistoryEntry,
@@ -58,6 +63,9 @@ import {
   historyOf,
   roundFromMarker,
 } from "@/lib/exercises/rounds";
+import { PASS_STARS } from "@/lib/exercises/trail";
+import { useHeldBack } from "@/lib/heldBack";
+import { useTextSize } from "@/lib/look";
 import {
   type ExerciseConfig,
   exerciseConfigSchema,
@@ -143,14 +151,15 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
   const [detail, setDetail] = useState<ExerciseDetail | null>(null);
   const [history, setHistory] = useState<HistoryEntry[] | undefined>();
   const [phase, setPhase] = useState<Phase>("loading");
-  // the person's pause (only where `pausable`): what the frame is told, and its counts
+  // the person's pause (only where `pausable`): what the frame is told
   const [held, setHeld] = useState(false);
   const hold = useRef<((on: boolean) => void) | null>(null);
-  const counts = useRef<() => { events: number; dropped: number }>(() => ({
-    events: 0,
-    dropped: 0,
-  }));
   const heldNow = useLatest(held);
+  // The game's own pages (its start, between rounds) have their own buttons where a round
+  // keeps a corner free: the pause stands in that corner only in play.
+  const [playing, setPlaying] = useState(false);
+  const leave = useRef<(() => void) | null>(null);
+  const text = useTextSize();
   // The person left, or the host gave up: whatever the frame says afterwards is ignored.
   const over = useRef(false);
   // What the frame is told once, at `init`. Read from a ref, so a change while the game
@@ -163,6 +172,9 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
     locale,
     reducedMotion: ctx.reducedMotion,
     appearance: ctx.appearance,
+    // their own choice of text size, where they play on their own: a protocol's run is the
+    // same for whoever is measured
+    textScale: ctx.pausable ? GAME_TEXT_SCALE[text] : undefined,
     next: ctx.nextLabel,
     singleRound: ctx.singleRound === true,
     warm,
@@ -215,11 +227,11 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
       locale: init.locale,
       reducedMotion: init.reducedMotion,
       appearance: init.appearance ?? "dark",
+      textScale: init.textScale,
       history,
       next: init.next,
     });
     over.current = false;
-    counts.current = () => session.counts;
     // what a prototype plays is no round, no level and no statistic
     const kept = !isPrototype(slug);
     // "*": the only address an opaque origin answers to (see the header)
@@ -264,6 +276,15 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
         : waiting.untilMs - performance.now();
       if (leftMs < QUIET_S * 1000) arm(QUIET_S * 1000, "round");
     };
+    // The level a passed round opened. The game says it only in its `end`, which never
+    // comes when the person leaves from the pause: it is kept then too.
+    let earned: number | undefined;
+    leave.current = () => {
+      if (kept && earned !== undefined && earned > detail.level)
+        keepLevel(slug, earned);
+      over.current = true;
+      finish({ exercise, left: true, ...session.counts });
+    };
     // A measurement round ends here, at its first result: the exercise is told to stop
     // before it can offer another, and what comes next is the host's to say.
     let closing = 0;
@@ -295,34 +316,41 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
           }
         } else if (effect.kind === "marker") {
           emit.current(effect.draft, effect.atHostMs);
+          if (effect.draft.label === "practice_start") setPlaying(true);
           const round =
             kept &&
             (init.fixedLevel === undefined || init.warm) &&
             effect.draft.label === "round_result"
               ? roundFromMarker(effect.draft.meta ?? {})
               : null;
-          if (round)
-            // the game keeps showing it; the trail reads the rounds again when it closes
-            void api
-              .post(`me/exercise-rounds/${slug}`, round)
-              .catch(() => undefined);
+          if (
+            round &&
+            init.fixedLevel === undefined &&
+            round.stars >= PASS_STARS
+          )
+            earned = Math.min(
+              detail.manifest.difficulty.max,
+              Math.max(earned ?? 0, round.level + 1)
+            );
+          // the game keeps showing it; the trail reads the rounds again when it closes
+          if (round) keepRound(slug, round);
           if (init.singleRound && effect.draft.label === "round_result") {
             window.clearTimeout(closing);
             closing = window.setTimeout(closeRound, RESULT_MS);
           }
         } else if (effect.kind === "round_end") {
+          setPlaying(false);
           if (closing) closeRound();
         } else if (effect.kind === "round_start") {
+          setPlaying(true);
           waitFor(seconds + GRACE_S, "round");
         } else if (effect.kind === "incompatible") {
           setPhase("incompatible");
         } else if (effect.kind === "end") {
           over.current = true;
-          if (kept && init.fixedLevel === undefined) {
-            void api
-              .put(`me/exercise-levels/${slug}`, { level: effect.level })
-              .catch(() => undefined); // the next round starts from the stored level
-          }
+          // the next round starts from the stored level
+          if (kept && init.fixedLevel === undefined)
+            keepLevel(slug, effect.level);
           // the host's own keys last: the exercise cannot name itself or its level
           finish({ ...effect.summary, exercise, level: effect.level });
         }
@@ -338,6 +366,7 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
       window.clearTimeout(deadline);
       window.clearTimeout(closing);
       hold.current = null;
+      leave.current = null;
     };
   }, [
     phase,
@@ -354,6 +383,9 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
 
   const running = phase === "running" && Boolean(detail?.base_url);
   const pausable = ctx.pausable === true;
+
+  // going back in the browser holds the game; from the pause its two buttons lead on
+  useHeldBack(running && pausable, () => setHeld(true));
 
   // Tell the frame. Where the person plays on their own, also give it the keyboard
   // whenever they are playing: the app's own button that opened or resumed the game
@@ -411,7 +443,7 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
           <PauseControl
             label={t("pause")}
             light={light}
-            style={controlCorner(detail.manifest.frank_area)}
+            style={controlCorner(playing ? detail.manifest.frank_area : null)}
             onPause={() => setHeld(true)}
           />
         )}
@@ -423,10 +455,7 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
             resume={t("resume")}
             leave={ctx.leaveLabel ?? t("leave")}
             onResume={() => setHeld(false)}
-            onLeave={() => {
-              over.current = true;
-              finish({ exercise, left: true, ...counts.current() });
-            }}
+            onLeave={() => leave.current?.()}
           />
         )}
       </div>

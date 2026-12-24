@@ -1,12 +1,18 @@
 /** "Why trails": six cards read one at a time, and the way back to Me. */
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import en from "../../../../../messages/en.json";
 import it from "../../../../../messages/it.json";
 import { GlassRoot } from "@/components/glass";
 import { TRAIL_CARDS } from "@/components/trails/art";
 import TrailsPage from "./page";
+import { leadsTo } from "@/test/leads";
+
+const push = vi.fn();
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push, back: vi.fn() }),
+}));
 
 afterEach(cleanup);
 
@@ -70,12 +76,10 @@ test("Go on and Previous are buttons; the first card has no Previous, the last e
   );
   // nothing to go on to: the main way out is Done, which leads back to Me
   expect(button(w.next)).toBeNull();
-  expect(screen.getByRole("link", { name: w.done }).getAttribute("href")).toBe(
-    "/account"
-  );
+  leadsTo(push, w.done, "/account");
   fireEvent.click(button(w.previous)!);
   expect(screen.getByRole("status").textContent).toBe(step(5));
-  expect(screen.queryByRole("link", { name: w.done })).toBeNull();
+  expect(button(w.done)).toBeNull();
 });
 
 test("another card takes the focus on its title; the page does not when it opens", () => {
@@ -95,9 +99,7 @@ test("another card takes the focus on its title; the page does not when it opens
 
 test("the page has the way back to Me and no bar of places", () => {
   open();
-  expect(
-    screen.getByRole("link", { name: en.glass.back }).getAttribute("href")
-  ).toBe("/account");
+  leadsTo(push, en.glass.back, "/account");
   expect(screen.queryByRole("navigation")).toBeNull();
 });
 
@@ -111,10 +113,10 @@ test.each([
     fireEvent.click(button(words.app.trails.next)!);
     // two controls, two names: the pill leaves the page, the button stays on it
     expect(words.app.trails.previous).not.toBe(words.glass.back);
-    const back = screen.getAllByRole("link", { name: words.glass.back });
-    expect(back).toHaveLength(1);
-    expect(back[0].getAttribute("href")).toBe("/account");
-    expect(screen.queryByRole("button", { name: words.glass.back })).toBeNull();
+    expect(
+      screen.getAllByRole("button", { name: words.glass.back })
+    ).toHaveLength(1);
+    leadsTo(push, words.glass.back, "/account");
     const previous = screen.getAllByRole("button", {
       name: words.app.trails.previous,
     });
@@ -133,6 +135,6 @@ test("in Italian every card is written", () => {
     const next = button(it.app.trails.next);
     if (next) fireEvent.click(next);
   }
-  expect(screen.getByRole("link", { name: it.app.trails.done })).toBeTruthy();
+  expect(button(it.app.trails.done)).toBeTruthy();
   expect(missing).toEqual([]);
 });

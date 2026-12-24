@@ -11,6 +11,13 @@
 export const TEXT_SIZES = ["normal", "large", "xlarge"] as const;
 export type TextSize = (typeof TEXT_SIZES)[number];
 
+/** The text scale a game is told (`init.text_scale`), per text size. */
+export const GAME_TEXT_SCALE: Record<TextSize, number> = {
+  normal: 1,
+  large: 1.15,
+  xlarge: 1.3,
+};
+
 export const PALETTE = {
   // the logo
   navy: "#435191",

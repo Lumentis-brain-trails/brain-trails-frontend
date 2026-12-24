@@ -26,12 +26,18 @@ import { AppScreen } from "@/components/shell/GlassShell";
 import { NotebookGrid } from "@/components/story/NotebookGrid";
 import { ValleyMap } from "@/components/story/ValleyMap";
 import { useFormatLocale } from "@/i18n/formatLocale";
-import { formatDate } from "@/lib/format";
+import { formatDay } from "@/lib/format";
 import type { MyProgram } from "@/lib/programs";
 import type { StoryView } from "@/lib/story";
 import { type Story, type StoryProgress, storyLocale, trailOf } from "@/story";
 
 type Shown = "map" | "book";
+
+/**
+ * The view chosen last, for as long as the page is loaded: the way back from a page of
+ * the notebook leads to the notebook, as in the phone app, whose places stay open.
+ */
+let lastShown: Shown = "map";
 
 /** What the map's top says of today, in the story's own words where it has them. */
 function useTodayLine(story: Story, progress: StoryProgress): string {
@@ -62,14 +68,18 @@ export function StoryPath({
   const tPath = useTranslations("app.path");
   const tMap = useTranslations("story.map");
   const dates = useFormatLocale();
-  const [shown, setShown] = useState<Shown>("map");
+  const [shown, setShown] = useState<Shown>(lastShown);
+  const show = (next: Shown) => {
+    lastShown = next;
+    setShown(next);
+  };
   const { story, progress, teller } = view;
   const book = progress.here.book;
   const line = useTodayLine(story, progress);
   const asked = program.targets?.sessions_per_week ?? null;
   const note =
     program.stage === "upcoming"
-      ? tPath("upcoming", { date: formatDate(program.starts_on, dates) })
+      ? tPath("upcoming", { date: formatDay(program.starts_on, dates) })
       : program.organisation && asked !== null && asked > 0
         ? tPath("asked", { name: program.organisation, times: asked })
         : null;
@@ -98,7 +108,7 @@ export function StoryPath({
             { value: "book", label: t("book") },
           ]}
           value={shown}
-          onChange={setShown}
+          onChange={show}
         />
       </div>
       <div className="g-story-views" data-shown={shown}>
@@ -108,6 +118,7 @@ export function StoryPath({
             teller={teller}
             caption={line}
             label={tMap("label", { caption: line })}
+            shown={shown === "map"}
           />
         </section>
         <section className="g-story-book" aria-label={t("book")}>

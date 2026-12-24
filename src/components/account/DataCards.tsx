@@ -35,7 +35,7 @@ import {
   SectionTitle,
   Skeleton,
 } from "@/components/ui";
-import { api } from "@/lib/api";
+import { ApiRequestError, api } from "@/lib/api";
 import { useContextEnabled } from "@/lib/context";
 import { useErrorMessage } from "@/lib/errorMessage";
 import { useMe } from "@/lib/me";
@@ -102,6 +102,7 @@ function CopyAndErase({ client }: { client: boolean }) {
   const errorMessage = useErrorMessage();
   const [confirm, setConfirm] = useState(false);
   const [password, setPassword] = useState("");
+  const tStatus = useTranslations("auth.status");
   const erase = useMutation({
     mutationFn: () => api.delete("auth/me", { password }),
     onSuccess: async () => {
@@ -109,6 +110,15 @@ function CopyAndErase({ client }: { client: boolean }) {
       await signOut("/");
     },
   });
+  // kept: neither the password nor what went wrong waits for the next time it is opened
+  const keep = () => {
+    setConfirm(false);
+    setPassword("");
+    erase.reset();
+  };
+  const wrong =
+    erase.error instanceof ApiRequestError &&
+    erase.error.error.code === "invalid_credentials";
   return (
     <section>
       <SectionTitle>{t("data.title")}</SectionTitle>
@@ -143,13 +153,19 @@ function CopyAndErase({ client }: { client: boolean }) {
         </button>
       </Card>
       {confirm && (
-        <Sheet title={t("delete.title")} onClose={() => setConfirm(false)}>
+        <Sheet title={t("delete.title")} onClose={keep}>
           <div className="space-y-4">
             <p className="text-ink-2">
               {t(client ? "delete.textClient" : "delete.text")}
             </p>
             {erase.isError && (
-              <ErrorBanner message={errorMessage(erase.error)} />
+              <ErrorBanner
+                message={
+                  wrong
+                    ? tStatus("invalid_credentials")
+                    : errorMessage(erase.error)
+                }
+              />
             )}
             <Field label={t("delete.password")}>
               <Input
@@ -160,7 +176,7 @@ function CopyAndErase({ client }: { client: boolean }) {
               />
             </Field>
             <div className="flex justify-end gap-2 pt-2">
-              <Button variant="secondary" onClick={() => setConfirm(false)}>
+              <Button variant="secondary" onClick={keep}>
                 {t("delete.keep")}
               </Button>
               <Button

@@ -12,13 +12,12 @@ import type { ProgramSlot } from "@/lib/programs";
 export function useMoved(slots: readonly ProgramSlot[]): string | undefined {
   const t = useTranslations("app.today.moved");
   const locale = useLocale();
-  const list = new Intl.ListFormat(locale, { type: "conjunction" });
   const said = (["up", "down"] as const).flatMap((way) => {
     const games = slots
       .filter((slot) => slot.moved === way)
       .map((slot) => localized(slot.title, locale) || slot.exercise);
     return games.length > 0
-      ? [t(way, { games: list.format([...new Set(games)]) })]
+      ? [t(way, { games: [...new Set(games)].join(", ") })]
       : [];
   });
   return said.join(" ") || undefined;

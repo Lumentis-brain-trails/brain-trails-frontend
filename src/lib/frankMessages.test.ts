@@ -2,8 +2,10 @@ import { describe, expect, test } from "vitest";
 import {
   browserTimeZone,
   hhmm,
+  kindKeys,
   prefsBody,
   pushSupport,
+  shiftTime,
   urlBase64ToUint8Array,
 } from "./frankMessages";
 
@@ -97,4 +99,16 @@ describe("pushSupport", () => {
     expect(pushSupport(nav("Old"), win(false, false))).toBe("unsupported");
     expect(pushSupport(undefined, undefined)).toBe("unsupported");
   });
+});
+
+test("the time moves by half an hour, inside the day", () => {
+  expect(shiftTime("09:00", 30)).toBe("09:30");
+  expect(shiftTime("09:00:00", -30)).toBe("08:30");
+  expect(shiftTime("07:10", -30)).toBe("07:00");
+  expect(shiftTime("21:00", 30)).toBe("21:00");
+});
+
+test("a kind of message is named with or without the backend's prefix", () => {
+  expect(kindKeys("frank_reminder")).toEqual(["frank_reminder", "reminder"]);
+  expect(kindKeys("reminder")).toContain("reminder");
 });

@@ -30,6 +30,7 @@ import {
   ListRow,
   Notice,
   Panel,
+  Pill,
   Rows,
   SkyHeader,
 } from "@/components/glass";
@@ -54,7 +55,7 @@ import {
 import { packLine } from "@/lib/streak";
 import { useStatisticsDoor } from "@/lib/statistics";
 import { ladderSteps, monthStamps } from "@/lib/progressShapes";
-import { useTrainingScreens } from "@/lib/programs";
+import { isNoProgram, useTrainingScreens } from "@/lib/programs";
 
 export default function ProgressPage() {
   const t = useTranslations("app.progress");
@@ -66,7 +67,7 @@ export default function ProgressPage() {
   const on = useTrainingScreens();
   const progress = useProgress(on === true);
   // the numbers, for who asks for them: a row only where the backend has them
-  const statistics = useStatisticsDoor(on === true) === "open";
+  const statistics = useStatisticsDoor() === "open";
   const refused =
     progress.error instanceof ApiRequestError ? progress.error.status : null;
   // Free has no such page: an old link leads to Today
@@ -90,20 +91,33 @@ export default function ProgressPage() {
   return (
     <AppScreen horizon={170} className="g-fit">
       {/* the title alone: the room under it is the picture's */}
-      <SkyHeader title={t("title")} />
-      {refused === 404 && <Notice>{t("waiting")}</Notice>}
-      {progress.isError && refused !== 404 && (
-        <Notice kind="problem">{errorMessage(progress.error)}</Notice>
-      )}
+      <SkyHeader
+        title={t("title")}
+        action={
+          island && (
+            <Pill icon="landscape" href="/island">
+              {tIsland("title")}
+            </Pill>
+          )
+        }
+      />
+      {/* asking again for something already on the page and failing is no notice */}
+      {progress.isError &&
+        !progress.data &&
+        (isNoProgram(progress.error) ? (
+          <Notice>{t("waiting")}</Notice>
+        ) : (
+          <Notice kind="problem">{errorMessage(progress.error)}</Notice>
+        ))}
       {progress.data?.check.due && <Check check={progress.data.check} />}
       {progress.data && areas.length === 0 && <Notice>{t("none")}</Notice>}
-      {progress.data && (areas.length > 0 || month) && (
+      {progress.data && (areas.length > 0 || month || line) && (
         // one sheet: this month, then a line per area, all of them in sight, with the
         // monthly round above them too. The panel's edge and the coin give each
         // sentence the width to stay on one line on a phone.
         <Panel tone="strong" pad={false} className="flex flex-col gap-2 p-3.5">
           {month && <MonthStamps month={month} />}
-          {line && (month || areas.length > 0) && (
+          {line && (
             <>
               {month && <hr className="g-rule" />}
               <PackLine line={line} />
@@ -121,14 +135,19 @@ export default function ProgressPage() {
               ))}
             </ul>
           )}
+          {statistics && (
+            // the sheet's last line: the row has its own margins
+            <div className="-mx-3.5 -mb-3.5">
+              <hr className="g-rule mx-3.5" />
+              <ListRow title={tStatistics("row")} href="/account/statistics" />
+            </div>
+          )}
         </Panel>
       )}
-      {(statistics || island) && (
+      {statistics && !(areas.length > 0 || month || line) && progress.data && (
+        // no sheet to end: the row stands on its own
         <Rows>
-          {statistics && (
-            <ListRow title={tStatistics("row")} href="/account/statistics" />
-          )}
-          {island && <ListRow title={tIsland("title")} href="/island" />}
+          <ListRow title={tStatistics("row")} href="/account/statistics" />
         </Rows>
       )}
     </AppScreen>

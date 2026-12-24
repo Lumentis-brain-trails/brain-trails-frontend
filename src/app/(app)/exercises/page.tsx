@@ -77,10 +77,12 @@ function Tiles() {
     const level = standingOf(rounds, kept, slug);
     return level.played ? t("level", { level: level.level }) : t("new");
   };
-  if (cards.isPending) return null;
-  if (cards.isError)
-    return <Notice kind="problem">{errorMessage(cards.error)}</Notice>;
-  const games = trailOrder(cards.data.filter((c) => c.base_url !== null));
+  // a failed refresh of something already on screen is not worth a notice
+  if (!cards.data)
+    return cards.isError ? (
+      <Notice kind="problem">{errorMessage(cards.error)}</Notice>
+    ) : null;
+  const games = trailOrder(cards.data);
   if (games.length === 0)
     return <Notice title={t("empty")}>{t("emptyText")}</Notice>;
   return (

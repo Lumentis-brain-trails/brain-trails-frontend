@@ -15,6 +15,12 @@ import { houseUrl } from "@/components/story/art";
 import { useStoryPage } from "@/components/story/useStoryPage";
 import { type Notebook, notebookPages } from "@/story";
 
+/** The one opened last, for as long as the page is loaded: the way back finds it open. */
+let lastOpen: number | null = null;
+const rememberOpen = (number: number) => {
+  lastOpen = number;
+};
+
 type Standing = "done" | "here" | "later";
 
 export default function NotebooksPage() {
@@ -22,7 +28,11 @@ export default function NotebooksPage() {
   const view = useStoryPage();
   const id = useId();
   // the one opened by hand; 0 when that one was closed, null before any was touched
-  const [open, setOpen] = useState<number | null>(null);
+  const [open, setOpen] = useState<number | null>(lastOpen);
+  const show = (number: number) => {
+    rememberOpen(number);
+    setOpen(number);
+  };
   if (!view)
     return (
       <SubPage title={t("title")} back="/path">
@@ -51,7 +61,7 @@ export default function NotebooksPage() {
                 type="button"
                 aria-expanded={expanded}
                 aria-controls={`${id}-${book.number}`}
-                onClick={() => setOpen(expanded ? 0 : book.number)}
+                onClick={() => show(expanded ? 0 : book.number)}
                 className="g-row pressable rounded-[26px] py-3"
               >
                 <span className="g-book-mark" data-state={state} aria-hidden>

@@ -7,6 +7,9 @@ import messages from "../../../../../../messages/en.json";
 import MyResultsPage from "./page";
 
 const get = vi.fn();
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), back: vi.fn() }),
+}));
 vi.mock("@/lib/api", async (orig) => ({
   ...(await orig<typeof import("@/lib/api")>()),
   api: { get: (p: string) => get(p) },

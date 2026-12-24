@@ -60,6 +60,26 @@ export function hhmm(time: string): string {
   return time.slice(0, 5);
 }
 
+/** Half an hour earlier or later, kept inside the day (07:00 to 21:00). */
+export function shiftTime(at: string, minutes: number): string {
+  const [hour, minute] = at.split(":").map(Number);
+  const total = Math.min(
+    21 * 60,
+    Math.max(7 * 60, hour * 60 + minute + minutes)
+  );
+  const two = (n: number) => String(n).padStart(2, "0");
+  return `${two(Math.floor(total / 60))}:${two(total % 60)}`;
+}
+
+/**
+ * The name a kind of message has in `frank.kind`. The backend sends some with a `frank_`
+ * in front, which the words do not have.
+ */
+export const kindKeys = (kind: string): string[] => [
+  kind,
+  kind.replace(/^frank_/, ""),
+];
+
 /** The browser's IANA time zone, or `fallback` where it cannot say. */
 export function browserTimeZone(fallback: string): string {
   try {

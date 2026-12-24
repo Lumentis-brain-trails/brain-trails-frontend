@@ -49,11 +49,12 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Medal } from "@/components/coins/CoinRow";
-import { BackPill, BigButton, Notice, Panel, Screen } from "@/components/glass";
+import { BigButton, Notice, Panel, Screen } from "@/components/glass";
 import { HikeMoment } from "@/components/hike/HikeMoment";
 import { useHikeOffer } from "@/components/hike/useHikeOffer";
 import { MomentWithFrank } from "@/components/moment/MomentWithFrank";
 import { useMoment, useMomentAllowed } from "@/components/moment/useMoment";
+import { BackButton, WayBack } from "@/components/me/WayBack";
 import { BandMoment } from "@/components/moments/BandMoment";
 import { GameRow, type RowGame } from "@/components/moments/GameRow";
 import { HeadbandFit } from "@/components/moments/HeadbandFit";
@@ -86,6 +87,7 @@ import {
 } from "@/lib/exercises/catalogue";
 import { useFocusMode } from "@/lib/focus";
 import { useHeadband } from "@/lib/headband";
+import { useHeldBack } from "@/lib/heldBack";
 import { useCompanion, useMe } from "@/lib/me";
 import type { BandPacket } from "@/lib/muse/band";
 import {
@@ -234,6 +236,14 @@ const OVER: ReadonlySet<Phase["at"]> = new Set([
   "unplayed",
 ]);
 
+/** The phases of a session under way: left on purpose, by the buttons on the screen. */
+const RUNNING: ReadonlySet<Phase["at"]> = new Set([
+  "playing",
+  "between",
+  "hike",
+  "saving",
+]);
+
 /** What a session that ended or was stopped hands to `finish`, kept for a retry. */
 interface Ending {
   summary: Record<string, unknown>;
@@ -325,7 +335,7 @@ export function TodaySession({
   headband = false,
   mode = "today",
 }: {
-  /** Where Back, Close and the end lead: Today, or the page of how it is going. */
+  /** Where Back, Close and the end lead whoever came straight here, by a link. */
   backHref: string;
   /** The person chose to wear the headband today. */
   headband?: boolean;
@@ -449,6 +459,10 @@ export function TodaySession({
   // from "Let's go" to Done the session has the whole screen: nothing slides in or out
   // around the pause between two exercises
   useFocusMode(phase.at === "playing");
+  // Going back in the browser stops nothing: in a game it opens the pause (the game asks
+  // for that itself), anywhere else in a session it does nothing. The screen's buttons
+  // are the way out, and they say what they do.
+  useHeldBack(run !== null && RUNNING.has(phase.at));
 
   useEffect(() => {
     /** Walking away is stopping: the step on screen ends as the person's choice. */
@@ -723,18 +737,24 @@ export function TodaySession({
       log.current = beginRun(next, reducedMotion);
       live.current = next;
       setRun(next);
+      // No signal came: a rest would record nothing, so the rests are left out from the
+      // start and the games begin, as the phone app does.
+      let from = 0;
+      if (upload && anchor === null)
+        while (from < plan.steps.length - 1 && isRest(plan.steps[from]))
+          leaveOut(plan.steps[from++]);
       // a rest is told before it begins; the first game, already chosen, is there at
       // once, unless the first screen could not say why the story asks for it (one more
       // session: only its start names its games)
-      const first = stepSlug(plan.steps[0]);
+      const first = stepSlug(plan.steps[from]);
       const untold =
         !checking &&
         program.data?.today === null &&
         first !== null &&
         reasonFor(walk, first) !== null;
-      if (isRest(plan.steps[0]) || untold) {
-        where.current = { stepIndex: 0, between: true };
-        setPhase({ at: "between", next: 0 });
+      if (from > 0 || isRest(plan.steps[0]) || untold) {
+        where.current = { stepIndex: from, between: true };
+        setPhase({ at: "between", next: from });
       } else {
         begin(plan, 0);
       }
@@ -758,6 +778,18 @@ export function TodaySession({
   };
   const carryOn = (index: number) => begin(run!.plan, index);
 
+  /** A rest nothing would be recorded in: passed over, and said to be. */
+  const leaveOut = (step: ProtocolStep) => {
+    results.current = [
+      ...results.current,
+      {
+        stepId: step.id,
+        taskKind: "baseline",
+        summary: { skipped: "headband_lost" },
+      },
+    ];
+  };
+
   /**
    * The step after `index` that can still be done: a rest is recorded or it is nothing,
    * so with the headband lost the ones still to come are left out, and said to be.
@@ -765,17 +797,8 @@ export function TodaySession({
   const following = (index: number): number => {
     let next = index + 1;
     const steps = run!.plan.steps;
-    while (latest.current.lost && next < steps.length && isRest(steps[next])) {
-      results.current = [
-        ...results.current,
-        {
-          stepId: steps[next].id,
-          taskKind: "baseline",
-          summary: { skipped: "headband_lost" },
-        },
-      ];
-      next += 1;
-    }
+    while (latest.current.lost && next < steps.length && isRest(steps[next]))
+      leaveOut(steps[next++]);
     return next;
   };
 
@@ -903,10 +926,10 @@ export function TodaySession({
     if (before && checking)
       return (
         <Moment
-          moment="check"
+          moment="before"
           title={t("checkTitle")}
           text={t("checkText")}
-          above={<BackPill href={backHref} />}
+          above={<WayBack href={backHref} />}
         >
           <BigButton icon="play" onClick={go} disabled={phase.at !== "ready"}>
             {t("go")}
@@ -1095,7 +1118,7 @@ export function TodaySession({
       return (
         <Moment
           key={`between-${next}`}
-          moment={isMeasurement(step) && !checking ? "check" : "between"}
+          moment="between"
           picture={picture(
             slugs.slice(0, next).filter(Boolean).length,
             slugs.filter(Boolean).length
@@ -1106,14 +1129,10 @@ export function TodaySession({
           text={t("pauseText", { title: names[next] })}
           extra={
             <>
-              {/* between two games only: not after the rests, before the first one.
-                  Without the way to "Why trails": it would leave a running session. */}
-              {/* On a page, its picture and its reason stand where the note would. */}
-              {!(page && speech) &&
-                run.plan.steps.slice(0, next).some((s) => !isRest(s)) && (
-                  <TrailNote position={next} />
-                )}
               {bandLost}
+              {/* On a page, its picture and its reason stand where the note would.
+                  Without the way to "Why trails": it would leave a running session. */}
+              {!(page && speech) && <TrailNote position={next - 1} />}
             </>
           }
         >
@@ -1152,9 +1171,9 @@ export function TodaySession({
           ) : (
             <>
               <BigButton onClick={save}>{t("retry")}</BigButton>
-              <BigButton kind="quiet" href={backHref}>
+              <BackButton kind="quiet" href={backHref}>
                 {t("home")}
-              </BigButton>
+              </BackButton>
             </>
           )}
         </Moment>
@@ -1170,7 +1189,7 @@ export function TodaySession({
           title={t("unplayedTitle")}
           text={t("unplayedText")}
         >
-          <BigButton href={backHref}>{t("home")}</BigButton>
+          <BackButton href={backHref}>{t("home")}</BackButton>
         </Moment>
       );
 
@@ -1182,7 +1201,7 @@ export function TodaySession({
           title={t("enoughTitle")}
           text={t("enoughText")}
         >
-          <BigButton href={backHref}>{t("close")}</BigButton>
+          <BackButton href={backHref}>{t("close")}</BackButton>
         </Moment>
       );
 
@@ -1248,7 +1267,7 @@ export function TodaySession({
           </>
         }
       >
-        <BigButton href={backHref}>{t("done")}</BigButton>
+        <BackButton href={backHref}>{t("done")}</BackButton>
       </Moment>
     );
   };
@@ -1330,7 +1349,7 @@ function Intro({
       moment="before"
       picture={picture}
       speech={speech}
-      above={<BackPill href={backHref} />}
+      above={<WayBack href={backHref} />}
       title={t(more ? "extraTitle" : "title")}
       text={
         more
@@ -1399,9 +1418,9 @@ function Refused({
   // asked only for a Free person, to say what Pro adds and offer the trial
   const entitlements = useEntitlements(refusal === "tier");
   const home = (kind: "main" | "quiet") => (
-    <BigButton kind={kind} href={backHref}>
+    <BackButton kind={kind} href={backHref}>
       {t("home")}
-    </BigButton>
+    </BackButton>
   );
   const say = (
     title: string,
@@ -1501,7 +1520,7 @@ function FreePlay({ backHref }: { backHref: string }) {
     levels.data ?? [],
     new Date()
   );
-  if (!pick) return <BigButton href={backHref}>{t("home")}</BigButton>;
+  if (!pick) return <BackButton href={backHref}>{t("home")}</BackButton>;
   return (
     <>
       <BigButton
@@ -1510,9 +1529,9 @@ function FreePlay({ backHref }: { backHref: string }) {
       >
         {t("play", { title: localized(pick.title, locale) || pick.slug })}
       </BigButton>
-      <BigButton kind="quiet" href={backHref}>
+      <BackButton kind="quiet" href={backHref}>
         {t("home")}
-      </BigButton>
+      </BackButton>
     </>
   );
 }

@@ -144,12 +144,14 @@
   "auth": {
     "waitlisted": "Your application is on the waiting list. We will write to you as soon as there is room.",
     "status": {
-      "account_pending": "Your registration is still awaiting admin review.",
+      "account_pending": "Your account is not open yet. We will write to you as soon as it is.",
       "account_rejected": "Your registration was not approved.",
-      "account_waitlisted": "Your application is on the waiting list. We will write to you as soon as there is room.",
-      "email_not_verified": "Your account is approved but the email is not verified yet. Ask an administrator for the link.",
-      "invalid_credentials": "Wrong email or password.",
-      "rate_limited": "Too many attempts. Wait a minute and retry."
+      "account_waitlisted": "Your account is not open yet. We will write to you as soon as it is.",
+      "email_not_verified": "Open the link in the email we sent you, then sign in.",
+      "invalid_credentials": "The email or the password is not right. Try again.",
+      "rate_limited": "Too many attempts. Wait a minute and retry.",
+      "mfa_code_invalid": "That code is not right. Try the next one your app shows.",
+      "mfa_locked": "Too many wrong codes. Wait a quarter of an hour and try again."
     }
   },
   "run": {
@@ -2958,7 +2960,9 @@
         "havePhone": "I have my phone",
         "lost": "No spare codes either? Someone who manages your clinic can let you set it up again.",
         "back": "Back"
-      }
+      },
+      "show": "Show",
+      "hide": "Hide"
     },
     "pending": {
       "approved": {
@@ -3200,7 +3204,8 @@
       "moved": "This list has just changed. Read it again before you agree.",
       "again": "Read the new list",
       "offerClinic": "{name} invites you to a path of games for the mind, from home."
-    }
+    },
+    "signOut": "Sign out"
   },
   "privacy": {
     "metaTitle": "Privacy",
@@ -6754,7 +6759,11 @@
         "days": "Days",
         "at": "Time",
         "pushHint": "Here too, besides email.",
-        "kinds": "What we write about"
+        "kinds": "What we write about",
+        "earlier": "Earlier",
+        "later": "Later",
+        "email": "By email",
+        "emailHint": "To the address you sign in with."
       },
       "plan": {
         "row": "Your plan",
@@ -6825,7 +6834,8 @@
         "active": "Approved",
         "rejected": "Not approved",
         "archived": "Closed"
-      }
+      },
+      "signedInAs": "Signed in as {email}"
     },
     "sees": {
       "games": "How often you play, and your results in each game.",
@@ -7022,6 +7032,11 @@
       "premiumBand": "With a headband the app can listen to your brain's rhythm while you play. That is what Premium adds.",
       "premiumLandscape": "From what the headband hears, the app draws a landscape of your own: the trails you walk most are the ones that show.",
       "landscapeGrows": "Every session with the headband adds a little to your landscape. Where you pass often, the trail grows clear."
+    },
+    "broken": {
+      "title": "This page did not open",
+      "text": "The rest of the app works. The error has reached us, and we will fix it.",
+      "again": "Try again"
     }
   },
   "mfa": {

@@ -4,6 +4,7 @@
  * itself (start, finish, nothing lost) is in `TodaySession.test.tsx`.
  */
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -16,6 +17,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import en from "../../../messages/en.json";
 import { ApiRequestError } from "@/lib/api";
 import { TodaySession } from "./TodaySession";
+import { leadsTo } from "@/test/leads";
 
 const get = vi.fn();
 const post = vi.fn();
@@ -28,8 +30,9 @@ vi.mock("@/lib/api", async (orig) => ({
     put: (p: string, body?: unknown) => put(p, body),
   },
 }));
+const push = vi.fn();
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
+  useRouter: () => ({ replace: vi.fn(), push }),
 }));
 
 /** The headband as the session sees it. */
@@ -372,8 +375,8 @@ test("with the headband: put on, two rests, one round without a second, then the
   open({ headband: true });
   await tap(s.go);
   expect(await heading(en.app.band.contactTitle)).toBeTruthy();
-  // the sentence from the trail belongs to the pauses between games: not to the
-  // headband's moments, the rests, or the pause before the first game
+  // the sentence from the trail belongs to the pauses: not to the headband's moments
+  // nor to the rests
   expect(note()).toBeNull();
   await tap(en.app.band.start);
   // a rest is told before it begins, and the person begins it
@@ -388,8 +391,10 @@ test("with the headband: put on, two rests, one round without a second, then the
   expect(note()).toBeNull();
   await tap(s.restGo);
   await tap("end of baseline");
+  // after the rests, before the first game: the pause has its sentence too
   await heading(s.pauseTitle);
-  expect(note()).toBeNull();
+  expect(note()).not.toBeNull();
+  expect(note()).not.toBe("h");
   await tap(s.next);
   expect(note()).toBeNull();
   await tap("end of exercise");
@@ -503,6 +508,40 @@ test("a headband lost on the way takes nothing away: said once, the rests left o
   });
 });
 
+test("no signal ever came: the rests are left out from the start, and the games begin", async () => {
+  band.anchor = false;
+  open({ headband: true });
+  await tap(s.go);
+  await tap(en.app.band.start);
+  expect(await heading(s.pauseTitle)).toBeTruthy();
+  await tap(s.next);
+  await tap("end of exercise");
+  await tap(s.next);
+  await tap("end of exercise");
+  expect(await heading(s.doneTitle)).toBeTruthy();
+  expect(seen.map((c) => c.stepId)).toEqual(["1", "2"]);
+  expect(finish().summary).toMatchObject({
+    "r-open": { skipped: "headband_lost" },
+    "r-closed": { skipped: "headband_lost" },
+  });
+});
+
+test("going back in the browser between two games changes nothing: the buttons are the way out", async () => {
+  window.history.pushState(null, "", "/today/session");
+  start = { ...BANDED, capture: "none", upload: null, resolved_plan: CHECK };
+  open();
+  await tap(s.go);
+  await tap("end of exercise");
+  await heading(s.pauseTitle);
+  await act(async () => {
+    window.history.back();
+    await new Promise((done) => setTimeout(done, 30));
+  });
+  expect(window.location.pathname).toBe("/today/session");
+  expect(await heading(s.pauseTitle)).toBeTruthy();
+  expect(body("sessions/s1/finish")).toHaveLength(0);
+});
+
 test("without the headband after all: the same session, asked for without it", async () => {
   start = { ...BANDED, capture: "none", upload: null, resolved_plan: CHECK };
   open({ headband: true });
@@ -556,9 +595,7 @@ test("the monthly check: its own words, every round one round, no program asked"
   expect(seen.map((c) => c.singleRound)).toEqual([true, true]);
   expect(body("me/progress/check/start")).toHaveLength(1);
   expect(get).not.toHaveBeenCalledWith("me/program");
-  expect(screen.getByRole("link", { name: s.done }).getAttribute("href")).toBe(
-    "/progress"
-  );
+  leadsTo(push, s.done, "/progress");
 });
 
 test("while a game is on screen there is the game and nothing else", async () => {

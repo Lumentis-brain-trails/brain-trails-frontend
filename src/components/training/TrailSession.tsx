@@ -11,7 +11,6 @@
  * exercise block. Which games, and which are done, is read once when the page opens;
  * what is played here is remembered here, so nothing changes under the person's eyes.
  */
-import { useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { NAME } from "@/components/cast/shapes";
@@ -19,7 +18,6 @@ import { lineOf } from "@/components/cast/voice";
 import { Medal } from "@/components/coins/CoinRow";
 import { GAMES, isGameSlug } from "@/components/coins/games";
 import {
-  BackPill,
   BigButton,
   Card,
   GlassIcon,
@@ -29,6 +27,7 @@ import {
   Screen,
   WeekDots,
 } from "@/components/glass";
+import { BackButton, WayBack } from "@/components/me/WayBack";
 import { GameRow } from "@/components/moments/GameRow";
 import { Moment } from "@/components/moments/Moment";
 import { useWeekDays } from "@/components/today/week";
@@ -37,15 +36,11 @@ import { useEntitlements } from "@/lib/entitlements";
 import { useErrorMessage } from "@/lib/errorMessage";
 import {
   type ExerciseCard,
-  LEVELS_QUERY_KEY,
   localized,
   useExercises,
 } from "@/lib/exercises/catalogue";
-import {
-  type ExerciseRound,
-  ROUNDS_QUERY_KEY,
-  useExerciseRounds,
-} from "@/lib/exercises/rounds";
+import { type ExerciseRound, useExerciseRounds } from "@/lib/exercises/rounds";
+import { useReportsRead } from "@/lib/exercises/useReportsRead";
 import { useTrainingScreens } from "@/lib/programs";
 import { type TrailToday, trailToday } from "@/lib/today";
 import { FreeGame } from "./FreeGame";
@@ -57,10 +52,10 @@ export function TrailSession({ backHref }: { backHref: string }) {
   const kept = useExerciseRounds();
   const [day, setDay] = useState<TrailToday | null>(null);
   if (day) return <Day day={day} backHref={backHref} />;
-  if (cards.isError || kept.isError)
+  if ((cards.isError && !cards.data) || (kept.isError && !kept.data))
     return (
       <Screen>
-        <BackPill href={backHref} />
+        <WayBack href={backHref} />
         <Notice kind="problem" title={t("failedTitle")}>
           {errorMessage(cards.error ?? kept.error)}
         </Notice>
@@ -80,7 +75,7 @@ type Phase =
 function Day({ day, backHref }: { day: TrailToday; backHref: string }) {
   const t = useTranslations("training.session");
   const locale = useLocale();
-  const queryClient = useQueryClient();
+  const readReports = useReportsRead();
   const [now] = useState(() => new Date());
   const [played, setPlayed] = useState<ReadonlySet<string>>(day.done);
   const [phase, setPhase] = useState<Phase>(
@@ -109,12 +104,12 @@ function Day({ day, backHref }: { day: TrailToday; backHref: string }) {
       <FreeGame
         key={phase.game.slug}
         card={phase.game}
+        leaveLabel={t("stop")}
         onEnd={(summary) => {
-          void queryClient.invalidateQueries({ queryKey: ROUNDS_QUERY_KEY });
-          void queryClient.invalidateQueries({ queryKey: LEVELS_QUERY_KEY });
-          const rounds = Number(summary.rounds ?? 0);
+          readReports();
           const done = new Set(played);
-          if (rounds > 0) done.add(phase.game.slug);
+          // a game that reported a level was really played
+          if (typeof summary.level === "number") done.add(phase.game.slug);
           setPlayed(done);
           if (summary.left === true) return setPhase({ at: "enough" });
           const next = day.games.find(
@@ -136,7 +131,7 @@ function Day({ day, backHref }: { day: TrailToday; backHref: string }) {
         line={!between && host ? lineOf("before", host, now) : undefined}
         above={
           <>
-            {!between && <BackPill href={backHref} />}
+            {!between && <WayBack href={backHref} />}
             {row(game)}
           </>
         }
@@ -149,7 +144,9 @@ function Day({ day, backHref }: { day: TrailToday; backHref: string }) {
         // a sentence from the trail in the pause between two games, never before the
         // first; without the way to "Why trails", which would leave the day half played
         extra={
-          between ? <TrailNote position={played.size} date={now} /> : undefined
+          between ? (
+            <TrailNote position={played.size - 1} date={now} />
+          ) : undefined
         }
       >
         <BigButton
@@ -175,7 +172,7 @@ function Day({ day, backHref }: { day: TrailToday; backHref: string }) {
         title={t("enoughTitle")}
         text={t("enoughText")}
       >
-        <BigButton href={backHref}>{t("close")}</BigButton>
+        <BackButton href={backHref}>{t("close")}</BackButton>
       </Moment>
     );
 
@@ -192,7 +189,7 @@ function Day({ day, backHref }: { day: TrailToday; backHref: string }) {
         </>
       }
     >
-      <BigButton href={backHref}>{t("done")}</BigButton>
+      <BackButton href={backHref}>{t("done")}</BackButton>
     </Moment>
   );
 }

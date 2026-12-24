@@ -293,8 +293,9 @@ export function useStory(): StoryView {
   }, [story, known, at, read, cards, rounds]);
 
   if (screens === null) return { kind: "loading" };
-  // off, or an account or a plan that cannot be read: no story, and nobody waits for one
-  if (!screens || me.isError || plan.isError)
+  // off, or an account or a plan that could never be read: no story, and nobody waits
+  // for one. What is known stands when asking again failed, as in `trainingView`.
+  if (!screens || (me.isError && !me.data) || (plan.isError && !plan.data))
     return { kind: "none", why: "closed" };
   if (!me.data || !plan.data) return { kind: "loading" };
   if (!may && view.kind !== "program") return { kind: "none", why: "free" };

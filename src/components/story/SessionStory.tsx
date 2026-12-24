@@ -68,7 +68,7 @@ export function WalkPicture({
   parts: number;
 }) {
   return (
-    <div className="g-moment-figure flex items-end justify-center gap-2.5">
+    <div className="g-moment-page flex items-end justify-center gap-2.5">
       <Character who={who} pose="explain" size={160} />
       <PagePicture page={page} parts={parts} className="mb-2 w-[190px]" />
     </div>

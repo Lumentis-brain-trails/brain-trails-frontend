@@ -17,6 +17,7 @@ import { useFormatLocale } from "@/i18n/formatLocale";
 import Link from "next/link";
 import { api } from "@/lib/api";
 import { useErrorMessage } from "@/lib/errorMessage";
+import { formatLongDate } from "@/lib/format";
 import { useToast } from "@/components/Toast";
 import { Card, ErrorBanner, KeyValue, SectionTitle } from "@/components/ui";
 
@@ -33,7 +34,7 @@ export interface ConsentData {
 const PRIVACY_EMAIL = "privacy@lumentis.ca";
 
 function onDate(value: string | null, locale: string): string {
-  return value ? new Date(value).toLocaleDateString(locale) : "–";
+  return value ? formatLongDate(value, locale) : "–";
 }
 
 export function PrivacyCard({ data }: { data: ConsentData | undefined }) {

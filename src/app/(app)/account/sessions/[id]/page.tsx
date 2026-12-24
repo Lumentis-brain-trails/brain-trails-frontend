@@ -41,7 +41,7 @@ export default function SessionPage({
   const data = session.data;
   if (!data)
     return (
-      <SubPage title={tSessions("title")} back="/account/sessions" returns>
+      <SubPage title={tSessions("title")} back="/account/sessions">
         {isTierRequired(session.error) ? (
           <ComesWithPro />
         ) : (
@@ -74,7 +74,6 @@ export default function SessionPage({
         .filter(Boolean)
         .join(" · ")}
       back="/account/sessions"
-      returns
     >
       {data.games.length === 0 && <Notice>{t("none")}</Notice>}
       <div className="g-charts">

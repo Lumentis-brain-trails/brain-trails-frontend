@@ -4,6 +4,7 @@
 import { useTranslations } from "next-intl";
 import { WEEKDAYS, useReminders } from "@/components/account/useReminders";
 import {
+  BigButton,
   Notice,
   Panel,
   Rows,
@@ -12,7 +13,12 @@ import {
   TextField,
 } from "@/components/glass";
 import { SubPage } from "@/components/me/SubPage";
-import { browserTimeZone, hhmm } from "@/lib/frankMessages";
+import {
+  browserTimeZone,
+  hhmm,
+  kindKeys,
+  shiftTime,
+} from "@/lib/frankMessages";
 
 export default function RemindersPage() {
   const t = useTranslations("app.me.reminders");
@@ -20,10 +26,15 @@ export default function RemindersPage() {
   const reminders = useReminders();
   if (!reminders) return <SubPage title={t("title")}>{null}</SubPage>;
   const { data, busy, error, change, toggleDay, toggleKind, push } = reminders;
+  // one this page has no words for yet is not a switch anybody could understand
+  const kinds = data.kinds.flatMap((kind) => {
+    const key = kindKeys(kind).find((k) => tFrank.has(`kind.${k}` as never));
+    return key ? [{ kind, name: tFrank(`kind.${key}` as never) }] : [];
+  });
   return (
     <SubPage title={t("title")} below={t("text")}>
       {error && <Notice kind="problem">{error}</Notice>}
-      <Panel as="section" className="flex flex-col gap-4">
+      <Panel as="section" tone="strong" className="flex flex-col gap-4">
         <SectionTitle>{t("days")}</SectionTitle>
         <div
           role="group"
@@ -36,20 +47,36 @@ export default function RemindersPage() {
                 type="checkbox"
                 className="sr-only"
                 checked={data.days.includes(day)}
-                disabled={busy}
                 onChange={() => toggleDay(day)}
               />
               {tFrank(`weekday.${day}`)}
             </label>
           ))}
         </div>
-        <TextField
-          label={t("at")}
-          type="time"
-          value={hhmm(data.at)}
-          disabled={busy}
-          onChange={(e) => e.target.value && change({ at: e.target.value })}
-        />
+      </Panel>
+      <Panel as="section" tone="strong" className="flex flex-col gap-3">
+        <SectionTitle>{t("at")}</SectionTitle>
+        <p
+          className="g-title m-0 text-center"
+          aria-live="polite"
+          aria-label={`${t("at")}: ${hhmm(data.at)}`}
+        >
+          {hhmm(data.at)}
+        </p>
+        <div className="grid grid-cols-2 gap-2.5">
+          <BigButton
+            kind="quiet"
+            onClick={() => change({ at: shiftTime(data.at, -30) })}
+          >
+            {t("earlier")}
+          </BigButton>
+          <BigButton
+            kind="quiet"
+            onClick={() => change({ at: shiftTime(data.at, 30) })}
+          >
+            {t("later")}
+          </BigButton>
+        </div>
       </Panel>
       <Panel as="section" className="flex flex-col gap-4">
         <SectionTitle>{tFrank("quiet")}</SectionTitle>
@@ -58,7 +85,6 @@ export default function RemindersPage() {
             label={tFrank("quietStart")}
             type="time"
             value={hhmm(data.quiet_start)}
-            disabled={busy}
             onChange={(e) =>
               e.target.value && change({ quiet_start: e.target.value })
             }
@@ -67,7 +93,6 @@ export default function RemindersPage() {
             label={tFrank("quietEnd")}
             type="time"
             value={hhmm(data.quiet_end)}
-            disabled={busy}
             onChange={(e) =>
               e.target.value && change({ quiet_end: e.target.value })
             }
@@ -77,11 +102,11 @@ export default function RemindersPage() {
           {tFrank("timezone", { zone: browserTimeZone(data.timezone) })}
         </p>
       </Panel>
-      <Rows label={tFrank("channels")}>
+      <Rows label={tFrank("channels")} heading>
         <SwitchRow
-          title={tFrank("email")}
+          title={t("email")}
+          hint={t("emailHint")}
           checked={data.email}
-          disabled={busy}
           onChange={(email) => change({ email })}
         />
         {push?.support === "supported" && (
@@ -97,20 +122,18 @@ export default function RemindersPage() {
           <p className="g-row g-small m-0">{tFrank("push.ios")}</p>
         )}
       </Rows>
-      <Rows label={t("kinds")}>
-        {/* one this app has no words for yet is not a switch anybody could understand */}
-        {data.kinds
-          .filter((kind) => tFrank.has(`kind.${kind}` as never))
-          .map((kind) => (
+      {kinds.length > 0 && (
+        <Rows label={t("kinds")} heading>
+          {kinds.map(({ kind, name }) => (
             <SwitchRow
               key={kind}
-              title={tFrank(`kind.${kind}` as never)}
+              title={name}
               checked={!data.unsubscribed.includes(kind)}
-              disabled={busy}
               onChange={(on) => toggleKind(kind, on)}
             />
           ))}
-      </Rows>
+        </Rows>
+      )}
     </SubPage>
   );
 }

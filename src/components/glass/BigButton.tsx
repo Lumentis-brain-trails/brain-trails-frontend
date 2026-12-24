@@ -139,13 +139,16 @@ export function ListenPill({
 /** A way out that is only words, on a panel. */
 export function TextLink({
   href,
+  replace,
   children,
 }: {
   href: string;
+  /** Takes the place of this page, which is over: Back leads where it was opened from. */
+  replace?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <Link href={href} className="g-link">
+    <Link href={href} replace={replace} className="g-link">
       {children}
     </Link>
   );

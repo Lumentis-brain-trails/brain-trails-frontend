@@ -98,7 +98,7 @@ test("a game with a prototype says so and offers it; one without stays under con
   expect(screen.getByText(t.games.prototypeText)).toBeTruthy();
   expect(screen.queryByText(t.games.building)).toBeNull();
   expect(screen.getByRole("button", { name: t.games.try })).toBeTruthy();
-  expect(screen.getByRole("link", { name: "Back" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Back" })).toBeTruthy();
   cleanup();
   await open(<BuildingPage params={params(4)} />);
   expect(await screen.findByText(t.games.building)).toBeTruthy();

@@ -45,8 +45,13 @@ import { unknownSees } from "@/lib/clinic";
 import { useErrorMessage } from "@/lib/errorMessage";
 import { FIRST } from "@/lib/surface";
 import { formatDate } from "@/lib/format";
-import { forgetJoinToken, useJoinToken } from "@/lib/joinToken";
+import {
+  forgetJoinToken,
+  rememberJoinToken,
+  useJoinToken,
+} from "@/lib/joinToken";
 import { useTextSize } from "@/lib/look";
+import { useSignOut } from "@/lib/signOut";
 import type { UserInfo } from "@/lib/types";
 import { expectWelcome } from "@/lib/welcome";
 import { type Workspace, selectWorkspace } from "@/lib/workspace";
@@ -96,6 +101,15 @@ function JoinContent() {
     },
   });
 
+  // Signing out forgets the invitation as well, since it may be another person's; here it
+  // is what the page is about, so it is kept and the page read again with nobody in.
+  const signOut = useSignOut();
+  const leaveAccount = async () => {
+    await signOut("/join").catch(() => undefined);
+    rememberJoinToken(token);
+    window.location.reload();
+  };
+
   if (!ready) return null;
   if (token.length < 16)
     return <Notice kind="problem">{t("missingToken")}</Notice>;
@@ -121,6 +135,7 @@ function JoinContent() {
           accept.reset();
           void preview.refetch();
         }}
+        onSignOut={() => void leaveAccount()}
       />
     );
   const sameAccount =
@@ -203,6 +218,7 @@ function ClientJoin({
   accepting,
   acceptError,
   lookAgain,
+  onSignOut,
 }: {
   token: string;
   offer: Preview;
@@ -211,6 +227,8 @@ function ClientJoin({
   accepting: boolean;
   acceptError: unknown;
   lookAgain: () => void;
+  /** Leave the account that is not the invited one, and stay on the invitation. */
+  onSignOut: () => void;
 }) {
   const t = useTranslations("join");
   const tRegister = useTranslations("public.register");
@@ -277,13 +295,8 @@ function ClientJoin({
 
       {offer.state !== "open" ? (
         <Closed state={offer.state} />
-      ) : signedIn != null && !same ? (
-        <Notice kind="problem">
-          {t("otherAccount", {
-            current: signedIn.email,
-            invited: offer.email,
-          })}
-        </Notice>
+      ) : unreadable ? (
+        <Notice title={tAccept("oldTitle")}>{tAccept("oldText")}</Notice>
       ) : (
         <>
           {sees.length > 0 && (
@@ -312,8 +325,18 @@ function ClientJoin({
             ) : (
               <Notice kind="problem">{errorMessage(failure)}</Notice>
             ))}
-          {unreadable ? (
-            <Notice title={tAccept("oldTitle")}>{tAccept("oldText")}</Notice>
+          {signedIn != null && !same ? (
+            <Panel tone="strong" className="flex flex-col gap-3">
+              <p className="g-body m-0 break-words">
+                {t("otherAccount", {
+                  current: signedIn.email,
+                  invited: offer.email,
+                })}
+              </p>
+              <BigButton kind="quiet" onClick={onSignOut}>
+                {t("signOut")}
+              </BigButton>
+            </Panel>
           ) : same ? (
             <BigButton onClick={accept} disabled={accepting}>
               {t(sees.length > 0 ? "client.agree" : "client.accept")}

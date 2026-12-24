@@ -125,6 +125,8 @@ export class ExerciseSession {
       /** The ground: light in the training app, dark (black) in a session with a headband. */
       appearance?: "light" | "dark";
       sound?: boolean;
+      /** The person's text size: 1, 1.15 or 1.3 (`GAME_TEXT_SCALE`). */
+      textScale?: number;
       /** The person's earlier rounds, handed to the exercise at `init` (`rounds.ts`). */
       history?: Array<Record<string, number | string | boolean>>;
       /** The button after a round, when the host opens something next (`init.next`). */
@@ -173,6 +175,9 @@ export class ExerciseSession {
               host_ms: this.startedEpochMs,
               appearance: this.round.appearance ?? "dark",
               sound: this.round.sound ?? true,
+              ...(this.round.textScale
+                ? { text_scale: this.round.textScale }
+                : {}),
               ...(this.round.history ? { history: this.round.history } : {}),
               ...(this.round.next ? { next: this.round.next } : {}),
             },

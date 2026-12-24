@@ -33,7 +33,9 @@ export function TrailNote({
       <p className="g-body m-0">{t(`notes.${note}`)}</p>
       {more && (
         <div className="-mb-2">
-          <TextLink href="/account/trails">{t("note.more")}</TextLink>
+          <TextLink href="/account/trails" replace>
+            {t("note.more")}
+          </TextLink>
         </div>
       )}
     </Panel>

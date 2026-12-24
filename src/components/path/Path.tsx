@@ -14,10 +14,9 @@
  * is the next step on it, and starts from here too.
  *
  * The stages are rows in one panel, so the whole path is read without scrolling on a
- * phone (the phone app's `PathScreen`, the same). What the clinic asks for is said once,
- * under the title, where it also says whose path it is: written out in the week's panel
- * as well, under the clinic's name above the title, it took the page past a phone's
- * screen.
+ * phone. Everything stands where the phone app's `PathScreen` has it: the clinic's name
+ * above the title, what the clinic asks for in the week's panel, and nothing at all while
+ * the program is being asked for, so that one page is drawn and never one then another.
  */
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
@@ -36,14 +35,14 @@ import { SessionCard } from "@/components/today/SessionCard";
 import { StoryPath } from "./StoryPath";
 import { useFormatLocale } from "@/i18n/formatLocale";
 import { useErrorMessage } from "@/lib/errorMessage";
-import { useStory } from "@/lib/story";
+import { useStory, useStoryOpening } from "@/lib/story";
 import {
   exerciseHref,
   localized,
   useExercises,
 } from "@/lib/exercises/catalogue";
 import { useExerciseRounds } from "@/lib/exercises/rounds";
-import { formatDate } from "@/lib/format";
+import { formatDay } from "@/lib/format";
 import { type Stage, stages } from "@/lib/path";
 import { programToday } from "@/lib/today";
 import {
@@ -64,29 +63,37 @@ export function Path() {
   useEffect(() => {
     if (none) router.replace("/today");
   }, [none, router]);
+  // whoever comes here first, by a link of their own, reads the story's opening first too
+  const opening = useStoryOpening() === "first";
+  useEffect(() => {
+    if (opening && !none) router.replace("/path/opening");
+  }, [opening, none, router]);
   const cards = useExercises(on === true);
   const rounds = useExerciseRounds(on === true);
   const program = view.kind === "program" ? view.program : null;
   if (none) return null;
+  if (opening) return <AppScreen label={t("title")}>{null}</AppScreen>;
   if (program && story.kind === "story")
     return <StoryPath view={story} program={program} />;
   // one path is drawn, not one and then another
-  if (program && story.kind === "loading")
+  if (
+    on === null ||
+    view.kind === "loading" ||
+    (program && story.kind === "loading")
+  )
     return <AppScreen label={t("title")}>{null}</AppScreen>;
+  // asking again for something already known and failing is not worth a notice
   const failed =
-    view.kind === "error" ? view.error : (cards.error ?? rounds.error);
-  // whose path it is and what they ask for, in one sentence; else whose, and the path
-  const asked = program ? askedOf(program) : null;
+    view.kind === "error"
+      ? view.error
+      : ((cards.data ? null : cards.error) ??
+        (rounds.data ? null : rounds.error));
   return (
     <AppScreen horizon={190} className="g-fit">
       <SkyHeader
-        above={asked === null ? program?.organisation : undefined}
+        above={program?.organisation ?? undefined}
         title={t("title")}
-        below={
-          asked === null
-            ? t("intro")
-            : t("asked", { name: asked.name, times: asked.times })
-        }
+        below={t("intro")}
       />
       {failed != null && <Notice kind="problem">{errorMessage(failed)}</Notice>}
       {view.kind === "waiting" && <Notice>{t("waiting")}</Notice>}
@@ -111,8 +118,7 @@ export function Path() {
 
 /**
  * Today's session, at the head of the path: it is the next step on it, so it is here as
- * it is on Today, and starts from here too. Without the names under the coins: the
- * stages below need the room.
+ * it is on Today, and starts from here too.
  */
 function TodayOnPath({ program }: { program: MyProgram }) {
   const t = useTranslations("app.today");
@@ -122,7 +128,6 @@ function TodayOnPath({ program }: { program: MyProgram }) {
   if (today.kind !== "session") return null;
   return (
     <SessionCard
-      compact
       title={t("session")}
       note={t("minutes", { minutes: today.minutes })}
       label={t("start")}
@@ -135,29 +140,18 @@ function TodayOnPath({ program }: { program: MyProgram }) {
   );
 }
 
-/**
- * What the clinic asks for each week, when a clinic follows the path and set it: said
- * under the page's title.
- */
-function askedOf(program: MyProgram): { name: string; times: number } | null {
-  const times = program.targets?.sessions_per_week ?? null;
-  if (program.stage === "upcoming" || !program.organisation) return null;
-  return times !== null && times > 0
-    ? { name: program.organisation, times }
-    : null;
-}
-
-/** Which week of the program this is, and its rhythm. */
+/** Which week of the program this is, its rhythm, and what the clinic asks for. */
 function Where({ program }: { program: MyProgram }) {
   const t = useTranslations("app.path");
   const locale = useFormatLocale();
   if (program.stage === "upcoming")
     return (
       <Notice>
-        {t("upcoming", { date: formatDate(program.starts_on, locale) })}
+        {t("upcoming", { date: formatDay(program.starts_on, locale) })}
       </Notice>
     );
   const { due, done } = program.rhythm;
+  const asked = program.targets?.sessions_per_week ?? null;
   const week =
     program.week > program.weeks_total
       ? t("after")
@@ -174,6 +168,11 @@ function Where({ program }: { program: MyProgram }) {
         />
       ) : (
         <h2 className="g-heading m-0">{week}</h2>
+      )}
+      {program.organisation && asked !== null && asked > 0 && (
+        <p className="g-body mt-2 mb-0">
+          {t("asked", { name: program.organisation, times: asked })}
+        </p>
       )}
     </Panel>
   );

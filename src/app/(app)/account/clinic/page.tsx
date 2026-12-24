@@ -7,7 +7,7 @@
  */
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { Agree } from "@/components/clinic/Acceptance";
+import { Agree, NewerVersion } from "@/components/clinic/Acceptance";
 import { SeesList } from "@/components/clinic/SeesList";
 import {
   BigButton,
@@ -21,13 +21,14 @@ import { SubPage } from "@/components/me/SubPage";
 import { useFormatLocale } from "@/i18n/formatLocale";
 import {
   type MyClinic,
+  unknownSees,
   useLeaveClinic,
   useMyClinic,
   useStopHeadband,
 } from "@/lib/clinic";
 import { useErrorMessage } from "@/lib/errorMessage";
 import { ApiRequestError } from "@/lib/api";
-import { formatDate } from "@/lib/format";
+import { formatLongDate } from "@/lib/format";
 
 export default function ClinicPage() {
   const t = useTranslations("app.clinic");
@@ -48,7 +49,6 @@ export default function ClinicPage() {
 
 function Follows({ clinic }: { clinic: MyClinic }) {
   const t = useTranslations("app.clinic");
-  const tAccept = useTranslations("app.accept");
   const locale = useFormatLocale();
   const errorMessage = useErrorMessage();
   const [asking, setAsking] = useState<"headband" | "leave" | null>(null);
@@ -82,19 +82,24 @@ function Follows({ clinic }: { clinic: MyClinic }) {
 
       <Panel as="section" tone="strong" className="flex flex-col gap-3">
         <SectionTitle>{t("sees")}</SectionTitle>
-        <SeesList sees={clinic.sees} />
-        <p className="g-small m-0">{t("notSees")}</p>
-        {clinic.needs_acceptance ? (
-          <>
-            <p className="g-body m-0">{tAccept("text")}</p>
-            <Agree clinic={clinic} />
-          </>
+        {unknownSees(clinic.sees) ? (
+          <NewerVersion />
         ) : (
-          clinic.accepted_at && (
-            <p className="g-small m-0">
-              {t("accepted", { date: formatDate(clinic.accepted_at, locale) })}
-            </p>
-          )
+          <>
+            <SeesList sees={clinic.sees} />
+            <p className="g-small m-0">{t("notSees")}</p>
+            {clinic.needs_acceptance ? (
+              <Agree clinic={clinic} />
+            ) : (
+              clinic.accepted_at && (
+                <p className="g-small m-0">
+                  {t("accepted", {
+                    date: formatLongDate(clinic.accepted_at, locale),
+                  })}
+                </p>
+              )
+            )}
+          </>
         )}
       </Panel>
 
@@ -136,6 +141,10 @@ function Follows({ clinic }: { clinic: MyClinic }) {
             {act.isError && (
               <Notice kind="problem">{errorMessage(act.error)}</Notice>
             )}
+            {/* leaving things as they are comes first, as in the phone app */}
+            <BigButton kind="quiet" onClick={close}>
+              {t("keep")}
+            </BigButton>
             <BigButton
               disabled={act.isPending}
               onClick={() =>
@@ -151,9 +160,6 @@ function Follows({ clinic }: { clinic: MyClinic }) {
               {asking === "leave"
                 ? t("leave.confirm")
                 : t(stopped ? "headband.start" : "headband.stop")}
-            </BigButton>
-            <BigButton kind="quiet" onClick={close}>
-              {t("keep")}
             </BigButton>
           </div>
         </Sheet>

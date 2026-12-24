@@ -7,7 +7,7 @@
  * The number is large and is a link that dials: it is read by somebody who is stuck.
  */
 import { useTranslations } from "next-intl";
-import { Panel } from "@/components/glass";
+import { GlassIcon, Rows } from "@/components/glass";
 import { cn } from "@/components/ui";
 import { useAppConfig } from "@/lib/features";
 
@@ -59,11 +59,29 @@ export function SupportContacts({
         )}
       </section>
     );
-  const inside = (
-    <>
-      <h2 className={look === "glass" ? "g-heading m-0" : "type-subhead"}>
-        {t("title")}
-      </h2>
+  if (look === "glass")
+    // rows, as the rest of the page: each says what it does and to whom
+    return (
+      <Rows label={t("title")} heading>
+        {support.phone && (
+          <a href={dial(support.phone)} className="g-row pressable">
+            <b className="min-w-0 flex-1">{`${t("call")} ${support.phone}`}</b>
+            <GlassIcon name="next" size={20} stroke={2.6} />
+          </a>
+        )}
+        {support.email && (
+          <a href={`mailto:${support.email}`} className="g-row pressable">
+            <b className="min-w-0 flex-1 break-words">
+              {`${t("write")} ${support.email}`}
+            </b>
+            <GlassIcon name="next" size={20} stroke={2.6} />
+          </a>
+        )}
+      </Rows>
+    );
+  return (
+    <section className={cn("text-ink", className)}>
+      <h2 className="type-subhead">{t("title")}</h2>
       {support.phone && (
         <a
           href={dial(support.phone)}
@@ -82,13 +100,6 @@ export function SupportContacts({
           {support.email}
         </a>
       )}
-    </>
-  );
-  return look === "glass" ? (
-    <Panel as="section" tone="strong" className={className}>
-      {inside}
-    </Panel>
-  ) : (
-    <section className={cn("text-ink", className)}>{inside}</section>
+    </section>
   );
 }

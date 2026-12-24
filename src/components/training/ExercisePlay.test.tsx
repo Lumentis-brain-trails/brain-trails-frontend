@@ -4,8 +4,14 @@ import { NextIntlClientProvider } from "next-intl";
 import { afterEach, expect, test, vi } from "vitest";
 import messages from "../../../messages/en.json";
 import { ExercisePlay } from "./ExercisePlay";
+import { leadsTo } from "@/test/leads";
 
 const get = vi.fn();
+const push = vi.fn();
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
+  useRouter: () => ({ push, replace: vi.fn(), back: vi.fn() }),
+}));
 vi.mock("@/lib/api", async (orig) => ({
   ...(await orig<typeof import("@/lib/api")>()),
   api: { get: (p: string) => get(p) },
@@ -29,7 +35,7 @@ vi.mock("@/components/protocol/kinds/ExerciseTask", () => ({
         ctx.onComplete({ stepId: "practice", taskKind: "exercise", summary });
       return (
         <>
-          <button type="button" onClick={() => end({ d_prime: 2 })}>
+          <button type="button" onClick={() => end({ d_prime: 2, level: 4 })}>
             end of round
           </button>
           <button type="button" onClick={() => end({ left: true })}>
@@ -87,11 +93,7 @@ test("one button starts the round; the end says well done and leads home", async
   });
   fireEvent.click(screen.getByRole("button", { name: "end of round" }));
   expect(screen.getByText(messages.training.play.doneTitle)).toBeTruthy();
-  expect(
-    screen
-      .getByRole("link", { name: messages.training.play.done })
-      .getAttribute("href")
-  ).toBe("/home");
+  leadsTo(push, messages.training.play.done, "/home");
 
   fireEvent.click(
     screen.getByRole("button", { name: messages.training.play.again })
@@ -141,6 +143,6 @@ test("a failed load offers the way back", async () => {
   );
   renderPlay();
   expect(
-    await screen.findByRole("link", { name: messages.training.play.back })
+    await screen.findByRole("button", { name: messages.training.play.back })
   ).toBeTruthy();
 });

@@ -14,7 +14,7 @@
  * The calm path's rules: one main button; nothing moves on before the person; no
  * numbers and no levels in their view.
  */
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -22,7 +22,6 @@ import { lineOf } from "@/components/cast/voice";
 import { GameScene } from "@/components/coins/Coin";
 import { GAMES, isGameSlug } from "@/components/coins/games";
 import {
-  BackPill,
   BigButton,
   Foot,
   Notice,
@@ -32,15 +31,12 @@ import {
   Speech,
   Steps,
 } from "@/components/glass";
+import { BackButton, WayBack } from "@/components/me/WayBack";
 import { Listen, Moment } from "@/components/moments/Moment";
 import { api } from "@/lib/api";
 import { useErrorMessage } from "@/lib/errorMessage";
-import {
-  type ExerciseCard,
-  LEVELS_QUERY_KEY,
-  localized,
-} from "@/lib/exercises/catalogue";
-import { ROUNDS_QUERY_KEY } from "@/lib/exercises/rounds";
+import { type ExerciseCard, localized } from "@/lib/exercises/catalogue";
+import { useReportsRead } from "@/lib/exercises/useReportsRead";
 import { useStoryOrNull } from "@/lib/story";
 import { gameContext } from "@/story/walk";
 import { FreeGame } from "./FreeGame";
@@ -56,13 +52,13 @@ export function ExercisePlay({
   version?: string | null;
   /** A carer's starting level; the person's own when absent. */
   level?: number | null;
-  /** Where Back and Done lead. */
+  /** Where Back and Done lead whoever came straight here, by a link of their own. */
   backHref: string;
 }) {
   const t = useTranslations("training.play");
   const locale = useLocale();
   const errorMessage = useErrorMessage();
-  const queryClient = useQueryClient();
+  const readReports = useReportsRead();
   const [phase, setPhase] = useState<"ready" | "context" | "playing" | "done">(
     "ready"
   );
@@ -82,10 +78,11 @@ export function ExercisePlay({
   });
 
   if (detail.isPending) return <Screen>{null}</Screen>;
-  if (detail.isError)
+  // a failed refresh of a game already read is not worth a notice
+  if (!detail.data)
     return (
       <Screen>
-        <BackPill href={backHref} />
+        <WayBack href={backHref} />
         <Notice kind="problem">{errorMessage(detail.error)}</Notice>
       </Screen>
     );
@@ -100,10 +97,10 @@ export function ExercisePlay({
         card={exercise}
         level={level}
         onEnd={(summary) => {
-          void queryClient.invalidateQueries({ queryKey: ROUNDS_QUERY_KEY });
-          void queryClient.invalidateQueries({ queryKey: LEVELS_QUERY_KEY });
-          // a visit that ended is a "well done"; one the person left is not commented
-          setPhase(summary.left === true ? "ready" : "done");
+          readReports();
+          // "well done" is for a game that was played: one that was left, could not open
+          // or stopped answering goes back to its page
+          setPhase(typeof summary.level === "number" ? "done" : "ready");
         }}
       />
     );
@@ -111,7 +108,7 @@ export function ExercisePlay({
   if (phase === "done")
     return (
       <Moment moment="done" title={t("doneTitle")} text={t("doneText")}>
-        <BigButton href={backHref}>{t("done")}</BigButton>
+        <BackButton href={backHref}>{t("done")}</BackButton>
         <BigButton
           kind="quiet"
           onClick={() => {
@@ -188,7 +185,7 @@ function GamePage({
   if (!isGameSlug(slug))
     return (
       <Screen>
-        <BackPill href={backHref} />
+        <WayBack href={backHref} />
         <SkyHeader title={title} />
         <Panel tone="strong">
           {summary && <p className="g-body m-0">{summary}</p>}
@@ -204,7 +201,7 @@ function GamePage({
       <div className="g-game-scene relative -mx-4 -mt-5 overflow-hidden px-4 pt-5">
         <GameScene slug={slug} />
         <div className="relative">
-          <BackPill href={backHref} />
+          <WayBack href={backHref} />
         </div>
       </div>
       <Panel tone="strong" className="-mt-12">

@@ -1,5 +1,6 @@
 /** The pages under Me, and the two beside it, as a clinic's patient uses them. */
 import {
+  act,
   cleanup,
   fireEvent,
   screen,
@@ -25,6 +26,7 @@ import WelcomePage from "../welcome/page";
 import ClinicPage from "./clinic/page";
 import CompanionPage from "./companion/page";
 import LookPage from "./look/page";
+import RemindersPage from "./reminders/page";
 
 let world = newWorld();
 const get = vi.fn((path: string) => answer(world, path));
@@ -114,6 +116,12 @@ test("who comes along is chosen among the five and kept", async () => {
   fireEvent.click(screen.getByRole("radio", { name: /Rosa/ }));
   await waitFor(() =>
     expect(put).toHaveBeenCalledWith("auth/me/companion", { companion: "rosa" })
+  );
+  // the short answer of that call never takes the place of what is known of the person
+  await waitFor(() =>
+    expect(
+      (screen.getByRole("radio", { name: /Rosa/ }) as HTMLInputElement).checked
+    ).toBe(true)
   );
 });
 
@@ -266,6 +274,7 @@ test("messages: both sides in order, the line for emergencies always there, the 
   const urgent = await screen.findByRole("note");
   expect(urgent.textContent).toContain("112");
   expect(within(urgent).queryByRole("button")).toBeNull();
+  await screen.findByRole("heading", { name: en.app.messages.thread });
   const text = document.body.textContent!;
   expect(text.indexOf("Well met")).toBeLessThan(text.indexOf("Thank you"));
   expect(screen.getByText(/usually answers within 3 days/)).toBeTruthy();
@@ -562,4 +571,48 @@ test("a clinic's patient is offered no trial, even where the plan has one", asyn
     await screen.findByRole("button", { name: "Go on with Frank" })
   ).toBeTruthy();
   expect(screen.queryByRole("button", { name: w.tryPro })).toBeNull();
+});
+
+const PREFS = {
+  enabled: true,
+  days: [1, 3],
+  at: "09:00:00",
+  timezone: "Europe/Rome",
+  email: true,
+  push: false,
+  quiet_start: "21:00:00",
+  quiet_end: "08:00:00",
+  unsubscribed: [],
+  kinds: ["frank_reminder", "a_kind_without_words"],
+};
+
+test("reminders: the time in large, half an hour at a time, shown before the answer", async () => {
+  world.answers["me/notification-prefs"] = PREFS;
+  world.answers["me/push"] = {
+    enabled: false,
+    public_key: null,
+    subscriptions: 0,
+  };
+  // the first answer comes last: what it says is old by then
+  const answers: ((v: unknown) => void)[] = [];
+  put.mockImplementation(() => new Promise((done) => answers.push(done)));
+  renderApp(<RemindersPage />);
+  const r = en.app.me.reminders;
+  expect(await screen.findByText("09:00")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: r.later }));
+  expect(await screen.findByText("09:30")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: r.later }));
+  expect(await screen.findByText("10:00")).toBeTruthy();
+  await waitFor(() => expect(put).toHaveBeenCalledTimes(2));
+  expect(put.mock.calls.map(([, b]) => (b as { at: string }).at)).toEqual([
+    "09:30",
+    "10:00",
+  ]);
+  await act(async () => {
+    answers[1]({ ...PREFS, at: "10:00:00" });
+    answers[0]({ ...PREFS, at: "09:30:00" });
+  });
+  expect(screen.getByText("10:00")).toBeTruthy();
+  // a kind this page has no words for is not a switch
+  expect(screen.getAllByRole("switch")).toHaveLength(2);
 });

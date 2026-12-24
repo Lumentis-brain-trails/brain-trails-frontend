@@ -24,6 +24,19 @@ export const storage = {
       // see above
     }
   },
+  /** Parsed JSON, or `fallback` when missing or unreadable. */
+  getJson<T>(name: string, fallback: T): T {
+    const raw = storage.get(name);
+    if (raw === null) return fallback;
+    try {
+      return JSON.parse(raw) as T;
+    } catch {
+      return fallback;
+    }
+  },
+  setJson(name: string, value: unknown): void {
+    storage.set(name, JSON.stringify(value));
+  },
   remove(name: string): void {
     try {
       window.localStorage.removeItem(key(name));
