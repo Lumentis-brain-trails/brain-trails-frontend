@@ -7,6 +7,7 @@
  */
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
+import { isCrossOriginWrite } from "@/lib/proxyGuard";
 import {
   clearCookies,
   opsCall,
@@ -22,6 +23,17 @@ import {
 } from "@console/lib/server";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
+  if (isCrossOriginWrite(request)) {
+    return NextResponse.json(
+      {
+        error: {
+          code: "cross_origin",
+          message: "writes must come from this site",
+        },
+      },
+      { status: 403 }
+    );
+  }
   const env = serverEnv();
   if (!env.configured) {
     return NextResponse.json(

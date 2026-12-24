@@ -1,6 +1,7 @@
 /** The second factor: a right code turns the session active and the cookie lives 12 h. */
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
+import { isCrossOriginWrite } from "@/lib/proxyGuard";
 import { opsCall, relay, setActiveCookie } from "@console/lib/session";
 import {
   SESSION_COOKIE,
@@ -10,6 +11,17 @@ import {
 } from "@console/lib/server";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
+  if (isCrossOriginWrite(request)) {
+    return NextResponse.json(
+      {
+        error: {
+          code: "cross_origin",
+          message: "writes must come from this site",
+        },
+      },
+      { status: 403 }
+    );
+  }
   const env = serverEnv();
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) {
