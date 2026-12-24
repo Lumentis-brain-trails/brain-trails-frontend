@@ -1,0 +1,227 @@
+import { describe, expect, test } from "vitest";
+import type { LabVariant } from "./types";
+import {
+  boxStats,
+  connectivities,
+  divergingColor,
+  erpWaves,
+  extent,
+  kernelDensity,
+  linearScale,
+  linePath,
+  measureByLabel,
+  niceTicks,
+  pairedPersonMeans,
+  psdCurves,
+  ribbonPath,
+  sequentialColor,
+  topographies,
+} from "./charts";
+
+const variant = {
+  name: "Primary",
+  overrides: {},
+  columns: [
+    { name: "spec.alpha", step: "spec", value: "alpha" },
+    { name: "spec.theta", step: "spec", value: "theta" },
+  ],
+  rows: [
+    {
+      person: "P1",
+      session: 1,
+      block: 1,
+      label: "rest",
+      n_windows: 3,
+      values: [1, 2],
+    },
+    {
+      person: "P1",
+      session: 1,
+      block: 2,
+      label: "task",
+      n_windows: 3,
+      values: [3, null],
+    },
+    {
+      person: "P2",
+      session: 1,
+      block: 1,
+      label: "rest",
+      n_windows: 3,
+      values: [2, 4],
+    },
+    {
+      person: "P2",
+      session: 1,
+      block: 2,
+      label: "task",
+      n_windows: 3,
+      values: [5, 1],
+    },
+    {
+      person: "P3",
+      session: 1,
+      block: 1,
+      label: "rest",
+      n_windows: 3,
+      values: [4, 1],
+    },
+    {
+      person: "P1",
+      session: 2,
+      block: 1,
+      label: null,
+      n_windows: 3,
+      values: [9, 9],
+    },
+  ],
+  scores: [],
+  observations: [],
+  view: null,
+  psds: [
+    {
+      label: "rest",
+      n_windows: 4,
+      freqs_hz: [1, 2],
+      log_power_mean: [1, 0.5],
+      log_power_sem: [0.1, 0.1],
+      aperiodic_fit: null,
+    },
+    { label: "broken" },
+  ],
+  topographies: [
+    { label: "rest", channels: ["TP9"], bands: { alpha: [1] } },
+    { label: 3 },
+  ],
+  connectivities: [
+    {
+      label: "rest",
+      band: "alpha",
+      metric: "wpli",
+      n_windows: 2,
+      channels: ["A", "B"],
+      matrix: [
+        [1, 0.2],
+        [0.2, 1],
+      ],
+    },
+    { label: "bad", channels: ["A", "B"], matrix: [[1]] },
+  ],
+  erps: [
+    {
+      label: "go",
+      n_epochs: 3,
+      times_ms: [0, 4],
+      channels: ["AF7"],
+      mean_uv: [[1, 2]],
+      sem_uv: [[0, 0]],
+      window_ms: [0, 4],
+    },
+    { label: "x", times_ms: "nope" },
+  ],
+} as unknown as LabVariant;
+
+describe("scales and ticks", () => {
+  test("linear scale maps domain to range and centres a flat domain", () => {
+    expect(linearScale([0, 10], [0, 100])(5)).toBe(50);
+    expect(linearScale([3, 3], [0, 100])(7)).toBe(50);
+  });
+
+  test("extent ignores non-finite and defaults to [0,1]", () => {
+    expect(extent([3, NaN, -1, Infinity])).toEqual([-1, 3]);
+    expect(extent([])).toEqual([0, 1]);
+  });
+
+  test("nice ticks use 1-2-5 steps", () => {
+    expect(niceTicks(0, 10, 5)).toEqual([0, 2, 4, 6, 8, 10]);
+    expect(niceTicks(0.13, 0.91, 4)).toEqual([0.2, 0.4, 0.6, 0.8]);
+    expect(niceTicks(2, 2)).toEqual([2]);
+    expect(niceTicks(NaN, 1)).toEqual([]);
+  });
+});
+
+describe("summaries", () => {
+  test("box stats give quartiles and mean", () => {
+    expect(boxStats([4, 1, 3, 2, NaN])).toEqual({
+      n: 4,
+      min: 1,
+      q1: 1.75,
+      median: 2.5,
+      q3: 3.25,
+      max: 4,
+      mean: 2.5,
+    });
+    expect(boxStats([])).toBeNull();
+  });
+
+  test("kernel density peaks at 1 and needs two values", () => {
+    const d = kernelDensity([1, 2, 2, 3], 9);
+    expect(d).toHaveLength(9);
+    expect(Math.max(...d.map((p) => p.density))).toBeCloseTo(1);
+    expect(d[0].x).toBe(1);
+    expect(kernelDensity([1])).toEqual([]);
+    expect(kernelDensity([2, 2], 3).every((p) => p.density === 1)).toBe(true);
+  });
+});
+
+describe("paths and colours", () => {
+  const id = (v: number) => v;
+  test("line path breaks at gaps", () => {
+    expect(linePath([0, 1, 2, 3], [0, NaN, 2, 3], id, id)).toBe(
+      "M0.00,0.00M2.00,2.00L3.00,3.00"
+    );
+  });
+
+  test("ribbon closes over the band", () => {
+    expect(ribbonPath([0, 1], [0, 0], [1, 1], id, id)).toBe(
+      "M0.00,1.00L1.00,1.00L1.00,0.00L0.00,0.00Z"
+    );
+    expect(ribbonPath([], [], [], id, id)).toBe("");
+  });
+
+  test("colour ramps clamp", () => {
+    expect(divergingColor(0)).toBe("rgb(245,245,245)");
+    expect(divergingColor(-5)).toBe("rgb(59,110,220)");
+    expect(divergingColor(1)).toBe("rgb(220,70,60)");
+    expect(divergingColor(NaN)).toBe("rgb(245,245,245)");
+    expect(sequentialColor(0)).toBe("rgb(24,30,64)");
+    expect(sequentialColor(1)).toBe("rgb(250,230,90)");
+    expect(sequentialColor(NaN)).toBe("rgb(24,30,64)");
+  });
+});
+
+describe("variant shaping", () => {
+  test("groups a measure by label and skips nulls", () => {
+    const groups = measureByLabel(variant, "spec.theta");
+    expect(groups.map((g) => g.label)).toEqual(["—", "rest", "task"]);
+    expect(groups.find((g) => g.label === "task")?.values).toEqual([1]);
+    expect(measureByLabel(variant, "missing")).toEqual([]);
+  });
+
+  test("pairs people seen in both labels", () => {
+    const groups = measureByLabel(variant, "spec.alpha");
+    expect(pairedPersonMeans(groups, "rest", "task")).toEqual([
+      { person: "P1", a: 1, b: 3 },
+      { person: "P2", a: 2, b: 5 },
+    ]);
+    expect(pairedPersonMeans(groups, "rest", "nope")).toEqual([]);
+  });
+
+  test("keeps only well-formed figure payloads", () => {
+    expect(psdCurves(variant).map((p) => p.label)).toEqual(["rest"]);
+    expect(topographies(variant).map((t) => t.label)).toEqual(["rest"]);
+    expect(connectivities(variant).map((c) => c.label)).toEqual(["rest"]);
+    expect(erpWaves(variant).map((e) => e.label)).toEqual(["go"]);
+    const empty = {
+      ...variant,
+      psds: undefined,
+      topographies: undefined,
+      connectivities: undefined,
+      erps: undefined,
+    } as unknown as LabVariant;
+    expect(psdCurves(empty)).toEqual([]);
+    expect(topographies(empty)).toEqual([]);
+    expect(connectivities(empty)).toEqual([]);
+    expect(erpWaves(empty)).toEqual([]);
+  });
+});

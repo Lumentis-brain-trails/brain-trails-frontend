@@ -14,6 +14,7 @@ import type {
   LabVariant,
 } from "@console/lib/client";
 import { type LabForm, fit, fromExperiment, metric, toExperiment } from "./lab";
+import { KINDS, type Step } from "./steps";
 
 /**
  * The lab's step graphs, probes and traced windows (backend OPS-0006, amendments of
@@ -90,7 +91,9 @@ export function fromGraph(config: LabGraphExperiment): LabForm {
     asGraph: true,
     project: config.project ?? "",
     pool: config.trace?.pool ?? form.pool,
-    steps: structuredClone(config.steps),
+    steps: structuredClone(config.steps).filter((s): s is Step =>
+      (KINDS as readonly string[]).includes(s.kind)
+    ),
     unit: config.unit,
     graphExtras: {
       routes: config.routes,

@@ -7,8 +7,21 @@ import type { LabGraphExperiment } from "@console/lib/client";
  * sending (bt-ops checks again), and the starter templates. Pure.
  */
 
-export type Step = LabGraphExperiment["steps"][number];
-export type StepKind = Step["kind"];
+export type ConsoleStepKind =
+  | "encode"
+  | "join"
+  | "reduce"
+  | "graph"
+  | "neurometrics"
+  | "classical"
+  | "classify"
+  | "nf_target"
+  | "navigation";
+export type Step = Extract<
+  LabGraphExperiment["steps"][number],
+  { kind: ConsoleStepKind }
+>;
+export type StepKind = ConsoleStepKind;
 /** What travels along an edge. */
 export type Carries = "features" | "reduced" | "graph" | "measures";
 
