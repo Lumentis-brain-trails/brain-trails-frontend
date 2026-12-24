@@ -220,8 +220,14 @@ to, is met the first time they enter their own room and never on the way to the 
   it on with one instruction at a time (`HeadbandFit`), a rest without contact is done
   once more (`src/lib/restContact.ts`; `repeated: true` on its `block_end`), and Today
   offers it only where a headband can be reached (`useHeadbandHere`).
-- **Progress**: three states told in words, never a number or a direction
-  (`consumerWords.test.ts` covers all of these namespaces).
+- **Progress**: three states told in words, and the positive picture of the person's
+  own practice (backend decision V6-0007; twin of the phone app's): the month's days
+  played as stamps, each game's highest level as a small ladder that never steps down,
+  and "Stronger than the average for your age" only where `stronger_for_age` is `true`
+  (`src/lib/progressShapes.ts`, the same file as the app's `shapes.ts`;
+  `components/progress/Picture.tsx`). Nothing negative is ever drawn, what is not said
+  has nothing in its place, and a backend without `picture` leaves the words alone
+  (`consumerWords.test.ts` covers all of these namespaces, and this page's own words).
 - **Voices**: `src/lib/voices.ts` lists the recorded files; with none, `Listen` draws
   nothing. No speech synthesis.
 - **Context questions**: built-in options are drawn by key

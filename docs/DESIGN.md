@@ -405,6 +405,25 @@ whose path it is; in "how it is going" the areas' coins are small and the panel'
 narrow, so that each sentence keeps to one line. Lists and the pages of settings may
 scroll; so does Today with several assignments.
 
+### The picture on "how it is going"
+
+Beside the three sentences, which stay as they are, the page draws the person's own
+practice (backend decision V6-0007; the phone app's `ProgressScreen` is the same):
+
+- **the month**: one sentence with the days played, and a stamp per day of the month on
+  two lines. A played day is filled, today is ringed, every other day is an outline: a
+  day not played and a day to come look the same;
+- **a ladder** beside each area's name: the game's levels as small steps, filled up to
+  the highest the person reached, said in words to whoever does not see it. It never
+  steps down, and before the first round there is none;
+- **"Stronger than the average for your age"**, only where the backend says `true`: ink
+  on the accent's paper with a small flag on a hill, never orange letters on cream.
+
+A played day and a step reached are the room's navy; nothing is red or green; nothing is
+grey for "not yet". What is not said has nothing in its place. The header has its title
+alone, and the month shares one sheet with the areas, so the page is still read whole on
+a phone with the monthly round on it.
+
 ### The cast
 
 Five people who train too. Each is one shape, so they are told apart from afar: Frank an

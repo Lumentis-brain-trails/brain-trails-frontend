@@ -338,7 +338,8 @@ test("how it is going: three states in words, not one number, no direction", asy
   // compact: the areas are rows of one list on one panel, each with its game's coin,
   // so all of them are in sight; nobody stands in the header
   const list = screen.getByRole("list");
-  expect(list.classList.contains("g-panel")).toBe(true);
+  const sheet = list.parentElement!;
+  expect(sheet.classList.contains("g-panel")).toBe(true);
   const rows = within(list).getAllByRole("listitem");
   expect(rows.map((row) => row.querySelector("b")?.textContent)).toEqual([
     en.glass.area.attraversamento,
@@ -348,9 +349,128 @@ test("how it is going: three states in words, not one number, no direction", asy
   for (const row of rows) expect(row.querySelector("svg")).toBeTruthy();
   // a small coin and a narrow edge: the sentence beside it keeps to one line on a phone
   expect(rows[0].querySelector("svg")!.getAttribute("width")).toBe("40");
-  expect(list.classList.contains("g-pad")).toBe(false);
+  expect(sheet.classList.contains("g-pad")).toBe(false);
   expect(document.querySelectorAll(".g-panel")).toHaveLength(1);
   expect(document.querySelector(".g-header-figure")).toBeNull();
+});
+
+const PICTURE = {
+  month: {
+    today: "2026-12-24",
+    days: ["2026-12-02", "2026-12-20", "2026-12-22"],
+  },
+  games: [
+    { exercise: "attraversamento", best_level: 4, levels: 5, rounds: 9 },
+    {
+      exercise: "cucina",
+      best_level: 2,
+      levels: 5,
+      rounds: 12,
+      stronger_for_age: true,
+    },
+    // never played: no ladder; and a `false` that must never be read as anything
+    {
+      exercise: "pranzo",
+      best_level: null,
+      levels: 5,
+      rounds: 0,
+      stronger_for_age: false,
+    },
+  ],
+};
+
+test("the picture: the month's days as stamps, a ladder per area, and the one sentence only where it is true", async () => {
+  world.tier = "pro";
+  world.answers["me/progress"] = {
+    areas: [
+      area("attraversamento", "steady"),
+      area("cucina", "learning"),
+      area("pranzo", "moving"),
+    ],
+    check: { due: false, last_on: null, minutes: 8 },
+    picture: PICTURE,
+  };
+  renderApp(<ProgressPage />);
+  // the month, in words and as a stamp per day: three played, today ringed
+  expect(await screen.findByText("3 days played this month")).toBeTruthy();
+  const stamps = [...document.querySelectorAll(".g-stamp")];
+  expect(stamps).toHaveLength(31);
+  const state = (name: string) =>
+    stamps.filter((s) => s.getAttribute("data-state") === name).length;
+  expect(state("played")).toBe(3);
+  expect(state("today")).toBe(1);
+  // a day not played and a day to come are the same outline: 27 of them, no other kind
+  expect(state("empty")).toBe(27);
+  expect(document.querySelector(".g-stamps")!.getAttribute("aria-hidden")).toBe(
+    "true"
+  );
+  // on the same sheet as the areas, under one line
+  const sheet = document
+    .querySelector(".g-month")!
+    .closest<HTMLElement>(".g-panel")!;
+  const rows = within(sheet).getAllByRole("listitem");
+  expect(rows).toHaveLength(3);
+  expect(document.querySelectorAll(".g-panel")).toHaveLength(1);
+  // a ladder beside the area's name, said in words; never more steps than were reached
+  expect(
+    within(rows[0]).getByRole("img", { name: "Highest level 4 of 5" })
+  ).toBeTruthy();
+  expect(rows[0].querySelectorAll(".g-ladder rect[data-reached]")).toHaveLength(
+    4
+  );
+  expect(
+    within(rows[1]).getByRole("img", { name: "Highest level 2 of 5" })
+  ).toBeTruthy();
+  // before the first round there is no ladder, and nothing in its place
+  expect(within(rows[2]).queryByRole("img", { name: /Highest/ })).toBeNull();
+  // the sentence about people of the same age: where `true`, and nowhere else
+  expect(screen.getAllByText(en.app.progress.stronger)).toHaveLength(1);
+  expect(within(rows[1]).getByText(en.app.progress.stronger)).toBeTruthy();
+  expect(rows[2].querySelector(".g-stronger")).toBeNull();
+  // the three sentences stay as they are
+  for (const said of Object.values(en.app.progress.state))
+    expect(screen.getByText(said)).toBeTruthy();
+  // the header has its title alone: the room under it is the picture's
+  expect(screen.queryByText(en.app.progress.intro)).toBeNull();
+});
+
+test("a month with no day yet is a fresh page, and a month that cannot be read is not drawn", async () => {
+  world.tier = "pro";
+  world.answers["me/progress"] = {
+    areas: [area("cucina", "steady")],
+    check: { due: false, last_on: null, minutes: 8 },
+    picture: { month: { today: "2026-12-01", days: [] }, games: [] },
+  };
+  const view = renderApp(<ProgressPage />);
+  expect(await screen.findByText(en.app.progress.month.none)).toBeTruthy();
+  expect(document.querySelectorAll(".g-stamp[data-state=today]")).toHaveLength(
+    1
+  );
+  view.unmount();
+
+  world.answers["me/progress"] = {
+    areas: [area("cucina", "steady")],
+    check: { due: false, last_on: null, minutes: 8 },
+    picture: { month: { today: "", days: ["2026-12-03"] }, games: [] },
+  };
+  renderApp(<ProgressPage />);
+  expect(await screen.findByText(en.app.progress.state.steady)).toBeTruthy();
+  expect(document.querySelector(".g-month")).toBeNull();
+  expect(document.querySelector(".g-rule")).toBeNull();
+});
+
+test("a backend that sends no picture leaves the page its words alone", async () => {
+  world.tier = "pro";
+  world.answers["me/progress"] = {
+    areas: [area("cucina", "steady")],
+    check: { due: false, last_on: null, minutes: 8 },
+  };
+  renderApp(<ProgressPage />);
+  expect(await screen.findByText(en.app.progress.state.steady)).toBeTruthy();
+  expect(document.querySelector(".g-month")).toBeNull();
+  expect(document.querySelector(".g-ladder")).toBeNull();
+  expect(document.querySelector(".g-stronger")).toBeNull();
+  expect(screen.queryByRole("alert")).toBeNull();
 });
 
 test("the monthly check is offered when it is due, and as easy to skip", async () => {

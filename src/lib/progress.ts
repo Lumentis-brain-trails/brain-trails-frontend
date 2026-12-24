@@ -1,13 +1,52 @@
 /**
- * How the person is going, in three words and never a number (backend L15, plan V6
- * sprint 3): a state per area, and the monthly check.
+ * How the person is going (backend L15, plan V6 sprint 3): a state per area in one of
+ * three sentences, the monthly check, and the positive picture of their own practice
+ * (decision V6-0007): what can only be good news may be shown, what could be bad news
+ * is never computed into the page.
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiRequestError, api } from "@/lib/api";
 import type { components } from "@/lib/api-types";
 
-export type Progress = components["schemas"]["ProgressOut"];
 export type Area = components["schemas"]["AreaOut"];
+
+/** The current calendar month where the person lives (`YYYY-MM-DD` days). */
+export interface MonthPicture {
+  /** The person's local day: it names the month. */
+  today: string;
+  /** The days of that month on which they played, in order, each once. */
+  days: string[];
+}
+
+/** One game in the picture: the person's ladder, and what may be said of it. */
+export interface GamePicture {
+  exercise: string;
+  /** The highest step reached out of `levels`, from 1; null before the first round. */
+  best_level: number | null;
+  levels: number;
+  rounds: number;
+  /**
+   * `true` when the person is stronger at this game than the average of people of
+   * their age. It is never `false`: absent or null is "not said", for any reason, and
+   * nothing may be shown in its place.
+   */
+  stronger_for_age?: true | null;
+}
+
+/** The positive picture of a person's practice (backend decision V6-0007). */
+export interface Picture {
+  month: MonthPicture;
+  games: GamePicture[];
+}
+
+/**
+ * `GET /me/progress`. `picture` is written by hand from the decision and the phone
+ * app's twin: the route that answers it is not in the committed contract yet, and a
+ * backend without it leaves the page its words alone.
+ */
+export type Progress = components["schemas"]["ProgressOut"] & {
+  picture?: Picture | null;
+};
 
 /**
  * `learning`: too few rounds to say; `steady`: no change larger than the measure's own;

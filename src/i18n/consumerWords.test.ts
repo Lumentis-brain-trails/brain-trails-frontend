@@ -33,6 +33,12 @@ const SPOKEN = {
   it: /\d|\b(?:due|tre|quattro|cinque|sei|sette|otto|nove|dieci|dodici|venti|cento)\b|\b(?:meglio|peggio|punteggi\w*|punti|record|livell\w*)\b|\bpiù \w+ (?:di|che)\b|\bdimentic\w*|\bscord\w*|\bricord\w*|\bmemoria\b/i,
 } as const;
 
+/** What the page of how it is going never says, on top of a report's words (V6-0007). */
+const PICTURE = {
+  en: /\bbetter\b|\bworse\w*|\bimprov\w*|\bdeclin\w*|\bscores?\b|\b(?:ab)?normal\w*|\b(?:un)?healthy\b|\bweak\w*|\bbelow\b|\bbehind\b/i,
+  it: /\bmeglio\b|\bpeggio\b|\bmiglior\w*|\bpeggior\w*|\bdeclin\w*|\bpunteggi\w*|\b(?:a)?normal\w*|\bsan[oaie]\b|\bdebol\w*|\bsotto\b|\bindietro\b/i,
+} as const;
+
 const EMOJI = /\p{Extended_Pictographic}|\p{Regional_Indicator}|\uFE0F/u;
 
 function flatten(node: Catalogue, prefix: string): [string, string][] {
@@ -68,6 +74,13 @@ describe.each(["en", "it"] as const)("%s", (locale) => {
     );
     expect(states.length).toBeGreaterThan(4);
     expect(offending(states, SPOKEN[locale])).toEqual([]);
+  });
+
+  test("the page of how it is going holds only good news: no better, worse, score or normal", () => {
+    // backend decision V6-0007, "Words": the picture says "stronger", about a game
+    const page = messages.filter(([key]) => key.startsWith("app.progress."));
+    expect(page.length).toBeGreaterThan(8);
+    expect(offending(page, PICTURE[locale])).toEqual([]);
   });
 
   test("no emoji", () => {

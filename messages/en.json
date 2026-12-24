@@ -6522,7 +6522,13 @@
         "minutes": "{minutes, plural, one {# minute} other {# minutes}}",
         "start": "Do it now",
         "skip": "Not this month"
-      }
+      },
+      "month": {
+        "days": "{days, plural, one {# day} other {# days}} played this month",
+        "none": "A new month, a fresh page."
+      },
+      "ladder": "Highest level {best} of {levels}",
+      "stronger": "Stronger than the average for your age"
     },
     "me": {
       "title": "Your space",

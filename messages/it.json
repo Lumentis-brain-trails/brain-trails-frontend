@@ -6522,7 +6522,13 @@
         "minutes": "{minutes, plural, one {# minuto} other {# minuti}}",
         "start": "Facciamolo ora",
         "skip": "Non questo mese"
-      }
+      },
+      "month": {
+        "days": "{days, plural, one {# giorno} other {# giorni}} di gioco questo mese",
+        "none": "Un mese nuovo, una pagina nuova."
+      },
+      "ladder": "Livello più alto: {best} su {levels}",
+      "stronger": "Più forte della media della tua età"
     },
     "me": {
       "title": "Il tuo spazio",

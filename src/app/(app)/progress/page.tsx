@@ -1,12 +1,21 @@
 "use client";
 
 /**
- * How it is going (plan V6, sprint 3, gap L15): a sentence per area, one of three, and
- * the monthly check. No number, no comparison, never better or worse.
+ * How it is going (plan V6, sprint 3, gap L15; backend decision V6-0007): one sentence
+ * per area, the monthly round when it is due, and a picture of the person's own
+ * practice: the days played this month as stamps, each game's highest level as a small
+ * ladder, and, where the backend says so, that they are stronger at a game than the
+ * average of people of their age.
  *
- * Compact, as the phone app's `ProgressScreen`: the areas are rows in one panel, so all
- * of them are read without scrolling, and the monthly round's two buttons stand side by
- * side, as easy to leave as to take.
+ * What this page still never does: show the value of a game's measure, a level lower
+ * than one already reached, a trend, or anything that is not good news. What is not
+ * said has nothing in its place: no grey twin, no "not yet". `moving` says only that
+ * something changed. A backend that sends no picture leaves the page its words alone.
+ *
+ * Compact, as the phone app's `ProgressScreen`: the month and the areas share one
+ * sheet and the header has its title alone, so the page is still read whole on a phone
+ * with the monthly round on it, whose two buttons stand side by side, as easy to leave
+ * as to take.
  */
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -22,16 +31,23 @@ import {
   SkyHeader,
 } from "@/components/glass";
 import { useIslandDoor } from "@/components/island/useIslandDoor";
+import {
+  Ladder,
+  MonthStamps,
+  StrongerLine,
+} from "@/components/progress/Picture";
 import { AppScreen } from "@/components/shell/GlassShell";
 import { ApiRequestError } from "@/lib/api";
 import { useErrorMessage } from "@/lib/errorMessage";
 import { localized, useExercises } from "@/lib/exercises/catalogue";
 import {
   type Area,
+  type GamePicture,
   type Progress,
   useProgress,
   useSkipCheck,
 } from "@/lib/progress";
+import { ladderSteps, monthStamps } from "@/lib/progressShapes";
 import { useTrainingScreens } from "@/lib/programs";
 
 export default function ProgressPage() {
@@ -50,28 +66,44 @@ export default function ProgressPage() {
     if (none) router.replace("/today");
   }, [none, router]);
   if (none) return null;
+  // absent from an older backend: the page is then its words alone
+  const picture = progress.data?.picture ?? undefined;
+  const gameOf = (slug: string) =>
+    picture?.games?.find((g) => g.exercise === slug);
+  // a month that cannot be drawn (no day to stand on) is not on the sheet at all
+  const month =
+    picture?.month && monthStamps(picture.month).length > 0
+      ? picture.month
+      : undefined;
+  const areas = progress.data?.areas ?? [];
   return (
     <AppScreen horizon={170} className="g-fit">
-      <SkyHeader title={t("title")} below={t("intro")} />
+      {/* the title alone: the room under it is the picture's */}
+      <SkyHeader title={t("title")} />
       {refused === 404 && <Notice>{t("waiting")}</Notice>}
       {progress.isError && refused !== 404 && (
         <Notice kind="problem">{errorMessage(progress.error)}</Notice>
       )}
       {progress.data?.check.due && <Check check={progress.data.check} />}
-      {progress.data?.areas.length === 0 && <Notice>{t("none")}</Notice>}
-      {progress.data && progress.data.areas.length > 0 && (
-        // one panel, a line per area: all of them are in sight, with the monthly
-        // round above them too. The panel's edge and the coin give the sentence the
-        // width to stay on one line on a phone.
-        <Panel
-          as="ul"
-          tone="strong"
-          pad={false}
-          className="m-0 flex list-none flex-col gap-2 p-3.5"
-        >
-          {progress.data.areas.map((area) => (
-            <AreaRow key={`${area.domain}-${area.exercise}`} area={area} />
-          ))}
+      {progress.data && areas.length === 0 && <Notice>{t("none")}</Notice>}
+      {progress.data && (areas.length > 0 || month) && (
+        // one sheet: this month, then a line per area, all of them in sight, with the
+        // monthly round above them too. The panel's edge and the coin give each
+        // sentence the width to stay on one line on a phone.
+        <Panel tone="strong" pad={false} className="flex flex-col gap-2 p-3.5">
+          {month && <MonthStamps month={month} />}
+          {month && areas.length > 0 && <hr className="g-rule" />}
+          {areas.length > 0 && (
+            <ul className="m-0 flex list-none flex-col gap-2 p-0">
+              {areas.map((area) => (
+                <AreaRow
+                  key={`${area.domain}-${area.exercise}`}
+                  area={area}
+                  game={gameOf(area.exercise)}
+                />
+              ))}
+            </ul>
+          )}
         </Panel>
       )}
       {island && (
@@ -83,22 +115,36 @@ export default function ProgressPage() {
   );
 }
 
-function AreaRow({ area }: { area: Area }) {
+function AreaRow({ area, game }: { area: Area; game?: GamePicture }) {
   const t = useTranslations("app.progress");
   const tArea = useTranslations("glass.area");
   const locale = useLocale();
   const cards = useExercises().data;
-  const game =
+  const name =
     localized(cards?.find((c) => c.slug === area.exercise)?.title, locale) ||
     area.exercise;
+  const steps = game ? ladderSteps(game.best_level, game.levels) : null;
   return (
     <li className="flex items-center gap-2.5">
       <GameCoin slug={area.exercise} size={40} />
       <div className="min-w-0 flex-1">
-        <b className="g-body block">
-          {isGameSlug(area.exercise) ? tArea(area.exercise) : game}
-        </b>
-        <span className="g-small">{t(`state.${area.state}`)}</span>
+        <span className="flex items-center gap-2">
+          <b className="g-body min-w-0 flex-1">
+            {isGameSlug(area.exercise) ? tArea(area.exercise) : name}
+          </b>
+          {steps && (
+            <Ladder
+              steps={steps}
+              label={t("ladder", {
+                best: steps.filter(Boolean).length,
+                levels: steps.length,
+              })}
+            />
+          )}
+        </span>
+        <span className="g-small block">{t(`state.${area.state}`)}</span>
+        {/* only `true` is ever drawn: what is not said has nothing in its place */}
+        {game?.stronger_for_age === true && <StrongerLine />}
       </div>
     </li>
   );

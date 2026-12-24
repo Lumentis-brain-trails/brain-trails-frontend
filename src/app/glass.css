@@ -813,6 +813,70 @@
       color: var(--g-on-active);
     }
 
+    /* the picture on "how it is going": the month's days as stamps, a game's levels as
+       a small ladder, and the one sentence about people of the same age. A played day
+       and a step reached are the room's navy; today is ringed; a day not played and a
+       day to come are the same outline. No red, no green. */
+    .g-month {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .g-stamps {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .g-stamp-row {
+      display: flex;
+      gap: 3px;
+    }
+    .g-stamp {
+      width: 14px;
+      height: 14px;
+      box-sizing: border-box;
+      border: 1.5px solid var(--g-control);
+      border-radius: 50%;
+    }
+    .g-stamp:is([data-state="played"], [data-state="played-today"]) {
+      border-width: 0;
+      background: var(--g-active);
+    }
+    .g-stamp:is([data-state="today"], [data-state="played-today"]) {
+      border: 2.5px solid var(--g-ring);
+    }
+    .g-ladder {
+      display: block;
+      flex: none;
+    }
+    .g-ladder rect {
+      fill: none;
+      stroke: var(--g-control);
+    }
+    .g-ladder rect[data-reached] {
+      fill: var(--g-active);
+      stroke: var(--g-active);
+    }
+    .g-stronger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 3px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background: var(--g-tone-sun);
+      color: var(--g-paper-ink);
+    }
+    .g-stronger svg {
+      flex: none;
+    }
+    .g-rule {
+      height: 1px;
+      margin: 0;
+      border: 0;
+      background: var(--g-line);
+    }
+
     /* the stages of the path, the areas of "how it is going": rows in one panel */
     .g-stage {
       display: flex;
