@@ -3,6 +3,7 @@ import { historyOf, roundFromMarker, type ExerciseRound } from "./rounds";
 import {
   TRAIL,
   levelOf,
+  standingOf,
   todayPlan,
   trailOrder,
   weekOf,
@@ -252,5 +253,42 @@ describe("rounds", () => {
       ms: 500,
     });
     expect(historyOf([round("cucina", daysAgo(0))])[0].trials).toBeUndefined();
+  });
+});
+
+describe("standingOf", () => {
+  const kept = [
+    { slug: "cucina", level: 4 },
+    { slug: "pranzo", level: 9 },
+    { slug: "montaggio", level: 0 },
+  ];
+
+  it("a game played only inside sessions was played, at the level the server keeps", () => {
+    expect(standingOf([], kept, "cucina")).toEqual({
+      level: 4,
+      stars: 0,
+      played: true,
+    });
+    // within the game's own levels, whatever is stored
+    expect(standingOf([], kept, "pranzo").level).toBe(5);
+    expect(standingOf([], kept, "montaggio").level).toBe(1);
+  });
+
+  it("the person's own rounds say more, and win", () => {
+    const rounds = [round("cucina", daysAgo(1), { level: 2, stars: 2 })];
+    expect(standingOf(rounds, kept, "cucina")).toEqual(
+      levelOf(rounds, "cucina")
+    );
+    // not the level the server keeps
+    expect(standingOf(rounds, kept, "cucina").level).not.toBe(4);
+  });
+
+  it("with neither a round nor a level kept, a game is new", () => {
+    expect(standingOf([], kept, "attraversamento")).toEqual({
+      level: 1,
+      stars: 0,
+      played: false,
+    });
+    expect(standingOf([], [], "cucina").played).toBe(false);
   });
 });

@@ -78,6 +78,30 @@ export function levelOf(
 }
 
 /**
+ * `levelOf`, with the levels the server keeps (`GET /me/exercise-levels`): a game played
+ * only inside sessions leaves no round of its own, yet it was played, and its level is
+ * the one kept for it. The person's own rounds, where there are any, say more (the
+ * stars) and win. Twin of the phone app's `standingOf`, which its Games screen writes on
+ * each tile ("Level 3", or "New"). The web's Games page writes neither a level nor
+ * "New" on a tile, so nothing here calls it yet: whatever comes to say where a person
+ * stands in a game goes through this, never through `levelOf` alone.
+ */
+export function standingOf(
+  rounds: readonly ExerciseRound[],
+  kept: readonly { slug: string; level: number }[],
+  slug: string
+): { level: number; stars: number; played: boolean } {
+  const own = levelOf(rounds, slug);
+  const level = kept.find((k) => k.slug === slug)?.level;
+  if (own.played || level === undefined) return own;
+  return {
+    level: Math.min(LEVELS, Math.max(1, level)),
+    stars: 0,
+    played: true,
+  };
+}
+
+/**
  * Today's three games: the ones left alone the longest before today, in the trail's
  * order; which of them were played today, and the next one still to play.
  */
