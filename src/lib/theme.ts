@@ -18,8 +18,22 @@ export const THEME_STORAGE_KEY = "bt-theme";
 /**
  * Runs in <head> before the body paints, so a dark page never flashes white.
  * Kept as a string because it must not wait for the bundle.
+ *
+ * `fallback` is the appearance before the person picks one: `system` (the product)
+ * follows the system setting, live; a fixed one (the console: dark, as lumentis.ca)
+ * is marked `data-theme-default` on <html> so the system setting doesn't override it.
  */
-export const THEME_BOOT_SCRIPT = `(function(){try{var t=localStorage.getItem("${THEME_STORAGE_KEY}");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}})()`;
+export function themeBootScript(fallback: ThemeName | "system"): string {
+  const unset =
+    fallback === "system"
+      ? `t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"`
+      : `t="${fallback}";d.dataset.themeDefault=t`;
+  const failed = fallback === "system" ? "light" : fallback;
+  return `(function(){var d=document.documentElement;try{var t=localStorage.getItem("${THEME_STORAGE_KEY}");if(t!=="light"&&t!=="dark"){${unset}}d.dataset.theme=t}catch(e){d.dataset.theme="${failed}"}})()`;
+}
+
+/** The product's boot script: the stored choice, else the system setting. */
+export const THEME_BOOT_SCRIPT = themeBootScript("system");
 
 function storedTheme(): ThemeName | null {
   try {
@@ -58,8 +72,9 @@ export function subscribeTheme(onChange: () => void): () => void {
   });
   const mq = window.matchMedia?.("(prefers-color-scheme: dark)");
   const followSystem = () => {
-    if (storedTheme() === null)
-      document.documentElement.dataset.theme = mq?.matches ? "dark" : "light";
+    const root = document.documentElement;
+    if (storedTheme() === null && !root.dataset.themeDefault)
+      root.dataset.theme = mq?.matches ? "dark" : "light";
   };
   mq?.addEventListener("change", followSystem);
   return () => {
