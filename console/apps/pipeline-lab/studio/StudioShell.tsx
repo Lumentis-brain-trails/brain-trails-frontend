@@ -195,6 +195,8 @@ export function StudioShell() {
     dirty,
     savedId,
     save,
+    saving,
+    saveError,
   } = useStudio();
   const [historyOpen, setHistoryOpen] = useState(false);
   const [experimentsOpen, setExperimentsOpen] = useState(false);
@@ -283,7 +285,7 @@ export function StudioShell() {
             variant="secondary"
             size="sm"
             onClick={save}
-            disabled={!dirty && savedId !== null}
+            disabled={saving || (!dirty && savedId !== null)}
             title={t("experiments.saveShortcut")}
           >
             {t("experiments.save")}
@@ -337,6 +339,11 @@ export function StudioShell() {
       {submitError ? (
         <div className="px-4 pt-4 md:px-6">
           <ErrorBanner message={errorText(submitError)} />
+        </div>
+      ) : null}
+      {saveError ? (
+        <div className="px-4 pt-4 md:px-6">
+          <ErrorBanner message={errorText(saveError)} />
         </div>
       ) : null}
       {run?.status === "failed" && run.error && (

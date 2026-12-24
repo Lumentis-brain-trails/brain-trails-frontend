@@ -7,7 +7,6 @@ import { useOps, useOpsEnv } from "@console/components/env";
 import type { EnvId } from "@console/lib/env";
 import { defaultExperiment } from "./lib/dag";
 import {
-  browserStorage,
   deleteExperiment,
   isDirty,
   listExperiments,
@@ -44,8 +43,12 @@ export interface StudioState {
   savedId: string | null;
   /** Whether the experiment changed since it was last saved or opened. */
   dirty: boolean;
-  /** Saves the experiment in this browser (`lib/experiments.ts`). */
+  /** Saves the experiment on the person's account (`lib/experiments.ts`). */
   save: () => void;
+  /** Whether a save is on its way. */
+  saving: boolean;
+  /** Why the last save, delete or list failed, if it did. */
+  saveError: unknown;
   /** Opens a saved experiment, or a fresh one with `null`; asks first when dirty. */
   openExperiment: (entry: SavedExperiment | null) => void;
   /** The saved experiments, most recent first. */
@@ -105,9 +108,30 @@ export function StudioProvider({
   const [baseline, setBaseline] = useState<LabGraphExperiment>(
     () => initial ?? experiment
   );
-  const [saved, setSaved] = useState<SavedExperiment[]>(() =>
-    listExperiments(browserStorage())
-  );
+  const savedList = useQuery({
+    queryKey: ["studio-saved-experiments"],
+    queryFn: () => listExperiments(client),
+  });
+  const saveMutation = useMutation({
+    mutationFn: (args: { id: string | null; experiment: LabGraphExperiment }) =>
+      saveExperiment(client, args.id, args.experiment),
+    onSuccess: (entry, args) => {
+      setSavedId(entry.id);
+      setBaseline(args.experiment);
+      void queryClient.invalidateQueries({
+        queryKey: ["studio-saved-experiments"],
+      });
+    },
+  });
+  const removeMutation = useMutation({
+    mutationFn: (id: string) => deleteExperiment(client, id),
+    onSuccess: (_, id) => {
+      if (id === savedId) setSavedId(null);
+      void queryClient.invalidateQueries({
+        queryKey: ["studio-saved-experiments"],
+      });
+    },
+  });
   const dirty = isDirty(experiment, baseline);
   const [runId, setRunId] = useState<string | null>(null);
   const [runEnv, setRunEnv] = useState(env);
@@ -164,10 +188,8 @@ export function StudioProvider({
   }, [dirty]);
 
   function save() {
-    const entry = saveExperiment(browserStorage(), savedId, experiment);
-    setSavedId(entry.id);
-    setBaseline(experiment);
-    setSaved(listExperiments(browserStorage()));
+    if (!saveMutation.isPending)
+      saveMutation.mutate({ id: savedId, experiment });
   }
 
   function openExperiment(entry: SavedExperiment | null) {
@@ -181,9 +203,7 @@ export function StudioProvider({
   }
 
   function removeSaved(id: string) {
-    deleteExperiment(browserStorage(), id);
-    setSaved(listExperiments(browserStorage()));
-    if (id === savedId) setSavedId(null);
+    removeMutation.mutate(id);
   }
 
   const value: StudioState = {
@@ -205,7 +225,9 @@ export function StudioProvider({
     dirty,
     save,
     openExperiment,
-    saved,
+    saved: savedList.data ?? [],
+    saving: saveMutation.isPending,
+    saveError: saveMutation.error ?? removeMutation.error ?? savedList.error,
     removeSaved,
   };
 

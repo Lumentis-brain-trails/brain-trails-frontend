@@ -1553,7 +1553,7 @@
           "title": "I tuoi esperimenti",
           "new": "Nuovo esperimento",
           "close": "Chiudi",
-          "where": "Salvati in questo browser.",
+          "where": "Salvati sul tuo account della console.",
           "empty": "Ancora niente di salvato. Premi Salva (Ctrl+S) per tenere quello che stai costruendo.",
           "untitled": "Esperimento senza nome",
           "meta": "{when} · {steps, plural, one {# passo} other {# passi}}",

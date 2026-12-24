@@ -1553,7 +1553,7 @@
           "title": "Your experiments",
           "new": "New experiment",
           "close": "Close",
-          "where": "Saved in this browser.",
+          "where": "Saved on your console account.",
           "empty": "Nothing saved yet. Press Save (Ctrl+S) to keep what you're building.",
           "untitled": "Untitled experiment",
           "meta": "{when} · {steps, plural, one {# step} other {# steps}}",

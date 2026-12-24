@@ -658,6 +658,54 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/ops/v1/lab/experiments": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Saved Experiments
+     * @description The caller's saved experiments in the Studio, the most recently saved first.
+     */
+    get: operations["get_saved_experiments_ops_v1_lab_experiments_get"];
+    put?: never;
+    /**
+     * Post Saved Experiment
+     * @description Save a new experiment on the caller's account (it may be half built).
+     */
+    post: operations["post_saved_experiment_ops_v1_lab_experiments_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/ops/v1/lab/experiments/{experiment_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Put Saved Experiment
+     * @description Save the caller's experiment again; another person's reads as missing.
+     */
+    put: operations["put_saved_experiment_ops_v1_lab_experiments__experiment_id__put"];
+    post?: never;
+    /**
+     * Remove Saved Experiment
+     * @description Delete one of the caller's saved experiments.
+     */
+    delete: operations["remove_saved_experiment_ops_v1_lab_experiments__experiment_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/ops/v1/lab/options": {
     parameters: {
       query?: never;
@@ -4731,6 +4779,76 @@ export interface components {
       };
     };
     /**
+     * LabStateEdgeOut
+     * @description `source` was left for `target` `n` times; `p` = P(target | leaving source).
+     */
+    LabStateEdgeOut: {
+      /** N */
+      n: number;
+      /** P */
+      p: number;
+      /** Source */
+      source: number;
+      /** Target */
+      target: number;
+    };
+    /**
+     * LabStateGraphOut
+     * @description One group's states and the steps between them, for a view that draws the graph.
+     *
+     *     Transitions are read on the fitting windows at `lag` windows (the step's
+     *     `graph_lag`). Only the `STATE_GRAPH_MAX_STATES` largest states and, of their
+     *     edges, those with `p` >= `STATE_GRAPH_MIN_P`, at most `STATE_GRAPH_MAX_EDGES` by
+     *     count, are sent: `states_cut` and `edges_cut` say how many were left out (an edge
+     *     to a state left out counts as cut; `p` still uses every departure).
+     */
+    LabStateGraphOut: {
+      /** Edges */
+      edges: components["schemas"]["LabStateEdgeOut"][];
+      /**
+       * Edges Cut
+       * @default 0
+       */
+      edges_cut: number;
+      /** Group */
+      group: string;
+      /** Lag */
+      lag: number;
+      /** States */
+      states: components["schemas"]["LabStateOut"][];
+      /**
+       * States Cut
+       * @default 0
+       */
+      states_cut: number;
+      /** Step */
+      step: string;
+    };
+    /**
+     * LabStateOut
+     * @description One state of a `dynamic_states` graph.
+     *
+     *     `id` is the state's number in the step (stable within one run only); `windows` all
+     *     its windows, `share` of the group's; `xy` a 2-D position for drawing (the first two
+     *     principal axes of the states' centres, weighted by size); `dwell_s` the mean stay in
+     *     seconds (fitting windows over departures, None when never left); `order` how much
+     *     past its exits keep (1 none, 2 the state before, 3 the two before; `memory_orders`).
+     */
+    LabStateOut: {
+      /** Dwell S */
+      dwell_s: number | null;
+      /** Id */
+      id: number;
+      /** Order */
+      order: number;
+      /** Share */
+      share: number;
+      /** Windows */
+      windows: number;
+      /** Xy */
+      xy: number[];
+    };
+    /**
      * LabStatsStep
      * @description Person-aware parametric/non-parametric hypothesis testing & FDR/Holm/permutation.
      */
@@ -4919,6 +5037,8 @@ export interface components {
       samples?: components["schemas"]["LabSampleOut"][];
       /** Scores */
       scores: components["schemas"]["LabScoreValueOut"][];
+      /** State Graphs */
+      state_graphs?: components["schemas"]["LabStateGraphOut"][];
       /** Statistics */
       statistics?: {
         [key: string]: unknown;
@@ -5492,6 +5612,48 @@ export interface components {
      * @enum {string}
      */
     RunStatus: "queued" | "running" | "done" | "failed";
+    /**
+     * SavedExperimentIn
+     * @description A saved experiment as the Studio sends it: its name and its graph.
+     */
+    SavedExperimentIn: {
+      /** Config */
+      config: {
+        [key: string]: unknown;
+      };
+      /**
+       * Title
+       * @default
+       */
+      title: string;
+    };
+    /**
+     * SavedExperimentOut
+     * @description One saved experiment of the caller.
+     */
+    SavedExperimentOut: {
+      /** Config */
+      config: {
+        [key: string]: unknown;
+      };
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Title */
+      title: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
     /**
      * ScoreOut
      * @description Cross-validated AUC of one classifier; `folds` lists the scored folds' AUCs.
@@ -7128,6 +7290,144 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["DatasetOut"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_saved_experiments_ops_v1_lab_experiments_get: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-ops-key"?: string | null;
+        authorization?: string | null;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SavedExperimentOut"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  post_saved_experiment_ops_v1_lab_experiments_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-ops-key"?: string | null;
+        authorization?: string | null;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SavedExperimentIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SavedExperimentOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  put_saved_experiment_ops_v1_lab_experiments__experiment_id__put: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-ops-key"?: string | null;
+        authorization?: string | null;
+      };
+      path: {
+        experiment_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SavedExperimentIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SavedExperimentOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  remove_saved_experiment_ops_v1_lab_experiments__experiment_id__delete: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-ops-key"?: string | null;
+        authorization?: string | null;
+      };
+      path: {
+        experiment_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Validation Error */
       422: {

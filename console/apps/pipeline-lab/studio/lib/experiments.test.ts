@@ -1,60 +1,58 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { defaultExperiment } from "./dag";
 import {
-  EXPERIMENTS_KEY,
   deleteExperiment,
   isDirty,
   listExperiments,
   saveExperiment,
 } from "./experiments";
+import type { OpsClient } from "./types";
 
-function memory(): Storage {
-  const m = new Map<string, string>();
+function client(): OpsClient & Record<string, ReturnType<typeof vi.fn>> {
+  const out = (id: string, title: string) => ({
+    id,
+    title,
+    config: { ...defaultExperiment(), title },
+    created_at: "2026-12-24T10:00:00Z",
+    updated_at: "2026-12-24T11:00:00Z",
+  });
   return {
-    get length() {
-      return m.size;
-    },
-    clear: () => m.clear(),
-    getItem: (k) => m.get(k) ?? null,
-    key: (i) => [...m.keys()][i] ?? null,
-    removeItem: (k) => void m.delete(k),
-    setItem: (k, v) => void m.set(k, v),
-  };
+    get: vi.fn(async () => [out("b", "B"), out("a", "A")]),
+    post: vi.fn(async (_p: string, body: { title: string }) =>
+      out("new", body.title)
+    ),
+    put: vi.fn(async (p: string, body: { title: string }) =>
+      out(p.split("/").pop()!, body.title)
+    ),
+    delete: vi.fn(async () => undefined),
+    page: vi.fn(),
+  } as never;
 }
 
-test("saves, lists newest first, updates in place and deletes", () => {
-  const s = memory();
-  const a = saveExperiment(
-    s,
-    null,
-    { ...defaultExperiment(), title: "A" },
-    new Date("2026-12-24T10:00:00Z"),
-    () => "a"
-  );
-  saveExperiment(
-    s,
-    null,
-    { ...defaultExperiment(), title: "B" },
-    new Date("2026-12-24T11:00:00Z"),
-    () => "b"
-  );
-  expect(listExperiments(s).map((e) => e.title)).toEqual(["B", "A"]);
-  saveExperiment(
-    s,
-    a.id,
-    { ...defaultExperiment(), title: "A2" },
-    new Date("2026-12-24T12:00:00Z")
-  );
-  expect(listExperiments(s).map((e) => e.title)).toEqual(["A2", "B"]);
-  deleteExperiment(s, "b");
-  expect(listExperiments(s).map((e) => e.id)).toEqual(["a"]);
+test("lists the account's experiments in the server's order", async () => {
+  const c = client();
+  const list = await listExperiments(c);
+  expect(c.get).toHaveBeenCalledWith("lab/experiments");
+  expect(list.map((e) => e.id)).toEqual(["b", "a"]);
+  expect(list[0].experiment.title).toBe("B");
+  expect(list[0].updatedAt).toBe("2026-12-24T11:00:00Z");
 });
 
-test("ignores a corrupt store and has no storage at all", () => {
-  const s = memory();
-  s.setItem(EXPERIMENTS_KEY, "{not json");
-  expect(listExperiments(s)).toEqual([]);
-  expect(listExperiments(null)).toEqual([]);
+test("a first save creates, a later one replaces, delete removes", async () => {
+  const c = client();
+  const exp = { ...defaultExperiment(), title: "Alpha" };
+  expect((await saveExperiment(c, null, exp)).id).toBe("new");
+  expect(c.post).toHaveBeenCalledWith("lab/experiments", {
+    title: "Alpha",
+    config: exp,
+  });
+  expect((await saveExperiment(c, "x1", exp)).id).toBe("x1");
+  expect(c.put).toHaveBeenCalledWith("lab/experiments/x1", {
+    title: "Alpha",
+    config: exp,
+  });
+  await deleteExperiment(c, "x1");
+  expect(c.delete).toHaveBeenCalledWith("lab/experiments/x1");
 });
 
 test("a changed experiment is dirty, an equal one is not", () => {
