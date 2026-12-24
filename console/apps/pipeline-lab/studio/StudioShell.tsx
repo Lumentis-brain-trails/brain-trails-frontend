@@ -101,6 +101,79 @@ function HistoryDrawer({ onClose }: { onClose: () => void }) {
   );
 }
 
+/** Saved experiments: open one to keep working, start a new one, or delete one. */
+function ExperimentsDrawer({ onClose }: { onClose: () => void }) {
+  const t = useTranslations("console.pipelineLab.studio.experiments");
+  const { saved, savedId, openExperiment, removeSaved } = useStudio();
+  return (
+    <aside
+      aria-label={t("title")}
+      className="fixed inset-y-0 right-0 z-40 flex w-full max-w-sm flex-col border-l border-hairline bg-surface shadow-2xl"
+    >
+      <div className="flex items-center justify-between gap-2 border-b border-hairline px-4 py-3">
+        <h2 className="text-sm font-semibold">{t("title")}</h2>
+        <div className="flex gap-2">
+          <Button
+            size="sm"
+            onClick={() => {
+              openExperiment(null);
+              onClose();
+            }}
+          >
+            {t("new")}
+          </Button>
+          <Button variant="ghost" size="sm" onClick={onClose}>
+            {t("close")}
+          </Button>
+        </div>
+      </div>
+      <p className="px-4 pt-3 text-[12px] text-ink-3">{t("where")}</p>
+      <ul className="flex-1 overflow-y-auto">
+        {saved.length === 0 && (
+          <li className="px-4 py-6 text-sm text-ink-2">{t("empty")}</li>
+        )}
+        {saved.map((e) => (
+          <li
+            key={e.id}
+            className={cn(
+              "flex items-center gap-2 border-b border-hairline px-4 py-3",
+              e.id === savedId && "bg-surface-2"
+            )}
+          >
+            <button
+              type="button"
+              className="min-w-0 flex-1 text-left"
+              onClick={() => {
+                openExperiment(e);
+                onClose();
+              }}
+            >
+              <span className="block truncate text-sm font-medium">
+                {e.title || t("untitled")}
+              </span>
+              <span className="block text-[12px] text-ink-3">
+                {t("meta", {
+                  when: new Date(e.updatedAt).toLocaleString(),
+                  steps: e.experiment.steps.length,
+                })}
+              </span>
+            </button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                if (window.confirm(t("deletePrompt"))) removeSaved(e.id);
+              }}
+            >
+              {t("delete")}
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  );
+}
+
 /**
  * The Research Studio: an IDE-like header (environment, dataset, history, Run) over six
  * workspace tabs. Ctrl/Cmd+Enter runs the current experiment from anywhere in the studio.
@@ -119,8 +192,12 @@ export function StudioShell() {
     submit,
     submitting,
     submitError,
+    dirty,
+    savedId,
+    save,
   } = useStudio();
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [experimentsOpen, setExperimentsOpen] = useState(false);
 
   const datasets = useQuery({
     queryKey: ["studio-datasets", env],
@@ -134,22 +211,46 @@ export function StudioShell() {
         event.preventDefault();
         if (!submitting) submit();
       }
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        save();
+      }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [submit, submitting]);
+  }, [submit, submitting, save]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-surface text-ink">
       <header className="bg-surface">
         <div className="flex flex-wrap items-center gap-3 px-4 py-3 md:px-6">
-          <div className="mr-auto min-w-0">
-            <div className="text-[11px] font-semibold tracking-[0.18em] text-ink-2 uppercase">
+          <div className="mr-auto flex min-w-0 flex-col">
+            <span className="font-display bg-[linear-gradient(90deg,var(--trail-a),var(--trail-b)_33%,var(--trail-c)_66%,var(--trail-d))] bg-clip-text text-2xl leading-tight font-bold tracking-tight text-transparent">
               {t("eyebrow")}
+            </span>
+            <div className="flex min-w-0 items-center gap-2">
+              <input
+                aria-label={t("experiments.nameLabel")}
+                value={experiment.title ?? ""}
+                placeholder={t("untitled")}
+                onChange={(e) =>
+                  setExperiment({ ...experiment, title: e.target.value })
+                }
+                className="min-w-0 flex-1 rounded-md bg-transparent px-1 py-0.5 text-[14px] text-ink-2 outline-none placeholder:text-ink-3 hover:bg-surface-2 focus:bg-surface-2 focus:text-ink"
+              />
+              <span
+                className={cn(
+                  "shrink-0 text-[12px]",
+                  dirty ? "text-[var(--trail-a)]" : "text-ink-3"
+                )}
+              >
+                {dirty
+                  ? t("experiments.unsaved")
+                  : savedId
+                    ? t("experiments.saved")
+                    : null}
+              </span>
             </div>
-            <h1 className="truncate text-lg font-semibold">
-              {experiment.title || t("untitled")}
-            </h1>
           </div>
           <label className="flex items-center gap-2 text-[12px] text-ink-2">
             <span>{t("dataset")}</span>
@@ -171,6 +272,22 @@ export function StudioShell() {
               ))}
             </Select>
           </label>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => setExperimentsOpen(true)}
+          >
+            {t("experiments.button")}
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={save}
+            disabled={!dirty && savedId !== null}
+            title={t("experiments.saveShortcut")}
+          >
+            {t("experiments.save")}
+          </Button>
           <Button
             variant="secondary"
             size="sm"
@@ -234,6 +351,9 @@ export function StudioShell() {
         {TAB_BODY[tab]()}
       </main>
       {historyOpen && <HistoryDrawer onClose={() => setHistoryOpen(false)} />}
+      {experimentsOpen && (
+        <ExperimentsDrawer onClose={() => setExperimentsOpen(false)} />
+      )}
     </div>
   );
 }

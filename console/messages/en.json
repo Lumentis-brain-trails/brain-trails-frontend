@@ -1547,6 +1547,24 @@
             "nature": "Nature Human Behaviour",
             "apa": "APA 7th"
           }
+        },
+        "experiments": {
+          "button": "Experiments",
+          "title": "Your experiments",
+          "new": "New experiment",
+          "close": "Close",
+          "where": "Saved in this browser.",
+          "empty": "Nothing saved yet. Press Save (Ctrl+S) to keep what you're building.",
+          "untitled": "Untitled experiment",
+          "meta": "{when} · {steps, plural, one {# step} other {# steps}}",
+          "delete": "Delete",
+          "deletePrompt": "Delete this saved experiment?",
+          "save": "Save",
+          "saveShortcut": "Save (Ctrl+S)",
+          "saved": "Saved",
+          "unsaved": "Unsaved changes",
+          "nameLabel": "Experiment name",
+          "unsavedPrompt": "This experiment has unsaved changes. Discard them? Press Cancel to go back and save."
         }
       },
       "studioTab": "Lumentis Studio"
