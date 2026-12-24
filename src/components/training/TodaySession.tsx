@@ -889,6 +889,8 @@ export function TodaySession({
             appearance={appearance}
             pausable
             singleRound={isMeasurement(step)}
+            // a training game starts from the last time, a measurement from scratch
+            warm={!isMeasurement(step)}
             // leaving the game from its pause ends the session: called what it is
             leaveLabel={t("stop")}
           />

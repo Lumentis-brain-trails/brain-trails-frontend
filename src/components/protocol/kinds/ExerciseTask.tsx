@@ -128,6 +128,7 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
   const t = useTranslations("kinds.exercise");
   const locale = useLocale();
   const { exercise, round_s, level: fixedLevel } = ctx.config;
+  const warm = ctx.warm === true;
   const { slug, version } = exerciseRef(exercise);
   const finish = useFinish(ctx, "exercise");
   const emit = useLatest(ctx.emit);
@@ -159,14 +160,16 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
     appearance: ctx.appearance,
     next: ctx.nextLabel,
     singleRound: ctx.singleRound === true,
+    warm,
   });
 
   useEffect(() => {
     let cancelled = false;
-    // the person's own rounds go with their own level: none where the block fixes one
-    // (a carer's target), and a round runs without them when they cannot be read
+    // the person's own rounds go with their own level and with a program's training
+    // game (`warm`): none where a carer's protocol fixes the level or where a round
+    // measures, and a round runs without them when they cannot be read
     const rounds =
-      fixedLevel === undefined
+      fixedLevel === undefined || warm
         ? fetchRounds(slug)
             .then((kept) => (Array.isArray(kept) ? historyOf(kept) : undefined))
             .catch(() => undefined)
@@ -185,7 +188,7 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
     return () => {
       cancelled = true;
     };
-  }, [slug, version, fixedLevel]);
+  }, [slug, version, fixedLevel, warm]);
 
   useEffect(() => {
     if (phase !== "running" || !detail?.base_url) return;
@@ -282,7 +285,7 @@ function ExerciseRenderer(ctx: TaskContext<ExerciseConfig>) {
         } else if (effect.kind === "marker") {
           emit.current(effect.draft, effect.atHostMs);
           const round =
-            init.fixedLevel === undefined &&
+            (init.fixedLevel === undefined || init.warm) &&
             effect.draft.label === "round_result"
               ? roundFromMarker(effect.draft.meta ?? {})
               : null;

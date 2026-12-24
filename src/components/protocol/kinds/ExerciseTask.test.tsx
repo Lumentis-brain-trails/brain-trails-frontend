@@ -641,6 +641,37 @@ test("a fixed level hands the game no history and keeps none of its rounds", asy
   expect(post).not.toHaveBeenCalled();
 });
 
+test("a program's training game is handed the person's rounds though its level is set", async () => {
+  const get = vi
+    .spyOn(api, "get")
+    .mockImplementation(async (path: string) =>
+      path.startsWith("me/exercise-rounds") ? [] : DETAIL
+    );
+  const { Renderer, configSchema } = getTaskKind("exercise");
+  render(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <Renderer
+        config={
+          configSchema.parse({
+            exercise: "garden-gate@1.0.0",
+            level: 2,
+          }) as never
+        }
+        stepId="s1"
+        phase="s1"
+        seed={1}
+        emit={() => undefined}
+        onComplete={() => undefined}
+        reducedMotion={false}
+        warm
+      />
+    </NextIntlClientProvider>
+  );
+  await act(async () => {});
+  // the game starts near where they last got to, not from the easiest value
+  expect(get).toHaveBeenCalledWith("me/exercise-rounds?slug=garden-gate");
+});
+
 test("a measurement round is one: it ends at its first result, before the game offers another", async () => {
   const { results, put } = await mount(
     {

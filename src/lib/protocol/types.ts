@@ -118,6 +118,14 @@ export interface TaskContext<C = unknown> {
    */
   singleRound?: boolean;
   /**
+   * A program's training game: though the server set its level, it is handed the
+   * person's rounds, so that it starts near where they last got to and not from the
+   * easiest value, and its rounds are kept for the next time. Not set for a
+   * measurement round (it starts from scratch, to compare with itself over time) nor
+   * for a carer's own protocol (V5-0003). Only `exercise` reads it.
+   */
+  warm?: boolean;
+  /**
    * The live EEG; absent when no headband streams. Only `neurofeedback` reads it: no
    * other kind may show anything derived from the signal during a run (V3-0007).
    */
