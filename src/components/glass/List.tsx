@@ -41,7 +41,7 @@ export function ListRow({
   const inside = (
     <>
       <b className="min-w-0 flex-1">{title}</b>
-      {value && <span className="text-right">{value}</span>}
+      {value && <span className="max-w-[62%] text-right">{value}</span>}
       {(href || onClick) && <GlassIcon name="next" size={20} stroke={2.6} />}
     </>
   );

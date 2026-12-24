@@ -158,7 +158,11 @@ export function Today() {
  */
 function StoryComes() {
   const t = useTranslations("story.today");
-  return <p className="g-small m-0 text-center">{t("withProgram")}</p>;
+  return (
+    <Panel className="py-3">
+      <p className="g-small m-0 text-center">{t("withProgram")}</p>
+    </Panel>
+  );
 }
 
 /**
@@ -206,10 +210,12 @@ function Page({
   const line = useLine(moment);
   const [now] = useState(() => new Date());
   const me = useMe().data;
+  const pack = packShown(backpack);
   const date = new Intl.DateTimeFormat(locale, {
     weekday: "long",
     day: "numeric",
-    month: "long",
+    // beside a pack there is less room, and the date keeps its one line
+    month: pack ? "short" : "long",
   }).format(now);
   // on the days for it, whoever comes along tells something about the app itself
   // instead of their own line; only when greeting, never over a "well done" or a day
@@ -226,7 +232,6 @@ function Page({
         )
       : null;
   const said = says?.text ?? (about ? tAbout(about) : tCast(line.key));
-  const pack = packShown(backpack);
   const greeting = t(`hello.${PART(now.getHours())}`);
   return (
     // a wide sky with the greeting and the bell at its top, the land starting low, and
@@ -467,7 +472,9 @@ function StoryDay({
       figure={156}
     >
       <SessionCard
-        compact={more}
+        // a card with more to say leaves the names under its coins out: they are in
+        // "Why these tasks", and the page is still read whole on a phone
+        compact={more || band !== false || moved !== undefined}
         above={
           page
             ? tStory("page", {

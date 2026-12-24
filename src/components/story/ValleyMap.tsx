@@ -104,7 +104,7 @@ export function ValleyMap({
       </div>
       <ul className="g-map-line g-map-key m-0 list-none p-0">
         {(["trodden", "today", "unmarked"] as const).map((state) => (
-          <li key={state} className="flex items-center gap-1.5">
+          <li key={state} className="flex items-center gap-1">
             <Key state={state} />
             <span className="g-small">{t(state)}</span>
           </li>
@@ -158,7 +158,7 @@ function Key({ state }: { state: keyof typeof MARK }) {
     strokeDasharray: dash,
   } as const;
   return (
-    <svg aria-hidden width={28} height={12} viewBox="0 0 28 12">
+    <svg aria-hidden width={24} height={12} viewBox="2 0 24 12">
       {under && <path {...line} stroke={under} strokeWidth={8} />}
       <path {...line} stroke={over} strokeWidth={under ? 5 : 3} />
     </svg>

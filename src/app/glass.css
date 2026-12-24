@@ -966,7 +966,7 @@
       background: var(--meadow);
     }
     .g-map-window {
-      height: clamp(280px, calc(100dvh - 330px), 640px);
+      height: clamp(280px, calc(100dvh - 340px), 640px);
       overflow: hidden auto;
       overscroll-behavior: contain;
     }
@@ -1000,8 +1000,8 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: space-around;
-      gap: 2px 10px;
-      padding-block: 6px;
+      gap: 2px 6px;
+      padding: 6px 8px;
     }
     /* the feet on the point: they are a little above the foot of the figure's frame */
     .g-map-person {
@@ -1443,6 +1443,14 @@
 
     /* a game's tile: its coin, its name, what it trains, on the same paper as the
        rest. The coin is the only thing in the game's own colour. */
+    /* a name of one long word is drawn as large as its tile lets it, never cut */
+    .g-tile {
+      min-width: 0;
+      container-type: inline-size;
+    }
+    .g-tile > .g-body {
+      font-size: min(var(--g-body), calc(100cqw / 8.6));
+    }
     /* a game that is not there yet: outlined, on a paper light enough to read on */
     .g-tile-outline {
       box-sizing: border-box;
@@ -1559,7 +1567,8 @@
         align-items: start;
         gap: 20px;
       }
-      .g-story-views[data-shown] > section {
+      .g-story-views[data-shown] > .g-story-map,
+      .g-story-views[data-shown] > .g-story-book {
         display: flex;
         flex-direction: column;
       }

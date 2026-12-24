@@ -69,8 +69,8 @@ export function WalkPicture({
 }) {
   return (
     <div className="g-moment-figure flex items-end justify-center gap-2.5">
-      <Character who={who} pose="explain" size={170} />
-      <PagePicture page={page} parts={parts} className="mb-2 w-[200px]" />
+      <Character who={who} pose="explain" size={160} />
+      <PagePicture page={page} parts={parts} className="mb-2 w-[190px]" />
     </div>
   );
 }
@@ -167,13 +167,11 @@ export function StoryEnd({
     const { letter } = book.ending;
     return (
       <Screen horizon={200}>
-        <div className="g-on-sky mt-6 px-1">
+        <Panel tone="cream" className="mt-6">
           <FocusTitle>
             {t("letterFrom", { name: nameOf(letter.from) })}
           </FocusTitle>
-        </div>
-        <Panel tone="cream">
-          <p className="g-body m-0">{letter.text}</p>
+          <p className="g-body mt-3 mb-0">{letter.text}</p>
           <p className="g-body mt-3 mb-0 text-right font-bold">
             {letter.signature}
           </p>

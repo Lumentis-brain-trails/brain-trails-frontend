@@ -59,7 +59,14 @@ export function Listen({ line }: { line: Line["key"] }) {
  * A screen's one message. It takes the focus when its screen appears, so a screen reader
  * says the new screen, and a key still held from the game presses no button.
  */
-export function FocusTitle({ children }: { children: React.ReactNode }) {
+export function FocusTitle({
+  small = false,
+  children,
+}: {
+  /** The size of a heading: beside a figure, where a title has little width. */
+  small?: boolean;
+  children: React.ReactNode;
+}) {
   const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     ref.current?.focus({ preventScroll: true });
@@ -68,7 +75,7 @@ export function FocusTitle({ children }: { children: React.ReactNode }) {
     <h1
       ref={ref}
       tabIndex={-1}
-      className="g-title m-0"
+      className={small ? "g-heading m-0" : "g-title m-0"}
       // not a control: it holds the focus without the ring drawn around one
       style={{ outline: "none" }}
     >

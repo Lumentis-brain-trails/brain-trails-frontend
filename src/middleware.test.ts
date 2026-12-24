@@ -29,6 +29,14 @@ describe("middleware", () => {
     expect(new URL(res.headers.get("location")!).pathname).toBe("/login");
   });
 
+  test("every page of the path is guarded: the notebooks, a page, the opening", () => {
+    expect(config.matcher).toContain("/path/:path*");
+    const res = middleware(new NextRequest("http://localhost/path/page/2"));
+    const location = new URL(res.headers.get("location")!);
+    expect(location.pathname).toBe("/login");
+    expect(location.searchParams.get("from")).toBe("/path/page/2");
+  });
+
   test("a retired page leads to the front door, whoever asks", () => {
     for (const path of ["/protocols/p1/edit", "/recordings/r1", "/home"]) {
       const res = middleware(signedIn(path));

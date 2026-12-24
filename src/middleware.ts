@@ -30,6 +30,7 @@ export const config = {
     "/today/:path*",
     "/notices",
     "/path",
+    "/path/:path*",
     "/exercises",
     "/exercises/:path*",
     "/progress",

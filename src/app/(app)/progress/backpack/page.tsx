@@ -21,12 +21,7 @@ import { Panel, SectionTitle } from "@/components/glass";
 import { SubPage } from "@/components/me/SubPage";
 import { ArtPicture, Pack } from "@/components/pack/Pack";
 import { PackScene } from "@/components/pack/PackScene";
-import {
-  FAMILY_BOX,
-  PACK_LEVELS,
-  TENT_ART,
-  gearArt,
-} from "@/components/pack/shapes";
+import { PACK_LEVELS, TENT_ART, gearArt } from "@/components/pack/shapes";
 import { usePackWords } from "@/components/pack/words";
 import { useProgress } from "@/lib/progress";
 import { useTrainingScreens } from "@/lib/programs";
@@ -190,7 +185,7 @@ function Step({ level, how }: { level: PackLevel; how: StepHow }) {
           <ArtPicture
             art={TENT_ART}
             state={state}
-            scale={(LADDER_HEIGHT * 0.9) / FAMILY_BOX.h}
+            scale={(LADDER_HEIGHT * 0.5) / TENT_ART.box.h}
           />
         )}
         <Pack level={level} state={state} height={LADDER_HEIGHT} family />

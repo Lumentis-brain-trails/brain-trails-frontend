@@ -1,4 +1,4 @@
-import { describe, expect, it, test } from "vitest";
+import { describe, expect, it } from "vitest";
 import { WHO } from "@/components/cast/shapes";
 
 import { NEVER_SAID, pairProblems, sentences, storyProblems } from "./check";
