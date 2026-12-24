@@ -3,7 +3,7 @@
  * (`npm run twins -- ../brain-trails-app`): the table is `TWINS` in `app-copies.mjs`.
  * The story has its own script (`npm run story`), which also brings the drawings.
  */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { TWINS, rendered } from "./app-copies.mjs";
@@ -14,9 +14,11 @@ if (!app || !existsSync(join(app, "src/lib"))) {
   console.error("usage: npm run twins -- <path to brain-trails-app>");
   process.exit(1);
 }
-for (const entry of TWINS)
+for (const entry of TWINS) {
+  mkdirSync(dirname(join(root, entry.web)), { recursive: true });
   writeFileSync(
     join(root, entry.web),
     rendered(entry, readFileSync(join(app, entry.app), "utf8"))
   );
+}
 console.log(`${TWINS.length} file(s) copied`);

@@ -30,10 +30,34 @@ export const STORY = [
   ["src/story/frank.it.json", "src/story/frank.it.json", "raw"],
 ].map(([web, app, kind]) => ({ web, app, kind, by: "story" }));
 
-/** Pure modules the two apps share as they are: `npm run twins`. */
+/**
+ * Pure modules the two apps share as they are: `npm run twins`. A fourth field names
+ * what is written differently on the way: an import's path, where the app keeps a
+ * module in another folder than this site does.
+ */
+const FLAT = [["@/features/island/flat", "@/components/island/flat"]];
 export const TWINS = [
   ["src/lib/islandPicture.ts", "src/lib/islandPicture.ts", "copy"],
-].map(([web, app, kind]) => ({ web, app, kind, by: "twins" }));
+  // the island from above as shapes: the walk's ground where there is no picture
+  ["src/components/island/flat.ts", "src/features/island/flat.ts", "copy"],
+  // the trail to the flag: neurofeedback as a walk (docs/APP-PARITY.md)
+  ["src/lib/hike/block.ts", "src/lib/hike/block.ts", "copy"],
+  ["src/lib/hike/ground.ts", "src/lib/hike/ground.ts", "copy"],
+  ["src/lib/hike/trail.ts", "src/lib/hike/trail.ts", "copy"],
+  ["src/lib/hike/walk.ts", "src/lib/hike/walk.ts", "copy"],
+  ["src/lib/hike/run.ts", "src/lib/hike/run.ts", "copy"],
+  ["src/lib/hike/trail.test.ts", "src/lib/hike/trail.test.ts", "test"],
+  ["src/lib/hike/walk.test.ts", "src/lib/hike/walk.test.ts", "test"],
+  ["src/lib/live/position.ts", "src/lib/live/position.ts", "copy"],
+  ["src/lib/live/wire.ts", "src/lib/live/wire.ts", "copy"],
+  ["src/lib/live/position.test.ts", "src/lib/live/position.test.ts", "test"],
+  ["src/components/hike/scene.ts", "src/features/hike/scene.ts", "copy", FLAT],
+  // the app's test world, as far as the walk's tests here stand on it: an invented
+  // island and map, and a live room in memory. Imported by tests only
+  ["src/bench/island.ts", "src/bench/island.ts", "copy"],
+  ["src/bench/landscape.ts", "src/bench/landscape.ts", "copy"],
+  ["src/bench/liveRoom.ts", "src/bench/liveRoom.ts", "copy"],
+].map(([web, app, kind, swap = []]) => ({ web, app, kind, swap, by: "twins" }));
 
 export const COPIES = [...STORY, ...TWINS];
 
@@ -56,12 +80,17 @@ export function asVitest(text) {
     .concat(/\bjest\./.test(body) ? ["vi"] : []);
   return (
     `import { ${used.join(", ")} } from "vitest";\n` +
-    body.replace(/\bjest\./g, "vi.")
+    body
+      .replace(/\bjest\./g, "vi.")
+      // the one option of the clocks that the two name differently
+      .replace(/\{ advanceTimers: true \}/g, "{ shouldAdvanceTime: true }")
   );
 }
 
 /** What a copy holds here, given the app's file. */
 export function rendered(entry, text) {
   if (entry.kind === "raw") return text;
-  return header(entry) + (entry.kind === "test" ? asVitest(text) : text);
+  let body = entry.kind === "test" ? asVitest(text) : text;
+  for (const [from, to] of entry.swap ?? []) body = body.replaceAll(from, to);
+  return header(entry) + body;
 }
