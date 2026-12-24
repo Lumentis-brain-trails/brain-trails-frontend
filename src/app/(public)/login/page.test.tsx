@@ -49,6 +49,21 @@ test("without a second factor, the password is enough", async () => {
   );
 });
 
+test("the address and the password are each named by a label that points at them", async () => {
+  renderApp(<LoginPage />);
+  await screen.findByLabelText(words.email);
+  for (const [type, name] of [
+    ["email", words.email],
+    ["password", words.password],
+  ]) {
+    const field = document.querySelector(`input[type="${type}"]`)!;
+    expect(field.id).not.toBe("");
+    // by reference, not only by standing inside the label
+    const label = document.querySelector(`label[for="${field.id}"]`);
+    expect(label?.textContent).toContain(name);
+  }
+});
+
 test("the code is asked on the same page and goes with the password", async () => {
   login.mockRejectedValueOnce(refusal(401, "mfa_code_required"));
   await signIn();

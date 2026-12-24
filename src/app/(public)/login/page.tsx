@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useId, useState } from "react";
 import { useForm } from "react-hook-form";
 import { ApiRequestError, api } from "@/lib/api";
 import { useErrorMessage } from "@/lib/errorMessage";
@@ -31,6 +31,9 @@ function LoginForm() {
   const [asking, setAsking] = useState<"app" | "spare" | null>(null);
   const [code, setCode] = useState("");
   const form = useForm<AccountForm>({ resolver: zodResolver(accountSchema) });
+  // each field is named by reference too (`Field`'s `htmlFor`): the password's label
+  // was found by a browser and by nothing else that read the page
+  const id = useId();
 
   /**
    * Why sign-in was refused. The account's status has its own wording here
@@ -109,9 +112,11 @@ function LoginForm() {
             <>
               <Field
                 label={t("email")}
+                htmlFor={`${id}-email`}
                 error={fieldError(form.formState.errors.email?.message)}
               >
                 <Input
+                  id={`${id}-email`}
                   type="email"
                   autoComplete="email"
                   autoFocus
@@ -120,9 +125,11 @@ function LoginForm() {
               </Field>
               <Field
                 label={t("password")}
+                htmlFor={`${id}-password`}
                 error={fieldError(form.formState.errors.password?.message)}
               >
                 <Input
+                  id={`${id}-password`}
                   type="password"
                   autoComplete="current-password"
                   {...form.register("password")}
@@ -178,13 +185,16 @@ function CodeStep({
 }) {
   const t = useTranslations("public.login.code");
   const app = which === "app";
+  const id = useId();
   return (
     <>
       <Field
         label={t(app ? "app" : "spare")}
         hint={t(app ? "appHint" : "spareHint")}
+        htmlFor={id}
       >
         <Input
+          id={id}
           // a phone shows its digits, and offers the code it was sent
           inputMode={app ? "numeric" : "text"}
           autoComplete={app ? "one-time-code" : "off"}
