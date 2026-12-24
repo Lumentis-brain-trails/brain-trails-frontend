@@ -142,7 +142,7 @@ export function StudioShell() {
   return (
     <div
       data-theme="dark"
-      className="flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-slate-950 text-slate-100"
+      className="flex min-h-0 flex-1 flex-col bg-slate-950 text-slate-100"
     >
       <header className="border-b border-white/10 bg-slate-950/80">
         <div className="flex flex-wrap items-center gap-3 px-4 py-3 md:px-6">
@@ -226,7 +226,10 @@ export function StudioShell() {
           <ErrorBanner message={t("runFailed", { error: run.error })} />
         </div>
       )}
-      <main role="tabpanel" className="flex-1 px-4 py-6 md:px-6">
+      <main
+        role="tabpanel"
+        className="min-h-0 flex-1 overflow-auto px-4 py-6 md:px-6"
+      >
         {TAB_BODY[tab]()}
       </main>
       {historyOpen && <HistoryDrawer onClose={() => setHistoryOpen(false)} />}

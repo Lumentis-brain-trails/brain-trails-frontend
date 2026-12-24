@@ -92,6 +92,7 @@
       "version": "v{semver}"
     },
     "app": {
+      "backToConsole": "← Console",
       "unknownTitle": "App inesistente",
       "unknownText": "Questa console non ha un'app a questo indirizzo.",
       "noVersionTitle": "Versione inesistente",
