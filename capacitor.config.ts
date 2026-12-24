@@ -1,8 +1,9 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
 /**
- * The iOS shell: a WKWebView on the deployed webapp plus a CoreBluetooth
- * bridge, because no browser on iPhone or iPad gives a page Bluetooth.
+ * The native shells (`ios/`, `android/`): a web view on the deployed webapp
+ * plus a Bluetooth bridge. No browser on iPhone or iPad gives a page
+ * Bluetooth; on Android Chrome does, but an installed app's web view does not.
  *
  * The app is not bundled. It has a BFF (cookies, route handlers), so it cannot
  * be a static export; the shell loads the deployment instead, and a release of

@@ -1,0 +1,45 @@
+name: android
+# The Android shell (docs/ANDROID_SHELL.md): proves the Gradle project still builds and
+# leaves a debug APK to download. It runs only when the shell itself changes, or by hand
+# (`gh workflow run android -f shell_url=...`), so it adds no minutes to other changes.
+on:
+  pull_request:
+    paths:
+      - android/**
+      - shell/**
+      - capacitor.config.ts
+      - .github/workflows/android.yml
+  workflow_dispatch:
+    inputs:
+      shell_url:
+        description: The site the app opens
+        default: https://dev.braintrails.online
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # A pull request's APK opens dev; a release build is not made here (no keystore).
+      BT_SHELL_URL: ${{ inputs.shell_url || 'https://dev.braintrails.online' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npx cap sync android
+      - run: ./gradlew assembleDebug --no-daemon
+        working-directory: android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: brain-trails-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
+          if-no-files-found: error

@@ -6,10 +6,12 @@
  * WebKit -- gives web pages no Bluetooth at all. There the webapp runs inside
  * the Brain Trails shell (a Capacitor WKWebView pointed at the same
  * deployment), and CoreBluetooth is reached through the
- * `@capacitor-community/bluetooth-le` plugin. Rather than a second Muse
- * driver, this file dresses the plugin up as the `Bluetooth` object the
- * existing driver already takes in its constructor: one driver, one set of
- * decoders, one capture format, whatever carries the bytes.
+ * `@capacitor-community/bluetooth-le` plugin. The Android shell is the same
+ * arrangement: an installed app's web view has no Web Bluetooth either (only
+ * Chrome itself does), so the plugin carries the bytes there too. Rather than
+ * a second Muse driver, this file dresses the plugin up as the `Bluetooth`
+ * object the existing driver already takes in its constructor: one driver, one
+ * set of decoders, one capture format, whatever carries the bytes.
  *
  * Only the subset the driver touches is implemented -- `requestDevice`,
  * `gatt.connect/disconnect/connected`, `getPrimaryService`,
@@ -219,7 +221,9 @@ export function nativeBluetooth(ble: BleBackend): Bluetooth {
   let initialized: Promise<void> | null = null;
   const adapter = {
     async requestDevice(options?: RequestDeviceOptions) {
-      initialized ??= ble.initialize();
+      // Android 12+: the manifest declares that a scan never locates the
+      // person, so only "nearby devices" is asked for. Ignored on iOS.
+      initialized ??= ble.initialize({ androidNeverForLocation: true });
       await initialized;
       const filters =
         (options && "filters" in options && options.filters) || [];
