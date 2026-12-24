@@ -111,7 +111,7 @@ test("the stages are rows in one panel: where I have been, where I am, what come
   ).toBeTruthy();
 });
 
-test("the week and its rhythm are one line; what the clinic asks is said in words", async () => {
+test("the week and its rhythm are one line; what the clinic asks is said once, under the title", async () => {
   world.answers["me/program"] = {
     ...PROGRAM,
     targets: { sessions_per_week: 3 },
@@ -120,11 +120,27 @@ test("the week and its rhythm are one line; what the clinic asks is said in word
   const week = await screen.findByText("Week 2 of 8");
   const where = week.closest("section")!;
   expect(within(where).getByText("1 of 3 sessions")).toBeTruthy();
-  expect(
-    within(where).getByText("Studio Uno suggests three times a week.")
-  ).toBeTruthy();
-  // whose path it is, above the title
-  expect(screen.getByText("Studio Uno")).toBeTruthy();
+  // the sentence says whose path it is and what they ask for: on the sky, under the
+  // title, in place of the page's own line and of the clinic's name above it
+  const asked = screen.getByText("Studio Uno suggests three times a week.");
+  const header = screen.getByRole("heading", { level: 1 }).closest("header")!;
+  expect(header.contains(asked)).toBe(true);
+  expect(where.contains(asked)).toBe(false);
+  expect(screen.queryByText(t.intro)).toBeNull();
+  expect(screen.queryByText("Studio Uno")).toBeNull();
+  // the week's panel is its one line, and the page stands closer on a phone
+  expect(where.querySelectorAll("p")).toHaveLength(0);
+  expect(screen.getByRole("main").classList.contains("g-fit")).toBe(true);
+});
+
+test("a clinic that asks for no rhythm is named above the title, over the page's own line", async () => {
+  world.answers["me/program"] = PROGRAM;
+  renderApp(<Path />);
+  await screen.findByText("Week 2 of 8");
+  const header = screen.getByRole("heading", { level: 1 }).closest("header")!;
+  expect(within(header).getByText("Studio Uno")).toBeTruthy();
+  expect(within(header).getByText(t.intro)).toBeTruthy();
+  expect(screen.queryByText(/suggests/)).toBeNull();
 });
 
 test("a day already done has no session to start on the path", async () => {

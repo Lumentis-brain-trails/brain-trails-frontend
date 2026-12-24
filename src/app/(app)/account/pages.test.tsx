@@ -346,6 +346,9 @@ test("how it is going: three states in words, not one number, no direction", asy
     en.glass.area.pranzo,
   ]);
   for (const row of rows) expect(row.querySelector("svg")).toBeTruthy();
+  // a small coin and a narrow edge: the sentence beside it keeps to one line on a phone
+  expect(rows[0].querySelector("svg")!.getAttribute("width")).toBe("40");
+  expect(list.classList.contains("g-pad")).toBe(false);
   expect(document.querySelectorAll(".g-panel")).toHaveLength(1);
   expect(document.querySelector(".g-header-figure")).toBeNull();
 });
@@ -369,6 +372,9 @@ test("the monthly check is offered when it is due, and as easy to skip", async (
   expect(skipping.parentElement).toBe(start.parentElement);
   expect(start.parentElement!.className).toContain("grid-cols-2");
   expect(start.parentElement!.children).toHaveLength(2);
+  // with the round above the areas the page still stands on a phone: it asks for the
+  // closer spacing (`.g-fit`, a phone's width only)
+  expect(screen.getByRole("main").classList.contains("g-fit")).toBe(true);
   fireEvent.click(skipping);
   await waitFor(() =>
     expect(screen.queryByText(en.app.progress.check.title)).toBeNull()

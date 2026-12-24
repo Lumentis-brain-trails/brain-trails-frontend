@@ -48,7 +48,7 @@ export function SessionCard({
         aria-label={label}
         aria-describedby={id}
         data-foot={foot ? "" : undefined}
-        className={cn("g-session-go g-pad pressable", compact && "py-3.5")}
+        className={cn("g-session-go g-pad pressable", compact && "py-3")}
       >
         <span className="flex items-center gap-3">
           <span className="min-w-0 flex-1">
@@ -59,7 +59,7 @@ export function SessionCard({
             <GlassIcon name="play" size="1.1em" />
           </span>
         </span>
-        <GameRow games={games} size={compact ? 60 : 72} />
+        <GameRow games={games} size={compact ? 56 : 72} />
         {!compact && (
           <span className="g-small block text-center" aria-hidden>
             {names.join(" · ")}

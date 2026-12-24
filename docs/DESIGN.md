@@ -386,9 +386,24 @@ Arranged as in the phone app (`TodayScreen` there, `components/today/Today.tsx` 
   with its sentence and what to do; where no headband can connect from this device the
   row says from where one does, and is not pressed. The same card stands at the head of
   the path, and starts from there too.
-- **the week's rhythm** under it; then, for a clinic's patient, what the clinic assigned.
+- **the week's rhythm** under it; then, for a clinic's patient, what the clinic assigned:
+  **a row each** on one panel (its name, whose it is, how long), and the rest (what it
+  is, the carer's note, by when, what is needed) with the button that starts it on a
+  sheet, one press away. With something under it the session's card is the short one,
+  without the names under its coins.
 - on a phone the page **shares the room that is left between its parts** (`Screen`'s
   `spread`), instead of leaving it all above the bar.
+
+**Each of these pages is read whole on a phone (375 x 812) without scrolling**: Today
+with the headband's row or an assignment, the path with a clinic's rhythm, "how it is
+going" with the monthly round. Room is found between things and beside them, never in
+the text: the four sizes stay as they are. The fullest pages ask for the closer spacing
+(`.g-fit`: a smaller gap, a figure a little smaller at a phone's height; inside the
+container query for a phone's width, so a wide window is not touched); on the path,
+what the clinic asks for each week is said once, under the title, where it also says
+whose path it is; in "how it is going" the areas' coins are small and the panel's edge
+narrow, so that each sentence keeps to one line. Lists and the pages of settings may
+scroll; so does Today with several assignments.
 
 ### The cast
 

@@ -1,4 +1,10 @@
-import { cleanup, screen, waitFor, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import en from "../../../messages/en.json";
 import {
@@ -242,14 +248,29 @@ test("a patient: the session first, what the clinic assigned under it, the carer
   ];
   renderApp(<Today />);
   const start = await screen.findByRole("link", { name: t.start });
-  const assigned = await screen.findByRole("link", {
+  // one line under the session: its name, whose it is, how long; nothing to start yet
+  const row = await screen.findByRole("button", {
+    name: "Morning recording, From Studio Uno · 5 minutes",
+  });
+  expect(
+    start.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy();
+  expect(
+    screen.queryByRole("link", { name: en.app.assigned.start })
+  ).toBeNull();
+  expect(screen.queryByText(en.app.assigned.needs)).toBeNull();
+  // with something under it, the session's card leaves the games' names out
+  expect(start.querySelector("[aria-hidden].g-small")).toBeNull();
+  // the rest is one press away, with the button that starts it
+  fireEvent.click(row);
+  const sheet = screen.getByRole("dialog", { name: "Morning recording" });
+  expect(within(sheet).getByText(en.app.assigned.needs)).toBeTruthy();
+  const assigned = within(sheet).getByRole("link", {
     name: en.app.assigned.start,
   });
   expect(assigned.getAttribute("href")).toBe("/today/run/a1");
-  expect(assigned.dataset.kind).toBe("quiet");
-  expect(
-    start.compareDocumentPosition(assigned) & Node.DOCUMENT_POSITION_FOLLOWING
-  ).toBeTruthy();
+  fireEvent.click(within(sheet).getByRole("button", { name: en.glass.close }));
+  expect(screen.queryByRole("dialog")).toBeNull();
   // the message is news, and is behind the bell: Today says there is something
   expect(screen.queryByText("See you on Friday.")).toBeNull();
   expect(link(t.answer)).toBeNull();
@@ -259,6 +280,74 @@ test("a patient: the session first, what the clinic assigned under it, the carer
     )
   );
   expect(bell().querySelector(".g-dot")).toBeTruthy();
+});
+
+test("an assignment's sheet says all of it: what it is, the carer's note, by when, how many times", async () => {
+  world = patientWorld();
+  world.features.assignments = true;
+  world.answers["me/program"] = PROGRAM;
+  world.answers["me/assignments"] = [
+    {
+      id: "a1",
+      title: "Morning recording",
+      summary: "Two minutes with the eyes closed.",
+      slug: null,
+      visibility: "private",
+      organisation: "Studio Uno",
+      note: "Before coffee.",
+      est_duration_s: 300,
+      due_at: "2026-12-01T12:00:00Z",
+      runs_allowed: 3,
+      runs_done: 1,
+    },
+    {
+      id: "a2",
+      title: "Evening recording",
+      summary: "",
+      slug: null,
+      visibility: "private",
+      organisation: "Studio Uno",
+      note: null,
+      est_duration_s: 60,
+      due_at: null,
+      runs_allowed: null,
+      runs_done: 0,
+    },
+  ];
+  renderApp(<Today />);
+  // a row each, on one panel
+  const rows = await screen.findAllByRole("button", { name: /recording/ });
+  expect(rows).toHaveLength(2);
+  expect(rows[0].parentElement).toBe(rows[1].parentElement);
+  expect(rows[1].textContent).toContain("From Studio Uno · 1 minute");
+  fireEvent.click(rows[0]);
+  const sheet = screen.getByRole("dialog", { name: "Morning recording" });
+  for (const said of [
+    "From Studio Uno · 5 minutes",
+    "Two minutes with the eyes closed.",
+    "Before coffee.",
+    en.app.assigned.late,
+    en.app.assigned.needs,
+  ])
+    expect(within(sheet).getByText(said)).toBeTruthy();
+  expect(within(sheet).getByText(/^By .*2026 · 2 times left$/)).toBeTruthy();
+});
+
+test("the week is one line and its dots, and the page stands closer on a phone", async () => {
+  world.tier = "pro";
+  world.answers["me/program"] = PROGRAM;
+  renderApp(<Today />);
+  const week = (await screen.findByText("1 of 3 sessions")).closest(
+    ".g-panel"
+  )!;
+  expect(week.className).toContain("py-3");
+  expect(screen.getByRole("main").classList.contains("g-fit")).toBe(true);
+  // nothing of the clinic's under it: the card names its games
+  expect(
+    screen
+      .getByRole("link", { name: t.start })
+      .querySelector("[aria-hidden].g-small")
+  ).toBeTruthy();
 });
 
 test("the monthly round, when it is ready, is behind the bell too", async () => {
@@ -424,5 +513,7 @@ test("a clinic still preparing the path: said, and the games are there", async (
   world.tier = "pro";
   renderApp(<Today />);
   expect(await screen.findByText(t.waiting)).toBeTruthy();
-  expect(await screen.findByRole("link", { name: t.play })).toBeTruthy();
+  const card = await screen.findByRole("link", { name: t.play });
+  // under the notice the card is the short one, so the day stays on a phone's screen
+  expect(card.querySelector("[aria-hidden].g-small")).toBeNull();
 });

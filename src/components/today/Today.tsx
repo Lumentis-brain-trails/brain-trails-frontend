@@ -68,7 +68,7 @@ import {
   trailToday,
 } from "@/lib/today";
 import { useWelcome } from "@/lib/welcome";
-import { Assigned } from "./Assigned";
+import { Assigned, useAssigned } from "./Assigned";
 import { SessionCard } from "./SessionCard";
 import { useWeekDays } from "./week";
 
@@ -130,7 +130,8 @@ export function Today() {
   return (
     <Page plan={view.entitlements}>
       {view.kind === "waiting" && <Notice>{t("waiting")}</Notice>}
-      <TrailDay />
+      {/* under a notice the card is the short one: the page has more to show */}
+      <TrailDay compact={view.kind === "waiting"} />
       <Assigned />
     </Page>
   );
@@ -191,6 +192,7 @@ function Page({
     // whoever comes along standing on it beside what they say
     <AppScreen
       spread
+      className="g-fit"
       horizon={300}
       sun={{ x: 0.8, y: 0.55, r: 62 }}
       label={t("title")}
@@ -235,6 +237,9 @@ function ProgramDay({
   // the monthly round does not decide what Today shows: asking for it here is safe
   const round = useProgress().data?.check?.due === true;
   const news = round || latestMessage(program.messages, now) !== null;
+  // with something of the clinic's under it, the card leaves the names under its coins
+  // out, as at the head of the path: the page has more to show
+  const more = useAssigned().length > 0;
   const after = (
     <>
       <AfterSession />
@@ -246,6 +251,7 @@ function ProgramDay({
     return (
       <Page news={news} plan={plan}>
         <SessionCard
+          compact={more}
           title={t("session")}
           note={t("minutes", { minutes: today.minutes })}
           label={t("start")}
@@ -325,7 +331,7 @@ function DoneCard({
 }
 
 /** Without a program: the trail's games of today, and the week's days. */
-function TrailDay() {
+function TrailDay({ compact = false }: { compact?: boolean }) {
   const t = useTranslations("app.today");
   const errorMessage = useErrorMessage();
   const locale = useLocale();
@@ -344,6 +350,7 @@ function TrailDay() {
     <>
       {next ? (
         <SessionCard
+          compact={compact}
           title={t("games")}
           label={t(done.size > 0 ? "goOn" : "play")}
           games={games.map((card) => ({
@@ -375,7 +382,8 @@ function Week({ goal }: { goal: Goal }) {
   const t = useTranslations("app.today");
   if (goal.total === 0) return null;
   return (
-    <Panel>
+    // one line and its dots: no taller than it needs to be
+    <Panel className="py-3">
       <GoalDots
         title={t("week")}
         done={Math.min(goal.done, goal.total)}

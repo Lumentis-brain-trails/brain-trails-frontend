@@ -155,6 +155,26 @@ test("a page that asks for it shares its spare room between its parts, on a phon
   expect(Number(rule?.[1])).toBeLessThan(60);
 });
 
+test("the closer spacing of the fullest pages is a phone's, and never a smaller text", () => {
+  const css = readFileSync(
+    path.resolve(__dirname, "../../app/glass.css"),
+    "utf8"
+  );
+  const start = css.indexOf("@container g-screen (max-width: 30rem)");
+  const phone = css.slice(start, css.indexOf("/* phones:", start));
+  const rules = [...phone.matchAll(/\.g-fit[^{]*\{([^}]*)\}/g)].map(
+    (m) => m[1]
+  );
+  expect(rules.length).toBeGreaterThan(0);
+  // every `.g-fit` rule of the stylesheet is in there
+  expect(css.match(/\.g-fit\b/g)).toHaveLength(
+    phone.match(/\.g-fit\b/g)!.length
+  );
+  // room is found between things and around them; the four sizes are left alone
+  for (const rule of rules)
+    expect(rule).not.toMatch(/font-size|--g-(title|heading|body|small|scale)/);
+});
+
 test("nothing small is painted on the landscape: no dotted trail behind a page", () => {
   const { container } = show(
     <Screen bar={<BottomBar places={[]} />}>

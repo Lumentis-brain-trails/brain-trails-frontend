@@ -11,7 +11,10 @@
  * is the next step on it, and starts from here too.
  *
  * The stages are rows in one panel, so the whole path is read without scrolling on a
- * phone (the phone app's `PathScreen`, the same).
+ * phone (the phone app's `PathScreen`, the same). What the clinic asks for is said once,
+ * under the title, where it also says whose path it is: written out in the week's panel
+ * as well, under the clinic's name above the title, it took the page past a phone's
+ * screen.
  */
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
@@ -61,12 +64,18 @@ export function Path() {
   if (none) return null;
   const failed =
     view.kind === "error" ? view.error : (cards.error ?? rounds.error);
+  // whose path it is and what they ask for, in one sentence; else whose, and the path
+  const asked = program ? askedOf(program) : null;
   return (
-    <AppScreen horizon={190}>
+    <AppScreen horizon={190} className="g-fit">
       <SkyHeader
-        above={program?.organisation}
+        above={asked === null ? program?.organisation : undefined}
         title={t("title")}
-        below={t("intro")}
+        below={
+          asked === null
+            ? t("intro")
+            : t("asked", { name: asked.name, times: asked.times })
+        }
       />
       {failed != null && <Notice kind="problem">{errorMessage(failed)}</Notice>}
       {view.kind === "waiting" && <Notice>{t("waiting")}</Notice>}
@@ -115,7 +124,19 @@ function TodayOnPath({ program }: { program: MyProgram }) {
   );
 }
 
-/** Which week of the program this is, its rhythm, and what the clinic asks for. */
+/**
+ * What the clinic asks for each week, when a clinic follows the path and set it: said
+ * under the page's title.
+ */
+function askedOf(program: MyProgram): { name: string; times: number } | null {
+  const times = program.targets?.sessions_per_week ?? null;
+  if (program.stage === "upcoming" || !program.organisation) return null;
+  return times !== null && times > 0
+    ? { name: program.organisation, times }
+    : null;
+}
+
+/** Which week of the program this is, and its rhythm. */
 function Where({ program }: { program: MyProgram }) {
   const t = useTranslations("app.path");
   const locale = useFormatLocale();
@@ -126,13 +147,12 @@ function Where({ program }: { program: MyProgram }) {
       </Notice>
     );
   const { due, done } = program.rhythm;
-  const asked = program.targets?.sessions_per_week ?? null;
   const week =
     program.week > program.weeks_total
       ? t("after")
       : t("week", { week: program.week, total: program.weeks_total });
   return (
-    <Panel as="section" className="flex flex-col gap-2 py-3">
+    <Panel as="section" className="py-2.5">
       {due > 0 ? (
         // the week and its rhythm on one line: the path below keeps its room
         <GoalDots
@@ -143,11 +163,6 @@ function Where({ program }: { program: MyProgram }) {
         />
       ) : (
         <h2 className="g-heading m-0">{week}</h2>
-      )}
-      {program.organisation && asked !== null && asked > 0 && (
-        <p className="g-body m-0">
-          {t("asked", { name: program.organisation, times: asked })}
-        </p>
       )}
     </Panel>
   );

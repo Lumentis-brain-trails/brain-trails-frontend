@@ -51,7 +51,7 @@ export default function ProgressPage() {
   }, [none, router]);
   if (none) return null;
   return (
-    <AppScreen horizon={170}>
+    <AppScreen horizon={170} className="g-fit">
       <SkyHeader title={t("title")} below={t("intro")} />
       {refused === 404 && <Notice>{t("waiting")}</Notice>}
       {progress.isError && refused !== 404 && (
@@ -60,11 +60,14 @@ export default function ProgressPage() {
       {progress.data?.check.due && <Check check={progress.data.check} />}
       {progress.data?.areas.length === 0 && <Notice>{t("none")}</Notice>}
       {progress.data && progress.data.areas.length > 0 && (
-        // one panel, a line per area: all of them are in sight
+        // one panel, a line per area: all of them are in sight, with the monthly
+        // round above them too. The panel's edge and the coin give the sentence the
+        // width to stay on one line on a phone.
         <Panel
           as="ul"
           tone="strong"
-          className="m-0 flex list-none flex-col gap-2.5"
+          pad={false}
+          className="m-0 flex list-none flex-col gap-2 p-3.5"
         >
           {progress.data.areas.map((area) => (
             <AreaRow key={`${area.domain}-${area.exercise}`} area={area} />
@@ -89,8 +92,8 @@ function AreaRow({ area }: { area: Area }) {
     localized(cards?.find((c) => c.slug === area.exercise)?.title, locale) ||
     area.exercise;
   return (
-    <li className="flex items-center gap-3">
-      <GameCoin slug={area.exercise} size={46} />
+    <li className="flex items-center gap-2.5">
+      <GameCoin slug={area.exercise} size={40} />
       <div className="min-w-0 flex-1">
         <b className="g-body block">
           {isGameSlug(area.exercise) ? tArea(area.exercise) : game}
@@ -107,7 +110,7 @@ function Check({ check }: { check: Progress["check"] }) {
   const errorMessage = useErrorMessage();
   const skip = useSkipCheck();
   return (
-    <Panel as="section" tone="sun" className="flex flex-col gap-2">
+    <Panel as="section" tone="sun" className="flex flex-col gap-2 py-3.5">
       <h2 className="g-heading m-0">{t("title")}</h2>
       <p className="g-small m-0">
         {`${t("text")} ${t("minutes", { minutes: check.minutes })}`}

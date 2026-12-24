@@ -194,7 +194,10 @@ to, is met the first time they enter their own room and never on the way to the 
   session as one card that is the button (`components/today/SessionCard`), which also
   stands at the head of the path. There is no separate start button; the headband is a
   row at the card's foot (`Band`), and on a phone the page shares its spare height
-  between its parts (`spread`).
+  between its parts (`spread`). What the clinic assigned is a row each under the week
+  (`Assigned`), with the rest on a sheet. Today, the path and "how it is going" are
+  read whole on a phone (375 x 812): room is found in the spacing (`.g-fit`), never in
+  the text's sizes (`docs/DESIGN.md`, "Today").
 - **The bell** (`Bell`, `/notices`, `components/notices/Notices.tsx`): the clinic's
   message while it is news, the monthly round when it is ready, the ways to the messages
   and to the reminders' settings. Today tells the bell whether there is something
