@@ -61,6 +61,7 @@ import { BuildingMoment } from "@/components/story/Building";
 import { StoryEnd, WalkPicture } from "@/components/story/SessionStory";
 import { partsAfter } from "@/components/story/art";
 import type { Who } from "@/components/cast/shapes";
+import { useMoved } from "@/components/today/useMoved";
 import { TrailNote } from "@/components/trails/TrailNote";
 import { baselineTaskKind } from "@/components/protocol/kinds/BaselineTask";
 import { exerciseTaskKind } from "@/components/protocol/kinds/ExerciseTask";
@@ -1273,6 +1274,7 @@ function Intro({
   const t = useTranslations("training.session");
   const locale = useLocale();
   const more = offer.kind === "extra" || another;
+  const moved = useMoved(offer.kind === "session" ? offer.slots : []);
   return (
     <Moment
       moment="before"
@@ -1302,6 +1304,7 @@ function Intro({
                 </li>
               ))}
             </ol>
+            {moved && <p className="g-small m-0 font-bold">{moved}</p>}
             <p className="g-small m-0">
               {t("about", { minutes: offer.minutes })}
             </p>

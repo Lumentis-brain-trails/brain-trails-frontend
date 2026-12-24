@@ -83,6 +83,7 @@ import { useWelcome } from "@/lib/welcome";
 import { futureGameAt, storyLocale, tasksFor } from "@/story";
 import { Assigned, useAssigned } from "./Assigned";
 import { SessionCard } from "./SessionCard";
+import { useMoved } from "./useMoved";
 import { useWeekDays } from "./week";
 
 const PART = (hour: number) =>
@@ -294,6 +295,7 @@ function ProgramDay({
   // with something of the clinic's under it, the card leaves the names under its coins
   // out, as at the head of the path: the page has more to show
   const more = useAssigned().length > 0;
+  const moved = useMoved(today.kind === "session" ? today.slots : []);
   const story = useStory();
   const opening = useStoryOpening();
   const router = useRouter();
@@ -335,6 +337,7 @@ function ProgramDay({
           title={t("session")}
           note={t("minutes", { minutes: today.minutes })}
           label={t("start")}
+          moved={moved}
           games={today.slots.map((slot, i) => ({
             slug: slot.exercise,
             title: localized(slot.title, locale) || slot.exercise,
@@ -440,6 +443,7 @@ function StoryDay({
     title: localized(slot.title, locale) || slot.exercise,
     state: i === 0 ? ("next" as const) : ("ready" as const),
   }));
+  const moved = useMoved(today.slots);
   const [why, setWhy] = useState(false);
   // the brambles on the day somebody comes back, the page's own line, or why no page
   // turns now; without a written page, that the walk goes on
@@ -477,6 +481,7 @@ function StoryDay({
         // how long it takes is said when the session opens: here the page has the room
         note={page ? undefined : t("minutes", { minutes: today.minutes })}
         label={t("start")}
+        moved={moved}
         games={games}
         foot={
           page || band ? (

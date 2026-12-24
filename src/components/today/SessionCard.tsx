@@ -28,6 +28,7 @@ export function SessionCard({
   label,
   href = "/today/session",
   compact = false,
+  moved,
   foot,
 }: {
   /** What it is part of, said small above its name: the notebook's page. */
@@ -40,6 +41,8 @@ export function SessionCard({
   label: string;
   href?: string;
   compact?: boolean;
+  /** One line on the levels of these games, when one has moved (`useMoved`). */
+  moved?: string;
   foot?: React.ReactNode;
 }) {
   const id = useId();
@@ -69,8 +72,13 @@ export function SessionCard({
             {names.join(" · ")}
           </span>
         )}
+        {moved && (
+          <span className="g-small block text-center font-bold" aria-hidden>
+            {moved}
+          </span>
+        )}
         <span id={id} className="sr-only">
-          {[above, title, note, ...names].filter(Boolean).join(", ")}
+          {[above, title, note, ...names, moved].filter(Boolean).join(", ")}
         </span>
       </Link>
       {foot && <div className="g-session-foot">{foot}</div>}

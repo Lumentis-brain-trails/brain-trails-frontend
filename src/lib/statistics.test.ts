@@ -82,13 +82,15 @@ describe("who is shown the way to the statistics", () => {
     expect(statisticsDoor({ error: kept })).toBe("closed");
     const broken = new ApiRequestError(500, { code: "unknown", message: "" });
     expect(statisticsDoor({ error: broken })).toBe("closed");
-    expect(statisticsDoor({ error: new TypeError("Failed to fetch") })).toBe("closed");
+    expect(statisticsDoor({ error: new TypeError("Failed to fetch") })).toBe(
+      "closed"
+    );
   });
 
   test("what was known stays open through a later failure", () => {
-    expect(statisticsDoor({ data: {}, error: new TypeError("Failed to fetch") })).toBe(
-      "open"
-    );
+    expect(
+      statisticsDoor({ data: {}, error: new TypeError("Failed to fetch") })
+    ).toBe("open");
     const broken = new ApiRequestError(500, { code: "unknown", message: "" });
     expect(statisticsDoor({ data: {}, error: broken })).toBe("open");
   });

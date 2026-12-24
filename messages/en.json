@@ -6423,6 +6423,10 @@
         "acceptance_required_fix": "Read it",
         "longer": "About five minutes longer.",
         "elsewhere": "The headband connects from Chrome, on a computer or an Android phone."
+      },
+      "moved": {
+        "up": "{games}: a new level.",
+        "down": "{games}: a step back to find your pace."
       }
     },
     "notices": {

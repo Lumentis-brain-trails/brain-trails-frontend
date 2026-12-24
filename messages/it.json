@@ -6423,6 +6423,10 @@
         "acceptance_required_fix": "Leggi",
         "longer": "Circa cinque minuti in più.",
         "elsewhere": "La fascia si collega da Chrome, su un computer o un telefono Android."
+      },
+      "moved": {
+        "up": "{games}: un nuovo livello.",
+        "down": "{games}: un passo indietro per ritrovare il tuo ritmo."
       }
     },
     "notices": {

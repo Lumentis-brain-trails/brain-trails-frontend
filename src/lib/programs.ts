@@ -31,6 +31,11 @@ export interface ProgramSlot {
    * `fixed`: the measurement round of a session with the headband.
    */
   level_source: "target" | "staircase" | "fixed" | null;
+  /**
+   * How the level stands against the one this game started at the last time a session
+   * played it: `up`, `down`, or null for the same. Absent from an older backend.
+   */
+  moved?: "up" | "down" | null;
 }
 
 export interface ProgramWeek {

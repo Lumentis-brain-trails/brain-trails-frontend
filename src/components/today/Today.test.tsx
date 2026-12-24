@@ -119,6 +119,30 @@ test("with a program: its session is the one goal, never beside the trail's game
   expect(document.body.textContent).not.toMatch(/headband|premium/i);
 });
 
+test("a game whose level moved is said in one kind line, and nothing when none did", async () => {
+  world.tier = "pro";
+  const [first, second] = PROGRAM.today.slots;
+  const day = (slots: unknown[]) => ({
+    ...PROGRAM,
+    today: { ...PROGRAM.today, slots },
+  });
+  world.answers["me/program"] = day([
+    { ...first, moved: "up" },
+    { ...second, moved: "down" },
+  ]);
+  renderApp(<Today />);
+  const card = await screen.findByRole("link", { name: t.start });
+  expect(card.textContent).toContain(
+    "The crossing: a new level. The kitchen: a step back to find your pace."
+  );
+  cleanup();
+  // the same level, and an older backend that does not say
+  world.answers["me/program"] = day([{ ...first, moved: null }, second]);
+  renderApp(<Today />);
+  const plain = await screen.findByRole("link", { name: t.start });
+  expect(plain.textContent).not.toMatch(/level|pace/);
+});
+
 test("the headband is a second and quieter choice at the card's foot, when it may be used", async () => {
   world.tier = "premium";
   world.answers["me/program"] = { ...PROGRAM, headband: null };
