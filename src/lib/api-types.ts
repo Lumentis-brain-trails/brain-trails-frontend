@@ -1215,6 +1215,131 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/billing/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Checkout
+         * @description Open Stripe's Checkout for a plan: the URL to send the person to.
+         *
+         *     The person's customer at Stripe is made the first time. 503 `billing_unavailable`;
+         *     403 `not_for_sale_here` (the platform may not offer it, or a clinic's patient-only
+         *     account); 422 `plan_not_offered` (no price here for that tier and period); 409
+         *     `already_subscribed` (send them to the portal); 502 `billing_provider_error`.
+         */
+        post: operations["start_checkout_billing_checkout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Plans
+         * @description The plans on sale with their prices, and the caller's subscription.
+         *
+         *     Answers 200 with `enabled` false where payment is off. Prices are read from Stripe
+         *     (remembered for the life of the process); a plan whose price cannot be read is left
+         *     out, and `can_buy` is false when none is left.
+         */
+        get: operations["list_plans_billing_plans_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/portal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open Portal
+         * @description Open Stripe's customer portal: change the plan, cancel, the invoices.
+         *
+         *     503 `billing_unavailable`; 404 `no_subscription` for a person who never started a
+         *     checkout; 502 `billing_provider_error`.
+         */
+        post: operations["open_portal_billing_portal_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Back From Stripe
+         * @description Where Stripe's pages send the person: a page that sends them on to the app.
+         *
+         *     `to=app` opens the phone app (`APP_SCHEME_URL`, `plan?outcome=...`), `to=web` the
+         *     web app's plan page (`APP_BASE_URL`). Both hosts are settings: nothing in the
+         *     request chooses where it leads. It says nothing about the payment: the app asks
+         *     `GET /billing/plans` and `GET /me/entitlements` for that.
+         */
+        get: operations["back_from_stripe_billing_return_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/stripe/webhook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stripe Webhook
+         * @description Stripe's events (unauthenticated; the signature is the proof).
+         *
+         *     400 `bad_signature` unless `Stripe-Signature` signs this body with the endpoint's
+         *     secret within five minutes; 400 `invalid_payload` for a signed body that is no
+         *     event; 503 `billing_unavailable` where payment is off, so Stripe keeps the event and
+         *     sends it again. An event already handled, by its id, answers 200 and changes
+         *     nothing; one that is not about a subscription is acknowledged and ignored. For the
+         *     rest the subscription is read from Stripe again and written (`app.billing.apply`);
+         *     if Stripe cannot be read the answer is 502, nothing is kept, and Stripe retries.
+         */
+        post: operations["stripe_webhook_billing_stripe_webhook_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/config": {
         parameters: {
             query?: never;
@@ -2009,6 +2134,9 @@ export interface paths {
          * @description Keep one round of `slug` for the caller; 200 (and nothing changed) when already kept.
          *
          *     The level must be one of the exercise's latest version (its `difficulty` range).
+         *     A new round that no session of the caller's accounts for (`rounds.in_session`: a game
+         *     played on its own) is one `exercise.played_alone` in the usage log; a session's rounds
+         *     are counted by the session.
          */
         post: operations["add_my_round_me_exercise_rounds__slug__post"];
         delete?: never;
@@ -2273,8 +2401,11 @@ export interface paths {
          * @description The sessions recorded of the caller's own subjects, newest first, keyset-paged.
          *
          *     A plain list (V4-0006): no trail, no metric, and no link to the recording unless
-         *     the person's carer shares their results in full (`share_results = full`, T6).
-         *     Empty below Pro: a Free person's sessions are kept, not shown (V5-0004).
+         *     the person's carer shares their results in full (`share_results = full`, T6). Each
+         *     session names the games finished in it (`block_scores`), a session left before its
+         *     end included: a person's own games are always theirs to see (V6-0002).
+         *     Empty below Pro: a Free person's sessions are kept, not shown (V5-0004); a clinic's
+         *     licence is what gives its patients the tier.
          */
         get: operations["my_sessions_me_sessions_get"];
         put?: never;
@@ -5794,6 +5925,27 @@ export interface components {
             minutes: number;
         };
         /**
+         * CheckoutIn
+         * @description The plan to buy, and the client buying it (which decides where it comes back to).
+         */
+        CheckoutIn: {
+            /**
+             * Period
+             * @enum {string}
+             */
+            period: "month" | "year";
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "ios" | "android" | "web";
+            /**
+             * Tier
+             * @enum {string}
+             */
+            tier: "pro" | "premium";
+        };
+        /**
          * CleanBlockOut
          * @description A block's spectra over its clean windows only (no window flag set).
          */
@@ -5982,6 +6134,8 @@ export interface components {
                 assignments: boolean;
                 /** @description Registration is a beta application; admin board with cohorts (S15). */
                 beta_applications: boolean;
+                /** @description Pro and Premium bought through Stripe; needs entitlements (V6-0006). */
+                billing: boolean;
                 /** @description Band power, per-block metrics, usability verdict (S20). */
                 block_metrics: boolean;
                 /** @description The protocol builder: timeline, media bin, groups (S19). */
@@ -6859,7 +7013,7 @@ export interface components {
              * Source
              * @enum {string}
              */
-            source: "self_trial" | "admin" | "beta" | "licence";
+            source: "self_trial" | "admin" | "beta" | "stripe" | "licence";
             /**
              * Starts At
              * Format: date-time
@@ -7403,11 +7557,16 @@ export interface components {
         };
         /**
          * MeasurePoint
-         * @description One session's value of one measure.
+         * @description One value of one measure: a session's, or a round's of a game played on its own.
          *
          *     A game's point has the `level` it was played at; `measurement` marks the round played
          *     at the person's fixed level, numbered by `series`. Points of two levels or two series
          *     are never joined.
+         *
+         *     `solo` true is a round played outside any session: `session_id` is then null,
+         *     `round_id` is the game's id of the round (the one in `TimelineOut.rounds`) and `at`
+         *     is when the round ended. Otherwise `session_id` names the session (finished, or left
+         *     before its end after this game was) and `at` is its start.
          */
         MeasurePoint: {
             /**
@@ -7422,13 +7581,17 @@ export interface components {
              * @default false
              */
             measurement: boolean;
+            /** Round Id */
+            round_id?: string | null;
             /** Series */
             series?: number | null;
+            /** Session Id */
+            session_id: string | null;
             /**
-             * Session Id
-             * Format: uuid
+             * Solo
+             * @default false
              */
-            session_id: string;
+            solo: boolean;
             /** Value */
             value: number;
         };
@@ -7841,6 +8004,24 @@ export interface components {
             trial_available: boolean;
         };
         /**
+         * MyGame
+         * @description A game of a session that reached a result (`app.scores.games_played`).
+         *
+         *     `exercise` is `slug@version`. `level` is the level it was played at; `stars` (1 to 5,
+         *     null for a game that gives none) and `trials` are its first finished round's. The
+         *     game's own numbers only: no measure and no value.
+         */
+        MyGame: {
+            /** Exercise */
+            exercise: string;
+            /** Level */
+            level?: number | null;
+            /** Stars */
+            stars?: number | null;
+            /** Trials */
+            trials?: number | null;
+        };
+        /**
          * MyGameOut
          * @description A student's view: is a game open in their school, and the ticket to join it.
          */
@@ -7967,8 +8148,15 @@ export interface components {
         /**
          * MySession
          * @description A past run, as the person who ran it sees it: when, what, and whether it finished.
+         *
+         *     `block_scores` lists the games played in it, in order: the lists of days played are
+         *     drawn from it. A session left before its end (`aborted`) keeps the games that were
+         *     finished before it was; a block cut mid-round is not one. Empty for a session
+         *     without games, or one still running.
          */
         MySession: {
+            /** Block Scores */
+            block_scores?: components["schemas"]["MyGame"][];
             /** Ended At */
             ended_at: string | null;
             /**
@@ -8330,6 +8518,44 @@ export interface components {
             };
         };
         /**
+         * PlanOut
+         * @description A plan on sale: `amount` in the currency's minor units (cents), per `period`.
+         */
+        PlanOut: {
+            /** Amount */
+            amount: number;
+            /** Currency */
+            currency: string;
+            /**
+             * Period
+             * @enum {string}
+             */
+            period: "month" | "year";
+            /**
+             * Tier
+             * @enum {string}
+             */
+            tier: "pro" | "premium";
+        };
+        /**
+         * PlansOut
+         * @description What can be bought here, and what the caller has.
+         *
+         *     `enabled` false: payment is off or not configured, and everything else is empty.
+         *     `can_buy` false with `enabled` true: this client may not offer the purchase (the
+         *     platform, or a clinic's patient-only account), though a subscription bought
+         *     elsewhere is still shown.
+         */
+        PlansOut: {
+            /** Can Buy */
+            can_buy: boolean;
+            /** Enabled */
+            enabled: boolean;
+            /** Plans */
+            plans: components["schemas"]["PlanOut"][];
+            subscription: components["schemas"]["SubscriptionOut"] | null;
+        };
+        /**
          * PointOut
          * @description One window of the trail: time span in seconds and 2D PCA coordinates.
          */
@@ -8344,6 +8570,17 @@ export interface components {
             t_end: number;
             /** T Start */
             t_start: number;
+        };
+        /**
+         * PortalIn
+         * @description The client asking, which decides where the portal comes back to.
+         */
+        PortalIn: {
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "ios" | "android" | "web";
         };
         /**
          * PrefsBody
@@ -9002,6 +9239,14 @@ export interface components {
             slow_rate: number | null;
         };
         /**
+         * Received
+         * @description The webhook's acknowledgement.
+         */
+        Received: {
+            /** Received */
+            received: boolean;
+        };
+        /**
          * RecognitionOut
          * @description An old/new recognition test (an exercise's, paradigm `recognition`, V5-0003).
          *
@@ -9407,9 +9652,16 @@ export interface components {
          * @description One finished round, as the game recorded it (the `round_result` marker's record).
          *
          *     The checks are the APK launcher's: a round the game could not have written is
-         *     refused, not repaired. `ms` is the round's record in the game's unit (ms for the
-         *     timing games, a count or degrees for the others); `trials` and `oks` (one `0`/`1`
-         *     per trial) come together or not at all.
+         *     refused, not repaired. `ms` is the game's own record of the round, on its own
+         *     lower-is-better scale (milliseconds for two of the games, a number derived from the
+         *     count, the pace or the degrees for the others): what its stamps and charts are drawn
+         *     from, never a value to show beside a session's. `trials` and `oks` (one `0`/`1` per
+         *     trial) come together or not at all.
+         *
+         *     `threshold` is the marker's `threshold`: the round's result in the game's natural
+         *     unit (the manifest's `measure`), unrounded, the number a session's score is. Optional,
+         *     for hosts that do not send it yet; without it a round played on its own reaches the
+         *     clinic with its date, level and stars and no value (`app.therapy.timeline`).
          */
         RoundIn: {
             /**
@@ -9431,6 +9683,8 @@ export interface components {
             right: number;
             /** Stars */
             stars: number;
+            /** Threshold */
+            threshold?: number | null;
             /** Total */
             total: number;
             /** Trials */
@@ -10267,10 +10521,12 @@ export interface components {
         };
         /**
          * SubjectProgramOut
-         * @description A patient's program as their carers read it, with the levels behind the targets.
+         * @description A patient's program as their carers read it, with the levels the person is at.
          *
-         *     `levels` is the person's stored staircase level on each exercise a level target
-         *     names, so the carer sees where they are against where the program starts them.
+         *     `levels` is the person's stored staircase level on every exercise they have one on
+         *     (slug -> level): the level a session ended a game on, or the one a game played on its
+         *     own reported. Every game, not only those a level target names: the carer sees where
+         *     the person is, beside where the program would start them.
          */
         SubjectProgramOut: {
             /** Adherence */
@@ -10326,6 +10582,38 @@ export interface components {
             weeks_total: number;
             /** Weeks Trained */
             weeks_trained: number;
+        };
+        /**
+         * SubscriptionOut
+         * @description The caller's subscription as the plan page shows it.
+         *
+         *     `status` is `canceled` for every way a subscription ends. `renews_at` is the next
+         *     payment, null when none is coming. `ends_at` is when what was bought stops: the
+         *     period's end once the person cancelled, the last day of grace while a payment is
+         *     past due, the day it ended afterwards; null while it simply renews.
+         */
+        SubscriptionOut: {
+            /** Cancel At Period End */
+            cancel_at_period_end: boolean;
+            /** Ends At */
+            ends_at: string | null;
+            /**
+             * Period
+             * @enum {string}
+             */
+            period: "month" | "year";
+            /** Renews At */
+            renews_at: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "trialing" | "past_due" | "canceled";
+            /**
+             * Tier
+             * @enum {string}
+             */
+            tier: "pro" | "premium";
         };
         /**
          * SummaryOut
@@ -10503,8 +10791,32 @@ export interface components {
             runs_done: number;
         };
         /**
+         * TimelineGameOut
+         * @description Where the person is on one game.
+         *
+         *     `level` is their stored level now (null before the first is kept). `last_played_at`
+         *     is the latest round of it they finished, in a session or on its own, at any time.
+         *     `in_sessions` and `alone` count the rounds of the window: the scored ones of its
+         *     sessions, and those played outside any.
+         */
+        TimelineGameOut: {
+            /** Alone */
+            alone: number;
+            /** Exercise */
+            exercise: string;
+            /** In Sessions */
+            in_sessions: number;
+            /** Last Played At */
+            last_played_at: string | null;
+            /** Level */
+            level: number | null;
+        };
+        /**
          * TimelineOut
          * @description A patient over `weeks` weeks (T6): sessions, assignments, adherence, measures.
+         *
+         *     `rounds` are the games played on their own in the window, oldest first; `games` is
+         *     one line per game the person has a level on or has played, by slug.
          */
         TimelineOut: {
             adherence: components["schemas"]["AdherenceOut"];
@@ -10512,8 +10824,12 @@ export interface components {
             assignments: components["schemas"]["TimelineAssignmentOut"][];
             /** Changes */
             changes: components["schemas"]["ChangeOut"][];
+            /** Games */
+            games?: components["schemas"]["TimelineGameOut"][];
             /** Measures */
             measures: components["schemas"]["MeasureOut"][];
+            /** Rounds */
+            rounds?: components["schemas"]["TimelineRoundOut"][];
             /** Sessions */
             sessions: components["schemas"]["TimelineSessionOut"][];
             /** Share Results */
@@ -10537,12 +10853,47 @@ export interface components {
             weeks: number;
         };
         /**
+         * TimelineRoundOut
+         * @description A round of a game played on its own, outside any session.
+         *
+         *     `exercise` is the game's slug, `at` when the round ended, `stars` 1 to 5, `right` of
+         *     `total` trials. `value` is the round's result in the unit of the measure `key` names
+         *     (`game.<slug>.<name>`, a `MeasureOut.key`), and it is then also a `solo` point of that
+         *     measure; both are null for a round whose host did not send its threshold.
+         */
+        TimelineRoundOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Exercise */
+            exercise: string;
+            /** Id */
+            id: string;
+            /** Key */
+            key?: string | null;
+            /** Level */
+            level: number;
+            /** Right */
+            right?: number | null;
+            /** Stars */
+            stars: number;
+            /** Total */
+            total?: number | null;
+            /** Value */
+            value?: number | null;
+        };
+        /**
          * TimelineSessionOut
          * @description One session on the patient's timeline; `opened` is whether the caller has read it.
          *
          *     `capture` `none` is a session without the headband: its games are in `measures` like
          *     any other's. `reasons` says why a reading of a headband session is missing, as
          *     `{code, good_s?, needed_s?}`. `order` is its place among all their finished sessions.
+         *
+         *     A session left before its end (`status` `aborted`) has no `order` and, in `measures`,
+         *     the games that reached a result before it was left; nothing else of it is read.
          */
         TimelineSessionOut: {
             /** Assignment Id */
@@ -10729,6 +11080,14 @@ export interface components {
              * Format: uuid
              */
             recording_id: string;
+        };
+        /**
+         * UrlOut
+         * @description A page of Stripe's to open in the browser.
+         */
+        UrlOut: {
+            /** Url */
+            url: string;
         };
         /**
          * UsageBatchIn
@@ -11062,6 +11421,8 @@ export interface components {
             slug: string;
             /** Stars */
             stars: number;
+            /** Threshold */
+            threshold?: number | null;
             /** Total */
             total: number;
             /** Trials */
@@ -13042,6 +13403,166 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MessageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_checkout_billing_checkout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckoutIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UrlOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_plans_billing_plans_get: {
+        parameters: {
+            query?: {
+                platform?: "ios" | "android" | "web";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlansOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_portal_billing_portal_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortalIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UrlOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    back_from_stripe_billing_return_get: {
+        parameters: {
+            query: {
+                outcome: "success" | "cancel" | "portal";
+                to?: "app" | "web";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stripe_webhook_billing_stripe_webhook_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "stripe-signature"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Received"];
                 };
             };
             /** @description Validation Error */
