@@ -59,6 +59,26 @@ test("the thread says who wrote, and what still waits for an answer", async () =
   );
 });
 
+test("each message carries its time as well as its date", async () => {
+  get.mockResolvedValue([
+    message({ id: "2", created_at: "2026-12-10T16:45:00Z" }),
+    message({ created_at: "2026-12-10T09:05:00Z" }),
+  ]);
+  renderApp(<PatientMessages subjectId="s" canWrite />);
+  await screen.findAllByText("Hello");
+  const times = [...document.querySelectorAll("time")];
+  expect(times.map((el) => el.getAttribute("datetime"))).toEqual([
+    "2026-12-10T16:45:00Z",
+    "2026-12-10T09:05:00Z",
+  ]);
+  // the hour is the reader's own zone's; the minutes are the same in most of them
+  expect(times[0].textContent).toMatch(/\d{1,2}[:.]45/);
+  expect(times[1].textContent).toMatch(/\d{1,2}[:.]05/);
+  expect(times[0].textContent).toMatch(/2026/);
+  // two messages of the same day no longer read the same
+  expect(times[0].textContent).not.toBe(times[1].textContent);
+});
+
 test("a second conversation on the same day is refused in words, and the text stays", async () => {
   get.mockResolvedValue([]);
   post.mockRejectedValue(refusal(409, "one_message_a_day"));

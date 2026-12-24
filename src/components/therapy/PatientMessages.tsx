@@ -19,7 +19,7 @@ import {
 } from "@/components/ui";
 import { useFormatLocale } from "@/i18n/formatLocale";
 import { useErrorMessage } from "@/lib/errorMessage";
-import { formatDate } from "@/lib/format";
+import { formatDateTime } from "@/lib/format";
 import {
   MESSAGE_MAX,
   useSendSubjectMessage,
@@ -94,7 +94,10 @@ export function PatientMessages({
                     ? t("patient")
                     : (m.author ?? t("carer"))}
                 </span>
-                <span>{formatDate(m.created_at, locale)}</span>
+                {/* with its time: two messages of one day, and how long one waited */}
+                <time dateTime={m.created_at}>
+                  {formatDateTime(m.created_at, locale)}
+                </time>
                 {m.side === "patient" && m.answered_at === null && (
                   <span className="rounded-full bg-(--accent-soft) px-2 py-0.5 font-semibold text-ink">
                     {t("waits")}

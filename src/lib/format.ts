@@ -24,3 +24,19 @@ export function formatDate(iso: string, locale?: string): string {
     year: "numeric",
   });
 }
+
+/**
+ * A moment: the calendar date and the time of day, "18 Sep 2026, 10:42", in the
+ * reader's own time zone. For what is written and answered within a day (a clinic's
+ * thread with a patient), where the date alone does not say which came first nor how
+ * long somebody has waited.
+ */
+export function formatDateTime(iso: string, locale?: string): string {
+  return new Date(iso).toLocaleString(locale, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
