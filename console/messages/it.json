@@ -684,7 +684,11 @@
           "trial": "Prova",
           "task_label": "Compito della registrazione",
           "context": "Risposta al questionario"
-        }
+        },
+        "retest": "Test-retest",
+        "retestHint": "Le prime due registrazioni di uno stesso protocollo per persona, a questa distanza in giorni: quanto concorda ogni misura di ogni blocco tra le due.",
+        "minDays": "Almeno (giorni)",
+        "maxDays": "Al massimo (giorni)"
       },
       "data": {
         "title": "Dati",
@@ -755,7 +759,10 @@
         "eps": "Il raggio è un numero positivo.",
         "perplexity": "La perplessità è tra 5 e 100.",
         "maxRecordings": "Tra 1 e {max} registrazioni.",
-        "metrics": "Scegli almeno una metrica."
+        "metrics": "Scegli almeno una metrica.",
+        "retestLabel": "Un test-retest misura per blocco o per tipo di blocco.",
+        "days": "Giorni: almeno da 0 a 365, al massimo da 1 a 730, e il primo non dopo il secondo.",
+        "pool": "Segui da 0 a 24 finestre."
       },
       "status": {
         "queued": "In coda",
@@ -768,7 +775,13 @@
         "emptyText": "Qui arrivano gli esperimenti eseguiti su questo ambiente.",
         "line": "{when} da {who}",
         "someone": "qualcuno",
-        "rerun": "ripetuta"
+        "rerun": "ripetuta",
+        "probe": "sonda",
+        "pinned": "valore fissato",
+        "project": "Progetto",
+        "allProjects": "Tutti i progetti",
+        "noProject": "Nessun progetto",
+        "projectOption": "{name} ({runs, plural, one {# run} other {# run}})"
       },
       "run": {
         "back": "Tutte le esecuzioni",
@@ -788,8 +801,16 @@
           "eps_too_small": "Questo raggio crea troppe sfere. Scegline uno più grande, o lascialo vuoto.",
           "time_limit": "L'esecuzione ha superato il suo limite di tempo. Restringi i dati.",
           "interrupted": "bt-ops si è riavviato durante l'esecuzione. Eseguila di nuovo.",
-          "failed": "L'esecuzione è fallita. Il log del servizio ha i dettagli."
-        }
+          "failed": "L'esecuzione è fallita. Il log del servizio ha i dettagli.",
+          "too_few_pairs": "Meno di 5 persone hanno due registrazioni di uno stesso protocollo in questo intervallo. Allarga i giorni o i filtri.",
+          "no_units": "Nessuna finestra cade in un blocco, quindi la tabella non ha righe.",
+          "no_band_power": "Uno step legge la potenza per banda, ma queste registrazioni non ce l'hanno.",
+          "no_model_vectors": "Uno step legge un modello con cui il worker non ha ancora elaborato queste registrazioni. Mettilo in coda nello zoo dei modelli dell'admin, poi rilancia.",
+          "no_parent": "La run da cui parte questa manca, non è finita o non è un grafo di step."
+        },
+        "parent": "Apri la run da cui viene",
+        "project": "progetto {project}",
+        "probe": "sonda"
       },
       "summary": {
         "title": "Dati",
@@ -808,11 +829,32 @@
           "no_labelled_windows": "senza finestre con A o B",
           "window_cap": "oltre il tetto di finestre",
           "person_cap": "oltre il tetto per persona",
-          "unreadable": "embedding illeggibili"
+          "unreadable": "embedding illeggibili",
+          "no_band_power": "senza tabella di potenza per banda"
         },
+        "noModel": "non ancora elaborate con {model}",
         "skipLine": "{reason}: {n}",
         "labels": "Etichette",
         "labelLine": "{windows} finestre, {people, plural, one {# persona} other {# persone}}"
+      },
+      "licence": {
+        "title": "Licenza",
+        "terms": "Condizioni",
+        "summaries": {
+          "nonCommercial": "Solo uso non commerciale",
+          "internalDerivatives": "I modelli modificati restano interni",
+          "responsibleUse": "Uso responsabile",
+          "permissive": "Permissiva"
+        },
+        "licences": "Licenze",
+        "commercial": "Uso commerciale",
+        "shareDerivatives": "Condividere modelli modificati",
+        "yes": "consentito",
+        "no": "non consentito",
+        "attribution": "Citazione",
+        "restrictions": "Restrizioni",
+        "notes": "I limiti dei modelli stessi",
+        "inherited": "Ereditata da ogni modello letto da questa esecuzione: valgono le condizioni più restrittive, anche per qualsiasi cosa addestrata dai suoi risultati."
       },
       "classifier": {
         "title": "A contro B",
@@ -826,7 +868,13 @@
         "too_few_people": "Troppe poche persone per una validazione incrociata per persona (ne servono almeno 3).",
         "one_class": "Nei dati c'è solo uno tra A e B.",
         "unscorable": "Nessuna partizione è valutabile: ogni partizione di test conteneva solo A o solo B.",
-        "sampleOnePerson": "Nessun punteggio: il campione di finestre ha tenuto una sola persona, quindi nessuna partizione poteva lasciarne fuori una."
+        "sampleOnePerson": "Nessun punteggio: il campione di finestre ha tenuto una sola persona, quindi nessuna partizione poteva lasciarne fuori una.",
+        "onBandPower": "Sulla potenza per banda",
+        "onAlpha": "Sul solo alfa",
+        "ci": "IC 95% da {low} a {high}",
+        "difference": "REVE meno potenza per banda, partizione per partizione: {mean} (IC 95% da {low} a {high}).",
+        "differenceHolds0": "L'intervallo contiene 0: qui REVE non ha fatto meglio delle bande.",
+        "withoutBands": "{n, plural, one {# finestra} other {# finestre}} senza riga di potenza per banda escluse da tutti e tre."
       },
       "map": {
         "title": "Mappa ({method})",
@@ -855,7 +903,663 @@
         "title": "Per etichetta",
         "meanSd": "{mean} ± {sd}",
         "people": "Persone"
-      }
+      },
+      "retest": {
+        "title": "Test-retest",
+        "pairs": "{pairs, plural, one {# persona} other {# persone}} con una coppia ({unpaired} senza), a {min}-{max} giorni di distanza, mediana {median} giorni.",
+        "block": "Blocco: {label}",
+        "measure": "Misura",
+        "family": {
+          "band": "Banda",
+          "dynamics": "Dinamica",
+          "behaviour": "Comportamento"
+        },
+        "icc": "ICC",
+        "ci": "IC 95%",
+        "sem": "SEM",
+        "sdc": "SDC",
+        "rating": {
+          "poor": "scarsa",
+          "moderate": "moderata",
+          "good": "buona",
+          "excellent": "eccellente"
+        },
+        "means": "Prima / seconda",
+        "iccHint": "ICC(2,1), accordo assoluto; SDC è il cambiamento minimo che il punteggio di una persona deve mostrare per superare il rumore, nell'unità della misura.",
+        "identification": "Chi è? (REVE)",
+        "identificationLine": "{label}: {accuracy} delle seconde sessioni trovano la propria prima (caso {chance}), rango medio {rank}.",
+        "blandAltman": "Bland-Altman",
+        "baLine": "{label} · {measure}: bias {bias}, limiti da {low} a {high}"
+      },
+      "asGraph": {
+        "toggle": "Esegui come grafo di step e segui dei campioni",
+        "hint": "Costruisci la pipeline come grafo di step, da un modello o step per step. Alcune finestre estratte a caso vengono seguite attraverso ogni step, ciascuna con il suo id e il suo colore, e la run si può esplorare con gli slider.",
+        "project": "Progetto",
+        "projectHint": "Raggruppa questa run, le sue sonde e le run con valori fissati nell'elenco.",
+        "pool": "Finestre da seguire",
+        "poolHint": "Estratte a caso tra persone ed etichette, fino a {max}."
+      },
+      "graphRun": {
+        "variants": "Varianti",
+        "base": "Base",
+        "warnings": "Avvisi: {list}",
+        "checks": "Punteggi e controlli",
+        "scores": "Punteggi",
+        "noScores": "Nessun punteggio va nell'output.",
+        "observations": "Osservazioni",
+        "status": {
+          "passed": "superato",
+          "failed": "fallito",
+          "unknown": "non noto",
+          "info": ""
+        },
+        "table": "Tabella di output",
+        "person": "Persona",
+        "session": "Sessione",
+        "block": "Blocco",
+        "label": "Etichetta",
+        "rowsShown": "{shown} righe su {total}.",
+        "covers": "Coperture a confronto",
+        "withK": " · k={k}",
+        "coversHint": "La copertura di ogni passo grafo. Betti-1 conta i cicli indipendenti; la dispersione dei raggi dice quanto variano le palle (1 = tutte uguali).",
+        "cover": "Passo",
+        "method": "Copertura",
+        "nodes": "Nodi",
+        "components": "Componenti",
+        "betti1": "Betti-1",
+        "betti1PerNode": "Betti-1 per nodo",
+        "radius": "Raggio tipico",
+        "spread": "Dispersione dei raggi",
+        "delta": "Delta"
+      },
+      "trace": {
+        "title": "Campioni seguiti",
+        "none": "Questa run non segue nessuna finestra. Rieseguila con delle finestre da seguire.",
+        "another": "Un altro",
+        "allShown": "Tutte le finestre estratte sono visibili",
+        "whose": "Persona {person}, sessione {session}, blocco {block}, etichetta {label}",
+        "coverLabel": "Copertura di {group}, {balls} palline"
+      },
+      "navigation": {
+        "title": "Campi di navigazione",
+        "label": "Campo di navigazione di {group}, lambda {lam}, {basins} buche",
+        "caption": "{group} · lambda {lam} · {basins} buche. Più scuro è più profondo; le frecce sono la strada che paga; l'anello rosso è il bersaglio."
+      },
+      "probe": {
+        "title": "Slider",
+        "intro": "Fai scorrere un parametro di questa run: bt-ops calcola una dozzina di valori una volta, poi lo slider si muove tra questi senza rieseguire la pipeline.",
+        "what": "Parametro",
+        "target": "{step} · {param}",
+        "start": "Apri gli slider",
+        "slider": "{step} · {param}",
+        "sliderLabel": "Valore di {param}",
+        "noStops": "Questa sonda non ha valori.",
+        "otherData": "I dati sono cambiati dalla run originale (sono state aggiunte registrazioni): questi valori descrivono i dati di oggi.",
+        "refused": "bt-ops ha rifiutato questo valore ({code}).",
+        "ball": "pallina {ball}",
+        "measures": "Output a questo valore",
+        "value": "Valore",
+        "difference": "A − B per persona",
+        "positive": "Quota A > B",
+        "pinTitle": "Usa questo valore",
+        "pinText": "Riesegue l'esperimento originale con {param} = {value}.",
+        "tuned": "L'ho scelto guardando quanto si separano A e B",
+        "pin": "Esegui con questo valore"
+      },
+      "editor": {
+        "title": "Step",
+        "templates": "Parti da un modello",
+        "template": {
+          "standard": {
+            "title": "Catena standard",
+            "text": "Petrus, una PCA per tutti, una copertura, le sue NeuroMetrics: la pipeline del modulo."
+          },
+          "joined": {
+            "title": "Petrus accanto alla potenza per banda",
+            "text": "Le due codifiche unite prima della mappa, i marcatori classici accanto e un classificatore su ciascuna, così vedi cosa aggiunge Petrus."
+          },
+          "radius": {
+            "title": "Tre raggi",
+            "text": "La stessa catena con il raggio della copertura a 0,7, 1 e 1,4 volte quello automatico, come tre varianti."
+          },
+          "covers": {
+            "title": "Confronto delle coperture",
+            "text": "Una riduzione coperta in tre modi: palle uguali (fisso), palle dimensionate sul k-esimo vicino di ogni centro (variabile) e la regola CkNN. Nodi, componenti e Betti-1 fianco a fianco."
+          },
+          "trails": {
+            "title": "Statistiche dei sentieri",
+            "text": "Ogni registrazione sulla sua mappa, come il sentiero è disegnato sul paesaggio della sua sessione."
+          },
+          "landscape": {
+            "title": "Statistiche del paesaggio, personalizzate",
+            "text": "La mappa di ogni persona adattata sulle sessioni precedenti e la successiva collocata sopra; anche il classificatore si allena sulle sessioni precedenti."
+          },
+          "nfTarget": {
+            "title": "Target NF appreso",
+            "text": "Il punteggio medio di ogni pallina appreso sulla mappa di ogni persona. Servono blocchi di compito con un d′ tra i dati caricati."
+          },
+          "classical": {
+            "title": "Riferimento classico",
+            "text": "Solo la potenza per banda: i marcatori e un classificatore che ogni codifica dovrebbe battere."
+          },
+          "navigation": {
+            "title": "Potenziale di navigazione",
+            "text": "La ricompensa di neurofeedback sulla mappa di ogni persona. Dopo la run, sonda lambda per vedere le frecce piegarsi intorno alle altre buche."
+          },
+          "pcaTsne": {
+            "title": "PCA contro t-SNE",
+            "text": "La stessa copertura e le stesse NeuroMetrics sullo spazio PCA di ogni persona e su un layout t-SNE 2-D dello stesso, fianco a fianco."
+          }
+        },
+        "abOnly": "Il suo classificatore richiede una domanda A/B; altrimenti viene tolto.",
+        "unit": "Una riga della tabella è",
+        "units": {
+          "recording_block": "il blocco di una registrazione",
+          "person_label": "l'etichetta di una persona, tutte le sessioni insieme"
+        },
+        "add": "Aggiungi uno step…",
+        "variants": "{n} varianti su un massimo di {max}",
+        "stepLabel": "Step {id}, {kind}",
+        "kinds": {
+          "encode": "Codifica",
+          "join": "Unione",
+          "reduce": "Riduzione",
+          "graph": "Grafo",
+          "neurometrics": "NeuroMetrics",
+          "classical": "Marcatori classici",
+          "classify": "Classificatore A/B",
+          "nf_target": "Target NF appreso",
+          "navigation": "Potenziale di navigazione"
+        },
+        "makes": "produce {what}",
+        "carries": {
+          "features": "caratteristiche",
+          "reduced": "uno spazio ridotto",
+          "graph": "una copertura",
+          "measures": "valori"
+        },
+        "remove": "Rimuovi",
+        "help": {
+          "encode": "Le finestre come vettori: Petrus (il nostro encoder, oggi REVE), la potenza per banda o le sue colonne alfa.",
+          "join": "Da due a quattro step di caratteristiche affiancati, ciascuno standardizzato prima.",
+          "reduce": "Standardizza e PCA, adattate su tutti (run), su ogni persona (il suo paesaggio) o su ogni registrazione (il suo sentiero).",
+          "graph": "Una copertura Ball Mapper in ogni spazio ridotto. Raggio vuoto: quello automatico, per la scala.",
+          "neurometrics": "Misure del cammino di ogni unità sulla copertura. Forward riadatta la mappa di ogni persona solo sulle sessioni precedenti (serve una riduzione per persona).",
+          "classical": "Potenza per banda e alfa relativa, da una codifica di potenza per banda.",
+          "classify": "A contro B con regressione logistica: su persone nuove e personalizzata sulle sessioni successive di ogni persona.",
+          "nf_target": "Il punteggio medio di compito (d′) di ogni pallina, appreso dai blocchi di compito con punteggio; alfa lo tira verso la media.",
+          "navigation": "La ricompensa di neurofeedback del prodotto: ogni mappa disegnata, un target dove si raccolgono le finestre di A (o la buca più profonda), e ogni passo valutato per quanto segue la strada più economica fin lì, intorno alle altre buche. Lambda dà il prezzo a quelle buche."
+        },
+        "id": "Id",
+        "reads": "Legge",
+        "chooseInput": "Scegli uno step",
+        "model": "Codifica",
+        "models": {
+          "petrus": "Petrus",
+          "band_power": "Potenza per banda",
+          "alpha": "Solo alfa",
+          "zoo": "{name}",
+          "zooRandom": "{name}, pesi casuali"
+        },
+        "scope": "Adattata su",
+        "scopes": {
+          "run": "tutti (run)",
+          "person": "ogni persona",
+          "recording": "ogni registrazione"
+        },
+        "variance": "Varianza mantenuta",
+        "epsilon": "Raggio",
+        "auto": "automatico",
+        "scale": "Scala del raggio automatico",
+        "fit": "Mappa",
+        "fits": {
+          "full": "tutte le sessioni",
+          "forward": "sessioni precedenti (forward)"
+        },
+        "alpha": "Spinta verso la media (alfa)",
+        "measures": "Misure",
+        "neuro": {
+          "entropy": "Entropia",
+          "recurrence": "Ricorrenza",
+          "diameter": "Diametro",
+          "stretching": "Allungamento",
+          "occupancy_entropy": "Entropia di occupazione",
+          "surprisal": "Sorpresa"
+        },
+        "validation": "Validazione",
+        "validations": {
+          "new_person": "persone nuove",
+          "personalized": "personalizzata"
+        },
+        "sweep": "Varia {param}",
+        "sweepHint": "Valori separati da virgole; ciascuno è una variante.",
+        "noSweep": "nessuna variazione",
+        "problems": {
+          "empty": "Aggiungi almeno uno step.",
+          "tooMany": "Un grafo contiene al massimo 24 step.",
+          "badId": "Un id inizia con una lettera minuscola e usa lettere minuscole, cifre e _.",
+          "duplicateId": "Due step hanno questo id.",
+          "missingInput": "Questo step legge uno step che non esiste.",
+          "wrongInput": "Questo step legge uno step che produce altro.",
+          "cycle": "Questi step si leggono a vicenda in cerchio.",
+          "badSweep": "Una variazione ha da 1 a 6 valori validi di un parametro che si può variare.",
+          "tooManyVariants": "Le variazioni producono più di 6 varianti.",
+          "classifyNeedsAb": "Un classificatore richiede una domanda A/B.",
+          "classicalNeedsBands": "I marcatori classici leggono una codifica di potenza per banda o alfa.",
+          "forwardNeedsPerson": "Una mappa forward richiede una riduzione PCA adattata su ogni persona, non variata."
+        },
+        "method": "Metodo",
+        "methods": {
+          "pca": "PCA",
+          "tsne": "t-SNE (2-D, dopo la PCA)"
+        },
+        "perplexity": "Perplessità",
+        "cover": "Copertura",
+        "delta": "Delta (volte la scala locale)",
+        "k": "Vicino k",
+        "coverHint": "Variabile: il raggio di una palla è delta volte la distanza del suo centro dal k-esimo vicino. CkNN: una finestra sta in una palla quando la sua distanza dal centro è sotto delta × √(d_k(finestra) · d_k(centro)).",
+        "covers": {
+          "fixed": "raggio fisso",
+          "variable": "raggio variabile",
+          "cknn": "CkNN"
+        },
+        "lam": "Lambda (costo delle altre buche)",
+        "temperature": "Temperatura (morbidezza della strada, frazione della mappa)",
+        "target": "Target",
+        "targets": {
+          "a": "dove si raccoglie A",
+          "deepest": "la buca più profonda"
+        }
+      },
+      "studio": {
+        "eyebrow": "Lumentis Studio",
+        "untitled": "Esperimento senza titolo",
+        "dataset": "Dati",
+        "datasetArchive": "Archivio EEG di Brain Trails",
+        "historyButton": "Cronologia",
+        "run": "Esegui",
+        "runShortcut": "Esegui l'esperimento (Ctrl/Cmd + Invio)",
+        "tabsLabel": "Sezioni dello studio",
+        "runFailed": "L'esecuzione non è riuscita: {error}",
+        "variant": "Variante",
+        "copied": "Copiato",
+        "close": "Chiudi",
+        "tabs": {
+          "compass": "Bussola",
+          "cohort": "Coorte e dati",
+          "canvas": "Pipeline",
+          "figures": "Figure",
+          "tables": "Tabelle",
+          "community": "Comunità e articolo"
+        },
+        "status": {
+          "queued": "In coda",
+          "running": "In esecuzione",
+          "done": "Completata",
+          "failed": "Non riuscita"
+        },
+        "history": {
+          "title": "Cronologia delle esecuzioni",
+          "close": "Chiudi",
+          "empty": "Ancora nessuna esecuzione in questo ambiente.",
+          "meta": "{when} · {who}"
+        },
+        "noResult": {
+          "title": "Ancora nessun risultato",
+          "text": "Esegui l'esperimento, o scegli un'esecuzione completata dalla cronologia.",
+          "running": "L'esecuzione è in corso; i risultati compaiono qui quando finisce."
+        },
+        "compass": {
+          "title": "Bussola delle pipeline",
+          "intro": "Tre domande portano a una pipeline che puoi eseguire così com'è, con il motivo di ogni passo.",
+          "q1": "1. Cosa vuoi misurare?",
+          "q2": "2. Quali dati?",
+          "q3": "3. Quale disegno?",
+          "conditionA": "Condizione A",
+          "conditionB": "Condizione B",
+          "conditionDefault": "Predefinita",
+          "caveats": "Avvertenze",
+          "useOnCanvas": "Apri nella pipeline",
+          "goals": {
+            "oscillations": "Oscillazioni: potenza di banda, 1/f, picco alfa, asimmetria",
+            "connectivity": "Connettività tra elettrodi",
+            "erp": "Potenziali evento-correlati",
+            "foundation_decode": "Decodifica con modelli di base",
+            "topology": "Topologia dello spazio degli stati",
+            "longitudinal_lmm": "Cambiamento tra sessioni (modelli misti)"
+          },
+          "dataModes": {
+            "stored_fast": "Caratteristiche salvate (veloce)",
+            "raw_signal": "Segnale grezzo (più lento, controllo completo)"
+          },
+          "designs": {
+            "paired_ab": "Due condizioni, stesse persone",
+            "multi_condition": "Più condizioni",
+            "repeated_covariates": "Sessioni ripetute con covariate"
+          },
+          "architect": {
+            "title": "Architetto AI delle pipeline",
+            "ownModel": "Impostazioni del tuo modello",
+            "placeholder": "Descrivi il tuo studio, per esempio: il theta frontale aumenta durante il go/no-go rispetto al riposo?",
+            "instant": "Proponi una pipeline",
+            "askOwn": "Chiedi a {model}",
+            "subscriptionTitle": "Usa il tuo abbonamento a una chat",
+            "subscriptionIntro": "Copia il prompt, incollalo in Claude, ChatGPT o Gemini, poi incolla qui la risposta JSON.",
+            "copyPrompt": "Copia il prompt",
+            "pastePlaceholder": "Incolla qui la risposta JSON del modello",
+            "readPasted": "Leggi la risposta"
+          },
+          "blueprints": {
+            "title": "Modelli ufficiali",
+            "use": "Usa"
+          },
+          "llm": {
+            "title": "Il tuo modello",
+            "privacy": "Queste impostazioni restano in questo browser. Brain Trails non riceve mai la tua chiave; le richieste vanno direttamente dal browser al modello.",
+            "provider": "Fornitore",
+            "baseUrl": "Indirizzo del server",
+            "model": "Modello",
+            "apiKey": "Chiave API",
+            "apiKeyHint": "Lascia vuoto per un server locale che non la richiede.",
+            "save": "Salva",
+            "providers": {
+              "openai_compat": "Compatibile OpenAI (Jev, vLLM, Ollama, OpenRouter)",
+              "anthropic": "Anthropic",
+              "gemini": "Google Gemini"
+            }
+          }
+        },
+        "cohort": {
+          "filtersTitle": "Coorte",
+          "counts": "{recordings, plural, one {# registrazione di ricerca} other {# registrazioni di ricerca}} da {people, plural, one {# persona} other {# persone}}",
+          "any": "Qualsiasi",
+          "archiveTitle": "Anteprima dell'archivio EEG",
+          "archiveEmpty": "Nessuna registrazione con consenso alla ricerca corrisponde.",
+          "connectDatabase": "Collega un database / carica un CSV",
+          "usingDataset": "L'esecuzione legge il dataset collegato scelto in alto, non l'archivio.",
+          "minutes": "{m} min",
+          "filters": {
+            "protocol_id": "Protocollo",
+            "block_kind": "Tipo di blocco",
+            "device": "Dispositivo",
+            "age_band": "Fascia d'età",
+            "sex": "Sesso",
+            "min_quality": "Qualità minima",
+            "max_recordings": "Numero massimo di registrazioni",
+            "research_consent_only": "Solo registrazioni con consenso alla ricerca"
+          },
+          "cols": {
+            "person": "Persona",
+            "month": "Mese",
+            "protocol": "Protocollo",
+            "blocks": "Blocchi",
+            "device": "Dispositivo",
+            "quality": "Qualità",
+            "duration": "Durata"
+          },
+          "dataset": {
+            "title": "Collega un dataset",
+            "kind": "Origine",
+            "name": "Nome",
+            "description": "Descrizione",
+            "file": "File CSV",
+            "paste": "Oppure incolla il CSV",
+            "pasteHint": "Una riga per unità, prima la riga di intestazione.",
+            "url": "Indirizzo HTTPS del CSV",
+            "postgresUri": "Stringa di connessione Postgres in sola lettura",
+            "postgresHint": "Usa un ruolo che può solo leggere. Il servizio la conserva cifrata.",
+            "table": "Tabella o vista",
+            "mapping": "Mappatura delle colonne",
+            "personCol": "Colonna della persona",
+            "labelCol": "Colonna dell'etichetta",
+            "sessionCol": "Colonna della sessione",
+            "featureCols": "Colonne delle caratteristiche",
+            "featureColsHint": "Separate da virgole; vuoto prende ogni colonna numerica.",
+            "visibility": "Visibilità",
+            "shareWith": "Condividi con (email)",
+            "connect": "Collega",
+            "connected": "{name} collegato ({rows} righe).",
+            "kinds": {
+              "csv_table": "CSV caricato o incollato",
+              "https_csv": "CSV a un indirizzo HTTPS",
+              "postgres_readonly": "Postgres in sola lettura"
+            },
+            "visibilities": {
+              "private": "Privato",
+              "shared": "Condiviso con persone",
+              "public": "Pubblico"
+            }
+          }
+        },
+        "canvas": {
+          "palette": "Passi",
+          "recommended": "Consigliato dopo il passo selezionato",
+          "title": "Pipeline",
+          "variants": "{n, plural, one {# variante} other {# varianti}}",
+          "saveTemplate": "Salva / condividi modello",
+          "experimentTitle": "Titolo dell'esperimento",
+          "graphLabel": "I passi della pipeline e i loro collegamenti",
+          "produces": "→ {port}",
+          "inspector": "Passo {id}",
+          "inspectorEmpty": "Seleziona un passo",
+          "showGuide": "Guida per principianti",
+          "hideGuide": "Nascondi la guida",
+          "inputs": "Ingressi",
+          "noSources": "Nessun passo precedente può alimentare questo.",
+          "remove": "Rimuovi il passo",
+          "categories": {
+            "preprocessing": "Preelaborazione",
+            "encoding": "Codifica",
+            "neuroscience": "Neuroscienze",
+            "topology": "Topologia",
+            "statistics": "Statistica",
+            "dynamics": "Dinamica"
+          },
+          "guide": {
+            "none": "Ancora nessuna guida per questo passo.",
+            "measures": "Cosa misura:",
+            "when": "Quando usarlo:",
+            "how": "Come impostarlo:",
+            "pros": "Pro",
+            "cons": "Contro",
+            "citation": "Cita: {key}"
+          },
+          "sweep": {
+            "title": "Variazione dei parametri",
+            "param": "Parametro",
+            "values": "Valori, separati da virgole",
+            "add": "Aggiungi",
+            "remove": "Rimuovi"
+          },
+          "issues": {
+            "empty": "Aggiungi almeno un passo.",
+            "too_many_steps": "Troppi passi per un'esecuzione.",
+            "duplicate_id": "Due passi si chiamano {step}.",
+            "missing_input": "{step} non ha un ingresso.",
+            "incompatible_port": "{step} è collegato a un passo di cui non può leggere l'uscita.",
+            "join_needs_two": "{step} ha bisogno di almeno due ingressi.",
+            "too_many_variants": "Le variazioni producono troppe varianti.",
+            "classify_needs_ab": "{step} richiede una domanda A contro B.",
+            "out_of_range": "Un'impostazione di {step} è fuori dai limiti che il laboratorio accetta.",
+            "cover_conflict": "{step}: epsilon è per la copertura fissa, delta per quelle variabili e CkNN, e il delta dalla percolazione richiede CkNN."
+          },
+          "save": {
+            "title": "Salva come modello",
+            "name": "Titolo",
+            "description": "Descrizione",
+            "tags": "Etichette",
+            "tagsHint": "Separate da virgole, per esempio alfa, riposo",
+            "visibility": "Visibilità",
+            "private": "Privato",
+            "shared": "Condiviso con persone",
+            "public": "Pubblico",
+            "shareWith": "Condividi con (email)",
+            "permission": "Permesso",
+            "view": "Può vedere",
+            "edit": "Può modificare",
+            "submit": "Salva il modello",
+            "saved": "Modello {title} salvato."
+          },
+          "paletteHint": "Trascina un passo sulla tela, oppure cliccalo per aggiungerlo dopo il passo selezionato.",
+          "canvasHint": "Rilascia un passo su un nodo per fargli leggere quel nodo. Trascina dal pallino colorato di uscita di un nodo a un altro nodo per collegarli. Clicca un collegamento per toglierlo; Canc toglie il passo o il collegamento selezionato.",
+          "dropEmpty": "Trascina qui un passo da sinistra per iniziare una pipeline.",
+          "dropHere": "Rilascia per aggiungere {kind}",
+          "dropOnNode": "Rilascia per aggiungere {kind} che legge {id}",
+          "wireTitle": "{from} alimenta {to}. Clicca per selezionarlo.",
+          "wireRemove": "Togli questo collegamento",
+          "inPort": "Legge: {ports}",
+          "outPort": "Dà {port}. Trascina su un altro passo per collegarlo.",
+          "param": {
+            "range": "Da {min} a {max}",
+            "rangeOpen": "Sopra {min}, fino a {max}",
+            "rangeAuto": "{range}; vuoto: lo sceglie il laboratorio",
+            "auto": "auto"
+          },
+          "kinds": {
+            "preprocess": "Filtri, notch, riferimento, correzione dei battiti di ciglia e ASR sul segnale grezzo",
+            "quality_gate": "Esclude le finestre segnate per contatto, buchi, movimenti degli occhi, muscoli o movimento",
+            "encode": "Le finestre come vettori: Petrus, potenza di banda o un modello dello zoo",
+            "join": "Mette fianco a fianco da due a quattro codifiche",
+            "spectral_neuro": "Pendenza 1/f, picco alfa, asimmetria e rapporti tra bande",
+            "connectivity": "wPLI, PLV o coerenza tra i quattro canali",
+            "erp": "Medie attorno ai marcatori e il picco in una finestra",
+            "classical": "Potenza di banda per blocco",
+            "reduce": "PCA o t-SNE, per esecuzione, persona o registrazione",
+            "graph": "Copertura Ball Mapper: palle fisse, variabili o CkNN",
+            "percolation": "Il delta a cui il grafo CkNN diventa un pezzo solo",
+            "neurometrics": "Entropia, ricorrenza, diametro e altro sulla mappa",
+            "navigation": "Il potenziale di navigazione e la sua ricompensa",
+            "nf_target": "Un obiettivo di neurofeedback appreso dai punteggi",
+            "dynamic_states": "Stati distinti da ciò che succede dopo",
+            "reliability": "Se una misura regge su brevi pezzi di una registrazione",
+            "growth": "Come cresce la mappa di una persona sessione dopo sessione",
+            "redraw": "Una mappa ridisegnata da zero a confronto con quella cresciuta",
+            "classify": "Distingue A da B, persona nuova o personalizzato",
+            "stats": "Test di gruppo con correzioni per i confronti multipli",
+            "mixed_model": "Modelli misti con sessioni e contesto come covariate"
+          }
+        },
+        "figures": {
+          "exportSvg": "Esporta SVG",
+          "measure": "Misura",
+          "units": "{n} unità · {columns} misure",
+          "raincloudTitle": "{measure} per condizione",
+          "raincloudCaption": "{test}: p = {p}; {effect} = {size}. Le linee uniscono la media di ogni persona tra le due condizioni.",
+          "raincloudNoTest": "Aggiungi un passo di statistica per verificare la differenza.",
+          "effectsTitle": "Dimensioni dell'effetto",
+          "effectsCaption": "Gli asterischi indicano la significatività corretta: * q < .05, ** q < .01, *** q < .001.",
+          "topoTitle": "Mappa dello scalpo · {band}",
+          "topoCaption": "Potenza media di banda nei quattro elettrodi Muse, con un'unica scala di colori tra le condizioni.",
+          "psdTitle": "Spettro di potenza",
+          "psdCaption": "Spettro di Welch, media ± 1 SEM; tratteggiato: l'adattamento aperiodico 1/f.",
+          "hz": "Frequenza (Hz)",
+          "logPower": "log₁₀ potenza",
+          "connTitle": "{metric} · {band} · {label}",
+          "connCaption": "Media su {n} finestre.",
+          "erpTitle": "ERP medio · {channel}",
+          "erpCaption": "Media ± 1 SEM, negativo in alto; grigio: linea di base, ambra: la finestra della componente.",
+          "ms": "Tempo (ms)",
+          "uv": "Ampiezza (µV)",
+          "travelTitle": "Quanto si sposta il cammino in un dato tempo",
+          "travelCaption": "Da ogni passo dynamic_states: la distanza mediana percorsa in 1 s, nel lag (cerchiato: il raggio delle palle della partenza travel), in 16 s e in 64 s, in media sui gruppi stimati. Gli stati e il grafo tra di loro non sono ancora restituiti dal laboratorio, solo i loro conteggi e i bit.",
+          "travelLag": "lag: raggio delle palle",
+          "seconds": "Secondi (log)",
+          "distance": "Distanza nello spazio ridotto (log)",
+          "percTitle": "Percolazione: {step}, {group}",
+          "percCaption": "Quota di finestre nel pezzo più grande del grafo CkNN (k = {k}) al crescere di delta. Le linee tratteggiate sono le letture che il laboratorio nomina.",
+          "delta": "delta (log)",
+          "largestPiece": "Pezzo più grande",
+          "allLinks": "tutti i collegamenti",
+          "apartLinks": "senza le finestre sovrapposte",
+          "coverTitle": "Copertura: {step}, {group}",
+          "coverCaption": "{balls} palle e {links} collegamenti, grandi quanto le loro finestre e colorate con l'etichetta che porta la maggior parte di esse. Disegnata per i gruppi che contengono finestre seguite."
+        },
+        "tables": {
+          "copyLatex": "Copia LaTeX",
+          "copyApa": "Copia Markdown APA",
+          "downloadCsv": "Scarica CSV",
+          "hypothesisTitle": "Test di ipotesi",
+          "hypothesisEmpty": "Questa esecuzione non ha un passo di statistica.",
+          "lmmTitle": "Modelli lineari misti",
+          "lmmEmpty": "Questa esecuzione non ha un passo di modello misto.",
+          "decodingTitle": "Confronto di decodifica",
+          "decodingEmpty": "Questa esecuzione non ha un passo di classificazione.",
+          "unitsTitle": "Dati per unità",
+          "unitsText": "{rows} unità × {columns} misure, pseudonimizzate.",
+          "cols": {
+            "measure": "Misura",
+            "test": "Test",
+            "contrast": "Contrasto",
+            "n": "n",
+            "difference": "Differenza",
+            "ci": "IC 95%",
+            "statistic": "Statistica (gl)",
+            "p": "p",
+            "q": "q (FDR)",
+            "effect": "Effetto",
+            "term": "Termine",
+            "estimate": "Stima",
+            "se": "ES",
+            "t": "t",
+            "df": "gl",
+            "icc": "ICC",
+            "r2m": "R² marginale",
+            "r2c": "R² condizionale",
+            "variant": "Variante",
+            "scheme": "Schema",
+            "classifier": "Classificatore",
+            "auc": "AUC",
+            "bacc": "Accuratezza bilanciata",
+            "f1": "F1",
+            "shuffled": "Nullo rimescolato",
+            "timeOnly": "Nullo solo tempo"
+          }
+        },
+        "community": {
+          "galleryTitle": "Galleria dei modelli",
+          "scope": "Quali modelli",
+          "tagFilter": "Filtra per etichetta",
+          "empty": "Ancora nessun modello qui.",
+          "meta": "{owner} · {visibility} · {forks, plural, one {# copia} other {# copie}}",
+          "star": "★ {n}",
+          "fork": "Copia nella pipeline",
+          "forked": "{title} copiato nei tuoi modelli e aperto.",
+          "shareEmail": "Condividi con (email)",
+          "view": "Può vedere",
+          "edit": "Può modificare",
+          "share": "Condividi",
+          "sharedWith": "Condiviso con {email}.",
+          "scopes": {
+            "all": "Tutti",
+            "mine": "Miei",
+            "shared": "Condivisi con me",
+            "public": "Pubblici"
+          }
+        },
+        "manuscript": {
+          "title": "Metodi e risultati",
+          "needsRun": "Scegli un'esecuzione completata per scriverne metodi e risultati.",
+          "copyLatex": "Copia LaTeX",
+          "downloadTex": "Scarica .tex",
+          "downloadBib": "Scarica .bib",
+          "downloadMd": "Scarica .md",
+          "polishTitle": "Rifinisci il testo",
+          "polishIntro": "Passa la bozza al tuo abbonamento a una chat o al tuo modello, poi incolla qui sotto il testo rifinito: ogni numero viene confrontato con l'esecuzione.",
+          "copyPrompt": "Copia prompt e bozza",
+          "polishOwn": "Rifinisci con il mio modello",
+          "pastePolished": "Metodi e risultati rifiniti",
+          "guardOk": "Tutti i {n} numeri corrispondono all'esecuzione.",
+          "guardMissing": "{missing} numeri su {total} dell'esecuzione mancano o sono cambiati ({pct}% verificati).",
+          "guardItem": "{label}: atteso {value}",
+          "styles": {
+            "neuroimage": "NeuroImage",
+            "jneurosci": "Journal of Neuroscience",
+            "nature": "Nature Human Behaviour",
+            "apa": "APA 7ª edizione"
+          }
+        }
+      },
+      "studioTab": "Lumentis Studio"
     },
     "eegArchive": {
       "intro": "Ogni registrazione con consenso alla ricerca dell'ambiente letto, sotto chiavi pseudonimizzate: nessun id, email, nome o data. Apri una registrazione per vederne il segnale grezzo e pulito, i marker, i blocchi e la traccia REVE, o una persona per vederne le registrazioni nel tempo. Sola lettura; aprire una pagina viene registrato.",

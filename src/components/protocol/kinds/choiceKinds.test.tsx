@@ -42,7 +42,9 @@ function mount(kind: string, config: unknown) {
         stepId="s1"
         phase="s1"
         seed={1}
-        emit={(draft) => emitted.push(draft)}
+        emit={(draft) => {
+          emitted.push(draft);
+        }}
         onComplete={(r) => results.push(r)}
         reducedMotion={false}
       />

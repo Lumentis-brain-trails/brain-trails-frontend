@@ -134,10 +134,8 @@ describe("the fixed recording, alpha up at TP9/TP10", () => {
 
   test("blinks do not reach the posterior electrodes; only the jaw is gated", () => {
     const gated = updates.filter((u) => u.gated !== null);
-    // the clench is both broadband and large: muscle first, then its swing
-    expect(new Set(gated.map((u) => u.gated))).toEqual(
-      new Set(["muscle", "amplitude"])
-    );
+    // once >= 45 Hz mains/HF is removed from the amplitude gate, the jaw clench is gated purely as muscle
+    expect(new Set(gated.map((u) => u.gated))).toEqual(new Set(["muscle"]));
     expect(gated).toHaveLength(19);
     expect(gated.every((u) => at(u) > 27 && at(u) < 29.6)).toBe(true);
   });
@@ -257,6 +255,57 @@ describe("thresholds", () => {
     expect(outputs.at(-1)).toEqual({ type: "done", reason: "baseline_failed" });
   });
 
+  test("carry starts from the run's threshold, with no baseline (V4-0013)", () => {
+    const c = config({ threshold: { mode: "carry", target_fraction: 0.4 } });
+    const engine = new NeurofeedbackEngine(c, 0.27);
+    expect(engine.isCarried).toBe(true);
+    const outputs = packetsOf(RECORDING).flatMap((p) => engine.push(p));
+    expect(outputs[0]).toEqual({
+      type: "threshold",
+      threshold: 0.27,
+      previous: null,
+      cause: "carried",
+    });
+    const updates = outputs.flatMap((o) =>
+      o.type === "update" ? [o.update] : []
+    );
+    expect(updates[0].phase).toBe("training");
+    expect(updates).toHaveLength(320);
+    expect(outputs.some((o) => o.type === "baseline_end")).toBe(false);
+  });
+
+  test("carry with nothing to carry runs its baseline as baseline mode does", () => {
+    const carry = run(
+      config({ threshold: { mode: "carry", target_fraction: 0.4 } })
+    );
+    const baseline = run(config());
+    expect(carry.engine.isCarried).toBe(false);
+    expect(carry.engine.currentThreshold).toBe(
+      baseline.engine.currentThreshold
+    );
+    const set = carry.outputs.find((o) => o.type === "threshold");
+    expect(set).toMatchObject({ cause: "baseline" });
+    // a carried value that is not a threshold is no carry
+    expect(
+      new NeurofeedbackEngine(
+        config({ threshold: { mode: "carry", target_fraction: 0.4 } }),
+        Number.NaN
+      ).isCarried
+    ).toBe(false);
+    // and a block that is not `carry` ignores what the run holds
+    expect(new NeurofeedbackEngine(config(), 0.3).isCarried).toBe(false);
+  });
+
+  test("carry needs a baseline for the run's first block", () => {
+    expect(
+      neurofeedbackConfigSchema.safeParse({
+        media_id: MEDIA,
+        baseline_s: 0,
+        threshold: { mode: "carry" },
+      }).success
+    ).toBe(false);
+  });
+
   test("a fixed threshold survives an unusable baseline", () => {
     const clenched = makeRecording({ seconds: 42, jaw: [[0, 12]] });
     const { outputs } = run(
@@ -319,6 +368,46 @@ describe("windowValue gates", () => {
       "amplitude"
     );
     expect(windowValue([sine(40, 20)], "alpha", artefact).gated).toBe("muscle");
+  });
+
+  test("50/60 Hz mains hum, slow drift, and quiet ADC HF noise floor do not false-gate clean EEG", () => {
+    const defaultLimits = { max_ptp_uv: 100, max_muscle: 0.25 };
+    // 15 µV alpha riding on 180 µV peak-to-peak 60 Hz (and clock-drifted 64 Hz) mains hum
+    const humOnly = Float64Array.from(
+      { length: SFREQ },
+      (_, i) =>
+        15 * Math.sin((2 * Math.PI * 10 * i) / SFREQ) +
+        90 * Math.sin((2 * Math.PI * 60 * i) / SFREQ) +
+        40 * Math.sin((2 * Math.PI * 64 * i) / SFREQ)
+    );
+    const cleanWithHum = windowValue([humOnly], "alpha", defaultLimits);
+    expect(cleanWithHum.gated).toBeNull();
+    expect(cleanWithHum.value!).toBeCloseTo(1, 2);
+
+    // Adding a large 0.3 Hz slow drift still stays ungated (spectral value reflects 1 Hz side-lobe)
+    const humAndDrift = Float64Array.from(
+      { length: SFREQ },
+      (_, i) => humOnly[i] + 55 * Math.sin((2 * Math.PI * 0.3 * i) / SFREQ)
+    );
+    const cleanWithDrift = windowValue([humAndDrift], "alpha", defaultLimits);
+    expect(cleanWithDrift.gated).toBeNull();
+    expect(cleanWithDrift.value!).toBeGreaterThan(0.5);
+
+    // Very quiet focused signal (~2 µV 10 Hz + ~2 µV 38 Hz: >25% HF share, but < 4 µV HF RMS floor)
+    const quietFocused = Float64Array.from(
+      { length: SFREQ },
+      (_, i) =>
+        2.2 * Math.sin((2 * Math.PI * 10 * i) / SFREQ) +
+        2.0 * Math.sin((2 * Math.PI * 38 * i) / SFREQ)
+    );
+    expect(
+      windowValue([quietFocused], "alpha", defaultLimits).gated
+    ).toBeNull();
+
+    // Pure 60 Hz hum with zero EEG in 1-45 Hz is rejected as flat
+    expect(windowValue([sine(60, 80)], "alpha", defaultLimits).gated).toBe(
+      "flat"
+    );
   });
 });
 

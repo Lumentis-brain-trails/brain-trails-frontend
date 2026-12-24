@@ -77,6 +77,7 @@ import {
   useContextEnabled,
 } from "@/lib/context";
 import { useFocusMode } from "@/lib/focus";
+import { isMinor } from "@/lib/subjects";
 import {
   BluetoothMuse,
   SimulatedMuse,
@@ -88,6 +89,14 @@ import { MODEL_PROFILES } from "@/lib/muse/models";
 import { useMuse } from "@/lib/muse/useMuse";
 import { type ClockAnchor, eegAnchor } from "@/lib/protocol/clock";
 import { type Marker, toWireEvent } from "@/lib/protocol/marker";
+import {
+  type ArtefactSequenceRow,
+  artefactFilename,
+  artefactRowsFromMarkers,
+  downloadTextFile,
+  formatArtefactCsv,
+  formatArtefactJson,
+} from "@/lib/protocol/artefactCheck";
 import type { PhaseSummary } from "@/lib/protocol/metrics";
 import { resultTitles } from "@/lib/protocol/results";
 import { devToolsAllowed } from "@/lib/env";
@@ -234,6 +243,7 @@ export function RunProtocol({
   const [anchor, setAnchor] = useState<ClockAnchor | null>(null);
   const [progress, setProgress] = useState(0);
   const [results, setResults] = useState<TaskResult[]>([]);
+  const [artefactRows, setArtefactRows] = useState<ArtefactSequenceRow[]>([]);
   const ending = useRef<Ending | null>(null);
   // What the result screen shows; the ref above keeps the files for a retry.
   const [outcome, setOutcome] = useState<{
@@ -249,6 +259,16 @@ export function RunProtocol({
   const liveOn = useFeature("live");
   const selfRun =
     !client && !remote && !target.subjectId && !target.assignmentId;
+  // Under 18 by the profile's year, a person records no EEG of their own (backend
+  // V4-0012, amended 2026-11-27): the server refuses the start, and the page says so
+  // before the headband is ever paired. A subject run is the clinic's, never refused here.
+  const ownProfile = useQuery({
+    queryKey: ["me-profile"],
+    queryFn: () => api.get<{ birth_year?: number | null }>("auth/me/profile"),
+    enabled: selfRun,
+    retry: false,
+  });
+  const minorBlocked = selfRun && isMinor(ownProfile.data?.birth_year);
   const [selfViewAsked, setSelfView] = useState(false);
   const selfView = liveOn && selfRun && selfViewAsked;
   // a block that trains on the person's landscape hears it through the live service
@@ -400,7 +420,9 @@ export function RunProtocol({
       const reason = phase === "syncing" ? "sync_failed" : "dropped";
       // Deferred a tick: closing updates state, which an effect must not do inline.
       const timer = window.setTimeout(() => {
-        markers.current = sink?.all() ?? [];
+        const all = sink?.all() ?? [];
+        markers.current = all;
+        setArtefactRows(artefactRowsFromMarkers(all));
         void close({}, true, reason);
       }, 0);
       return () => window.clearTimeout(timer);
@@ -441,6 +463,7 @@ export function RunProtocol({
   const onFinish = useCallback(
     (taskResults: TaskResult[], produced: readonly Marker[]) => {
       markers.current = produced;
+      setArtefactRows(artefactRowsFromMarkers(produced));
       setResults(taskResults);
       void close(
         Object.fromEntries(taskResults.map((r) => [r.stepId, r.summary])),
@@ -451,7 +474,9 @@ export function RunProtocol({
   );
 
   const onExit = useCallback(() => {
-    markers.current = sink?.all() ?? [];
+    const all = sink?.all() ?? [];
+    markers.current = all;
+    setArtefactRows(artefactRowsFromMarkers(all));
     void close({}, true);
   }, [close, sink]);
 
@@ -460,6 +485,16 @@ export function RunProtocol({
     return (
       <main className="mx-auto max-w-2xl px-6 py-10">
         <ErrorBanner message={errorText(protocol.error)} />
+      </main>
+    );
+
+  if (minorBlocked)
+    return (
+      <main className="mx-auto max-w-2xl px-6 py-10">
+        <Card className="mb-6">
+          <p className="text-ink-2">{t("minor")}</p>
+        </Card>
+        <Button onClick={() => router.push(backHref)}>{t("back")}</Button>
       </main>
     );
 
@@ -565,6 +600,7 @@ export function RunProtocol({
             onState={live.onState}
             onStepResult={live.onStepResult}
             signal={muse.eegFeed}
+            motion={muse.motionFeed}
             position={
               mapFeedback && positions.available ? positions.feed : undefined
             }
@@ -630,6 +666,13 @@ export function RunProtocol({
           </Card>
         );
       })}
+      {!client && (
+        <ArtefactExportCard
+          rows={artefactRows}
+          sessionId={session?.id ?? null}
+          recordingId={session?.recording_id ?? null}
+        />
+      )}
       <div className="flex gap-3">
         {phase === "saved" && session && outcome?.captured && !client && (
           <Button
@@ -680,6 +723,56 @@ function Stat({ label, value }: { label: string; value: string }) {
       <dt className="text-ink-3">{label}</dt>
       <dd className="font-medium tabular-nums">{value}</dd>
     </div>
+  );
+}
+
+/** Post-run download card when the session recorded any artefact calibration markers. */
+function ArtefactExportCard({
+  rows,
+  sessionId,
+  recordingId,
+}: {
+  rows: readonly ArtefactSequenceRow[];
+  sessionId: string | null;
+  recordingId: string | null;
+}) {
+  const t = useTranslations("run.results");
+  if (rows.length === 0) return null;
+  return (
+    <Card className="mb-4 space-y-3">
+      <div className="space-y-1">
+        <h2 className="type-subhead">{t("artefactTitle")}</h2>
+        <p className="text-[14px] text-ink-2">
+          {t("artefactBody", { count: rows.length })}
+        </p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          variant="ghost"
+          onClick={() =>
+            downloadTextFile(
+              artefactFilename("csv", sessionId),
+              formatArtefactCsv(rows),
+              "text/csv;charset=utf-8"
+            )
+          }
+        >
+          {t("downloadCsv")}
+        </Button>
+        <Button
+          variant="ghost"
+          onClick={() =>
+            downloadTextFile(
+              artefactFilename("json", sessionId),
+              formatArtefactJson(rows, { sessionId, recordingId }),
+              "application/json;charset=utf-8"
+            )
+          }
+        >
+          {t("downloadJson")}
+        </Button>
+      </div>
+    </Card>
   );
 }
 

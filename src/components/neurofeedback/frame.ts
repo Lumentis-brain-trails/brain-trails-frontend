@@ -17,15 +17,39 @@ export interface FeedbackFrame {
   blurPx: number;
   inTarget: boolean | null;
   phase: Phase;
+  /** Where the person is on their map (the averaged position), for the map picture. */
+  x?: number | null;
+  y?: number | null;
+  /**
+   * Why the last window was held (`amplitude`: a noisy second; `no_map`: placed on
+   * another drawing of the map), for the stage's status note; null when it was read.
+   */
+  held?: string | null;
+  /** Progress `[0, 1]` within the current phase (`baseline` or `training`). */
+  progress?: number;
+  /** Whether the baseline was extended once due to noisy initial windows. */
+  baselineExtended?: boolean;
+  /** True before the first live window has arrived from the worker. */
+  waitingForLive?: boolean;
+  /** Closeness `[0, 1]` to the nearest target on a landscape block (`1/2` at `radius`). */
+  closeness?: number | null;
+  /** Raw direction cosine `[-1, 1]` toward the target / down `-grad Phi`. */
+  cos?: number | null;
 }
 
-export function restingFrame(brightness: number): FeedbackFrame {
+export function restingFrame(
+  brightness: number,
+  phase: Phase = "baseline",
+  waitingForLive = false
+): FeedbackFrame {
   return {
     level: NEUTRAL_LEVEL,
     brightness,
     blurPx: 0,
     inTarget: null,
-    phase: "baseline",
+    phase,
+    progress: 0,
+    waitingForLive,
   };
 }
 

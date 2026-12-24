@@ -5,9 +5,12 @@ import {
   METRICS,
   PALETTE,
   POLL_MS,
+  type Retest,
+  type RetestMeasure,
   auc,
   colourFor,
   colourOf,
+  days,
   defaultForm,
   dominant,
   fewPeople,
@@ -15,9 +18,11 @@ import {
   fromExperiment,
   isActive,
   labelValues,
+  measuresOf,
   metric,
   pollInterval,
   problems,
+  retestLabels,
   runError,
   runErrorCode,
   scatter,
@@ -106,6 +111,8 @@ describe("the form", () => {
       context_item: null,
       a: "rest",
       b: "task",
+      min_days: 5,
+      max_days: 30,
     });
     expect(out.filters?.protocol_id).toBeNull();
     expect(out.filters?.age_band).toBe("25-34");
@@ -137,6 +144,36 @@ describe("the form", () => {
       b: null,
     });
     expect(out.graph).toEqual({ eps: null });
+  });
+
+  test("a retest measures by block and sends its days", () => {
+    const form = {
+      ...defaultForm(),
+      title: "Stability",
+      kind: "retest" as const,
+      minDays: 7,
+      maxDays: 21,
+    };
+    expect(problems(form)).toEqual([]);
+    const out = toExperiment(form);
+    expect(out.question).toMatchObject({
+      kind: "retest",
+      label: "block_label",
+      a: null,
+      b: null,
+      min_days: 7,
+      max_days: 21,
+    });
+    expect(fromExperiment(out)).toEqual({ ...form, label: "block_label" });
+  });
+
+  test("a retest refuses other label sources and days in the wrong order", () => {
+    const base = { ...defaultForm(), title: "x", kind: "retest" as const };
+    expect(problems({ ...base, label: "trial" })).toEqual(["retestLabel"]);
+    expect(problems({ ...base, minDays: 40, maxDays: 30 })).toEqual(["days"]);
+    expect(problems({ ...base, maxDays: 0 })).toEqual(["days"]);
+    // the days mean nothing to the other kinds
+    expect(problems({ ...base, kind: "explore", maxDays: 0 })).toEqual([]);
   });
 
   test("a stored experiment comes back to the same form", () => {
@@ -280,9 +317,57 @@ describe("drawing", () => {
       n_people_b: 6,
       n_splits: 5,
       n_windows: 100,
+      n_windows_without_bands: 0,
     };
     expect(fewPeople(base)).toBe(false);
     expect(fewPeople({ ...base, warnings: ["few_people"] })).toBe(true);
     expect(fewPeople({ ...base, n_people: 4 })).toBe(true);
+  });
+});
+
+describe("retest results", () => {
+  const measure = (
+    label: string,
+    measure: string,
+    icc: number | null
+  ): RetestMeasure => ({
+    label,
+    measure,
+    family: "band",
+    pairs: 6,
+    icc,
+    ci_low: null,
+    ci_high: null,
+    sem: null,
+    sdc: null,
+    rating: null,
+    mean_first: null,
+    mean_second: null,
+  });
+  const retest: Retest = {
+    pairs: 6,
+    unpaired: 1,
+    min_days: 5,
+    max_days: 30,
+    interval_days_median: 9.5,
+    measures: [
+      measure("rest", "alpha_TP9", 0.4),
+      measure("task", "theta_AF7", 0.8),
+      measure("rest", "beta_TP10", null),
+      measure("rest", "theta_AF8", 0.9),
+    ],
+    identification: [],
+    bland_altman: [],
+  };
+
+  test("blocks keep the backend's order, measures go best first", () => {
+    expect(retestLabels(retest)).toEqual(["rest", "task"]);
+    expect(measuresOf(retest, "rest").map((m) => m.measure)).toEqual([
+      "theta_AF8",
+      "alpha_TP9",
+      "beta_TP10",
+    ]);
+    expect(days(9.5)).toBe("9.5");
+    expect(days(null)).toBe("–");
   });
 });

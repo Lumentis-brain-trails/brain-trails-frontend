@@ -46,6 +46,7 @@ import { Sheet } from "@/components/Sheet";
 import type { ApplicationData } from "@/components/account/BetaCard";
 import { BetaPrompt } from "@/components/account/BetaPrompt";
 import { SignalPreview } from "@/components/SignalPreview";
+import { RoundsCard } from "@/components/neurofeedback/RoundsCard";
 import { StatusBadge } from "@/components/StatusBadge";
 import { TrailPlot } from "@/components/TrailPlot";
 import {
@@ -356,6 +357,8 @@ export default function RecordingDetailPage({
         />
       )}
 
+      {done && <RoundsCard recordingId={id} />}
+
       {(isLive || (done && !loadingComparison && !comparing)) && (
         <section className="space-y-3">
           {done && <p className="text-ink-2">{tr("noBlocks")}</p>}
@@ -373,14 +376,26 @@ export default function RecordingDetailPage({
 
       {done && (
         <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_300px]">
-          <details className="group">
+          <details
+            open={events.some((e) => e.type.startsWith("artefact_"))}
+            className="group"
+          >
             <summary className="type-caption cursor-pointer px-1 font-medium text-ink-3 hover:text-ink">
               {t("report.details.summary")}
             </summary>
             <div className="mt-3 space-y-4">
               {rec?.duration_s ? (
                 <Card>
-                  <SignalPreview recordingId={id} durationS={rec.duration_s} />
+                  <SignalPreview
+                    recordingId={id}
+                    durationS={rec.duration_s}
+                    defaultStage={
+                      events.some((e) => e.type.startsWith("artefact_"))
+                        ? "overlay"
+                        : "clean"
+                    }
+                    events={events}
+                  />
                 </Card>
               ) : null}
               {a && (

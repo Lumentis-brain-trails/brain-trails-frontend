@@ -34,6 +34,7 @@ export const OPS_ALLOWED = [
   "documents",
   "tokens",
   "lab",
+  // EEG archive (backend OPS-0007): read-only GETs behind bt-ops's `archive:read` scope.
   "archive",
 ] as const;
 

@@ -60,7 +60,8 @@
     "under_age": "Brain Trails è per chi ha almeno 18 anni.",
     "school_details_required": "Una scuola ha bisogno di città, paese, del tuo ruolo e della tua qualifica.",
     "already_enrolled": "Questo account è già in una scuola.",
-    "profile_required": "Prima aggiungi nome e anno di nascita nel tuo profilo."
+    "profile_required": "Prima aggiungi nome e anno di nascita nel tuo profilo.",
+    "minor_no_recording": "Sotto i 18 anni usi Brain Trails senza la fascia."
   },
   "application": {
     "step": "Candidatura",
@@ -160,7 +161,8 @@
       "complete": "Sessione completata",
       "nothing": "La sessione si è interrotta prima che venisse registrato qualcosa.",
       "sync_failed": "Dalla fascia non è arrivato alcun segnale. Controlla che sia accesa e associata, poi riprova.",
-      "dropped": "La fascia si è disconnessa, quindi la sessione si è interrotta. Quello che era stato registrato fino a quel momento è stato conservato."
+      "dropped": "La fascia si è disconnessa, quindi la sessione si è interrotta. Quello che era stato registrato fino a quel momento è stato conservato.",
+      "minor": "Sotto i 18 anni usi Brain Trails senza la fascia: la sezione Impara e i giochi di classe sono tutti tuoi."
     },
     "consent": {
       "title": "Prima di cominciare",
@@ -195,7 +197,11 @@
       "falseDocks": "Agganci sbagliati",
       "medianRt": "TR mediano",
       "rtVariability": "Variabilità del TR",
-      "criterion": "Criterio"
+      "criterion": "Criterio",
+      "artefactTitle": "Sequenza temporale degli artefatti",
+      "artefactBody": "{count} istanti in millisecondi registrati sull’orologio della sessione per la verifica del preprocessing.",
+      "downloadCsv": "Scarica CSV (ms)",
+      "downloadJson": "Scarica JSON (ms)"
     }
   },
   "signals": {
@@ -244,10 +250,12 @@
     "preview": {
       "stage": "Fase del segnale",
       "cleaned": "Pulito",
-      "standardized": "Standardizzato",
+      "standardized": "Grezzo (pre-pulizia)",
       "range": "{start}–{end} s",
       "windowStart": "Inizio della finestra",
-      "unavailable": "Segnale non disponibile."
+      "unavailable": "Segnale non disponibile.",
+      "overlay": "Sovrapposto (Grezzo + Pulito)",
+      "rawShort": "grezzo"
     }
   },
   "kinds": {
@@ -400,8 +408,133 @@
       "baselineFailed": "Il segnale era troppo disturbato per iniziare questa parte. Andiamo avanti.",
       "timeout": "Il segnale della fascia non è arrivato. Andiamo avanti.",
       "needsLive": "Questa parte segue dove ti trovi nel tuo brain landscape, e il servizio live non è attivo per questa sessione. La saltiamo.",
+      "held": {
+        "amplitude": "Il segnale ora è disturbato: tieni viso e mascella rilassati e fermi.",
+        "muscle": "Tensione a mascella o fronte rilevata: rilassa fronte e mascella.",
+        "flat": "Contatto dell'elettrodo perso: premi leggermente la fascia sulla pelle.",
+        "gap": "Pacchetti Bluetooth persi: tieni la fascia vicina al dispositivo.",
+        "no_map": "La tua mappa è stata ridisegnata da quando hai scelto questo posto: sceglilo di nuovo nella pagina Neurofeedback."
+      },
+      "status": {
+        "connecting": "Connessione al tuo landscape in tempo reale…",
+        "calibrating": "Calibrazione di base",
+        "extended": "Estensione della calibrazione per un segnale più pulito",
+        "onCourse": "Nella zona bersaglio"
+      },
       "baselineFailedMap": "Il tuo landscape non è arrivato abbastanza chiaro per iniziare questa parte. Andiamo avanti.",
-      "soundOn": "Attiva il suono"
+      "soundOn": "Attiva il suono",
+      "lantern": {
+        "aria": "Lanterna: un viandante su un sentiero al buio. A ogni bivio premi sinistra o destra, dal lato del segno.",
+        "hint": "A ogni bivio premi ← o → (o tocca quel lato) verso il segno.",
+        "card": {
+          "title": "Fine del giro",
+          "light": "Quanto è arrivata lontano la tua luce",
+          "choices": "{correct} bivi giusti su {total}",
+          "levelUp": "Livello {level} → {next}: i bivi arrivano più in fretta.",
+          "levelDown": "Livello {level} → {next}: i bivi arrivano più piano.",
+          "levelSame": "Ancora livello {level}."
+        }
+      }
+    },
+    "artefactCheck": {
+      "title": "Verifica artefatti e baseline",
+      "subtitle": "Clicca qualsiasi pulsante qui sotto nell’ordine che preferisci. Le baseline da un minuto registrano i segni di inizio e fine con un segnale acustico; le azioni brevi avviano un conto alla rovescia e registrano l’istante esatto quando compare ORA.",
+      "actions": {
+        "eyes_closed": "Occhi chiusi",
+        "eyes_open": "Occhi aperti",
+        "blink": "Battito di ciglia",
+        "eye_movement_lr": "Movimento oculare sinistra–destra",
+        "jaw_clench": "Stringere la mascella",
+        "nod_head": "Annuire con la testa",
+        "turn_head": "Girare la testa",
+        "adjust_headband": "Sistemare la fascia"
+      },
+      "modeSpan": "{seconds} s · inizio/fine + tono",
+      "modeSpanSilent": "{seconds} s · inizio/fine",
+      "modeCountdown": "Conto alla rovescia {seconds} s → segno alla fine",
+      "countBadge": "×{count}",
+      "shortcutKey": "Tasto {key}",
+      "codeBadge": "{code})",
+      "getReady": "Preparati — esegui l’azione alla fine del conto alla rovescia:",
+      "doItNow": "ORA — {action}!",
+      "stampedAt": "Segno registrato a {ms} ms ({clock})",
+      "spanEyesClosed": "Tieni gli occhi chiusi e rilassati fino al segnale acustico",
+      "spanEyesClosedSilent": "Tieni gli occhi chiusi e rilassati fino allo scadere del tempo",
+      "spanEyesOpen": "Posa lo sguardo sulla croce senza sforzo",
+      "secondsRemaining": "{seconds} s",
+      "stopSpanEarly": "Ferma ora",
+      "cancelCountdown": "Annulla",
+      "logTitle": "Sequenza temporale registrata ({count})",
+      "logEmpty": "Nessun segno registrato. Clicca un’azione qui sopra (o premi i tasti 1–8) per iniziare.",
+      "colIndex": "#",
+      "colAction": "Azione",
+      "colMarker": "Segno",
+      "colTimeMs": "Tempo (ms)",
+      "colClock": "Orologio",
+      "colDurationMs": "Durata (ms)",
+      "edge": {
+        "start": "INIZIO",
+        "stop": "FINE",
+        "stopEarly": "FINE (anticipata)",
+        "mark": "SEGNO"
+      },
+      "clock": {
+        "eeg": "EEG",
+        "run": "Sessione"
+      },
+      "msCell": "{ms} ms",
+      "emptyCell": "—",
+      "downloadCsv": "Scarica CSV (ms)",
+      "downloadJson": "Scarica JSON (ms)",
+      "finish": "Termina calibrazione",
+      "colDetected": "Preprocessing live",
+      "monitor": {
+        "title": "Monitor EEG live e gestione preprocessing",
+        "scaleHint": "±{uv} µV · finestra {seconds} s",
+        "gyroReadout": "Giroscopio {dps} °/s",
+        "viewModeLabel": "Stadio della traccia EEG",
+        "canvasAria": "Monitor EEG in tempo reale a quattro canali",
+        "modes": {
+          "raw": "EEG grezzo",
+          "cleaned": "Pulito (1–45 Hz)",
+          "overlay": "Sovrapposto (Grezzo + Pulito)"
+        },
+        "chRaw": "{ptp} µV ptp",
+        "chBand": "{ptp} µV · EMG {emg} µV",
+        "handlingLabel": "Gestione live:",
+        "cleanPill": "EEG pulito — mantenuto per spettri, REVE e Brain Landscape",
+        "cleanShort": "Pulito",
+        "flags": {
+          "blink": {
+            "pill": "Battito di ciglia (AF7+AF8)",
+            "handling": "→ sottratto via template in batch (BLINK_CORRECTED); finestra tenuta"
+          },
+          "eye_movement": {
+            "pill": "Occhi S–D (AF8−AF7)",
+            "handling": "→ segnato EYE_MOVEMENT; escluso dal landscape pulito"
+          },
+          "muscle_jaw": {
+            "pill": "EMG mascella (TP9/TP10)",
+            "handling": "→ bloccato live e segnato MUSCLE_JAW; escluso dal landscape"
+          },
+          "muscle_forehead": {
+            "pill": "EMG fronte (AF7/AF8)",
+            "handling": "→ bloccato live e segnato MUSCLE_FOREHEAD; escluso dal landscape"
+          },
+          "motion": {
+            "pill": "Movimento testa (IMU)",
+            "handling": "→ segnato MOTION; escluso dal landscape pulito"
+          },
+          "contact": {
+            "pill": "Contatto / saturazione",
+            "handling": "→ interpolato e segnato CONTACT; escluso dal landscape"
+          },
+          "mains_hum": {
+            "pill": "Ronzio di rete 50/60 Hz",
+            "handling": "→ rimosso da notch + filtro 1–45 Hz (resta PULITO)"
+          }
+        }
+      }
     }
   },
   "builder": {
@@ -651,6 +784,10 @@
       "neurofeedback": {
         "label": "Neurofeedback",
         "hint": "Un video che si illumina quando il ritmo cerebrale scelto è nella sua zona bersaglio."
+      },
+      "artefact-check": {
+        "label": "Verifica artefatti",
+        "hint": "Baseline a occhi chiusi/aperti e battiti di ciglia, movimenti oculari, mascella e testa con conto alla rovescia ed esportazione in millisecondi."
       }
     },
     "palette": {
@@ -709,6 +846,9 @@
       "neurofeedback": {
         "label": "Neurofeedback",
         "hint": "Scegli il video nelle impostazioni. Prima c'è una baseline che fissa la soglia."
+      },
+      "artefact-check": {
+        "label": "Verifica artefatti"
       }
     },
     "fields": {
@@ -1225,12 +1365,14 @@
         },
         "feedback": {
           "label": "Cosa guarda la persona",
-          "help": "Il video qui sotto, o un'animazione integrata che non richiede media: un aereo che decolla nel target, due note che si accordano, o i due nastri di luce che si mettono a fuoco.",
+          "help": "Il video qui sotto, o un'animazione integrata che non richiede media: un aereo che decolla nel target, due note che si accordano, o i due nastri di luce che si mettono a fuoco. Oppure un gioco, Lanterna: il segnale è la luce sul sentiero, le mani scelgono a ogni bivio.",
           "options": {
             "video": "Il video",
             "plane": "Un aereo che decolla",
             "tuning": "Due note che si accordano",
-            "ribbons": "I nastri che si mettono a fuoco"
+            "ribbons": "I nastri che si mettono a fuoco",
+            "map": "La mappa della persona, con un punto dove si trova (solo paesaggio)",
+            "lantern": "Lanterna, un gioco"
           }
         },
         "direction": {
@@ -1272,10 +1414,11 @@
         },
         "threshold/mode": {
           "label": "Soglia da",
-          "help": "Dalla baseline di questa persona oggi, oppure un numero fisso che resta uguale tra le sessioni.",
+          "help": "Dalla baseline di questa persona oggi, un numero fisso che resta uguale tra le sessioni, oppure portata: la soglia su cui è finito il blocco di neurofeedback precedente della sessione con lo stesso segnale, senza baseline (il primo blocco così fa la sua baseline). Portata è per i giochi a giri.",
           "options": {
             "baseline": "La baseline",
-            "fixed": "Un valore fisso"
+            "fixed": "Un valore fisso",
+            "carry": "Portata dal blocco precedente"
           }
         },
         "threshold/target_fraction": {
@@ -1285,6 +1428,13 @@
         "threshold/value": {
           "label": "Soglia fissa",
           "help": "Una quota tra 0 e 1 per una banda (0,25 è un quarto della potenza), oppure il rapporto stesso."
+        },
+        "game": {
+          "label": "Il gioco"
+        },
+        "game/start_level": {
+          "label": "Livello di partenza",
+          "help": "Il livello delle mani, da 1 a 10, da cui parte il primo giro: quanto spesso arrivano i bivi e quanto tempo c'è per scegliere. Tra un giro e l'altro sale all'85% di risposte giuste e scende sotto il 65%; non cambia mai il segnale allenato."
         },
         "window_s": {
           "label": "Finestra di analisi (secondi)",
@@ -1326,12 +1476,43 @@
         },
         "targets/reward": {
           "label": "Cosa viene premiato",
-          "help": "Vicinanza: stare vicino al bersaglio (1 sopra, metà al suo raggio). Direzione: andare verso il bersaglio, dal passo tra due posizioni mediate, così anche lontano la persona sente da che parte andare; restare fermi conta come vicinanza, sul bersaglio come 1. Miscela: la direzione da lontano, la vicinanza da vicino, pesate da quanto la persona è vicina.",
+          "help": "Vicinanza: stare vicino al bersaglio (1 sopra, metà al suo raggio). Direzione: andare verso il bersaglio, dal passo tra due posizioni mediate, così anche lontano la persona sente da che parte andare; restare fermi conta come vicinanza, sul bersaglio come 1. Miscela: la direzione da lontano, la vicinanza da vicino, pesate da quanto la persona è vicina. Navigazione (la scelta per i nuovi bersagli): scendere lungo la strada più economica verso il bersaglio, che gira intorno alle altre buche della mappa invece di attraversarle.",
           "options": {
+            "navigation": "La strada verso il bersaglio, intorno alle altre buche",
             "closeness": "Stare vicino al bersaglio",
             "direction": "Andare verso il bersaglio",
             "blend": "Andarci, poi restarci"
           }
+        },
+        "targets/lambda": {
+          "label": "Girare intorno alle altre buche",
+          "help": "Solo per la navigazione. 0 va dritto al bersaglio; più alto rende più costoso attraversare le buche che non sono quella del bersaglio, così la strada premiata le aggira e, da dentro una di esse, esce oltre il bordo. Se vuoto: 4."
+        },
+        "targets/lag": {
+          "label": "Passo misurato su (secondi)",
+          "help": "Da quanto indietro si prende la direzione di ogni passo, in secondi. 1 segue da vicino; più lungo è più stabile ma in ritardo. Se vuoto: 1."
+        },
+        "targets/temperature": {
+          "label": "Morbidezza della strada",
+          "help": "Solo per la navigazione, una frazione della larghezza della mappa. 0 premia solo la strada più economica, che costeggia i bordi delle buche che aggira; più alto fa la media su tutte le strade, pesate dal loro costo, così la direzione premiata è più morbida. Se vuoto: 0,08."
+        },
+        "targets/gain": {
+          "label": "Quanto in fretta segue l'immagine",
+          "help": "Solo per navigazione e direzione. Ogni secondo l'immagine si sposta di tanto per quanto il passo è andato meglio che nella misura iniziale, e torna verso il centro in circa 10 s. Più alto reagisce prima e oscilla di più. Se vuoto: 0,15."
+        }
+      },
+      "artefact-check": {
+        "countdown_s": {
+          "label": "Conto alla rovescia prima delle azioni brevi (secondi)",
+          "help": "Quanti secondi scorrono prima che compaia ORA e venga registrato il segno del movimento."
+        },
+        "eye_span_s": {
+          "label": "Durata occhi aperti / chiusi (secondi)",
+          "help": "Durata di ciascuna baseline a occhi chiusi o aperti tra i segni di inizio e fine."
+        },
+        "end_tone": {
+          "label": "Suona un tono alla fine della baseline",
+          "help": "Riproduce un breve segnale acustico al termine delle baseline a occhi chiusi e aperti per avvisarti quando riaprire gli occhi."
         }
       }
     }
@@ -2077,13 +2258,13 @@
         }
       },
       "focus": {
-        "label": "Quanto riesci a concentrarti?",
+        "label": "Quanto ti senti concentrato?",
         "points": {
-          "1": "Per niente",
-          "2": "Poco",
-          "3": "Abbastanza",
-          "4": "Molto",
-          "5": "Moltissimo"
+          "1": "Molto distratto",
+          "2": "Distratto",
+          "3": "Neutro",
+          "4": "Concentrato",
+          "5": "Molto concentrato"
         }
       },
       "sleep": {
@@ -2111,13 +2292,13 @@
         }
       },
       "stress": {
-        "label": "Quanto stress senti?",
+        "label": "Quanto ti senti calmo o stressato?",
         "points": {
-          "1": "Moltissimo",
-          "2": "Molto",
-          "3": "Né poco né tanto",
-          "4": "Poco",
-          "5": "Relax totale"
+          "1": "Molto stressato",
+          "2": "Stressato",
+          "3": "Neutro",
+          "4": "Calmo",
+          "5": "Molto calmo"
         }
       },
       "last_2h": {
@@ -2128,14 +2309,18 @@
           "meal": "Mangiato un pasto",
           "exercise": "Fatto attività fisica",
           "meditation": "Meditato",
-          "nap": "Fatto un pisolino"
+          "nap": "Fatto un pisolino",
+          "water": "Bevuto acqua",
+          "screen": "Lavoro intenso allo schermo"
         }
       },
       "last_24h": {
         "label": "Nelle ultime 24 ore ho…",
         "options": {
           "alcohol": "Bevuto alcol",
-          "cannabis": "Usato cannabis"
+          "cannabis": "Usato cannabis",
+          "caffeine_6h": "Caffeina tra 2 e 8 ore fa",
+          "jetlag": "Notte tarda o cambio di fuso orario"
         }
       },
       "medication": {
@@ -2149,6 +2334,17 @@
       },
       "hours_awake": {
         "label": "Ore dal risveglio"
+      },
+      "physical": {
+        "label": "Stato fisico in questo momento",
+        "options": {
+          "headache": "Mal di testa o emicrania",
+          "eye_strain": "Occhi secchi o affaticati",
+          "jaw_tension": "Tensione a mascella o collo",
+          "congestion": "Raffreddore, congestione o allergia",
+          "hungry": "Affamato",
+          "dehydrated": "Assetato o disidratato"
+        }
       }
     },
     "settings": {
@@ -2350,6 +2546,17 @@
         "drawing": "Disegno del sentiero…",
         "unavailable": "Sentiero non disponibile"
       }
+    },
+    "rounds": {
+      "title": "Giri",
+      "round": "Giro",
+      "game": "Luce accesa, nel gioco",
+      "after": "Rimasto lì, a riposo",
+      "level": "Livello",
+      "pending": "non ancora",
+      "firstLast": "A riposo senza gioco: {first} del primo riposo, {last} dell'ultimo.",
+      "firstLastPending": "I riposi sulla tua mappa sono misurati quando la mappa li ha collocati.",
+      "disclaimer": "Cosa ha fatto il tuo segnale, giro per giro. Non è una misura dei progressi né di quanto funzioni l'allenamento."
     }
   },
   "device": {
@@ -3310,6 +3517,60 @@
         }
       }
     },
+    "lantern-rounds": {
+      "title": "Giri della lanterna",
+      "summary": "Tre giri di un gioco con la lanterna sul tuo alfa, ognuno seguito da un riposo sullo schermo.",
+      "description": "Percorri un sentiero al buio: la luce arriva più lontano quando il tuo alfa sale, e le tue mani scelgono a ogni bivio. Tra un giro e l'altro riposi con gli occhi sullo schermo, senza niente da seguire, così la registrazione mostra cosa mantieni senza l'aiuto del gioco.",
+      "contentWarning": "Una luce calda che cresce e si attenua lentamente con il tuo segnale, tre volte per tre minuti. Puoi fermarti quando vuoi.",
+      "groups": {
+        "rounds": {
+          "label": "Giri"
+        }
+      },
+      "blocks": {
+        "welcome": {
+          "label": "Preparati",
+          "config": {
+            "lines": {
+              "0": {
+                "text": "Tre giri: percorri un sentiero con una lanterna, poi riposi con gli occhi sullo schermo."
+              },
+              "1": {
+                "text": "Più sei calmo e concentrato, più lontano arriva la luce.\nA ogni bivio premi la freccia dal lato del segno."
+              },
+              "2": {
+                "text": "Tieni la testa ferma: la luce oscilla quando si muove.\nCirca venti minuti in tutto."
+              }
+            },
+            "advance": {
+              "label": "Inizia"
+            }
+          }
+        },
+        "map_before": {
+          "label": "Occhi sullo schermo"
+        },
+        "lantern": {
+          "label": "Lanterna"
+        },
+        "map": {
+          "label": "Occhi sullo schermo"
+        },
+        "outro": {
+          "label": "Fatto",
+          "config": {
+            "lines": {
+              "0": {
+                "text": "È tutto. I tuoi giri sono nella pagina della registrazione."
+              }
+            },
+            "advance": {
+              "label": "Fine"
+            }
+          }
+        }
+      }
+    },
     "processing-speed": {
       "title": "Velocità di elaborazione",
       "summary": "Abbina simboli e numeri contro il tempo, due volte per novanta secondi.",
@@ -3732,6 +3993,35 @@
           "label": "Registrazione libera"
         }
       }
+    },
+    "artefact-calibration": {
+      "title": "Calibrazione artefatti",
+      "summary": "Baseline interattive e controlli guidati di battiti di ciglia, occhi, mascella, testa e fascia, con esportazione in millisecondi.",
+      "description": "Clicca uno qualsiasi degli otto controlli nell’ordine che preferisci: baseline da un minuto a occhi chiusi e aperti con tono finale, più battito di ciglia, movimento oculare sinistra-destra, mascella, annuire, girare la testa e sistemazione della fascia con conto alla rovescia e sequenza esatta in millisecondi per verificare il preprocessing.",
+      "blocks": {
+        "intro": {
+          "label": "Come funziona",
+          "config": {
+            "lines": {
+              "0": {
+                "text": "Attiva baseline e movimenti controllati per verificare il preprocessing EEG."
+              },
+              "1": {
+                "text": "Occhi chiusi e Occhi aperti durano un minuto, registrano inizio e fine e terminano con un tono."
+              },
+              "2": {
+                "text": "Per le azioni con conto alla rovescia, esegui il movimento esattamente quando compare ORA.\nPuoi scaricare in ogni momento la sequenza esatta in millisecondi in CSV o JSON."
+              }
+            },
+            "advance": {
+              "label": "Apri pannello"
+            }
+          }
+        },
+        "calibration": {
+          "label": "Verifica artefatti"
+        }
+      }
     }
   },
   "console": {
@@ -3829,7 +4119,15 @@
       "lower": "Abbassa la soglia del 5%",
       "raise": "Alza la soglia del 5%",
       "nudges": "{n, plural, one {# modifica} other {# modifiche}}",
-      "disclaimer": "Il valore è quello che calcola lo schermo del partecipante, in diretta. Non è una misura clinica."
+      "disclaimer": "Il valore è quello che calcola lo schermo del partecipante, in diretta. Non è una misura clinica.",
+      "game": {
+        "level": "Livello del gioco",
+        "forks": "Bivi",
+        "forksValue": "{correct} giusti su {total}",
+        "head": "Testa",
+        "moving": "in movimento",
+        "still": "ferma"
+      }
     }
   },
   "subjects": {
@@ -4344,6 +4642,11 @@
       "focus": "Concentrazione (ADHD)",
       "custom": "I miei punti",
       "map": "Il tuo brain landscape visto dall'alto",
+      "zoomIn": "Ingrandisci",
+      "zoomOut": "Riduci",
+      "fit": "Adatta",
+      "fitHelp": "Torna alla parte esplorata della tua mappa",
+      "navigate": "Trascina per spostare la mappa, usa la rotella o + e − per lo zoom.",
       "focusHelp": "I luoghi dove il tuo rapporto theta/beta frontale era più basso, da {windows} dei tuoi secondi. Il cerchio tratteggiato è dove la ricompensa è a metà.",
       "customHelp": "Clicca sulla mappa per aggiungere un punto (fino a tre); clicca su un punto per toglierlo.",
       "noPreset": "Il preset di concentrazione non c'è ancora: servono alcuni minuti di registrazioni con buon contatto sulla fronte. Clicca sulla mappa per scegliere i tuoi punti (fino a tre)."
@@ -4361,7 +4664,44 @@
       "ribbons": {
         "label": "I nastri",
         "text": "I nostri due nastri di luce, sfocati negli angoli, che si mettono a fuoco e si avvicinano quando arrivi."
+      },
+      "map": {
+        "label": "La tua mappa",
+        "text": "Il tuo paesaggio visto dall'alto, con un punto dove sei che lascia una scia. Si illumina quando vai nella direzione giusta."
+      },
+      "lantern": {
+        "label": "Lanterna",
+        "text": "Un gioco a giri: il tuo segnale è la luce sul sentiero, le tue mani scelgono a ogni bivio. Tra un giro e l'altro un breve riposo con gli occhi sullo schermo."
       }
+    },
+    "flow": {
+      "density": "Linee di flusso: {value} in larghezza",
+      "redraw": "Ridisegna le linee di flusso",
+      "drawing": "Disegno…",
+      "stale": "Impostazioni cambiate: premi Ridisegna per vedere le loro linee di flusso.",
+      "current": "Le linee di flusso mostrano le impostazioni attuali.",
+      "noTarget": "Scegli un bersaglio per vedere le sue linee di flusso."
+    },
+    "reward": {
+      "title": "Cosa viene premiato",
+      "navigation": "La strada intorno",
+      "closeness": "Esserci",
+      "direction": "Andarci",
+      "blend": "Andarci, poi restarci",
+      "navigationHelp": "Andarci, poi restarci. Lontano dal bersaglio vengono premiati i passi lungo la strada più facile; la strada gira intorno alle altre conche della tua mappa e ti porta fuori da una se ci sei dentro, come mostrano le linee di flusso. Vicino al bersaglio conta esserci vicino, anche restando fermo.",
+      "closenessHelp": "Più sei vicino a un bersaglio, più l'immagine si illumina.",
+      "directionHelp": "Vengono premiati i passi dritti verso il bersaglio più vicino, anche attraverso altre conche.",
+      "blendHelp": "Da lontano conta andare verso il bersaglio, da vicino starci.",
+      "lambda": "Girare intorno alle altre conche: {value}",
+      "lambdaHelp": "0 va dritto al bersaglio; più alto rende più costoso attraversare le conche che non sono quella del tuo bersaglio.",
+      "reach": "Ampiezza di \"esserci\": {value}×",
+      "reachHelp": "A questa distanza circa dal bersaglio il premio passa dall'andarci all'esserci. Più grande premia prima la vicinanza.",
+      "lag": "Passo misurato su: {value} s",
+      "lagHelp": "Da quanto indietro si prende la direzione di ogni passo. 1 s ti segue da vicino; più lungo è più stabile ma in ritardo.",
+      "temperature": "Morbidezza della strada: {value}",
+      "temperatureHelp": "0 premia solo la strada più economica, che costeggia il bordo di ogni conca; più alto distribuisce le strade premiate sul fianco della conca, così il flusso è più morbido.",
+      "gain": "Quanto in fretta segue l'immagine: {value}",
+      "gainHelp": "Ogni secondo l'immagine si sposta di tanto per quanto meglio del solito sei andato nella direzione giusta. Più alto reagisce prima e oscilla di più."
     },
     "long": {
       "title": "Quanto dura",
@@ -4387,8 +4727,11 @@
       "how": {
         "plane": "Prima un minuto per vedere dove sei. Poi porta su l'aereo: decolla quando arrivi.",
         "tuning": "Prima un minuto per vedere dove sei. Poi ascolta: le due note si accordano quando arrivi.",
-        "ribbons": "Prima un minuto per vedere dove sei. Poi i nastri si mettono a fuoco quando arrivi."
-      }
+        "ribbons": "Prima un minuto per vedere dove sei. Poi i nastri si mettono a fuoco quando arrivi.",
+        "map": "Prima un minuto per vedere dove sei. Poi guarda il punto sulla tua mappa: si illumina quando vai verso il posto cerchiato.",
+        "lantern": "Prima un minuto per vedere dove sei. Poi percorri il sentiero: la lanterna arriva più lontano quando arrivi, e i bivi sono per le tue mani. Tra un giro e l'altro riposi."
+      },
+      "map": "Occhi sullo schermo"
     }
   },
   "schools": {
@@ -4553,7 +4896,8 @@
       "send": "Invia",
       "sent": "Inviata. Puoi cambiarla finché non viene mostrata la risposta.",
       "wrongSent": "Non proprio: la risposta che hai inviato era diversa.",
-      "notSent": "Non hai inviato una risposta: eccola."
+      "notSent": "Non hai inviato una risposta: eccola.",
+      "code": "{code}"
     },
     "gallery": {
       "hint": "Nove figure di una famiglia. Indovina i numeri dietro: i codici si aprono quando hai risposto alle domande qui sotto.",
@@ -4672,7 +5016,7 @@
           "explain": "<p><b>Uno</b>: la posizione x del punto lungo la retta. Tutto il resto (la retta, le tacche) è uguale in ogni immagine, quindi fa parte della ricetta, non del codice.</p>"
         },
         "lineValue": {
-          "prompt": "Codifica questa figura: muovi il cursore finché il tuo punto non è sull’obiettivo. Quanto vale x?",
+          "prompt": "Codifica questa immagine: muovi il cursore finché il tuo punto è sull’obiettivo, poi scegli il suo codice.",
           "explain": "<p>Il punto è a metà tra 6 e 7, quindi <b>x = 6.5</b>. Leggere il valore di un'immagine è il passo di <b>codifica</b>.</p>"
         },
         "lineDecode": {
@@ -4731,7 +5075,7 @@
           "explain": "<p><b>Due</b>: la frequenza f e l'ampiezza A. Tutte queste onde partono da zero salendo, quindi la fase non ci serve.</p>"
         },
         "wavesValue": {
-          "prompt": "Codifica quest’onda: muovi i cursori finché la tua onda non si sovrappone a quella tratteggiata. Quanto valgono f e A? (L’asse è in secondi.)",
+          "prompt": "Codifica quest’onda: muovi i cursori finché la tua onda è sopra quella tratteggiata, poi scegli il suo codice. (L’asse è in secondi.)",
           "explain": "<p>In un secondo ci sono due onde intere, quindi <b>f = 2</b>; la cima arriva a 1.5, quindi <b>A = 1.5</b>.</p>"
         },
         "wavesMatch": {
@@ -4814,27 +5158,27 @@
           "explain": "<p>Un punto su una retta 1, su un piano 2, una campana 3, un battito con due campane 6, un battito del cuore 25. Le immagini si fanno più ricche, i codici restano corti.</p>"
         },
         "planeValue": {
-          "prompt": "Codifica questo punto: muovi i due cursori finché il tuo punto non è sull’obiettivo. Quanto valgono x e y?",
+          "prompt": "Codifica questo punto: muovi i due cursori finché il tuo punto è sull’obiettivo, poi scegli il suo codice.",
           "explain": "<p>L’obiettivo è 3 a destra e 7 in su: <b>x = 3, y = 7</b>. Due numeri, uno per direzione, e ogni cursore muove il punto lungo una sola delle due.</p>"
         },
         "bellPositionValue": {
-          "prompt": "Muovi il cursore finché la tua campana non si sovrappone a quella tratteggiata. Dov’è il suo centro μ?",
+          "prompt": "Muovi il cursore finché la tua campana è sopra quella tratteggiata, poi scegli il suo codice.",
           "explain": "<p><b>μ = 6.5</b>. Altezza e larghezza sono le stesse per tutte le campane di questa famiglia, quindi basta un cursore per raggiungerle tutte.</p>"
         },
         "bellHeightValue": {
-          "prompt": "Ora due cursori: trova il centro μ e l’altezza A della campana tratteggiata.",
+          "prompt": "Ora due cursori: trova il centro μ e l’altezza A della campana tratteggiata, poi scegli il suo codice.",
           "explain": "<p><b>μ = 3.5, A = 1.5</b>. Nota che ogni cursore fa un solo lavoro: μ sposta la campana di lato, A la allunga in su.</p>"
         },
         "bellWidthValue": {
-          "prompt": "Tre cursori: trova μ, A e la larghezza σ della campana tratteggiata.",
+          "prompt": "Tre cursori: trova μ, A e la larghezza σ della campana tratteggiata, poi scegli il suo codice.",
           "explain": "<p><b>μ = 6, A = 1, σ = 0.5</b>. Una σ piccola fa una campana stretta e appuntita; una grande una campana larga e dolce.</p>"
         },
         "trainValue": {
-          "prompt": "Ricostruisci questa fila di campane: trova la frequenza f, l’altezza A e la larghezza σ.",
+          "prompt": "Ricostruisci questa fila di campane con i cursori (frequenza f, altezza A, larghezza σ), poi scegli il suo codice.",
           "explain": "<p><b>f = 2, A = 1.5, σ = 0.1</b>: due campane al secondo, alte 1.5 e strette. Tre numeri ricostruiscono tutta la fila, per quanto sia lunga.</p>"
         },
         "twoBellsValue": {
-          "prompt": "Sei cursori per sei numeri: ricostruisci questo battito, una campana in su e una in giù.",
+          "prompt": "Sei cursori per sei numeri: ricostruisci questo battito, una campana in su e una in giù, poi scegli il suo codice.",
           "explain": "<p><b>f = 1, A₁ = 1, σ₁ = 0.08, A₂ = -0.6, σ₂ = 0.08, d = 0.3</b>. Sei cursori, sei numeri: uno per ogni cosa che può cambiare nel battito.</p>"
         },
         "enTfChanges": {

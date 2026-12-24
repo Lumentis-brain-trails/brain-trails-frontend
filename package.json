@@ -19,14 +19,14 @@
     "ios:open": "cap open ios",
     "api:types": "node scripts/api-types.mjs",
     "e2e": "playwright test",
-    "schemas": "SCHEMAS_WRITE=1 vitest run src/lib/protocol/jsonSchema.test.ts src/lib/neurofeedback/engine.test.ts"
+    "schemas": "SCHEMAS_WRITE=1 vitest run src/lib/protocol/jsonSchema.test.ts src/lib/neurofeedback/engine.test.ts src/lib/neurofeedback/navigation.test.ts"
   },
   "dependencies": {
     "@capacitor-community/bluetooth-le": "^8.3.0",
     "@capacitor/core": "^8.5.2",
     "@capacitor/ios": "^8.6.0",
     "@hookform/resolvers": "^5.9.1",
-    "@tanstack/react-query": "^5.102.8",
+    "@tanstack/react-query": "^5.108.4",
     "next": "16.4.3",
     "next-intl": "^4.14.5",
     "plotly.js-dist-min": "^4.3.0",

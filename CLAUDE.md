@@ -181,8 +181,11 @@ is in `src/lib/neurofeedback/` (pure): `spectrum.ts` (FFT, bands), `engine.ts` (
 artefact gate, smoothing, baseline threshold, nudges; clocked by the device sample index),
 `picture.ts` (the level and the luminance limit, H4), `panel.ts` (the console's fold of
 the `nf_*` events), `landscape.ts` (`signal: landscape_region`, V4-0010: the reward is
-`targets.reward` - closeness, direction `cos(step, K (a - X))` or a blend - on the mean of
-the last four windows; `nf_update` records `reward`, `closeness` and `cos`). It is the
+`targets.reward` - navigation, the default for new targets, closeness, direction
+`cos(step, K (a - X))` or a blend - on the mean of the last four windows; `nf_update`
+records `reward`, `closeness` and `cos`), `navigation.ts` (the navigation potential: `Phi` =
+cheapest way to the targets where a hole not the target's costs `1 + lambda * depth`,
+reward `cos(step, -grad Phi)`; its Python twin is pinned by `schemas/navigation-golden.json`). It is the
 only kind that gets `TaskContext.signal` (the live EEG) and `TaskContext.adjustments`
 (`nudge_threshold`). In Play the packets come from `useMuse`'s
 `eegFeed`; with the console they cross the channel (`eeg` messages, `eegFeedFrom`).

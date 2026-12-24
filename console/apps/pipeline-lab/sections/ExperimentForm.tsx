@@ -20,6 +20,7 @@ import { useErrorText } from "@console/components/useErrorText";
 import type { LabOptions, LabRun } from "@console/lib/client";
 import {
   LABEL_SOURCES,
+  RETEST_LABELS,
   type LabForm,
   METRICS,
   type Option,
@@ -27,6 +28,9 @@ import {
   problems,
   toExperiment,
 } from "../lib/lab";
+import { MAX_POOL, toGraph } from "../lib/graph";
+import { stepProblems } from "../lib/steps";
+import { StepEditor } from "./StepEditor";
 
 /** One step of the pipeline, numbered in the order the data flows through it. */
 function Step({
@@ -117,7 +121,13 @@ export function ExperimentForm({
     queryFn: () => envOps.get<LabOptions>("lab/options"),
   });
   const start = useMutation({
-    mutationFn: () => envOps.post<LabRun>("lab/runs", toExperiment(form)),
+    mutationFn: () =>
+      envOps.post<LabRun>(
+        "lab/runs",
+        form.asGraph && form.kind !== "retest"
+          ? toGraph(form)
+          : toExperiment(form)
+      ),
     onSuccess: async (run) => {
       await queryClient.invalidateQueries({ queryKey: ["lab-runs"] });
       onStarted(run);
@@ -150,6 +160,7 @@ export function ExperimentForm({
   const found = problems(form, o.caps.max_recordings);
   const shown = tried ? found : [];
   const values = labelValues(o, form.label, form.contextItem);
+  const graphMode = form.asGraph && form.kind !== "retest";
   const day = (iso: string | null) =>
     iso ? format.dateTime(new Date(iso), { dateStyle: "medium" }) : "–";
 
@@ -192,21 +203,41 @@ export function ExperimentForm({
         <Segmented
           label={t("question.kind")}
           value={form.kind}
-          onChange={(kind) => set("kind", kind)}
+          onChange={(kind) =>
+            setForm((f) => ({
+              ...f,
+              kind,
+              // a retest measures by block: keep a block source, else the block label
+              label:
+                kind === "retest" &&
+                !(RETEST_LABELS as readonly string[]).includes(f.label)
+                  ? "block_label"
+                  : f.label,
+            }))
+          }
           options={[
             { value: "explore", label: t("question.explore") },
             { value: "ab", label: t("question.ab") },
+            { value: "retest", label: t("question.retest") },
           ]}
         />
         <p className="text-[13px] text-ink-3">
           {form.kind === "ab"
             ? t("question.abHint")
-            : t("question.exploreHint")}
+            : form.kind === "retest"
+              ? t("question.retestHint")
+              : t("question.exploreHint")}
         </p>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field
             label={t("question.label")}
-            error={shown.includes("label") ? t("problems.label") : undefined}
+            error={
+              shown.includes("label")
+                ? t("problems.label")
+                : shown.includes("retestLabel")
+                  ? t("problems.retestLabel")
+                  : undefined
+            }
           >
             <Select
               value={form.label}
@@ -219,12 +250,16 @@ export function ExperimentForm({
                 }))
               }
             >
-              <option value="">{t("question.labelNone")}</option>
-              {LABEL_SOURCES.map((s) => (
-                <option key={s} value={s}>
-                  {t(`question.source.${s}`)}
-                </option>
-              ))}
+              {form.kind !== "retest" && (
+                <option value="">{t("question.labelNone")}</option>
+              )}
+              {(form.kind === "retest" ? RETEST_LABELS : LABEL_SOURCES).map(
+                (s) => (
+                  <option key={s} value={s}>
+                    {t(`question.source.${s}`)}
+                  </option>
+                )
+              )}
             </Select>
           </Field>
           {form.label === "context" && (
@@ -257,6 +292,31 @@ export function ExperimentForm({
             </Field>
           )}
         </div>
+        {form.kind === "retest" && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={t("question.minDays")}>
+              <Input
+                type="number"
+                min={0}
+                max={365}
+                value={form.minDays}
+                onChange={(e) => set("minDays", Number(e.target.value))}
+              />
+            </Field>
+            <Field
+              label={t("question.maxDays")}
+              error={shown.includes("days") ? t("problems.days") : undefined}
+            >
+              <Input
+                type="number"
+                min={1}
+                max={730}
+                value={form.maxDays}
+                onChange={(e) => set("maxDays", Number(e.target.value))}
+              />
+            </Field>
+          </div>
+        )}
         {form.kind === "ab" && (
           <div className="grid gap-4 sm:grid-cols-2">
             {(["a", "b"] as const).map((side) => (
@@ -404,105 +464,166 @@ export function ExperimentForm({
       <Step n={4} title={t("artefacts.title")} standard={t("artefacts.text")} />
       <Step n={5} title={t("encoding.title")} standard={t("encoding.text")} />
 
-      <Step n={6} title={t("reduction.title")}>
-        <fieldset className="grid gap-2">
-          <legend className="mb-1.5 text-[13px] font-medium text-ink-2">
-            {t("reduction.method")}
-          </legend>
-          <div className="flex flex-wrap gap-4 text-[14px]">
-            {o.reductions.map((m) => (
-              <label key={m} className="flex items-center gap-2">
-                <input
-                  type="radio"
-                  name="reduction"
-                  value={m}
-                  checked={form.method === m}
-                  onChange={() => set("method", m as LabForm["method"])}
+      {!graphMode && (
+        <>
+          <Step n={6} title={t("reduction.title")}>
+            <fieldset className="grid gap-2">
+              <legend className="mb-1.5 text-[13px] font-medium text-ink-2">
+                {t("reduction.method")}
+              </legend>
+              <div className="flex flex-wrap gap-4 text-[14px]">
+                {o.reductions.map((m) => (
+                  <label key={m} className="flex items-center gap-2">
+                    <input
+                      type="radio"
+                      name="reduction"
+                      value={m}
+                      checked={form.method === m}
+                      onChange={() => set("method", m as LabForm["method"])}
+                    />
+                    {m === "pca" || m === "tsne" ? t(`reduction.${m}`) : m}
+                  </label>
+                ))}
+                {o.unavailable_reductions.map((m) => (
+                  <label key={m} className="flex items-center gap-2 text-ink-3">
+                    <input type="radio" name="reduction" value={m} disabled />
+                    {m === "umap" ? t("reduction.umap") : m}
+                  </label>
+                ))}
+              </div>
+              {o.unavailable_reductions.includes("umap") && (
+                <p className="text-[13px] text-ink-3">
+                  {t("reduction.umapNote")}
+                </p>
+              )}
+            </fieldset>
+            {form.method === "tsne" && (
+              <div className="grid gap-2 sm:max-w-xs">
+                <Field
+                  label={t("reduction.perplexity")}
+                  error={
+                    shown.includes("perplexity")
+                      ? t("problems.perplexity")
+                      : undefined
+                  }
+                >
+                  <Input
+                    type="number"
+                    min={5}
+                    max={100}
+                    step={1}
+                    value={Number.isNaN(form.perplexity) ? "" : form.perplexity}
+                    onChange={(e) => set("perplexity", e.target.valueAsNumber)}
+                  />
+                </Field>
+              </div>
+            )}
+            <p className="text-[13px] text-ink-3">
+              {form.method === "tsne"
+                ? t("reduction.tsneNote", { points: o.caps.points })
+                : t("reduction.pcaNote")}
+            </p>
+          </Step>
+
+          <Step n={7} title={t("graph.title")}>
+            <div className="sm:max-w-xs">
+              <Field
+                label={t("graph.eps")}
+                hint={t("graph.epsHint", { nodes: o.caps.max_nodes })}
+                error={shown.includes("eps") ? t("problems.eps") : undefined}
+              >
+                <Input
+                  inputMode="decimal"
+                  value={form.eps}
+                  onChange={(e) => set("eps", e.target.value)}
                 />
-                {m === "pca" || m === "tsne" ? t(`reduction.${m}`) : m}
-              </label>
-            ))}
-            {o.unavailable_reductions.map((m) => (
-              <label key={m} className="flex items-center gap-2 text-ink-3">
-                <input type="radio" name="reduction" value={m} disabled />
-                {m === "umap" ? t("reduction.umap") : m}
-              </label>
-            ))}
-          </div>
-          {o.unavailable_reductions.includes("umap") && (
-            <p className="text-[13px] text-ink-3">{t("reduction.umapNote")}</p>
-          )}
-        </fieldset>
-        {form.method === "tsne" && (
-          <div className="grid gap-2 sm:max-w-xs">
-            <Field
-              label={t("reduction.perplexity")}
-              error={
-                shown.includes("perplexity")
-                  ? t("problems.perplexity")
-                  : undefined
-              }
-            >
-              <Input
-                type="number"
-                min={5}
-                max={100}
-                step={1}
-                value={Number.isNaN(form.perplexity) ? "" : form.perplexity}
-                onChange={(e) => set("perplexity", e.target.valueAsNumber)}
-              />
-            </Field>
-          </div>
-        )}
-        <p className="text-[13px] text-ink-3">
-          {form.method === "tsne"
-            ? t("reduction.tsneNote", { points: o.caps.points })
-            : t("reduction.pcaNote")}
-        </p>
-      </Step>
+              </Field>
+            </div>
+          </Step>
 
-      <Step n={7} title={t("graph.title")}>
-        <div className="sm:max-w-xs">
-          <Field
-            label={t("graph.eps")}
-            hint={t("graph.epsHint", { nodes: o.caps.max_nodes })}
-            error={shown.includes("eps") ? t("problems.eps") : undefined}
-          >
-            <Input
-              inputMode="decimal"
-              value={form.eps}
-              onChange={(e) => set("eps", e.target.value)}
+          <Step n={8} title={t("metrics.title")}>
+            <div className="flex flex-wrap gap-4 text-[14px]">
+              {METRICS.map((m) => (
+                <label key={m} className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={form.metrics.includes(m)}
+                    onChange={(e) =>
+                      set(
+                        "metrics",
+                        e.target.checked
+                          ? [...form.metrics, m]
+                          : form.metrics.filter((x) => x !== m)
+                      )
+                    }
+                  />
+                  {t(`metrics.${m}`)}
+                </label>
+              ))}
+            </div>
+            {shown.includes("metrics") && (
+              <p role="alert" className="text-[13px] text-danger">
+                {t("problems.metrics")}
+              </p>
+            )}
+          </Step>
+        </>
+      )}
+
+      {form.kind !== "retest" && (
+        <Card className="grid gap-4">
+          <label className="flex items-center gap-2 text-[14px] font-medium">
+            <input
+              type="checkbox"
+              checked={form.asGraph}
+              onChange={(e) => set("asGraph", e.target.checked)}
             />
-          </Field>
-        </div>
-      </Step>
+            {t("asGraph.toggle")}
+          </label>
+          <p className="text-[13px] text-ink-3">{t("asGraph.hint")}</p>
+          {form.asGraph && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field
+                label={t("asGraph.project")}
+                hint={t("asGraph.projectHint")}
+              >
+                <Input
+                  value={form.project}
+                  maxLength={100}
+                  onChange={(e) => set("project", e.target.value)}
+                />
+              </Field>
+              <Field
+                label={t("asGraph.pool")}
+                hint={t("asGraph.poolHint", { max: MAX_POOL })}
+                error={shown.includes("pool") ? t("problems.pool") : undefined}
+              >
+                <Input
+                  type="number"
+                  min={0}
+                  max={MAX_POOL}
+                  step={1}
+                  value={Number.isNaN(form.pool) ? "" : form.pool}
+                  onChange={(e) => set("pool", e.target.valueAsNumber)}
+                />
+              </Field>
+            </div>
+          )}
+        </Card>
+      )}
 
-      <Step n={8} title={t("metrics.title")}>
-        <div className="flex flex-wrap gap-4 text-[14px]">
-          {METRICS.map((m) => (
-            <label key={m} className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={form.metrics.includes(m)}
-                onChange={(e) =>
-                  set(
-                    "metrics",
-                    e.target.checked
-                      ? [...form.metrics, m]
-                      : form.metrics.filter((x) => x !== m)
-                  )
-                }
-              />
-              {t(`metrics.${m}`)}
-            </label>
-          ))}
-        </div>
-        {shown.includes("metrics") && (
-          <p role="alert" className="text-[13px] text-danger">
-            {t("problems.metrics")}
-          </p>
-        )}
-      </Step>
+      {graphMode && (
+        <Step n={6} title={t("editor.title")}>
+          <StepEditor
+            steps={form.steps}
+            unit={form.unit}
+            question={form.kind}
+            problems={tried ? stepProblems(form.steps, form.kind) : []}
+            onChange={(steps) => set("steps", steps)}
+            onUnit={(unit) => set("unit", unit)}
+          />
+        </Step>
+      )}
 
       {start.isError && <ErrorBanner message={errorText(start.error)} />}
       <div className="flex flex-wrap items-center gap-4">
