@@ -8,6 +8,9 @@
  * session is not played here: it runs as a session (`TodaySession`). A link may still
  * pin a version (`?v=`) and a starting level (`?level=`).
  *
+ * For whoever follows the story, the game's place in it is said before it starts: why
+ * the companion asks for it, and where in the valley it is met.
+ *
  * The calm path's rules: one main button; nothing moves on before the person; no
  * numbers and no levels in their view.
  */
@@ -38,6 +41,8 @@ import {
   localized,
 } from "@/lib/exercises/catalogue";
 import { ROUNDS_QUERY_KEY } from "@/lib/exercises/rounds";
+import { useStoryOrNull } from "@/lib/story";
+import { gameContext } from "@/story/walk";
 import { FreeGame } from "./FreeGame";
 
 export function ExercisePlay({
@@ -58,7 +63,12 @@ export function ExercisePlay({
   const locale = useLocale();
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
-  const [phase, setPhase] = useState<"ready" | "playing" | "done">("ready");
+  const [phase, setPhase] = useState<"ready" | "context" | "playing" | "done">(
+    "ready"
+  );
+  const tStory = useTranslations("story.games");
+  const story = useStoryOrNull();
+  const context = story && gameContext(story.story, slug);
   const [round, setRound] = useState(0);
 
   const detail = useQuery({
@@ -114,6 +124,27 @@ export function ExercisePlay({
       </Moment>
     );
 
+  if (phase === "context" && story && context)
+    return (
+      <Moment
+        key="context"
+        moment="before"
+        speech={{ who: story.teller, text: context.reason }}
+        title={title}
+        extra={
+          context.stretch && (
+            <Panel className="py-3">
+              <p className="g-small m-0">{tStory("place", context.stretch)}</p>
+            </Panel>
+          )
+        }
+      >
+        <BigButton icon="play" onClick={() => setPhase("playing")}>
+          {tStory("begin")}
+        </BigButton>
+      </Moment>
+    );
+
   return (
     <GamePage
       slug={slug}
@@ -122,7 +153,10 @@ export function ExercisePlay({
       backHref={backHref}
     >
       {exercise.base_url ? (
-        <BigButton icon="play" onClick={() => setPhase("playing")}>
+        <BigButton
+          icon="play"
+          onClick={() => setPhase(context ? "context" : "playing")}
+        >
           {t("start")}
         </BigButton>
       ) : (

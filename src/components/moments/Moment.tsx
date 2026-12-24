@@ -9,7 +9,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Character } from "@/components/cast/Character";
 import type { Pose } from "@/components/cast/figure";
-import { NAME, type Who } from "@/components/cast/shapes";
+import { NAME, WHO, type Who } from "@/components/cast/shapes";
 import {
   type Line,
   type Moment as MomentName,
@@ -17,6 +17,7 @@ import {
 } from "@/components/cast/voice";
 import { Foot, ListenPill, Panel, Screen } from "@/components/glass";
 import { useCompanion } from "@/lib/me";
+import { useStoryJoined } from "@/lib/story";
 import { useVoice } from "@/lib/voices";
 
 /** How the person of the cast stands at each moment. */
@@ -30,11 +31,21 @@ const POSE: Partial<Record<MomentName, Pose>> = {
   check: "explain",
 };
 
-/** Who speaks at a moment of today, and what; fixed for as long as the screen lives. */
+/**
+ * Who speaks at a moment of today, and what; fixed for as long as the screen lives. In
+ * the story the friends take their turns (between the games, at the end, on days of
+ * rest) only once the trail has reached them; without a story, all the others do.
+ */
 export function useLine(moment: MomentName): Line {
   const companion = useCompanion();
   const [now] = useState(() => new Date());
-  return pick(moment, now, companion);
+  const joined = useStoryJoined();
+  return pick(
+    moment,
+    now,
+    companion,
+    joined ? WHO.filter((who) => joined.includes(who)) : undefined
+  );
 }
 
 /** Hear a line of the cast; nothing at all while it has no recorded file. */
@@ -70,6 +81,7 @@ export function Moment({
   moment,
   line,
   who,
+  speech,
   headband,
   pose,
   picture,
@@ -84,6 +96,11 @@ export function Moment({
   line?: Line;
   /** Somebody who stands there and says nothing of the cast's lines: the words are `text`. */
   who?: Who;
+  /**
+   * Words that are not one of the cast's lines, and who says them: the story's own
+   * sentence for this moment (why the next game is on the walk).
+   */
+  speech?: { who: Who; text: string };
   headband?: boolean;
   pose?: Pose;
   /** Instead of the figure: Frank with the headband's points named. */
@@ -99,8 +116,9 @@ export function Moment({
 }) {
   const t = useTranslations("cast");
   const turn = useLine(moment);
-  const said = who ? null : (line ?? turn);
-  const person = who ?? said!.who;
+  const said = who || speech ? null : (line ?? turn);
+  // whoever speaks is the one who stands there
+  const person = who ?? speech?.who ?? said!.who;
   return (
     <Screen horizon={430} sun={{ x: 0.78, y: 0.24, r: 56 }}>
       {above}
@@ -116,10 +134,10 @@ export function Moment({
       )}
       <Panel tone="strong" className="flex flex-col gap-2.5">
         <FocusTitle>{title}</FocusTitle>
-        {said && (
+        {(said || speech) && (
           <div>
-            <b className="g-who mb-1">{NAME[person]}</b>
-            <p className="g-body m-0">{t(said.key)}</p>
+            <b className="g-who mb-1">{NAME[speech?.who ?? person]}</b>
+            <p className="g-body m-0">{speech?.text ?? t(said!.key)}</p>
           </div>
         )}
         {text && <div className="g-body m-0">{text}</div>}

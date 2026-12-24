@@ -10,7 +10,8 @@
  * them. Then the steps of the plan the server resolved, in order and exactly as given,
  * through each block's own renderer; a moment between two that only the person ends
  * (`components/moments`); and the end, which the person closes. The pause between two
- * games and the end carry a sentence from the trail (`TrailNote`); the questions, the
+ * games and the end carry a sentence from the trail (`TrailNote`), or on a page of the
+ * story its picture and the reason of the next game; the questions, the
  * headband's moments and the rests carry none. The markers go to the
  * session as they do in any run (`createRunLog`, the session's sink) and `finish`
  * carries each step's summary, with the level it ended on for the server to keep.
@@ -56,6 +57,10 @@ import { GameRow, type RowGame } from "@/components/moments/GameRow";
 import { HeadbandFit } from "@/components/moments/HeadbandFit";
 import { Moment } from "@/components/moments/Moment";
 import { QuestionsMoment } from "@/components/moments/QuestionsMoment";
+import { BuildingMoment } from "@/components/story/Building";
+import { StoryEnd, WalkPicture } from "@/components/story/SessionStory";
+import { partsAfter } from "@/components/story/art";
+import type { Who } from "@/components/cast/shapes";
 import { TrailNote } from "@/components/trails/TrailNote";
 import { baselineTaskKind } from "@/components/protocol/kinds/BaselineTask";
 import { exerciseTaskKind } from "@/components/protocol/kinds/ExerciseTask";
@@ -139,8 +144,17 @@ import {
   settleBefore,
   within,
 } from "@/lib/sessionOutbox";
+import { useStory } from "@/lib/story";
 import { useTheme } from "@/lib/theme";
 import { useWakeLock } from "@/lib/wakeLock";
+import {
+  type PageWalk,
+  buildingOn,
+  endSteps,
+  gamesOpened,
+  reasonFor,
+  walkOf,
+} from "@/story/walk";
 import { WhatProAdds } from "./WhatProAdds";
 
 const Game = exerciseTaskKind.Renderer;
@@ -203,6 +217,15 @@ interface Run {
    */
   mayLeave: () => void;
 }
+
+/** The phases of a session that is over: what it walked is settled by then. */
+const OVER: ReadonlySet<Phase["at"]> = new Set([
+  "saving",
+  "unsaved",
+  "done",
+  "enough",
+  "unplayed",
+]);
 
 /** What a session that ended or was stopped hands to `finish`, kept for a retry. */
 interface Ending {
@@ -311,11 +334,31 @@ export function TodaySession({
   const [reducedMotion] = useState(prefersReducedMotion);
   const [phase, setPhase] = useState<Phase>({ at: "ready" });
   const [run, setRun] = useState<Run | null>(null);
+  const checking = mode === "check";
+  // The page of the story this session walks, taken once while the session is open: what
+  // is told at its end is the page the person set out to colour, whatever the story says
+  // once the session itself is counted. The monthly round is no walk; where there is no
+  // story there is none either.
+  const tStory = useTranslations("story.session");
+  const tBuilding = useTranslations("story.games");
+  const story = useStory();
+  const [walk, setWalk] = useState<PageWalk | null>(null);
+  if (
+    walk === null &&
+    !checking &&
+    story.kind === "story" &&
+    !OVER.has(phase.at)
+  )
+    setWalk(walkOf(story));
+  // the catalogue names the monthly round's games, and the game a page opens
+  const cards = useExercises(checking || gamesOpened(walk).length > 0).data;
+  /** How many of the page's closing screens were read. */
+  const [told, setTold] = useState(0);
+  /** The game still being built that is this page's own was passed, by hand. */
+  const [skipped, setSkipped] = useState(false);
   // the home read it a moment ago: the first screen is there at once. An ending still
   // held on this device is sent before it is read (`useMyProgram`).
-  const checking = mode === "check";
   const program = useMyProgram(!checking);
-  const cards = useExercises(checking).data;
   const band = useHeadband();
   const [wearing, setWearing] = useState(headband && !checking);
   const asks = useContextEnabled() && !checking;
@@ -662,8 +705,16 @@ export function TodaySession({
       log.current = beginRun(next, reducedMotion);
       live.current = next;
       setRun(next);
-      // a rest is told before it begins; the first game, already chosen, is there at once
-      if (isRest(plan.steps[0])) {
+      // a rest is told before it begins; the first game, already chosen, is there at
+      // once, unless the first screen could not say why the story asks for it (one more
+      // session: only its start names its games)
+      const first = stepSlug(plan.steps[0]);
+      const untold =
+        !checking &&
+        program.data?.today === null &&
+        first !== null &&
+        reasonFor(walk, first) !== null;
+      if (isRest(plan.steps[0]) || untold) {
         where.current = { stepIndex: 0, between: true };
         setPhase({ at: "between", next: 0 });
       } else {
@@ -779,6 +830,22 @@ export function TodaySession({
     <Notice title={t("bandLostTitle")}>{t("bandLostText")}</Notice>
   );
 
+  // The story's thread through the session: the page takes its colour a part for each
+  // game played, and before a game the companion says why it is on the walk.
+  const page = walk?.turns ? walk.page : null;
+  const picture = (done: number, total: number) =>
+    walk && page ? (
+      <WalkPicture
+        who={walk.teller}
+        page={page}
+        parts={partsAfter(done, total)}
+      />
+    ) : undefined;
+  const says = (slug: string | null) => {
+    const reason = slug === null ? null : reasonFor(walk, slug);
+    return walk && reason ? { who: walk.teller, text: reason } : undefined;
+  };
+
   const view = () => {
     if (phase.at === "refused")
       return (
@@ -843,8 +910,32 @@ export function TodaySession({
             onRetry={() => void program.refetch()}
           />
         );
+      // The page's own game in the design, where it is one still being built: it has its
+      // place before the games, said plainly, and the person passes it by hand. Nothing
+      // of it is written on the session's timeline or sent: no game was played.
+      const building = buildingOn(walk);
+      if (building && walk && page && !skipped && phase.at === "ready")
+        return (
+          <BuildingMoment
+            key="building"
+            game={building}
+            teller={walk.teller}
+            place={{
+              page: walk.position.pageInNotebook,
+              place: page.place,
+              year: page.year,
+            }}
+          >
+            <BigButton onClick={() => setSkipped(true)}>
+              {tBuilding("skip")}
+            </BigButton>
+          </BuildingMoment>
+        );
+      const first = offer.kind === "session" ? offer.slots[0].exercise : null;
       return (
         <Intro
+          picture={picture(0, 1)}
+          speech={says(first)}
           offer={offer}
           another={trainedToday(program.data, new Date())}
           backHref={backHref}
@@ -948,10 +1039,17 @@ export function TodaySession({
             {stop}
           </Moment>
         );
+      const slugs = run.plan.steps.map(stepSlug);
+      const speech = says(slugs[next]);
       return (
         <Moment
           key={`between-${next}`}
           moment={isMeasurement(step) && !checking ? "check" : "between"}
+          picture={picture(
+            slugs.slice(0, next).filter(Boolean).length,
+            slugs.filter(Boolean).length
+          )}
+          speech={speech}
           above={<GameRow games={row(next)} />}
           title={t("pauseTitle")}
           text={t("pauseText", { title: names[next] })}
@@ -959,9 +1057,11 @@ export function TodaySession({
             <>
               {/* between two games only: not after the rests, before the first one.
                   Without the way to "Why trails": it would leave a running session. */}
-              {run.plan.steps.slice(0, next).some((s) => !isRest(s)) && (
-                <TrailNote position={next} />
-              )}
+              {/* On a page, its picture and its reason stand where the note would. */}
+              {!(page && speech) &&
+                run.plan.steps.slice(0, next).some((s) => !isRest(s)) && (
+                  <TrailNote position={next} />
+                )}
               {bandLost}
             </>
           }
@@ -1035,6 +1135,20 @@ export function TodaySession({
         </Moment>
       );
 
+    // The page is whole: what the stretch brought back, the memory, the question, and on
+    // a notebook's last page the thanks, the letter and who joins. Then the session's
+    // own ending. A session that was left tells none of it.
+    const closing = endSteps(walk);
+    if (walk && told < closing.length)
+      return (
+        <StoryEnd
+          key={closing[told]}
+          walk={walk}
+          step={closing[told]}
+          onNext={() => setTold(told + 1)}
+        />
+      );
+
     return (
       <Moment
         key="done"
@@ -1051,6 +1165,31 @@ export function TodaySession({
                   <span className="g-small">{t("again")}</span>
                 </div>
               </Panel>
+            )}
+            {/* the game a page opened, that the story goes on where no page is written
+                yet, or when the next page opens */}
+            {gamesOpened(walk).map((slug) => (
+              <Notice key={slug} kind="done" title={tStory("newGameTitle")}>
+                {tStory("newGame", {
+                  title:
+                    localized(
+                      cards?.find((c) => c.slug === slug)?.title,
+                      locale
+                    ) || slug,
+                })}
+              </Notice>
+            ))}
+            {walk && !walk.turns && (
+              <Notice>
+                {
+                  walk.story.words[
+                    walk.waitsFor === "monday" ? "nextWeek" : "tomorrow"
+                  ]
+                }
+              </Notice>
+            )}
+            {walk?.turns && !walk.page && (
+              <Notice>{walk.story.words.continues}</Notice>
             )}
             {/* the session is saved by now: the way to "Why trails" loses nothing */}
             <TrailNote position="end" more />
@@ -1109,6 +1248,8 @@ const eyes = (step: ProtocolStep) =>
  * Its button starts the session and stays where it is, quiet, while the server answers.
  */
 function Intro({
+  picture,
+  speech,
   offer,
   another,
   backHref,
@@ -1116,6 +1257,10 @@ function Intro({
   starting,
   onGo,
 }: {
+  /** The page of the story this session colours, still in pencil, and who walks. */
+  picture?: React.ReactNode;
+  /** Why the story asks for the first game, and who says it. */
+  speech?: { who: Who; text: string };
   offer: Extract<SessionOffer, { kind: "session" | "extra" }>;
   /** A session was already finished today: this one is not "today's session". */
   another: boolean;
@@ -1131,6 +1276,8 @@ function Intro({
   return (
     <Moment
       moment="before"
+      picture={picture}
+      speech={speech}
       above={<BackPill href={backHref} />}
       title={t(more ? "extraTitle" : "title")}
       text={

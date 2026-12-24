@@ -21,6 +21,7 @@ import { cn } from "@/components/ui";
 import { GameRow, type RowGame } from "@/components/moments/GameRow";
 
 export function SessionCard({
+  above,
   title,
   note,
   games,
@@ -29,6 +30,8 @@ export function SessionCard({
   compact = false,
   foot,
 }: {
+  /** What it is part of, said small above its name: the notebook's page. */
+  above?: string;
   title: string;
   /** How long it takes, said under the title. */
   note?: string;
@@ -52,6 +55,7 @@ export function SessionCard({
       >
         <span className="flex items-center gap-3">
           <span className="min-w-0 flex-1">
+            {above && <span className="g-small block font-bold">{above}</span>}
             <span className="g-heading block">{title}</span>
             {note && <span className="g-small block">{note}</span>}
           </span>
@@ -66,7 +70,7 @@ export function SessionCard({
           </span>
         )}
         <span id={id} className="sr-only">
-          {[title, note, ...names].filter(Boolean).join(", ")}
+          {[above, title, note, ...names].filter(Boolean).join(", ")}
         </span>
       </Link>
       {foot && <div className="g-session-foot">{foot}</div>}

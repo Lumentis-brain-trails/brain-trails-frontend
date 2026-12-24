@@ -7207,5 +7207,90 @@
       "right": "{right} su {total}",
       "noValue": "non inviato dal gioco"
     }
+  },
+  "story": {
+    "path": {
+      "views": "Mappa o quaderno",
+      "notebook": "Quaderno {number}: {title}",
+      "notebookYears": "Quaderno {number}: {title}, {years}",
+      "map": "Mappa",
+      "book": "Quaderno",
+      "todayStretch": "Oggi: {from} → {to}",
+      "todayOnTrail": "Oggi: un altro tratto di {trail}",
+      "waitTomorrow": "La pagina di oggi è girata. La prossima si apre domani.",
+      "waitMonday": "Le pagine di questa settimana sono girate. La prossima si apre lunedì.",
+      "pageOf": "Pagina {page} di {total}",
+      "allNotebooks": "Tutti i quaderni"
+    },
+    "map": {
+      "label": "La mappa della valle. {caption}",
+      "trodden": "Percorso",
+      "today": "Oggi",
+      "unmarked": "Ancora erba"
+    },
+    "page": {
+      "coloured": "Pagina {page}: {place}, a colori. Aprila per rileggerla.",
+      "today": "Pagina {page}: {place}, a matita. È la pagina di oggi.",
+      "pencil": "Pagina {page}: {place}, a matita.",
+      "walked": "Pagina {page}, percorsa",
+      "next": "Pagina {page}, la pagina di oggi",
+      "waiting": "Pagina {page}",
+      "drawnColour": "{place}, a colori",
+      "drawnPencil": "{place}, a matita",
+      "drawnParts": "{place}: {parts} delle sue tre parti a colori",
+      "where": "Quaderno {notebook} · pagina {page}",
+      "title": "{place}, {year}",
+      "question": "E tu?",
+      "thought": "Non c'è niente da scrivere: è un pensiero da tenere.",
+      "stillPencil": "Questa pagina è ancora a matita. Il colore arriva con la sua camminata."
+    },
+    "notebooks": {
+      "title": "Tutti i quaderni",
+      "name": "{title}, {years}",
+      "done": "Finito",
+      "here": "Sei qui",
+      "later": "Ancora chiuso",
+      "laterText": "Si apre quando il quaderno prima è finito."
+    },
+    "today": {
+      "page": "Pagina {page} · {place}, {year}",
+      "walk": "{from} → {to}",
+      "why": "Perché questi compiti",
+      "whyTitle": "Lungo il cammino: {from} → {to}",
+      "close": "Chiudi",
+      "oneMore": "La prossima pagina è pronta, se hai voglia di un'altra camminata.",
+      "withProgram": "La storia di Frank, una pagina al giorno, arriva con un programma.",
+      "ownGame": "Il gioco di questa pagina, {title}, è in costruzione. I compiti di oggi sono questi."
+    },
+    "session": {
+      "continue": "Avanti",
+      "coloured": "La pagina ha il suo colore.",
+      "finished": "Il quaderno è finito",
+      "letterFrom": "Una lettera da {name}",
+      "joins": "{name} entra nella storia",
+      "joinsText": "Dal prossimo quaderno {name} cammina con te per qualche tratto, e certi giorni parla.",
+      "opensTitle": "Si apre qualcosa di nuovo",
+      "newNotebook": "Si apre un nuovo quaderno: {title}.",
+      "newNotebookYears": "Si apre un nuovo quaderno: {title}, {years}.",
+      "newTrail": "Sulla mappa compare un nuovo sentiero: {trail}.",
+      "newGameTitle": "Si apre un nuovo gioco",
+      "newGame": "{title} è ora tra i tuoi giochi."
+    },
+    "games": {
+      "opensAt": "Si apre alla pagina {page} del quaderno",
+      "opensLater": "Si apre alla pagina {page} del quaderno {notebook}",
+      "building": "In costruzione",
+      "belongs": "È il gioco della pagina {page} del quaderno: {place}, {year}.",
+      "buildingText": "Lo stiamo costruendo. Finché non è pronto, la pagina si percorre con gli altri giochi.",
+      "skip": "Salta",
+      "begin": "Comincia",
+      "place": "Il suo posto nella valle: {from} → {to}."
+    },
+    "opening": {
+      "picture": "Una casa in montagna alle prime luci, con una finestra accesa.",
+      "setOut": "Mettiamoci in cammino",
+      "goOn": "Andiamo avanti",
+      "already": "Hai già camminato fin qui: le tue pagine sono nel quaderno, a colori."
+    }
   }
 }

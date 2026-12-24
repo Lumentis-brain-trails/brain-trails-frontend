@@ -1,8 +1,11 @@
 "use client";
 
 /**
- * The path (plan V6, guide 02 §3): the stages, where I am, what comes next. Every stage
- * holds its games as coins, to play whenever the person likes: none is closed.
+ * The path (plan V6, guide 02 §3). For whoever has a program it is the story
+ * (`StoryPath`): the valley's map and the notebook. What follows is the path from before
+ * the story, shown while a clinic prepares a program and where the person's sessions
+ * cannot be read: the stages, where I am, what comes next. Every stage holds its games
+ * as coins, to play whenever the person likes: none is closed.
  *
  * The stages are the trail's own (`lib/path.ts`). With a carer's program the page also
  * says whose path it is, which week this is, and what the clinic asks for, in words. The
@@ -30,8 +33,10 @@ import {
 } from "@/components/glass";
 import { AppScreen } from "@/components/shell/GlassShell";
 import { SessionCard } from "@/components/today/SessionCard";
+import { StoryPath } from "./StoryPath";
 import { useFormatLocale } from "@/i18n/formatLocale";
 import { useErrorMessage } from "@/lib/errorMessage";
+import { useStory } from "@/lib/story";
 import {
   exerciseHref,
   localized,
@@ -52,6 +57,7 @@ export function Path() {
   const errorMessage = useErrorMessage();
   const on = useTrainingScreens();
   const view = useTrainingView(on === true);
+  const story = useStory();
   const router = useRouter();
   // Free has no path: an old link leads to Today, which has everything Free has
   const none = on === false || view.kind === "free";
@@ -62,6 +68,11 @@ export function Path() {
   const rounds = useExerciseRounds(on === true);
   const program = view.kind === "program" ? view.program : null;
   if (none) return null;
+  if (program && story.kind === "story")
+    return <StoryPath view={story} program={program} />;
+  // one path is drawn, not one and then another
+  if (program && story.kind === "loading")
+    return <AppScreen label={t("title")}>{null}</AppScreen>;
   const failed =
     view.kind === "error" ? view.error : (cards.error ?? rounds.error);
   // whose path it is and what they ask for, in one sentence; else whose, and the path

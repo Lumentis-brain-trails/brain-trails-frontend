@@ -7207,5 +7207,90 @@
       "right": "{right} of {total}",
       "noValue": "not sent by the game"
     }
+  },
+  "story": {
+    "path": {
+      "views": "Map or notebook",
+      "notebook": "Notebook {number}: {title}",
+      "notebookYears": "Notebook {number}: {title}, {years}",
+      "map": "Map",
+      "book": "Notebook",
+      "todayStretch": "Today: {from} → {to}",
+      "todayOnTrail": "Today: one more stretch of {trail}",
+      "waitTomorrow": "Today's page is turned. The next one opens tomorrow.",
+      "waitMonday": "This week's pages are turned. The next one opens on Monday.",
+      "pageOf": "Page {page} of {total}",
+      "allNotebooks": "All the notebooks"
+    },
+    "map": {
+      "label": "The map of the valley. {caption}",
+      "trodden": "Walked",
+      "today": "Today",
+      "unmarked": "Still grass"
+    },
+    "page": {
+      "coloured": "Page {page}: {place}, in colour. Open it to read it again.",
+      "today": "Page {page}: {place}, in pencil. It is today's page.",
+      "pencil": "Page {page}: {place}, in pencil.",
+      "walked": "Page {page}, walked",
+      "next": "Page {page}, today's page",
+      "waiting": "Page {page}",
+      "drawnColour": "{place}, in colour",
+      "drawnPencil": "{place}, in pencil",
+      "drawnParts": "{place}: {parts} of its three parts in colour",
+      "where": "Notebook {notebook} · page {page}",
+      "title": "{place}, {year}",
+      "question": "And you?",
+      "thought": "Nothing to write down: it is a thought to keep.",
+      "stillPencil": "This page is still in pencil. Its colour comes with its walk."
+    },
+    "notebooks": {
+      "title": "All the notebooks",
+      "name": "{title}, {years}",
+      "done": "Finished",
+      "here": "You are here",
+      "later": "Still closed",
+      "laterText": "It opens when the notebook before it is finished."
+    },
+    "today": {
+      "page": "Page {page} · {place}, {year}",
+      "walk": "{from} → {to}",
+      "why": "Why these tasks",
+      "whyTitle": "On the way: {from} → {to}",
+      "close": "Close",
+      "oneMore": "The next page is ready, if you feel like another walk.",
+      "withProgram": "Frank's story, a page a day, comes with a program.",
+      "ownGame": "This page's own game, {title}, is under construction. Today's tasks are these."
+    },
+    "session": {
+      "continue": "Continue",
+      "coloured": "The page has its colour.",
+      "finished": "The notebook is finished",
+      "letterFrom": "A letter from {name}",
+      "joins": "{name} joins the story",
+      "joinsText": "From the next notebook {name} walks some stretches with you, and speaks on some days.",
+      "opensTitle": "Something new opens",
+      "newNotebook": "A new notebook opens: {title}.",
+      "newNotebookYears": "A new notebook opens: {title}, {years}.",
+      "newTrail": "A new trail appears on the map: {trail}.",
+      "newGameTitle": "A new game opens",
+      "newGame": "{title} is now among your games."
+    },
+    "games": {
+      "opensAt": "Opens at page {page} of the notebook",
+      "opensLater": "Opens at page {page} of notebook {notebook}",
+      "building": "Under construction",
+      "belongs": "It is the game of page {page} of the notebook: {place}, {year}.",
+      "buildingText": "We are building it. Until it is ready, the page is walked with the other games.",
+      "skip": "Skip",
+      "begin": "Begin",
+      "place": "Its place in the valley: {from} → {to}."
+    },
+    "opening": {
+      "picture": "A house in the mountains at first light, one window lit.",
+      "setOut": "Let's set out",
+      "goOn": "Let's go on",
+      "already": "You have already walked this far: your pages are in the notebook, in colour."
+    }
   }
 }

@@ -891,6 +891,190 @@
       color: var(--g-paper-ink);
     }
 
+    /* ---- the story (the phone app's docs/STORY.md) ---- */
+    /* a page of the notebook: a sheet of paper, the drawings laid on it */
+    .g-page {
+      position: relative;
+      display: block;
+      aspect-ratio: 4 / 3;
+      box-sizing: border-box;
+      overflow: hidden;
+      border: 1.5px solid var(--p-slate);
+      border-radius: 14px;
+      background: var(--p-paper);
+      color: var(--p-ink);
+    }
+    .g-page > img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .g-page-blank {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .g-page-blank[data-walked] {
+      background: var(--g-tone-leaf);
+    }
+    /* the twelve pages: three across on a phone, today's in the "here" tone */
+    .g-notebook {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .g-notebook-page {
+      position: relative;
+    }
+    .g-notebook-page[aria-current] .g-page {
+      border: 4px solid var(--p-orange);
+    }
+    .g-notebook-number {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      display: flex;
+      min-width: 26px;
+      height: 26px;
+      box-sizing: border-box;
+      align-items: center;
+      justify-content: center;
+      padding-inline: 5px;
+      border: 1.5px solid var(--p-ink);
+      border-radius: 13px;
+      background: var(--p-cream);
+      color: var(--p-ink);
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .g-notebook-page[aria-current] .g-notebook-number {
+      background: var(--p-orange-light);
+    }
+    /* the map of the valley: a window on a land twice as tall as it is wide, with what
+       today is across its top and how a trail is drawn at its foot */
+    .g-map {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--g-r-panel);
+      background: var(--meadow);
+    }
+    .g-map-window {
+      height: clamp(280px, calc(100dvh - 330px), 640px);
+      overflow: hidden auto;
+      overscroll-behavior: contain;
+    }
+    .g-map-window:focus-visible {
+      outline: 3px solid var(--g-ink);
+      outline-offset: -3px;
+    }
+    .g-map-land {
+      position: relative;
+      width: 100%;
+      container-type: inline-size;
+    }
+    .g-map-land > img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .g-map-line {
+      position: absolute;
+      inset-inline: 0;
+      z-index: 1;
+      padding: 8px 14px;
+      background: var(--g-ghost);
+    }
+    p.g-map-line {
+      top: 0;
+    }
+    .g-map-key {
+      bottom: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-around;
+      gap: 2px 10px;
+      padding-block: 6px;
+    }
+    /* the feet on the point: they are a little above the foot of the figure's frame */
+    .g-map-person {
+      position: absolute;
+      line-height: 0;
+      transform: translate(-50%, -98%);
+    }
+    .g-map-person > svg {
+      position: relative;
+      width: auto;
+      height: max(42px, 11cqw);
+    }
+    .g-map-person[data-walks] > svg {
+      height: max(50px, 13cqw);
+    }
+    .g-map-person[data-walks]::before {
+      position: absolute;
+      bottom: -1px;
+      left: 50%;
+      width: 24px;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--p-ink);
+      content: "";
+      opacity: 0.28;
+      transform: translateX(-50%);
+    }
+    /* the path: one of the two views at a time, and both where there is room */
+    .g-story-views[data-shown="map"] .g-story-book,
+    .g-story-views[data-shown="book"] .g-story-map {
+      display: none;
+    }
+    .g-story-book,
+    .g-open-page {
+      display: flex;
+      flex-direction: column;
+      gap: var(--g-gap);
+    }
+    .g-teller {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+    }
+    .g-teller > svg {
+      flex: none;
+      margin-inline: -14px -10px;
+    }
+    /* a notebook in the list: its number, or a tick once it is finished */
+    .g-book-mark {
+      display: flex;
+      flex: none;
+      width: 44px;
+      height: 44px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: var(--g-tone-leaf);
+      color: var(--g-paper-ink);
+      font-size: var(--g-body);
+      font-weight: 700;
+    }
+    .g-book-mark[data-state="here"] {
+      background: var(--g-tone-sun);
+    }
+    .g-book-mark[data-state="done"] {
+      background: var(--g-active);
+      color: var(--g-on-active);
+    }
+    /* a word on a small paper of its own: "under construction" */
+    .g-tag {
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--g-tone-sun);
+      color: var(--g-paper-ink);
+      font-size: var(--g-small);
+      line-height: 1.3;
+    }
+
     /* the account's own cards, drawn for the workspace: their small print grows here */
     .g-cards {
       --text-xs: calc(17px * var(--g-scale));
@@ -1171,6 +1355,14 @@
 
     /* a game's tile: its coin, its name, what it trains, on the same paper as the
        rest. The coin is the only thing in the game's own colour. */
+    /* a game that is not there yet: outlined, on a paper light enough to read on */
+    .g-tile-outline {
+      box-sizing: border-box;
+      border: 2px dashed var(--g-control);
+      border-radius: var(--g-r-panel);
+      background: var(--g-panel);
+      color: var(--g-ink);
+    }
     .g-tile {
       display: flex;
       min-height: calc(132px * var(--g-scale));
@@ -1265,6 +1457,32 @@
     @container g-screen (min-width: 60rem) {
       .g-narrow {
         display: none;
+      }
+      /* the map beside the notebook: both are in sight, so there is no switch */
+      .g-story-path {
+        max-width: 1160px;
+      }
+      .g-story-switch {
+        display: none;
+      }
+      .g-story-views {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+        align-items: start;
+        gap: 20px;
+      }
+      .g-story-views[data-shown] > section {
+        display: flex;
+        flex-direction: column;
+      }
+      .g-story-path .g-map-window {
+        height: max(480px, calc(100dvh - 190px));
+      }
+      .g-open-page {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: start;
+        gap: 28px;
       }
       .g-screen-in[data-bar] {
         --g-bar-room: 0px;

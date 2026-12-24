@@ -1,0 +1,340 @@
+/** The story on the screens around a session: the path, its pages, Today, the games. */
+import {
+  act,
+  cleanup,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { Suspense } from "react";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import en from "../../../messages/en.json";
+import BuildingPage from "@/app/(app)/path/building/[page]/page";
+import NotebooksPage from "@/app/(app)/path/notebooks/page";
+import OpeningPage from "@/app/(app)/path/opening/page";
+import NotebookPage from "@/app/(app)/path/page/[page]/page";
+import GamesPage from "@/app/(app)/exercises/page";
+import { Path } from "@/components/path/Path";
+import { Today } from "@/components/today/Today";
+import { ExercisePlay } from "@/components/training/ExercisePlay";
+import { resetStoryClockForTests } from "@/lib/story";
+import { resetPinnedWorkspace } from "@/lib/workspace";
+import { storyFor } from "@/story";
+import {
+  CARDS,
+  PROGRAM,
+  type World,
+  answer,
+  answerPage,
+  newWorld,
+  patientWorld,
+  refusal,
+  renderApp,
+  storyWorld,
+} from "@/test/person";
+
+let world: World = newWorld();
+const get = vi.fn((path: string) => answer(world, path));
+const page = vi.fn((path: string) => answerPage(world, path));
+vi.mock("@/lib/api", async (orig) => ({
+  ...(await orig<typeof import("@/lib/api")>()),
+  api: {
+    get: (p: string) => get(p),
+    page: (p: string) => page(p),
+    post: vi.fn(async () => ({})),
+  },
+}));
+const replace = vi.fn();
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/path",
+  useRouter: () => ({ replace, push: vi.fn() }),
+}));
+vi.mock("@/lib/headband", () => ({ useHeadbandHere: () => true }));
+
+const NOW = new Date(2026, 11, 24, 10);
+const story = storyFor("frank", "en");
+const pages = story.notebooks[0].pages!;
+const t = en.story;
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(NOW);
+  resetStoryClockForTests();
+  world = storyWorld(4, NOW);
+  get.mockClear();
+  page.mockClear();
+  replace.mockClear();
+  resetPinnedWorkspace();
+  window.localStorage.clear();
+  window.localStorage.setItem("bt-welcomed", "1");
+  window.localStorage.setItem("bt-story-opened", "1");
+  // the drawings are files of the site: none is served here
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new Response("<svg></svg>"))
+  );
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+/** A page of the app that takes its address's parts as a promise. */
+async function open(node: React.ReactNode) {
+  await act(async () => {
+    renderApp(<Suspense>{node}</Suspense>);
+  });
+}
+const params = (n: number) => Promise.resolve({ page: String(n) });
+
+describe("the path", () => {
+  test("is the valley with today's stretch, the companion walking, and the notebook", async () => {
+    renderApp(<Path />);
+    const today = `Today: ${pages[4].stretch.from} → ${pages[4].stretch.to}`;
+    const map = await screen.findByRole("img", {
+      name: `The map of the valley. ${today}`,
+    });
+    // the one followed walks; nobody has joined yet, so nobody else is on it
+    const people = [...map.querySelectorAll(".g-map-person")];
+    expect(people.map((one) => one.getAttribute("data-who"))).toEqual([
+      "frank",
+    ]);
+    expect(people[0].hasAttribute("data-walks")).toBe(true);
+    // the twelve pages: four in colour, today's, seven in pencil
+    const grid = document.querySelector(".g-notebook")!;
+    expect(grid.children).toHaveLength(12);
+    expect(grid.querySelectorAll('[data-parts="3"]')).toHaveLength(4);
+    expect(grid.querySelectorAll("[aria-current]")).toHaveLength(1);
+    const read = within(grid as HTMLElement).getAllByRole("link");
+    expect(read.map((a) => a.getAttribute("href"))).toEqual([
+      "/path/page/1",
+      "/path/page/2",
+      "/path/page/3",
+      "/path/page/4",
+    ]);
+    // the stages of the path before the story are gone
+    expect(screen.queryByText(en.app.path.name[1])).toBeNull();
+  });
+
+  test("on a phone one of the two is shown at a time, chosen by the switch", async () => {
+    renderApp(<Path />);
+    const views = (
+      await screen.findByRole("img", { name: /map of the/ })
+    ).closest<HTMLElement>(".g-story-views")!;
+    expect(views.dataset.shown).toBe("map");
+    fireEvent.click(screen.getByRole("radio", { name: t.path.book }));
+    expect(views.dataset.shown).toBe("book");
+  });
+
+  test("a friend reached stands at their own door", async () => {
+    world = storyWorld(12, NOW);
+    renderApp(<Path />);
+    const map = await screen.findByRole("img", { name: /map of the/ });
+    expect(
+      [...map.querySelectorAll("[data-who]")].map((one) =>
+        one.getAttribute("data-who")
+      )
+    ).toEqual(["paolo", "frank"]);
+    // the second notebook is not written yet: the walk goes on, and says so
+    expect(screen.getByText(story.words.continues)).toBeTruthy();
+  });
+
+  test("a page turned today: the next one is said to open tomorrow", async () => {
+    world = storyWorld(4, NOW, 0);
+    renderApp(<Path />);
+    expect(
+      (await screen.findAllByText(new RegExp(t.path.waitTomorrow))).length
+    ).toBeGreaterThan(0);
+  });
+
+  test("where the sessions cannot be read, the path from before the story", async () => {
+    world.answers["sessions?mine=true&limit=100&workspace=p"] = refusal(
+      404,
+      "not_found"
+    );
+    renderApp(<Path />);
+    expect(await screen.findByText(en.app.path.name[1])).toBeTruthy();
+  });
+
+  test("a clinic's patient follows it too, by the door their clinic gives", async () => {
+    world = patientWorld();
+    world.answers["me/sessions?limit=100"] = [];
+    renderApp(<Path />);
+    expect(await screen.findByRole("img", { name: /map of the/ })).toBeTruthy();
+    expect(screen.getByText("Studio Uno")).toBeTruthy();
+    expect(page).toHaveBeenCalledWith("me/sessions?limit=100");
+  });
+});
+
+describe("the notebook's pages", () => {
+  test("one in colour is read again: its memory and its question", async () => {
+    await open(<NotebookPage params={params(2)} />);
+    expect(await screen.findByText(pages[1].memory)).toBeTruthy();
+    expect(screen.getByText(pages[1].question)).toBeTruthy();
+    expect(
+      screen.getByRole("img", { name: `${pages[1].place}, in colour` })
+    ).toBeTruthy();
+  });
+
+  test("one still in pencil tells nothing early", async () => {
+    await open(<NotebookPage params={params(9)} />);
+    expect(await screen.findByText(t.page.stillPencil)).toBeTruthy();
+    expect(screen.queryByText(pages[8].memory)).toBeNull();
+  });
+
+  test("an address that is no page leads back to the path", async () => {
+    await open(<NotebookPage params={params(Number.NaN)} />);
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/path"));
+  });
+
+  test("all the notebooks: the one I am in is open, one to come tells only its title", async () => {
+    renderApp(<NotebooksPage />);
+    const mine = await screen.findByRole("button", { name: /You are here/ });
+    expect(mine.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByText(story.notebooks[0].outline[0])).toBeTruthy();
+    const later = screen.getAllByRole("button", { name: /Still closed/ });
+    expect(later).toHaveLength(7);
+    fireEvent.click(later[0]);
+    expect(screen.getByText(t.notebooks.laterText)).toBeTruthy();
+    expect(screen.queryByText(story.notebooks[1].outline[0])).toBeNull();
+  });
+
+  test("whoever has no program is led to Today", async () => {
+    world = newWorld();
+    renderApp(<NotebooksPage />);
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/today"));
+  });
+});
+
+describe("Today", () => {
+  const start = () => screen.findByRole("link", { name: en.app.today.start });
+
+  test("is a page of the story: its line, where the walk goes, and why", async () => {
+    renderApp(<Today />);
+    const card = await start();
+    expect(card.textContent).toContain(
+      `Page 5 · ${pages[4].place}, ${pages[4].year}`
+    );
+    expect(card.textContent).toContain(
+      `${pages[4].stretch.from} → ${pages[4].stretch.to}`
+    );
+    expect(document.querySelector(".g-balloon")!.textContent).toContain(
+      pages[4].hint
+    );
+    fireEvent.click(screen.getByRole("button", { name: t.today.why }));
+    const sheet = screen.getByRole("dialog");
+    // the program's games, each with the page's reason or the story's own
+    expect(
+      within(sheet).getByText(
+        pages[4].tasks.find((task) => task.slug === "cucina")!.reason
+      )
+    ).toBeTruthy();
+    expect(within(sheet).getByText(story.tasks.attraversamento)).toBeTruthy();
+  });
+
+  test("after the day's page, says when the next one opens, with the page in colour", async () => {
+    world = storyWorld(5, NOW, 0);
+    world.answers["me/program"] = {
+      ...PROGRAM,
+      organisation: null,
+      trained_today: true,
+    };
+    renderApp(<Today />);
+    expect(await screen.findByText(t.path.waitTomorrow)).toBeTruthy();
+    expect(
+      screen.getByRole("img", { name: `${pages[4].place}, in colour` })
+    ).toBeTruthy();
+  });
+
+  test("a week or more away: the brambles, said kindly", async () => {
+    world = storyWorld(3, NOW, 9);
+    renderApp(<Today />);
+    await start();
+    expect(document.querySelector(".g-balloon")!.textContent).toContain(
+      story.words.brambles
+    );
+  });
+
+  test("the first time, the opening comes before it, once on a browser", async () => {
+    window.localStorage.removeItem("bt-story-opened");
+    renderApp(<Today />);
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/path/opening"));
+    cleanup();
+    renderApp(<OpeningPage />);
+    // already four pages in: said, and the button says so too
+    expect(await screen.findByText(t.opening.already)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: t.opening.goOn }));
+    expect(window.localStorage.getItem("bt-story-opened")).toBe("1");
+    expect(replace).toHaveBeenLastCalledWith("/today");
+  });
+
+  test("Free keeps its day, with one quiet line and no opening", async () => {
+    window.localStorage.removeItem("bt-story-opened");
+    world = newWorld();
+    renderApp(<Today />);
+    expect(await screen.findByText(t.today.withProgram)).toBeTruthy();
+    expect(replace).not.toHaveBeenCalled();
+    expect(page).not.toHaveBeenCalled();
+  });
+});
+
+describe("the games", () => {
+  test("one not open yet is in outline with its page; the six to come are named", async () => {
+    renderApp(<GamesPage />);
+    expect(
+      await screen.findByText("Opens at page 8 of the notebook")
+    ).toBeTruthy();
+    expect(screen.getByText("Opens at page 9 of the notebook")).toBeTruthy();
+    // at page 5 the roundabout is open; the two others are not links
+    expect(screen.getByRole("link", { name: /The roundabout/ })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: /Lunch/ })).toBeNull();
+    const building = screen.getAllByRole("link", {
+      name: new RegExp(t.games.building),
+    });
+    expect(building.map((a) => a.getAttribute("href"))).toEqual(
+      [1, 4, 7, 10, 11, 12].map((n) => `/path/building/${n}`)
+    );
+  });
+
+  test("a game already played is open whatever the page", async () => {
+    world.answers["me/exercise-rounds"] = [
+      { slug: "pranzo", id: "1", at: "2026-12-01T10:00:00Z" },
+    ];
+    renderApp(<GamesPage />);
+    expect(
+      await screen.findByText("Opens at page 9 of the notebook")
+    ).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Lunch/ })).toBeTruthy();
+  });
+
+  test("without a story every game is open and none is announced", async () => {
+    world = newWorld();
+    renderApp(<GamesPage />);
+    expect(await screen.findAllByRole("link")).toHaveLength(CARDS.length);
+  });
+
+  test("one still being built has a calm page and the way back", async () => {
+    await open(<BuildingPage params={params(4)} />);
+    expect(await screen.findByText("The right word")).toBeTruthy();
+    expect(screen.getByText(t.games.building)).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Back" }).getAttribute("href")
+    ).toBe("/exercises");
+  });
+
+  test("a game's place in the story is said before it starts", async () => {
+    world.answers["exercises/cucina"] = CARDS.find((c) => c.slug === "cucina");
+    renderApp(<ExercisePlay slug="cucina" backHref="/exercises" />);
+    await waitFor(() => expect(page).toHaveBeenCalled());
+    const button = await screen.findByRole("button", {
+      name: en.training.play.start,
+    });
+    await act(async () => undefined);
+    fireEvent.click(button);
+    expect(await screen.findByText(story.tasks.cucina)).toBeTruthy();
+    expect(screen.getByText(/^Its place in the valley/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: t.games.begin })).toBeTruthy();
+  });
+});

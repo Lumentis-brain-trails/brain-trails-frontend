@@ -15,6 +15,9 @@
  * session as one card that starts it when pressed (`SessionCard`); the week under it.
  * On a phone the page takes the height it has and shares the room that is left between
  * its parts (`AppScreen`'s `spread`), instead of leaving it all above the bar.
+ * With a program the day is a page of the story (`StoryDay`): the companion says the
+ * page's own line, and the card says where the walk goes. Where there is no story to
+ * tell (an older backend) the day is the plain session.
  * What is new (the clinic's message, the monthly round) is behind the bell
  * (`components/notices`), and the day tells the bell: a bell that watched the program
  * itself would ask for it again each time this page is redrawn.
@@ -24,8 +27,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import type { Pose } from "@/components/cast/figure";
+import type { Who } from "@/components/cast/shapes";
 import type { Moment as MomentName } from "@/components/cast/voice";
 import { Medal } from "@/components/coins/CoinRow";
+import { GameCoin } from "@/components/coins/GameCoin";
 import {
   Bell,
   BigButton,
@@ -35,6 +40,7 @@ import {
   Panel,
   Saying,
   SectionTitle,
+  Sheet,
   TextLink,
   WeekDots,
 } from "@/components/glass";
@@ -42,6 +48,7 @@ import { Listen, useLine } from "@/components/moments/Moment";
 import { AppScreen } from "@/components/shell/GlassShell";
 import { OrgSwitch } from "@/components/shell/OrgSwitch";
 import { Acceptance, useAsksAcceptance } from "@/components/clinic/Acceptance";
+import { PageDrawing } from "@/components/story/PageDrawing";
 import { AfterSession } from "@/components/therapy/AfterSession";
 import { useFormatLocale } from "@/i18n/formatLocale";
 import { aboutToday } from "@/lib/about";
@@ -60,6 +67,7 @@ import {
   useTrainingScreens,
   useTrainingView,
 } from "@/lib/programs";
+import { type StoryView, useStory, useStoryOpening } from "@/lib/story";
 import {
   type BandOffer,
   type Goal,
@@ -68,6 +76,7 @@ import {
   trailToday,
 } from "@/lib/today";
 import { useWelcome } from "@/lib/welcome";
+import { futureGameAt, storyLocale, tasksFor } from "@/story";
 import { Assigned, useAssigned } from "./Assigned";
 import { SessionCard } from "./SessionCard";
 import { useWeekDays } from "./week";
@@ -133,8 +142,18 @@ export function Today() {
       {/* under a notice the card is the short one: the page has more to show */}
       <TrailDay compact={view.kind === "waiting"} />
       <Assigned />
+      {view.kind === "free" && <StoryComes />}
     </Page>
   );
+}
+
+/**
+ * For a Free person, one quiet line: the story comes with a program. It informs and asks
+ * for nothing: no button, no price, nothing to press.
+ */
+function StoryComes() {
+  const t = useTranslations("story.today");
+  return <p className="g-small m-0 text-center">{t("withProgram")}</p>;
 }
 
 /**
@@ -149,6 +168,8 @@ function Page({
   pose = "wave",
   news = false,
   plan,
+  says,
+  figure,
   children,
 }: {
   moment?: MomentName;
@@ -157,6 +178,13 @@ function Page({
   news?: boolean;
   /** The person's plan, where plans are on: what they may be told about the app. */
   plan?: MyEntitlements;
+  /**
+   * What is said today instead of one of the cast's lines, and by whom: the story's own
+   * sentence for the day (the page's hint, the brambles, the pace).
+   */
+  says?: { who: Who; text: string };
+  /** How tall whoever speaks stands: a little smaller on a day with more to read. */
+  figure?: number;
   children: React.ReactNode;
 }) {
   const t = useTranslations("app.today");
@@ -176,7 +204,7 @@ function Page({
   // instead of their own line; only when greeting, never over a "well done" or a day
   // of rest
   const about =
-    moment === "hello" && me && plan?.enabled
+    !says && moment === "hello" && me && plan?.enabled
       ? aboutToday(
           {
             tier: plan.tier,
@@ -186,7 +214,7 @@ function Page({
           now
         )
       : null;
-  const said = about ? tAbout(about) : tCast(line.key);
+  const said = says?.text ?? (about ? tAbout(about) : tCast(line.key));
   return (
     // a wide sky with the greeting and the bell at its top, the land starting low, and
     // whoever comes along standing on it beside what they say
@@ -214,8 +242,13 @@ function Page({
           news={news ? tNotices("news") : undefined}
         />
       </header>
-      <Saying who={line.who} pose={pose} small={said.length > LONG_SENTENCE}>
-        {said} {!about && <Listen line={line.key} />}
+      <Saying
+        who={says?.who ?? line.who}
+        pose={pose}
+        size={figure}
+        small={said.length > LONG_SENTENCE}
+      >
+        {said} {!about && !says && <Listen line={line.key} />}
       </Saying>
       {children}
     </AppScreen>
@@ -240,12 +273,31 @@ function ProgramDay({
   // with something of the clinic's under it, the card leaves the names under its coins
   // out, as at the head of the path: the page has more to show
   const more = useAssigned().length > 0;
+  const story = useStory();
+  const opening = useStoryOpening();
+  const router = useRouter();
+  useEffect(() => {
+    if (opening === "first") router.replace("/path/opening");
+  }, [opening, router]);
   const after = (
     <>
       <AfterSession />
       <Assigned />
     </>
   );
+
+  // one day is drawn, not one and then another; the first time with a program, the
+  // story's opening comes before it (`opening` above leads there)
+  if (story.kind === "loading" || opening === "first")
+    return <AppScreen label={t("title")}>{null}</AppScreen>;
+
+  if (story.kind === "story" && today.kind === "session")
+    return (
+      <StoryDay view={story} today={today} news={news} plan={plan} more={more}>
+        <Week goal={today.goal} />
+        {after}
+      </StoryDay>
+    );
 
   if (today.kind === "session")
     return (
@@ -275,10 +327,14 @@ function ProgramDay({
         news={news}
         plan={plan}
       >
-        <DoneCard
-          title={t(`${today.kind}.title`)}
-          text={t(`${today.kind}.text`)}
-        />
+        {story.kind === "story" ? (
+          <StoryDone view={story} kind={today.kind} />
+        ) : (
+          <DoneCard
+            title={t(`${today.kind}.title`)}
+            text={t(`${today.kind}.text`)}
+          />
+        )}
         <Week goal={today.goal} />
         <Panel className="flex flex-col items-center gap-1 text-center">
           <TextLink href="/today/session">{t("more")}</TextLink>
@@ -308,19 +364,206 @@ function ProgramDay({
   );
 }
 
+type StoryNow = Extract<StoryView, { kind: "story" }>;
+
+/**
+ * The day's session as a page of the story: the companion says the page's own line, and
+ * the card tells where the walk goes, which place of their life the page shows, and the
+ * tasks met on the way, which are the games the program gives. Why each game is there is
+ * one press away.
+ *
+ * A session that would turn no page now (the week's pages are turned) is said kindly
+ * with when the next one opens, and is still there to play. Where the story has no page
+ * written yet, the walk and the training go on.
+ */
+function StoryDay({
+  view,
+  today,
+  news,
+  plan,
+  more,
+  children,
+}: {
+  view: StoryNow;
+  today: Extract<ReturnType<typeof programToday>, { kind: "session" }>;
+  news: boolean;
+  plan: MyEntitlements;
+  /** Something of the clinic's stands under the card, which is then the short one. */
+  more: boolean;
+  children: React.ReactNode;
+}) {
+  const t = useTranslations("app.today");
+  const tStory = useTranslations("story.today");
+  const locale = useLocale();
+  const { story, progress, teller } = view;
+  const turns = progress.pace.turnsPage;
+  const page = turns ? progress.here.content : null;
+  const games = today.slots.map((slot, i) => ({
+    slug: slot.exercise,
+    title: localized(slot.title, locale) || slot.exercise,
+    state: i === 0 ? ("next" as const) : ("ready" as const),
+  }));
+  const [why, setWhy] = useState(false);
+  // the brambles on the day somebody comes back, the page's own line, or why no page
+  // turns now; without a written page, that the walk goes on
+  const text = !turns
+    ? progress.pace.waitsFor === "monday"
+      ? story.words.nextWeek
+      : story.words.tomorrow
+    : progress.pause.brambles
+      ? story.words.brambles
+      : (page?.hint ??
+        (progress.allWalked ? story.words.allWalked : story.words.continues));
+  const walk = page && { from: page.stretch.from, to: page.stretch.to };
+  const band = today.band !== null && <Band offer={today.band} />;
+  return (
+    // the page's card says more than a plain session's: the figure gives it the room
+    <Page news={news} plan={plan} says={{ who: teller, text }} figure={156}>
+      <SessionCard
+        compact={more}
+        above={
+          page
+            ? tStory("page", {
+                page: progress.here.pageInNotebook,
+                place: page.place,
+                year: page.year,
+              })
+            : undefined
+        }
+        title={walk ? tStory("walk", walk) : t("session")}
+        // how long it takes is said when the session opens: here the page has the room
+        note={page ? undefined : t("minutes", { minutes: today.minutes })}
+        label={t("start")}
+        games={games}
+        foot={
+          page || band ? (
+            <>
+              {page && (
+                <button
+                  type="button"
+                  className="g-band pressable w-full text-left"
+                  onClick={() => setWhy(true)}
+                >
+                  <b className="g-body min-w-0 flex-1">{tStory("why")}</b>
+                  <GlassIcon name="next" size={22} className="g-band-next" />
+                </button>
+              )}
+              {page && band && <hr className="g-rule" />}
+              {band}
+            </>
+          ) : undefined
+        }
+      />
+      {children}
+      {why && page && walk && (
+        <Sheet title={tStory("whyTitle", walk)} onClose={() => setWhy(false)}>
+          <Tasks view={view} games={games} />
+        </Sheet>
+      )}
+    </Page>
+  );
+}
+
+/**
+ * Why each of the day's games is on the walk: the page's own reason where it planned the
+ * game, else the story's reason for it; a game the story has never met is named and
+ * nothing is made up for it.
+ */
+function Tasks({
+  view,
+  games,
+}: {
+  view: StoryNow;
+  games: readonly { slug: string; title: string }[];
+}) {
+  const t = useTranslations("story.today");
+  const locale = storyLocale(useLocale());
+  const { here } = view.progress;
+  // the page's own game in the design, where it is one still being built
+  const building = futureGameAt(here.page);
+  const tasks = tasksFor(
+    view.story,
+    here.content,
+    games.map((game) => game.slug)
+  );
+  return (
+    <>
+      {building && (
+        <p className="g-small mt-0 mb-3.5">
+          {t("ownGame", { title: building.title[locale] })}
+        </p>
+      )}
+      <ul className="m-0 flex list-none flex-col gap-3.5 p-0">
+        {tasks.map((task, i) => (
+          <li key={`${task.slug}-${i}`} className="flex items-start gap-3">
+            <GameCoin slug={task.slug} size={48} />
+            <div className="min-w-0 flex-1">
+              <b className="g-body block">{games[i].title}</b>
+              {task.reason && <p className="g-small m-0">{task.reason}</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+/**
+ * The day done, as the story tells it: the page coloured today in the medal's place, and
+ * when the next one opens. A page that can still turn (the week's sessions are done and
+ * its pages are not) is offered, never asked for.
+ */
+function StoryDone({
+  view,
+  kind,
+}: {
+  view: StoryNow;
+  kind: "done" | "week_done";
+}) {
+  const t = useTranslations("app.today");
+  const tStory = useTranslations("story.today");
+  const tPage = useTranslations("story.page");
+  const tPath = useTranslations("story.path");
+  const waits = view.progress.pace.waitsFor;
+  const turned = view.progress.turnedToday?.content;
+  return (
+    <DoneCard
+      title={t(`${kind}.title`)}
+      text={
+        waits === null
+          ? tStory("oneMore")
+          : tPath(waits === "monday" ? "waitMonday" : "waitTomorrow")
+      }
+      picture={
+        turned && (
+          <PageDrawing
+            drawing={turned.drawing}
+            parts={3}
+            label={tPage("drawnColour", { place: turned.place })}
+            className="w-[104px] flex-none"
+          />
+        )
+      }
+    />
+  );
+}
+
 /** The golden stamp of a finished day, and what it says. */
 function DoneCard({
   title,
   text,
+  picture,
   children,
 }: {
   title: string;
   text: string;
+  /** Instead of the stamp: the page of the notebook coloured today. */
+  picture?: React.ReactNode;
   children?: React.ReactNode;
 }) {
   return (
     <Panel className="flex items-center gap-4">
-      <Medal size={84} />
+      {picture || <Medal size={84} />}
       <div className="min-w-0">
         <h2 className="g-heading m-0">{title}</h2>
         <span className="g-small">{text}</span>
