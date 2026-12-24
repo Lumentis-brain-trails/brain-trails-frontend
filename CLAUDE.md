@@ -58,7 +58,10 @@ API_URL=http://localhost:8000 COOKIE_SECURE=false npm run dev
 npm run lint && npm run format          # eslint, prettier --check
 npm run build && npm run typecheck      # build first: typecheck needs generated route types
 npm test                                # vitest with coverage thresholds (85% on lib/api/middleware)
-npm run story -- ../brain-trails-app    # copy the story's words, rules and drawings from the phone app
+npm run story -- ../brain-trails-app    # copy the story's words, rules, tests and drawings from the phone app
+npm run twins -- ../brain-trails-app    # copy the pure modules shared with the phone app as they are
+npm run prototypes -- ../brain-trails-app   # copy the prototype games
+npm run parity -- ../brain-trails-app   # is the site in step with the phone app? (docs/APP-PARITY.md; never in CI)
 npm run api:types                       # regenerate src/lib/api-types.ts from the backend's OpenAPI
 npm run e2e                              # Playwright; needs the local backend (docs/E2E.md)
 ```
@@ -246,17 +249,31 @@ to, is met the first time they enter their own room and never on the way to the 
   are `app.trails.*` and promise nothing about health (`consumerWords.test.ts`).
 - **The story** (`src/story/`, `src/lib/story.ts`, `components/story/`): the path of whoever
   has a program. The phone app is the source (its `docs/STORY.md`): `src/story/*.ts` and
-  `frank.*.json` are its files, and `public/art/story/` its drawings, brought by
-  `npm run story -- ../brain-trails-app` and never edited here (the tests beside them are
-  this repo's copies). `useStory()` is the one place that feeds the rules: every finished
-  program session, read to the list's last page (`api.page`); nothing is stored but "the
-  opening was read" (`bt-story-opened`). Free, and sessions that cannot be read, keep the
-  screens from before it. `StoryPath` shows the map and the notebook (a switch on a phone,
-  side by side on a wide window); the pages under `/path/` are the notebooks, a page read
-  again, a game still being built, the opening. `TodaySession` takes the walk once
-  (`walkOf`) and tells it: the reason of each game, the page's colour a part a game, the
-  closing screens (`StoryEnd`). A drawing is always an `<img>` of its own; what changes in
-  one is a style sheet added to its text (`components/story/art.ts`).
+  `frank.*.json` are its files, their tests its tests as vitest runs them, and
+  `public/art/story/` its drawings, brought by `npm run story -- ../brain-trails-app` and
+  never edited here. It is written once and told by whoever the person follows
+  (`tell.ts`): the companion and Frank change places in the words, on the map
+  (`placesFor`) and in the drawings (`public/art/story/<who>/`); the house the opening
+  shows is the place every story starts from (`story.home`). `useStory()` is the one
+  place that feeds the rules: every finished program session, read to the list's last
+  page (`api.page`); nothing is stored but "the opening was read" (`bt-story-opened`).
+  Free, and sessions that cannot be read, keep the screens from before it. `StoryPath`
+  shows the map and the notebook (a switch on a phone, side by side on a wide window);
+  the pages under `/path/` are the notebooks, a page read again, a game still being
+  built, the opening. `TodaySession` takes the walk once (`walkOf`) and tells it: the
+  reason of each game, the page's colour a part a game, the closing screens (`StoryEnd`).
+  A drawing is always an `<img>` of its own; what changes in one is a style sheet added
+  to its text (`components/story/art.ts`).
+- **Prototype games** (`src/prototypes/`, `public/prototypes/`, `npm run prototypes`): a
+  game of the first notebook still to be made may have a stand-in. Its card
+  (`components/story/Building.tsx`, in a session and behind its tile) then says "First
+  try-out" and offers "Try it"; it is a page of this site's own in the same sandboxed
+  frame as a published game (`ExerciseTask`), and nothing played in it is asked of the
+  catalogue, kept as a round or a level, or written on a session's timeline.
+- **The first opening** (`/welcome`, `src/lib/welcome.ts`): the group, the six cards of
+  "Why trails" (`components/trails/TrailCards`, the same cards as under Me), a trial where
+  there is one (never to a clinic's patient), and last of all who comes along. Whoever
+  just made an account in this browser meets it at their first sign-in (`expectWelcome`).
 - **The backpack** (`src/lib/streak.ts`, `components/pack/`, `/progress/backpack`): from
   `picture.pack` of `GET /me/progress`, beside Today's bell, on "How it is going" and on
   its page; nothing without it. `streak.ts` and `pack/shapes.ts` are the app's files.
@@ -267,6 +284,14 @@ to, is met the first time they enter their own room and never on the way to the 
   is good news or no news.
 - **A level that moved** (`today.slots[].moved`, `components/today/useMoved.ts`): one kind
   line under the day's games; nothing when none did.
+- **Your plan** (`/account/plan`, `src/lib/billing.ts`; backend V6-0006, flag `billing`): the
+  three plans in words, the trial, and, where the backend says `can_buy` for `web`, a
+  price under each plan above one's own and its purchase on Stripe's page: the browser
+  leaves for it and comes back to `/account/plan?outcome=…`, where the plan is asked
+  again until the payment shows. With a subscription, one button opens Stripe's page to
+  change or end it. The BFF lets through `billing/plans`, `billing/checkout` and
+  `billing/portal` only. Twin of the phone app's `PlanScreen`.
+- **The games' tiles** say where the person stands (`standingOf`: "Level 3", or "New").
 - **Your sessions** (`/account/sessions`): one entry per calendar day played, from the
   sessions (finished, or left early after a game) and the rounds kept for the person
   (`sessionDays` in `src/lib/sessionHistory.ts`); dates and names of games, nothing else.
@@ -321,10 +346,16 @@ pins the backend's Python twin (`make schemas-sync` copies it).
   in `mapInk.ts`: no red against green, and it survives a grey printer.
 - **The person's island** (`island`, on `/island`, alone or as a patient):
   `src/components/island/`. The ways in, on Me and on `/progress`, are there only when
-  `useIslandDoor` knows it is (`GET /landscape/status`). `src/lib/island.ts` turns `GET /landscape/island` into ground,
-  trees, water and mist, always the same for the same data; `scene.ts` draws it with
-  `three`, imported only there and only on this page; `FlatIsland` is what a browser
-  without WebGL gets. "New" is told against what this device saw last (`bt:island:seen:`).
+  `useIslandDoor` knows it is (`GET /landscape/status`); Today has a shortcut beside the
+  week for whoever may have one, drawn yet or not (`useIslandShortcut`). The island is
+  the picture of its 3D model where the backend rendered this drawing of the map
+  (`picture` of `GET /landscape/island`, V6-0009: `IslandModel`, with the chosen place's
+  flag stood on it by the camera's numbers, `src/lib/islandPicture.ts`, the phone app's
+  file). Without one, or when its link does not answer, `src/lib/island.ts` turns the
+  answer into ground, trees, water and mist, always the same for the same data;
+  `scene.ts` draws it with `three`, imported only there and only on this page;
+  `FlatIsland` is what a browser without WebGL gets. "New" is told against what this
+  device saw last (`bt:island:seen:`).
 - **The moment with Frank** (`moment` and `neurofeedback`): `src/lib/neurofeedback/moment.ts`
   decides (pure, replayed on the recorded fixture), `src/components/moment/` is the hook
   and the screens; `TodaySession` mounts it between two games, writing through
@@ -333,3 +364,13 @@ pins the backend's Python twin (`make schemas-sync` copies it).
 - `src/lib/landscape.fixture.ts` invents a person with any number of sessions and answers
   as the API does. `src/i18n/landscapeWords.test.ts` holds the words none of the three
   may use.
+
+## In step with the phone app
+
+The same person uses this site and the phone app (`brain-trails-app`), so a screen of
+the person's room says and does the same in both. `docs/APP-PARITY.md` says what is
+shared and how; `npm run parity -- ../brain-trails-app` compares the two checkouts
+(copies, drawings, prototypes, twin modules, words, screens) and fails on drift. The
+tables are `scripts/app-copies.mjs` and `scripts/app-parity.json`, which also records the
+app's commit the copies were made from. A change to a shared screen is made in both
+repositories, or written down there as different on purpose.

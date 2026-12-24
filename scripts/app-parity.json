@@ -1,0 +1,361 @@
+{
+  "about": "What `npm run parity` compares between this site and the phone app (docs/APP-PARITY.md). `app.commit` is written by `npm run story`: the commit of brain-trails-app the copies were made from.",
+  "app": {
+    "repository": "Lumentis-brain-trails/brain-trails-app",
+    "branch": "feat/first-app",
+    "commit": "378d3c5eb9158a3f3166ae1db14918b7bc228885"
+  },
+  "twins": [
+    {
+      "web": "src/components/cast/figure.ts",
+      "app": "src/components/cast/figure.ts"
+    },
+    {
+      "web": "src/components/cast/shapes/frank.ts",
+      "app": "src/components/cast/shapes/frank.ts"
+    },
+    {
+      "web": "src/components/cast/shapes/index.ts",
+      "app": "src/components/cast/shapes/index.ts"
+    },
+    {
+      "web": "src/components/cast/shapes/laura.ts",
+      "app": "src/components/cast/shapes/laura.ts"
+    },
+    {
+      "web": "src/components/cast/shapes/maria.ts",
+      "app": "src/components/cast/shapes/maria.ts"
+    },
+    {
+      "web": "src/components/cast/shapes/paolo.ts",
+      "app": "src/components/cast/shapes/paolo.ts"
+    },
+    {
+      "web": "src/components/cast/shapes/props.ts",
+      "app": "src/components/cast/shapes/props.ts"
+    },
+    {
+      "web": "src/components/cast/shapes/rosa.ts",
+      "app": "src/components/cast/shapes/rosa.ts"
+    },
+    {
+      "web": "src/components/cast/voice.ts",
+      "app": "src/components/cast/voice.ts"
+    },
+    {
+      "web": "src/components/coins/games.ts",
+      "app": "src/components/coins/games.ts"
+    },
+    {
+      "web": "src/components/pack/shapes.ts",
+      "app": "src/components/pack/shapes.ts"
+    },
+    {
+      "web": "src/components/trails/art.ts",
+      "app": "src/components/trails/art.ts"
+    },
+    {
+      "web": "src/lib/about.ts",
+      "app": "src/lib/about.ts"
+    },
+    {
+      "web": "src/lib/contours.ts",
+      "app": "src/lib/contours.ts"
+    },
+    {
+      "web": "src/lib/entitlements.ts",
+      "app": "src/lib/entitlements.ts"
+    },
+    {
+      "web": "src/lib/exercises/protocol.ts",
+      "app": "src/lib/exercises/protocol.ts"
+    },
+    {
+      "web": "src/lib/exercises/rounds.ts",
+      "app": "src/lib/exercises/rounds.ts"
+    },
+    {
+      "web": "src/lib/landscape.ts",
+      "app": "src/lib/landscape.ts"
+    },
+    {
+      "web": "src/lib/path.ts",
+      "app": "src/lib/path.ts"
+    },
+    {
+      "web": "src/lib/streak.ts",
+      "app": "src/lib/streak.ts"
+    },
+    {
+      "web": "src/lib/today.ts",
+      "app": "src/lib/today.ts"
+    },
+    {
+      "web": "src/lib/trailPath.ts",
+      "app": "src/lib/trailPath.ts"
+    },
+    {
+      "web": "src/components/statistics/shapes.ts",
+      "app": "src/features/statistics/shapes.ts"
+    },
+    {
+      "web": "src/lib/progressShapes.ts",
+      "app": "src/features/progress/shapes.ts"
+    },
+    {
+      "web": "src/components/today/week.ts",
+      "app": "src/lib/week.ts"
+    },
+    {
+      "web": "src/components/pack/words.ts",
+      "app": "src/features/backpack/words.ts",
+      "swap": [
+        [
+          "native.streak",
+          "backpack"
+        ]
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "app": "native.story",
+      "web": "story"
+    },
+    {
+      "app": "native.streak",
+      "web": "backpack"
+    },
+    {
+      "app": "native.statistics",
+      "web": "statistics"
+    },
+    {
+      "app": "native.progress",
+      "web": "app.progress"
+    },
+    {
+      "app": "native.notices",
+      "web": "app.notices"
+    },
+    {
+      "app": "native.moved",
+      "web": "app.today.moved"
+    },
+    {
+      "app": "native.welcome",
+      "web": "app.welcome"
+    },
+    {
+      "app": "native.games",
+      "web": "app.games"
+    },
+    {
+      "app": "native.plan",
+      "web": "app.me.plan.buy"
+    },
+    {
+      "app": "native.errors",
+      "web": "errors"
+    }
+  ],
+  "appOnlyMessages": {
+    "signIn": "The app's own sign-in screen, with the second factor's code; here it is the entry page (`public.login`), written for a browser.",
+    "signedOut": "The app's own screen for a sign-in that ran out; here whoever is signed out meets the sign-in page.",
+    "register": "The app's short registration form; here it is the entry page's (`public.register`), with its own hints.",
+    "join": "Pasting an invitation link by hand: in a browser the link itself opens `/join`.",
+    "me": "Me's foot in the app: who is signed in, the app's version, the test bench.",
+    "reminders": "A notification of the device itself, and the half-hour steps a phone has in place of a time field; here the browser's push and a time field (`app.me.reminders`, `frank.*`).",
+    "sessions": "A count of games beside a day of \"Your sessions\" in the app; this site's list names the games.",
+    "data": "The app's shorter data page (research consent, the privacy note); this site's page has the account's own cards, with their own words.",
+    "play": "Play with no connection: a round kept on the device and sent later. A browser tab keeps nothing.",
+    "session": "A session's ending kept on the device with no connection, and the step's count; a browser tab keeps nothing.",
+    "band": "The app's simulated headband and its rests that end with a vibration; here the headband is a real one over Web Bluetooth, with its own words (`app.band`).",
+    "broken": "A screen's own guard in the app; here a page that breaks is the site's error page (`shell.error`)."
+  },
+  "screens": [
+    {
+      "app": "(out)/sign-in",
+      "web": "/login"
+    },
+    {
+      "app": "(out)/register",
+      "web": "/register"
+    },
+    {
+      "app": "(out)/join",
+      "web": "/join"
+    },
+    {
+      "app": "(tabs)/index",
+      "web": "/today"
+    },
+    {
+      "app": "(tabs)/path",
+      "web": "/path"
+    },
+    {
+      "app": "(tabs)/games",
+      "web": "/exercises"
+    },
+    {
+      "app": "(tabs)/progress",
+      "web": "/progress"
+    },
+    {
+      "app": "(tabs)/me",
+      "web": "/account"
+    },
+    {
+      "app": "backpack",
+      "web": "/progress/backpack"
+    },
+    {
+      "app": "check",
+      "web": "/progress/check"
+    },
+    {
+      "app": "clinic",
+      "web": "/account/clinic"
+    },
+    {
+      "app": "companion",
+      "web": "/account/companion"
+    },
+    {
+      "app": "data",
+      "web": "/account/data"
+    },
+    {
+      "app": "island",
+      "web": "/island"
+    },
+    {
+      "app": "look",
+      "web": "/account/look"
+    },
+    {
+      "app": "messages",
+      "web": "/messages"
+    },
+    {
+      "app": "notices",
+      "web": "/notices"
+    },
+    {
+      "app": "plan",
+      "web": "/account/plan"
+    },
+    {
+      "app": "play/[slug]",
+      "web": "/exercises/[slug]"
+    },
+    {
+      "app": "reminders",
+      "web": "/account/reminders"
+    },
+    {
+      "app": "session",
+      "web": "/today/session"
+    },
+    {
+      "app": "sessions/index",
+      "web": "/account/sessions"
+    },
+    {
+      "app": "sessions/[id]",
+      "web": "/account/sessions/[id]"
+    },
+    {
+      "app": "statistics",
+      "web": "/account/statistics"
+    },
+    {
+      "app": "story/notebooks",
+      "web": "/path/notebooks"
+    },
+    {
+      "app": "story/opening",
+      "web": "/path/opening"
+    },
+    {
+      "app": "story/page/[page]",
+      "web": "/path/page/[page]"
+    },
+    {
+      "app": "story/building/[page]",
+      "web": "/path/building/[page]"
+    },
+    {
+      "app": "trails",
+      "web": "/account/trails"
+    },
+    {
+      "app": "welcome",
+      "web": "/welcome"
+    }
+  ],
+  "appOnlyScreens": {
+    "bench": "The test world's screen, in bench builds only: the site has no test world.",
+    "invitation": "A clinic's invitation for somebody already signed in: here /join is the one page, signed in or not."
+  },
+  "webOnlyScreens": {
+    "/account/security": "Turning the second factor on and off. The app asks for its code at sign-in and has no page to set it up.",
+    "/account/open-clinic": "Asking for a clinic: the working side is this site's alone.",
+    "/today/results/[recording]": "A patient's own trail of a session, when the clinic shares results in full. The app has no such page yet.",
+    "/today/run/[assignment]": "A protocol the clinic assigned, run in the browser. The app lists no assignments yet."
+  },
+  "room": [
+    "/today",
+    "/path",
+    "/exercises",
+    "/progress",
+    "/account",
+    "/notices",
+    "/messages",
+    "/welcome",
+    "/island",
+    "/join",
+    "/login",
+    "/register"
+  ],
+  "deliberate": [
+    {
+      "what": "The island without a picture of its 3D model",
+      "why": "The app draws it flat, from above; this site draws it in 3D with three.js (flat only without WebGL). With a picture both show the picture."
+    },
+    {
+      "what": "The welcome's group",
+      "why": "Five in a row on the phone; here two rows, as in a photograph, so that five fit a narrow window at 176 px."
+    },
+    {
+      "what": "A prototype game's page",
+      "why": "Folded into the app's bundle there; here a static page of the site (public/prototypes), in the same sandboxed frame as a published game."
+    },
+    {
+      "what": "Buying a plan",
+      "why": "The app shows Stripe's page in a browser sheet and waits; a browser has one page, so here the person leaves for Stripe and comes back to /account/plan?outcome=."
+    },
+    {
+      "what": "A level that moved, with two games",
+      "why": "Here the names are joined in the language's own way (\"A and B\"); the app joins them with a comma."
+    },
+    {
+      "what": "The reminder's time",
+      "why": "A time field here, any time; in the app two buttons, half an hour at a time between 07:00 and 21:00."
+    },
+    {
+      "what": "What the clinic sees, with a line this version has no words for",
+      "why": "Both refuse the agreement; the app also hides the list and says a newer version of the page is needed, this site keeps the lines it can say."
+    }
+  ],
+  "owed": [
+    {
+      "what": "The trail to the flag: neurofeedback as a walk on the person's own island (app `src/features/hike`, `src/lib/hike`, words `native.hike`)",
+      "why": "It stands on the neural hike progress and the flow distance of frontend PRs 260 and 265, which are in `beta` and not in this branch. Once the branch holds them: copy the app's pure modules (`npm run twins`), draw the stage for the DOM, mount it after the last game of a session with the headband.",
+      "messages": [
+        "hike"
+      ]
+    }
+  ]
+}
