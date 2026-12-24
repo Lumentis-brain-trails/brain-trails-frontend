@@ -319,7 +319,8 @@
           "oldest": "Il più vecchio in coda: da quanto aspetta un worker il job più vecchio ancora in coda. Qualche minuto dopo un upload è normale; ore vuol dire che nessun worker prende lavoro.",
           "stale": "Claim scaduto: un job in corso con il lock più vecchio di {minutes} minuti. Il suo worker è morto; il prossimo giro lo rimette in coda, o lo fa fallire se ha finito i tentativi.",
           "loop": "Loop di retry: un job preso due o più volte e ancora in coda o in corso - un worker ucciso a metà, più e più volte (memoria esaurita). Dopo {attempts} tentativi il job fallisce.",
-          "failed": "Falliti (24 h): i job finiti in errore nelle ultime 24 ore. Ultimi fallimenti mostra i 20 più recenti con l'errore del worker."
+          "failed": "Falliti (24 h): i job finiti in errore nelle ultime 24 ore. Ultimi fallimenti mostra i 20 più recenti con l'errore del worker.",
+          "alarms": "Allarmi: guardati a ogni aggiornamento del pannello. Il worker è fermo quando un job aspetta da più di un'ora e nessuno è in corso; la coda è in ritardo quando uno è in corso; i messaggi non partono quando il provider ne ha rifiutati nelle ultime 24 ore o sono in ritardo di un'ora."
         }
       },
       "pods": {
@@ -364,7 +365,27 @@
         "failedJobs": "{loops} in loop di retry · {stale} scaduti",
         "restarts": "{oom} per memoria · {pods} pod"
       },
-      "homeCluster": "Pod e log leggono il cluster dell'ambiente di casa ({home}), non {env}."
+      "homeCluster": "Pod e log leggono il cluster dell'ambiente di casa ({home}), non {env}.",
+      "alarms": {
+        "quiet": "Niente da fare: il worker prende i job, la coda è in orario, i messaggi partono.",
+        "unknown": "Questa istantanea è di prima degli allarmi: aggiorna per guardare.",
+        "other": "Allarme nuovo: {key}. Questa pagina non ha ancora le parole per dirlo.",
+        "worker_stopped": {
+          "title": "Il worker è fermo",
+          "what": "Il job più vecchio aspetta da {minutes, plural, one {# minuto} other {# minuti}} (limite {limit}) e nessuno è in corso.",
+          "do": "Guarda qui sotto il pod del worker: lo stato, l'ultimo arresto, il log. Poi riavvialo."
+        },
+        "queue_late": {
+          "title": "La coda è in ritardo",
+          "what": "Il worker lavora, e il job più vecchio aspetta da {minutes, plural, one {# minuto} other {# minuti}} (limite {limit}).",
+          "do": "Se la coda sta calando, aspetta. Se non cala, cerca un loop di retry nell'elenco qui sotto."
+        },
+        "messages_not_leaving": {
+          "title": "I messaggi non partono",
+          "what": "{n, plural, one {# messaggio rifiutato} other {# messaggi rifiutati}} nelle ultime 24 ore, o in ritardo di più di un'ora.",
+          "do": "Guarda prima i log di Resend, poi Redis per le notifiche push."
+        }
+      }
     },
     "betaTesters": {
       "intro": "Chi entra nella beta e chi c'è già. Spostato qui dalle pagine Admin dell'app: ogni decisione è del prodotto, presa con il tuo account del prodotto e registrata nel suo audit log.",
@@ -471,6 +492,12 @@
         "active": "Attiva in una settimana o in un mese: ha finito almeno una sessione in quel periodo.",
         "retained": "Tornata alla settimana N: attiva nella N-esima settimana dopo quella della prima sessione finita (la settimana 0 è quella). La tabella mostra le settimane da 0 a {last}; un trattino è una settimana non ancora arrivata.",
         "weeks": "Le settimane iniziano il lunedì, ora di Roma. Un periodo di N settimane finisce con la settimana in corso, che non è ancora finita.",
+        "tier": "Livello: quello scritto sull'evento d'uso dell'atto quando è avvenuto, mai il livello che la persona ha oggi (non è salvato, e un cambio non deve riscrivere la storia). Una sessione ha il livello di chi l'ha condotta quando l'ha iniziata; un messaggio quello del destinatario quando è stato programmato (email) o inviato (push). Sconosciuto: atti senza livello registrato, di prima dei livelli o con le entitlements spente.",
+        "sessionsPerWeek": "Sessioni per persona a settimana: le sessioni finite di una persona attiva nel periodo, divise per le settimane del periodo in cui aveva un account (conta anche la settimana in corso); il valore del livello è la media delle sue persone. Una persona sta nel livello della sua ultima sessione finita nel periodo.",
+        "weeksActive": "Settimane attive: le settimane del periodo in cui una persona ha finito almeno una sessione; il valore del livello è la media.",
+        "retainedDays": "Tornata al giorno N ({days}): delle persone la cui prima sessione finita in assoluto cade nel periodo ed è di almeno N giorni fa, la quota che ha finito un'altra sessione N o più giorni dopo, per livello di quella prima sessione. Un trattino: nessuno è ancora arrivato a quel giorno.",
+        "message": "Un messaggio è uno di Frank che è partito: un push inviato, o un'email presa in carico dal fornitore, previsto nel periodo e almeno {hours} ore fa, così ognuno ha avuto tutta la sua finestra.",
+        "followed": "Seguito da una sessione: la persona ha iniziato una sessione (con qualunque esito, conducendola o venendo registrata) entro {hours} ore da quando il messaggio era previsto. Lo calcola il report, non viene salvato. Cliccato: il link del messaggio è stato aperto; non c'è nessun pixel di apertura.",
         "verified": "Email verificata: la persona ha confermato il suo indirizzo. Il link parte con l'accettazione, quindi questo passo viene dopo. Gli ambienti che non chiedono la verifica lo lasciano vuoto, e lì il passo vale 0.",
         "accepted": "Accettati: la candidatura alla beta è stata decisa 'accettata'.",
         "sessionsSteps": "L'imbuto conta le persone registrate nel periodo; i passi delle sessioni contano la loro prima e seconda sessione finita, in qualunque momento.",
@@ -482,6 +509,36 @@
         "lastWeek": "settimana del {week}",
         "sessions": "Sessioni finite per settimana",
         "active": "Persone attive per settimana"
+      },
+      "byTier": {
+        "title": "Per livello",
+        "refresh": "Questa istantanea è stata presa prima che si contassero i livelli: aggiornala.",
+        "noSessions": "Nessuno ha finito una sessione in questo periodo.",
+        "tier": "Livello",
+        "people": "Persone",
+        "sessionsPerWeek": "Sessioni per persona a settimana",
+        "weeksActive": "Settimane attive",
+        "retention": "Ritorno al giorno N, per livello della prima sessione",
+        "noFirst": "Nessuno ha finito una prima sessione in questo periodo.",
+        "firstSessions": "Prime sessioni",
+        "dayN": "Giorno {n}",
+        "messages": "Messaggi di Frank seguiti da una sessione, per livello e canale",
+        "noMessages": "Nessun messaggio è partito in questo periodo.",
+        "channel": "Canale",
+        "sent": "Messaggi",
+        "followed": "Seguiti da una sessione",
+        "clicked": "Cliccati"
+      },
+      "tiers": {
+        "all": "Tutti",
+        "free": "Free",
+        "pro": "Pro",
+        "premium": "Premium",
+        "unknown": "Sconosciuto"
+      },
+      "channels": {
+        "email": "Email",
+        "push": "Push"
       }
     },
     "env": {

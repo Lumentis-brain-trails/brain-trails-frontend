@@ -11,6 +11,7 @@ const status = (epoch: number | null) => ({
   epoch,
   built_at: null,
   pending: false,
+  island: false,
 });
 
 describe("isRedrawn", () => {

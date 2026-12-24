@@ -26,7 +26,30 @@ export interface FailedJob extends QueueJob {
   finished_at: string | null;
 }
 
+/** What a person should be woken for, on or off (`console/apps/health/jobs.py`). */
+export interface Alarm {
+  key: string;
+  on: boolean;
+  /** What it was decided on: seconds waited, or how many messages. */
+  value: number;
+  /** Its limit, in the same unit. */
+  over: number;
+}
+
+/** The alarms this build has words for; a newer one is shown by its key. */
+export const ALARMS = [
+  "worker_stopped",
+  "queue_late",
+  "messages_not_leaving",
+] as const;
+
+/** Whole minutes, never "0 minutes" for something that waited. */
+export const minutesOf = (seconds: number): number =>
+  seconds <= 0 ? 0 : Math.max(1, Math.round(seconds / 60));
+
 export interface JobsPayload {
+  /** Absent in a snapshot written before backend's Health 0.2.0. */
+  alarms?: Alarm[];
   stale_minutes: number;
   max_attempts: number;
   /** By kind, then by status. */

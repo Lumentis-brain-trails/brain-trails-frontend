@@ -64,14 +64,14 @@ export function useWorkspaces() {
 }
 
 /**
- * Whether the caller can work in it: their personal workspace always; an organisation
- * once it is active and they hold a seat there (a request has no seat yet). A school is
- * never worked in (backend V4-0012): it holds no library anyone builds and nobody's
- * data, and its teacher reaches it from `/school`, not from the switcher.
+ * Whether the caller can work in it: their personal workspace always; a clinic once it
+ * is active and they hold a seat there (a request has no seat yet). A laboratory and a
+ * school are not places of the app any more (rebuilt 2026-12-23, `lib/retired.ts`):
+ * their data stays where it is and nothing here opens it.
  */
 export function isUsable(workspace: Workspace): boolean {
   if (workspace.kind === "personal") return true;
-  if (workspace.kind === "school") return false;
+  if (workspace.kind !== "practice") return false;
   return workspace.status === "active" && workspace.relations.length > 0;
 }
 

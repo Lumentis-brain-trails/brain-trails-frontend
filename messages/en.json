@@ -4,6 +4,7 @@
     "network": "The server could not be reached. Check your connection and try again.",
     "unauthorized": "Your session has ended. Sign in again.",
     "forbidden": "You do not have access to this.",
+    "tier_required": "This is part of a higher plan. See Plan on your account page.",
     "forbidden_path": "This part of the service is not available from the app.",
     "not_found": "This could not be found. It may have been deleted.",
     "rate_limited": "Too many attempts. Wait a minute and try again.",
@@ -61,7 +62,42 @@
     "school_details_required": "A school needs its city, country, your role and your qualification.",
     "already_enrolled": "This account is already in a school.",
     "profile_required": "Add your name and year of birth in your profile first.",
-    "minor_no_recording": "Under 18, you use Brain Trails without the headband."
+    "minor_no_recording": "Under 18, you use Brain Trails without the headband.",
+    "no_clinic": "No clinic follows you at the moment.",
+    "messages_off": "This clinic takes no messages here.",
+    "too_many_messages": "You have already written several messages today. Write again tomorrow.",
+    "empty_message": "Write something first.",
+    "one_message_a_day": "You have already written today. You can write again tomorrow, or as soon as they answer.",
+    "acceptance_required": "The list of what the clinic sees has to be accepted first.",
+    "outdated_version": "This list has just changed. Read it again before you agree.",
+    "headband_stopped": "The headband is stopped for now.",
+    "not_shared": "This is not shared with you at the moment.",
+    "no_program": "There is no path here yet.",
+    "not_a_clinic": "Only a clinic has messages with its patients.",
+    "no_account": "This person has no account yet.",
+    "no_session_today": "There is no session to play today.",
+    "nothing_to_play": "None of these games is ready yet.",
+    "capture_required": "The headband's recording is missing.",
+    "plan_fixed": "This session follows the plan it was started with.",
+    "mfa_code_required": "Enter the code from your app.",
+    "mfa_code_invalid": "This code is wrong or was already used. Wait for the next one and try again.",
+    "mfa_locked": "Too many wrong codes. Try again in a quarter of an hour.",
+    "mfa_setup_required": "First add a code to your sign-in.",
+    "mfa_already_on": "The code is already on.",
+    "mfa_off": "This account has no code yet. Start again from the first step.",
+    "not_enrolled": "This person has no path yet.",
+    "unknown_exercise": "This game is not available.",
+    "level_out_of_range": "This game does not have that level.",
+    "starts_on_out_of_range": "Choose a first day within thirty days of today.",
+    "bad_report": "Check the period or the session: a period needs a start before its end, and a session has to be finished and with the headband.",
+    "not_ready": "It is not ready yet.",
+    "billing_unavailable": "Plans cannot be bought right now. Try again later.",
+    "not_for_sale_here": "Plans cannot be bought from here.",
+    "plan_not_offered": "This plan is not on offer at the moment.",
+    "already_subscribed": "You already have a subscription. You can change it from this page.",
+    "billing_provider_error": "The payment service did not answer. Try again in a moment.",
+    "no_subscription": "There is no subscription to change.",
+    "subscription_not_cancelled": "Your subscription could not be ended just now, so nothing was deleted. Try again in a moment."
   },
   "application": {
     "step": "Application",
@@ -374,6 +410,19 @@
       "area": "The symbol to answer",
       "key": "Which digit goes with which symbol",
       "left": "{seconds} s left"
+    },
+    "exercise": {
+      "loading": "Getting the exercise ready…",
+      "unavailable": "This exercise cannot be opened here yet.",
+      "incompatible": "This exercise needs a newer version of the app.",
+      "failed": "The exercise could not be loaded.",
+      "skip": "Continue",
+      "frame": "Exercise",
+      "pause": "Pause",
+      "paused": "Paused",
+      "pausedText": "Take the time you need.",
+      "resume": "Carry on",
+      "leave": "Leave the game"
     },
     "heartbeat": {
       "ready": "At the tone, start counting your heartbeats silently. Do not touch your pulse. Count only the beats you really feel.",
@@ -749,6 +798,10 @@
         "label": "Symbol coding",
         "hint": "Match symbols to digits against the clock: how many in ninety seconds."
       },
+      "exercise": {
+        "label": "Exercise",
+        "hint": "A published exercise, pinned to its version; each person starts at their own level."
+      },
       "heartbeat": {
         "label": "Heartbeat counting",
         "hint": "Count your own heartbeats between two tones, without touching your pulse."
@@ -839,6 +892,9 @@
       },
       "coding": {
         "label": "Symbol coding"
+      },
+      "exercise": {
+        "label": "Exercise"
       },
       "heartbeat": {
         "label": "Heartbeat counting"
@@ -1129,6 +1185,20 @@
         "itiMs": {
           "label": "Pause between symbols (ms)",
           "help": "A brief blank after each answer, so two identical-looking moments are not mistaken for one."
+        }
+      },
+      "exercise": {
+        "exercise": {
+          "label": "Exercise",
+          "help": "A published exercise and its version (slug@1.2.0). The version is pinned: a newer one does not change this protocol."
+        },
+        "round_s": {
+          "label": "Round length (s)",
+          "help": "How long one round lasts; the exercise's own limits win when they disagree."
+        },
+        "level": {
+          "label": "Fixed level",
+          "help": "Leave empty to start at the person's own level. Set it only when everyone must play the same step, as in a study."
         }
       },
       "heartbeat": {
@@ -1822,10 +1892,265 @@
       "hint": "Hills: the higher, the more time spent there. Wells: the same map as a potential, U = −log p, so the deeper, the more time; ground never reached is a flat, faded plateau."
     }
   },
+  "island": {
+    "title": "Your landscape",
+    "loading": "Drawing your island",
+    "sessions": "{count, plural, one {Drawn from # session with the headband} other {Drawn from # sessions with the headband}}",
+    "picture": "Your island seen from the air, with {places}.",
+    "pictureMist": "Your island seen from the air, under the mist.",
+    "turn": {
+      "label": "Turn the island",
+      "short": "Turn",
+      "left": "Turn left",
+      "right": "Turn right"
+    },
+    "places": "Your places",
+    "new": "New",
+    "flag": "The flag is there",
+    "place": {
+      "meadow": "the meadow",
+      "wood": "the wood",
+      "mountain": "the mountain",
+      "lake": "the lake"
+    },
+    "name": {
+      "meadow": "The meadow",
+      "wood": "The wood",
+      "mountain": "The mountain",
+      "lake": "The lake"
+    },
+    "another": {
+      "meadow": "Another meadow",
+      "wood": "Another wood",
+      "mountain": "Another mountain",
+      "lake": "Another lake"
+    },
+    "about": {
+      "meadow": "You were here most often when somebody guided you, or while you breathed.",
+      "wood": "You were here most often while you played.",
+      "mountain": "You were here most often during the exercises.",
+      "lake": "You were here most often while you rested."
+    },
+    "mist": "Where there is mist you have been only for a moment, or not yet. It moves by itself, session after session.",
+    "what": "Each place gathers moments when your signal looked alike. It says where you have been, not how you did.",
+    "pending": "Your latest session is being drawn. The island changes by itself.",
+    "news": {
+      "first": "This is your island. Touch a place and I will put the flag on it.",
+      "redrawn": "The island has been drawn again with all your sessions: some places have moved.",
+      "same": "The island is as you left it. Touch a place and I will put the flag on it.",
+      "sessions": "{count, plural, one {There is one more session on the island} other {There are # more sessions on the island}} since your last visit.",
+      "place": {
+        "meadow": "Since your last visit there is a meadow.",
+        "wood": "Since your last visit there is a wood.",
+        "mountain": "Since your last visit there is a mountain.",
+        "lake": "Since your last visit there is a lake."
+      },
+      "another": {
+        "meadow": "Since your last visit there is another meadow.",
+        "wood": "Since your last visit there is another wood.",
+        "mountain": "Since your last visit there is another mountain.",
+        "lake": "Since your last visit there is another lake."
+      }
+    },
+    "none": {
+      "none": "Your island comes up after the first sessions with the headband. Come back after the next one.",
+      "notShared": "Your island is with your carer for now. If you would like to see it, ask them.",
+      "tier": "The island is drawn from sessions with the headband, which are part of the Premium plan.",
+      "off": "There is no island here. Everything else is where you left it.",
+      "failed": "I cannot reach the island right now. Shall we try again?"
+    },
+    "retry": "Try again",
+    "home": "Go back"
+  },
   "language": {
     "title": "Language",
     "label": "App language",
     "hint": "Kept on your account and on this browser."
+  },
+  "plan": {
+    "title": "Plan",
+    "tier": {
+      "free": "Free",
+      "pro": "Pro",
+      "premium": "Premium"
+    },
+    "about": {
+      "free": "Exercises are open to you. Your sessions are saved, and Pro shows them.",
+      "pro": "A program to follow and your sessions, shown back to you.",
+      "premium": "Everything in Pro, plus sessions with the headband: protocols, your media, recordings and your brain landscape."
+    },
+    "premiumOnly": {
+      "eyebrow": "Premium",
+      "title": "This is part of Premium, with the headband",
+      "text": "Protocols, your media, recordings and the brain landscape come with sessions recorded on an EEG headband. Your games are on Today.",
+      "home": "Back home",
+      "plan": "See your plan"
+    },
+    "source": {
+      "self_trial": "{tier} trial",
+      "admin": "{tier}, granted by the team",
+      "beta": "{tier} for beta testers",
+      "stripe": "{tier}, your subscription",
+      "licence": "{tier} from your clinic"
+    },
+    "until": "until {date}",
+    "noEnd": "no end date",
+    "trialTitle": "Try Pro for 30 days",
+    "trialHint": "Once per account, nothing to pay. Free comes back on its own afterwards.",
+    "startTrial": "Start the trial",
+    "trialStarted": "Pro is on for 30 days."
+  },
+  "training": {
+    "pro": {
+      "title": "What Pro adds",
+      "path": "A path to follow, with a few sessions each week.",
+      "kept": "Everything you play is already kept.",
+      "trial": "Try Pro for 30 days",
+      "trialHint": "Once per account, nothing to pay.",
+      "progress": "How it is going, in words."
+    },
+    "play": {
+      "back": "Back",
+      "calm": "There is no clock. Mistakes cost nothing: the game gets easier.",
+      "start": "Start",
+      "notHere": "This exercise cannot be played here yet.",
+      "doneTitle": "Well done.",
+      "doneText": "Next time it starts where you left off.",
+      "done": "Done",
+      "again": "Play again"
+    },
+    "session": {
+      "closed": "Sessions are not open here yet.",
+      "back": "Back",
+      "starting": "Getting your session ready…",
+      "title": "Today's session",
+      "extraTitle": "One more session",
+      "extraText": "This week's sessions are already done. This one is extra: play it only if you feel like it.",
+      "anotherText": "You have already done a session today. This one is extra: play it only if you feel like it.",
+      "about": "About {minutes, plural, one {# minute} other {# minutes}}.",
+      "go": "Let's go",
+      "pauseTitle": "Take a moment.",
+      "pauseText": "Next comes {title}. Carry on when you are ready.",
+      "next": "Next",
+      "stop": "That is enough for today",
+      "saving": "Keeping what you did…",
+      "doneTitle": "Well done.",
+      "doneText": "You took your time and saw it through.",
+      "doneExtraText": "That was one more than this week asked for. Rest well.",
+      "doneAnotherText": "That was one more session for today. Rest well.",
+      "done": "Close",
+      "unsavedTitle": "Your session is not saved yet.",
+      "unsavedText": "What you did is still here. Try again in a moment.",
+      "unsavedSignedOut": "What you did is still here. You have been signed out: sign in again and it will be saved.",
+      "signIn": "Sign in again",
+      "unplayedTitle": "Today's exercises could not be opened.",
+      "unplayedText": "Nothing is lost. Try again in a little while.",
+      "retry": "Try again",
+      "home": "Back to Today",
+      "failedTitle": "Today's session could not start.",
+      "unplayableText": "It cannot be played here yet. You can still play an exercise, if you like.",
+      "noSessionTitle": "No session today.",
+      "noSessionText": "Your path asks for nothing today. You can still play an exercise, if you like.",
+      "notReadyTitle": "Today's exercises are not ready yet.",
+      "notReadyText": "They will be here soon. Until then you can play another exercise, if you like.",
+      "waitingTitle": "Not quite ready yet.",
+      "waitingText": "Your carer still has something to set up before your sessions can start.",
+      "tierTitle": "Today's session is part of Pro.",
+      "tierText": "You can still play any exercise, as often as you like.",
+      "proNow": "Your path is ready.",
+      "start": "Start today's session",
+      "play": "Play {title}",
+      "checkTitle": "The monthly round",
+      "checkText": "One round of each game. Stop whenever you like.",
+      "bandLostTitle": "The headband is off",
+      "bandLostText": "That is fine: the games go on, and what you do is kept.",
+      "rest": {
+        "open": {
+          "title": "One minute, eyes open",
+          "text": "Sit comfortably and look at the point on the screen. There is nothing else to do."
+        },
+        "closed": {
+          "title": "One minute, eyes closed",
+          "text": "Close your eyes and breathe. A sound tells you when it is over."
+        },
+        "again": {
+          "title": "Let's do this minute again",
+          "open": "The headband was not touching well. Adjust it a little, then look at the dot on the screen again.",
+          "closed": "The headband was not touching well. Adjust it a little, then close your eyes again until the sound."
+        }
+      },
+      "restGo": "I am ready",
+      "savingBand": "Keeping what you did, and the headband's recording…",
+      "unsavedBand": "What you did is still here. Try again in a moment. If you leave now your games are kept, but the headband's recording is not.",
+      "enoughTitle": "That is enough for today",
+      "enoughText": "What you did is kept.",
+      "close": "Close",
+      "stamp": "Today's stamp",
+      "again": "See you at the next session.",
+      "doneCheckText": "The monthly round is done. The games go back to your own pace.",
+      "doneGames": "Today's games are done. New ones are waiting tomorrow.",
+      "with": "{name} comes along.",
+      "pro": "With Pro, a path of your own",
+      "proText": "Free of charge for 30 days.",
+      "band": {
+        "without": "Start without the headband",
+        "profile": {
+          "title": "The headband needs two things about you",
+          "text": "Your name and year of birth. Today you can also play without it.",
+          "fix": "Add them"
+        },
+        "acceptance": {
+          "title": "First, what your clinic sees",
+          "text": "Read the list and tell us if you agree. Today you can also play without the headband.",
+          "fix": "Read the list"
+        },
+        "no_band": {
+          "title": "The headband is stopped",
+          "text": "Today's session is there without it."
+        }
+      },
+      "aboutBand": "With the headband: two short rests first, then the games. About five minutes longer."
+    }
+  },
+  "frank": {
+    "title": "Messages from Frank",
+    "days": "Training days",
+    "daysHint": "Frank reminds you on these days, at most one message a day.",
+    "weekday": {
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat",
+      "7": "Sun"
+    },
+    "at": "Reminder time",
+    "quiet": "Quiet hours",
+    "quietStart": "Quiet from",
+    "quietEnd": "Quiet until",
+    "timezone": "Nothing arrives in these hours. Times are in {zone}.",
+    "channels": "Where",
+    "email": "Email",
+    "push": {
+      "label": "Notifications on this device",
+      "hint": "Frank writes here too, besides email.",
+      "refused": "Notifications are blocked in this browser. Allow them in the site settings, then try again.",
+      "ios": "On iPhone and iPad, add Brain Trails to the home screen first (Share, then Add to Home Screen), open it from there and turn this on."
+    },
+    "kindsTitle": "What Frank writes about",
+    "kind": {
+      "frank_welcome": "Welcome",
+      "first_ready": "Your first trail is ready",
+      "first_nudge": "A nudge to try the first exercise",
+      "first_week": "Your first week",
+      "lapse": "When you have been away",
+      "lapse_again": "A second note when away",
+      "trial_ending": "Your trial is about to end",
+      "weekly_recap": "Weekly recap",
+      "new_exercise": "New exercises",
+      "reminder": "Training reminders"
+    }
   },
   "meta": {
     "description": "Turn an EEG recording into a trail through brain-state space. A LuMentis research prototype."
@@ -2005,6 +2330,7 @@
       "flanker": "Arrows game",
       "n-back": "Letter memory game",
       "coding": "Symbol coding",
+      "exercise": "Exercise",
       "heartbeat": "Heartbeat counting",
       "image-sequence": "Images",
       "group": "Group"
@@ -2122,7 +2448,8 @@
       "export": "Export everything",
       "exportHint": "Profile, recordings and one-hour links to the files, as JSON.",
       "delete": "Delete account",
-      "deleteHint": "Removes every recording, analysis and stored file."
+      "deleteHint": "Removes every recording, analysis and stored file.",
+      "deleteHintClient": "Your account goes; what your clinic or laboratory recorded stays with them."
     },
     "delete": {
       "title": "Delete your account?",
@@ -2131,7 +2458,8 @@
       "keep": "Keep my account",
       "confirm": "Delete everything",
       "deleting": "Deleting…",
-      "done": "Your account and data were deleted."
+      "done": "Your account and data were deleted.",
+      "textClient": "You will no longer be able to sign in. Your sessions are kept by the organisation that recorded them: ask them to delete those. Confirm with your password."
     },
     "invitations": {
       "title": "Invitations",
@@ -2353,7 +2681,7 @@
       "asked": "Asked",
       "notAsked": "Off",
       "addOption": "Add an option",
-      "optionPlaceholder": "📓 Journaled",
+      "optionPlaceholder": "Journaled",
       "add": "Add",
       "removeOption": "Remove {option}",
       "mineTitle": "Your questions",
@@ -2361,7 +2689,7 @@
       "remove": "Remove",
       "newTitle": "Add a question",
       "question": "Question",
-      "questionHint": "Start with an emoji to show it next to the question.",
+      "questionHint": "As you would ask it to yourself.",
       "kind": "Answer",
       "kinds": {
         "scale": "1 to 5",
@@ -2371,7 +2699,7 @@
       "low": "1 means",
       "high": "5 means",
       "options": "Options",
-      "optionsHint": "One per line, at least two. Start a line with an emoji to show it.",
+      "optionsHint": "One per line, at least two.",
       "addQuestion": "Add question"
     }
   },
@@ -2604,9 +2932,10 @@
   },
   "public": {
     "landing": {
-      "tagline": "Wear the band, pick a stimulus, watch your trail take shape.",
+      "tagline": "A few minutes of games for the mind each day, with someone walking beside you.",
       "signIn": "Sign in",
-      "createAccount": "Create an account"
+      "createAccount": "Create an account",
+      "title": "The group is waiting for you on the trail."
     },
     "footer": {
       "nonClinical": "Non-clinical prototype",
@@ -2619,7 +2948,18 @@
       "password": "Password",
       "submit": "Sign in",
       "submitting": "Signing in…",
-      "newHere": "New here? <link>Create an account</link>"
+      "newHere": "New here? <link>Create an account</link>",
+      "code": {
+        "title": "One more step.",
+        "app": "The code from your app",
+        "appHint": "Six digits, from the app on your phone.",
+        "spare": "One of your spare codes",
+        "spareHint": "Ten letters and digits, from the list you kept. Each works once.",
+        "noPhone": "I do not have my phone",
+        "havePhone": "I have my phone",
+        "lost": "No spare codes either? Someone who manages your clinic can let you set it up again.",
+        "back": "Back"
+      }
     },
     "pending": {
       "approved": {
@@ -2689,20 +3029,14 @@
   },
   "shell": {
     "nav": {
-      "home": "Home",
-      "protocols": "Protocols",
-      "media": "My media",
-      "recordings": "Recordings",
-      "landscape": "Brain Landscape",
       "account": "Account",
       "admin": "Admin",
       "people": "People",
       "patients": "Patients",
-      "participants": "Participants",
-      "my": "My sessions",
-      "neurofeedback": "Neurofeedback",
-      "school": "School",
-      "learning": "Learning"
+      "clinicDay": "Today",
+      "adminApplications": "Applications",
+      "adminOrganisations": "Clinics",
+      "adminExercises": "Games"
     },
     "sections": "Sections",
     "you": "You",
@@ -2729,7 +3063,8 @@
       "agree": "I have read it and I agree",
       "saving": "Saving…",
       "decline": "Would rather not agree? Write to {email} and we will export or delete everything we hold for you."
-    }
+    },
+    "ownTraining": "My training"
   },
   "workspaces": {
     "switcher": {
@@ -2810,7 +3145,13 @@
       "remove": "Remove",
       "removeConfirm": "Remove {email}? Their seat ends now, and so does their access to the people they cared for here.",
       "leave": "Leave",
-      "leaveConfirm": "Leave {name}? You will need a new invitation to come back."
+      "leaveConfirm": "Leave {name}? You will need a new invitation to come back.",
+      "lostPhone": "Lost their phone",
+      "lostPhoneTitle": "Has {email} lost their phone?",
+      "lostPhoneText": "Speak to them first, in person or on the phone, to be sure it is them. Their sign-in code is removed and they are told by email. The password stays the same, and they can set a new code up when they sign in.",
+      "lostPhoneConfirm": "Remove the code",
+      "lostPhoneCancel": "Cancel",
+      "lostPhoneDone": "If {email} had a code, it is removed."
     },
     "secrecy": {
       "therapy": "A seat gives no access to a patient's recordings. Only the patient's carers read them, owners included.",
@@ -2850,7 +3191,16 @@
       "adult": "I am 18 or older",
       "create": "Create my account",
       "signIn": "I already have an account: sign in",
-      "accept": "Accept"
+      "accept": "Accept",
+      "sees": "What {name} will see",
+      "levels": "Your games start from the levels you have reached. What you did before stays yours alone.",
+      "change": "You can change your mind whenever you like, from your own space.",
+      "agree": "I agree, join",
+      "agreeCreate": "I agree, create my account",
+      "confirm": "Before you start",
+      "moved": "This list has just changed. Read it again before you agree.",
+      "again": "Read the new list",
+      "offerClinic": "{name} invites you to a path of games for the mind, from home."
     }
   },
   "privacy": {
@@ -2977,7 +3327,9 @@
         "protocols": "Catalog locks",
         "review": "Publication review",
         "applications": "Review applications",
-        "organisations": "Organisations"
+        "organisations": "Organisations",
+        "exercises": "Exercises",
+        "gallery": "Gallery"
       },
       "loadFailed": "Could not load statistics.",
       "stats": {
@@ -3161,6 +3513,177 @@
       "approve": "Approve",
       "reject": "Reject",
       "school": "{city}, {country} · {role} · {qualification} · declaration {version}"
+    },
+    "exercises": {
+      "title": "Exercises",
+      "intro": "The versions the exercises repository published here, and the tokens it publishes with.",
+      "unavailable": "Exercises are off in this environment.",
+      "versions": {
+        "title": "Published versions",
+        "empty": "Nothing published here yet.",
+        "emptyText": "Make a publish token below, give it to the exercises repository, and its next publication appears here.",
+        "line": "{paradigm} · commit {commit} · {date}",
+        "states": {
+          "published": "Published",
+          "withdrawn": "Withdrawn",
+          "pending": "Being published",
+          "other": "{state}"
+        },
+        "withdraw": "Withdraw",
+        "confirm": "Withdraw {slug} {version}? New sessions stop using it; sessions that pinned it keep it. A fix is a new version."
+      },
+      "tokens": {
+        "title": "Publish tokens",
+        "intro": "A token lets the exercises repository publish to this environment, and nothing else. Its secret is shown once, when it is made, and it lasts {days} days.",
+        "name": "What the token is for",
+        "namePlaceholder": "exercises CI, dev",
+        "make": "Make a token",
+        "madeTitle": "The token \"{name}\" is made",
+        "madeText": "Copy the secret now: it is not kept and cannot be shown again. Put it in the exercises repository's settings for this environment.",
+        "copy": "Copy the secret",
+        "copied": "Copied",
+        "close": "I have saved it",
+        "empty": "No tokens yet.",
+        "line": "expires {expires} · last used {used}",
+        "never": "never",
+        "states": {
+          "active": "Active",
+          "expired": "Expired",
+          "revoked": "Revoked"
+        },
+        "revoke": "Revoke",
+        "confirm": "Revoke \"{name}\"? Publishing with it stops at once; the versions it published stay."
+      }
+    },
+    "gallery": {
+      "title": "Gallery",
+      "intro": "Every piece of the glass look, for the team only. The screens of the app are built from these.",
+      "controls": {
+        "light": "Light",
+        "day": "Day",
+        "evening": "Evening",
+        "sky": "Sky",
+        "auto": "By the hour",
+        "glass": "Glass",
+        "transparent": "See-through",
+        "solid": "Solid",
+        "motion": "Motion",
+        "moving": "Moving",
+        "still": "Still"
+      },
+      "skies": {
+        "water": "Clear day",
+        "sun": "Early sun",
+        "coral": "Sunset",
+        "violet": "Dusk",
+        "leaf": "Pale green",
+        "pine": "Night"
+      },
+      "sections": {
+        "screens": "On the landscape",
+        "pieces": "Pieces",
+        "cast": "The cast",
+        "moods": "Faces",
+        "voices": "What they say",
+        "coins": "The coins",
+        "world": "A game's page",
+        "wide": "On a wide window"
+      },
+      "games": {
+        "attraversamento": "The crossing",
+        "rotonda-amici": "The roundabout",
+        "banco-del-mercato": "The market stall",
+        "cucina": "The kitchen interruption",
+        "pranzo": "Lunch for twelve",
+        "montaggio": "The assembly"
+      },
+      "moments": {
+        "welcome": "First opening",
+        "hello": "Today",
+        "before": "Before a game",
+        "between": "Between two games",
+        "done": "At the end",
+        "enough": "Stopped early",
+        "week_done": "Week done",
+        "rest_day": "Day off",
+        "check": "Monthly check",
+        "message": "Message"
+      },
+      "companion": {
+        "label": "Companion",
+        "everyone": "Everyone, in turn",
+        "date": "Day"
+      },
+      "moment": {
+        "title": "The moment with Frank",
+        "intro": "A minute of rest and a game that went far from it, on an invented headband. Frank comes by the real rule.",
+        "play": "Play a game that goes far",
+        "next": "The kitchen interruption",
+        "signal": "The signal in the clearing",
+        "near": "Settles",
+        "far": "Stays away",
+        "again": "A new day",
+        "events": "On the timeline"
+      },
+      "sample": {
+        "date": "Thursday 10 December",
+        "hello": "Good morning, Anna",
+        "notices": "2 notices",
+        "start": "We start here",
+        "along": "3 minutes, with Paolo",
+        "play": "Start",
+        "minutes": "{count} min",
+        "week": "This week",
+        "today": "Today",
+        "path": "Path",
+        "games": "Games",
+        "progress": "Progress",
+        "me": "Me",
+        "news": "1 new message",
+        "stage": "Stage 2 of 5",
+        "city": "In town",
+        "session": "Today's session",
+        "startSession": "Start the session",
+        "weekText": "One done, two to go.",
+        "moment": "Take a moment",
+        "momentText": "Go on when you like.",
+        "go": "Go on",
+        "enough": "That is enough for today",
+        "sheet": "Stop here?",
+        "sheetText": "What you played is kept.",
+        "keep": "Keep playing",
+        "open": "Open a sheet",
+        "noticeDone": "Saved",
+        "noticeDoneText": "Your choice is kept.",
+        "noticeProblem": "We could not send it",
+        "noticeProblemText": "Check the connection and try again.",
+        "retry": "Try again",
+        "noticeInfo": "New games on Monday",
+        "companion": "Who keeps you company",
+        "everyoneText": "Each in their own games",
+        "voices": "Voices",
+        "voicesHint": "They read the lines aloud",
+        "reminder": "Reminder",
+        "at": "At 10",
+        "plan": "Your plan",
+        "field": "Your name",
+        "fieldHint": "As you like to be called",
+        "fieldError": "Write your name to go on.",
+        "plusTitle": "Pro",
+        "plusNote": "free for 30 days",
+        "plus": "A path in five stages|How it goes, in words|Reminders from the group",
+        "steps": "For a moment you see the traffic light and a scooter.|Choose the little man: green or red.|Tap where the scooter was.",
+        "carer": "Giulia Bianchi, yesterday",
+        "carerText": "Good morning Mario, four short sessions this week.",
+        "mine": "You, today",
+        "mineText": "All right. I played the crossing today.",
+        "disabled": "Not yet",
+        "brand": "Brain Trails",
+        "person": "Anna Rossi",
+        "days": "Mon|Tue|Wed|today|Fri|Sat|Sun",
+        "stamp": "Golden stamp",
+        "stampText": "You played today's games."
+      }
     }
   },
   "official": {
@@ -4251,16 +4774,18 @@
         "done": "Completed",
         "aborted": "Stopped"
       },
-      "assigned": "assigned"
+      "assigned": "assigned",
+      "running": "Going on now",
+      "noneRunning": "No session is going on."
     },
     "invite": {
       "title": "Their own account",
-      "text": "Invite them by email: they will see only what you assign, with Play and their past sessions. No trail, no metric, no note.",
+      "text": "Invite them by email: they get their own app, with today's session, the games and their messages with you. What they see of the headband is yours to decide, on this page.",
       "email": "Their email",
       "send": "Invite",
       "sent": "Invitation sent. The link is good for 14 days.",
       "manual": "This environment sends no email. Give them this link yourself:",
-      "has": "They have their own account and see what you assign.",
+      "has": "They have their own account.",
       "minorTitle": "No account under 18",
       "minorText": "A minor is recorded here, with you. They cannot have an account of their own until they are 18."
     }
@@ -4308,88 +4833,18 @@
     "myselfInstead": "Record myself instead"
   },
   "my": {
-    "brand": "Your sessions",
-    "nav": {
-      "home": "My sessions",
-      "account": "Account",
-      "signOut": "Sign out",
-      "app": "Back to the app"
-    },
-    "title": "Your sessions",
-    "intro": "What your clinic or laboratory has given you. Find a quiet moment, put the headband on, press Play.",
-    "empty": "Nothing to do right now",
-    "emptyText": "When something is assigned to you, it appears here.",
-    "from": "From {name}",
-    "duration": "About {minutes, plural, one {# minute} other {# minutes}}",
-    "due": "By {date}",
-    "late": "The date has passed: you can still do it.",
-    "left": "{left, plural, one {# session left} other {# sessions left}}",
-    "play": "Play",
-    "needs": "You need the headband and Chrome on a computer.",
-    "past": "Past sessions",
-    "pastNone": "None yet.",
-    "status": {
-      "running": "Interrupted",
-      "done": "Completed",
-      "aborted": "Stopped"
-    },
     "run": {
       "saved": "Saved. Thank you!",
       "back": "Back to your sessions",
       "carerWaiting": "Your carer is in the waiting room and will see your headband check."
-    },
-    "account": {
-      "title": "Account",
-      "email": "Email",
-      "delete": "Delete my account",
-      "deleteHint": "Your account goes; what your clinic or laboratory recorded stays with them. Ask them to delete it.",
-      "deleteTitle": "Delete your account?",
-      "deleteText": "You will no longer be able to sign in. Your sessions are kept by the organisation that recorded them.",
-      "password": "Your password",
-      "keep": "Keep it",
-      "confirm": "Delete",
-      "deleting": "Deleting…",
-      "done": "Your account was deleted."
-    },
-    "results": "Your results"
+    }
   },
   "therapy": {
-    "timeline": {
-      "title": "The last eight weeks",
-      "adherence": "{done} of {assigned} assigned runs done ({pct}%).",
-      "adherenceNone": "Nothing assigned in these weeks.",
-      "late": "{n, plural, one {# assignment late} other {# assignments late}}",
-      "axisAria": "{n, plural, one {# session} other {# sessions}} over {weeks} weeks",
-      "today": "today",
-      "sessionsTitle": "Sessions",
-      "none": "No session in these weeks.",
-      "minutes": "{n} min",
-      "notes": "{n, plural, one {# note} other {# notes}}",
-      "new": "not opened"
-    },
     "verdict": {
       "good": "good signal",
       "usable": "usable signal",
       "poor": "poor signal",
       "unknown": "not analysed yet"
-    },
-    "changes": {
-      "title": "Since the last session",
-      "none": "One session so far: nothing to compare yet.",
-      "up": "higher",
-      "down": "lower",
-      "same": "about the same",
-      "better": "better",
-      "worse": "worse"
-    },
-    "metrics": {
-      "good_minutes": "minutes of good signal",
-      "d_prime": "accuracy (d′)",
-      "rt_median_ms": "median reaction time",
-      "rt_cv": "reaction time variability",
-      "accuracy": "accuracy",
-      "throughput_per_min": "pace",
-      "alpha_relative": "relative alpha"
     },
     "families": {
       "session": "Session",
@@ -4397,37 +4852,38 @@
       "flanker": "Flanker",
       "n-back": "N-back",
       "coding": "Coding",
-      "baseline": "Resting baseline"
+      "baseline": "Resting baseline",
+      "attraversamento": "The crossing",
+      "rotonda-amici": "The roundabout",
+      "banco-del-mercato": "The market stall",
+      "cucina": "The kitchen interruption",
+      "pranzo": "Lunch for twelve",
+      "montaggio": "The assembly"
     },
     "landscape": {
       "title": "Their landscape",
       "intro": "Every session on the person's own map; the latest stands out.",
-      "notReady": "The landscape appears after their first analysed sessions.",
       "aria": "The person's brain landscape with every trail"
     },
     "share": {
-      "title": "What the person sees of their results",
-      "intro": "Their own account never sees your notes. You can change this at any time.",
+      "title": "What the person sees of the headband",
+      "intro": "Their games, their stamps and how it is going in words are always theirs to see. This is about what comes from the headband. They never see your notes.",
       "nothing": "Nothing",
       "summary": "A summary",
       "full": "Everything",
-      "nothingHint": "They see that a session is done, and nothing else.",
+      "nothingHint": "They see that a session with the headband is done, and nothing else about it.",
       "summaryHint": "After each session they see that it is done, their streak and a picture of their landscape changing - no numbers. Shown only once the summary is switched on for this organisation.",
       "fullHint": "They can also open the trail of each of their sessions.",
       "noAccount": "The person has no account yet: this applies once they join."
     },
     "home": {
       "review": "Waiting for your review",
-      "reviewNone": "Nothing waiting: you have opened every recent session.",
+      "reviewNone": "No session to read.",
       "today": "Due today",
       "todayNone": "Nothing due today.",
       "late": "late",
-      "patients": "Your patients",
-      "patientsNone": "No patients in your care yet.",
-      "never": "no session yet",
       "reviewFailed": "The sessions waiting for review could not be loaded.",
-      "todayFailed": "What is due today could not be loaded.",
-      "patientsFailed": "Your patients could not be loaded."
+      "todayFailed": "What is due today could not be loaded."
     },
     "words": {
       "title": "This session in plain words",
@@ -4454,6 +4910,110 @@
       "notShared": "Your results are not shared with you at the moment.",
       "notReady": "These results are not ready yet. Come back in a few minutes.",
       "loadFailed": "Your results could not be loaded. Try again in a moment."
+    },
+    "messages": {
+      "title": "Messages",
+      "write": "Write to them",
+      "hint": "They read all of it. Clinical notes belong in the session's notes. You can start one conversation a day; answers are always free.",
+      "send": "Send",
+      "noAccount": "Messages start once the person has an account and their file is open.",
+      "none": "No messages yet.",
+      "patient": "The patient",
+      "carer": "A carer",
+      "waits": "Waiting for an answer"
+    },
+    "messageSettings": {
+      "title": "Messages from patients",
+      "enabled": "Patients can write to their carers",
+      "enabledHint": "Switched off, messages do not appear in their app at all. Their page always says that messages are not for emergencies.",
+      "days": "You usually answer within",
+      "daysHint": "Patients read this next to the box where they write.",
+      "dayCount": "{days, plural, one {# day} other {# days}}"
+    }
+  },
+  "technicalMap": {
+    "title": "The person's map",
+    "intro": "Every place gathers moments of signal that resemble one another. Nearby places are alike; up, down, left and right mean nothing.",
+    "print": "Print",
+    "show": "Show",
+    "view": "View",
+    "aria": "Map seen from above. {layer}.",
+    "layers": {
+      "time": "Time spent",
+      "band": "Band power",
+      "game": "Game",
+      "score": "Score of the round"
+    },
+    "views": {
+      "contours": "From above",
+      "relief": "3D"
+    },
+    "is": {
+      "time": "Time spent around each place, as a share of the period",
+      "band": "{band, select, delta {Delta} theta {Theta} alpha {Alpha} beta {Beta} gamma {Gamma} other {{band}}}: share of the signal's power around each place",
+      "game": "What was being done most of the time around each place",
+      "accuracy": "{task}: accuracy of the rounds that passed around each place",
+      "d_prime": "{task}: d′ of the rounds that passed around each place",
+      "rt_ms": "{task}: median response time of the rounds that passed around each place"
+    },
+    "bandLabel": "Band",
+    "band": "{band, select, delta {Delta} theta {Theta} alpha {Alpha} beta {Beta} gamma {Gamma} other {{band}}}",
+    "scoreLabel": "Round and score",
+    "score": {
+      "accuracy": "{task}, accuracy",
+      "d_prime": "{task}, d′",
+      "rt_ms": "{task}, response time"
+    },
+    "unit": {
+      "percent": "{v}%",
+      "ms": "{v} ms"
+    },
+    "few": "Fewer than {min} seconds of signal: nothing is said",
+    "read": {
+      "few": "Here: fewer than {min} seconds of signal",
+      "value": "Here: {value}, from {windows, plural, one {# second} other {# seconds}} of signal"
+    },
+    "period": {
+      "label": "Period",
+      "whole": "All sessions",
+      "two": "Two periods",
+      "name": "Period {n}",
+      "from": "Period {n}, first day",
+      "to": "Period {n}, last day",
+      "range": "{from} to {to}",
+      "heading": "Period {n}: {range}",
+      "note": "Both periods are drawn on the person's current map, with one scale. A place is the same place in both."
+    },
+    "caption": {
+      "data": "{sessions, plural, one {# session} other {# sessions}}, {minutes, number, ::precision-integer} good minutes.",
+      "map": "Drawing {epoch} of the map, {date}.",
+      "missing": "{n, plural, one {# session is} other {# sessions are}} not on the map yet."
+    },
+    "moved": "The map has just been redrawn. Asking for both periods again on the new drawing.",
+    "empty": {
+      "period": "No session in these days.",
+      "layer": "No session of this period has this measure."
+    },
+    "trail": {
+      "label": "One session's trail",
+      "none": "None",
+      "session": "{date}, {title}",
+      "second": "Second {s} of the recording",
+      "hint": "Touch the trail to see that second of signal.",
+      "outside": "This session is in neither period.",
+      "start": "start",
+      "end": "end",
+      "program": "Session of the program"
+    },
+    "trace": {
+      "aria": "Signal of the four electrodes, from second {from} to second {to}",
+      "second": "{s} s",
+      "microvolts": "{v} µV",
+      "unavailable": "The signal of this session cannot be shown."
+    },
+    "rest": {
+      "open": "Eyes open",
+      "closed": "Eyes closed"
     }
   },
   "live": {
@@ -4732,6 +5292,32 @@
         "lantern": "First a minute to see where you are. Then walk the path: the lantern reaches further when you get there, and the forks are for your hands. You rest between rounds."
       },
       "map": "Eyes on the screen"
+    }
+  },
+  "moment": {
+    "label": "A pause with Frank",
+    "ask": {
+      "title": "Shall we stop a moment?",
+      "text": "There is a bench in the clearing. Two minutes at most, then we play on.",
+      "yes": "Yes, let us stop",
+      "no": "Keep playing"
+    },
+    "clearing": {
+      "title": "Towards the clearing",
+      "below": "Two minutes at most",
+      "time": "How much of the pause has gone by",
+      "you": "you",
+      "there": "the clearing",
+      "scene": "A path through the wood, with your point on it and a sunny clearing at the end",
+      "far": "Breathe slowly. The point follows your headband: there is nothing you need to do.",
+      "near": "Here we are. Sit down, there is room for two.",
+      "leave": "Go to the game"
+    },
+    "back": {
+      "title": "There, a breath of fresh air",
+      "text": "I am ready when you are. The next game is waiting for us.",
+      "textNext": "I am ready when you are. The next one is {game}.",
+      "go": "Go to the game"
     }
   },
   "schools": {
@@ -5702,5 +6288,1033 @@
       }
     },
     "revealTitle": "What we found"
+  },
+  "glass": {
+    "back": "Back",
+    "close": "Close",
+    "listen": "Listen",
+    "listening": "Stop",
+    "places": "Sections",
+    "goal": "{done, plural, other {#}} of {total, plural, one {# day} other {# days}}",
+    "day": {
+      "done": "done",
+      "today": "today",
+      "done-today": "today, done",
+      "todo": "to do",
+      "rest": "day off"
+    },
+    "coin": {
+      "ready": "{title}",
+      "done": "{title}, done",
+      "locked": "{title}, opens later",
+      "next": "{title}, the next one"
+    },
+    "area": {
+      "attraversamento": "Attention",
+      "rotonda-amici": "Following with your eyes",
+      "banco-del-mercato": "Quick eye",
+      "cucina": "Memory",
+      "pranzo": "Speed",
+      "montaggio": "Orientation"
+    },
+    "text": {
+      "legend": "Text size",
+      "normal": "Large",
+      "large": "Larger",
+      "xlarge": "Largest"
+    }
+  },
+  "cast": {
+    "who": {
+      "frank": {
+        "trait": "Witty",
+        "style": "Finds the funny side of everything."
+      },
+      "maria": {
+        "trait": "Calm",
+        "style": "Puts everybody at ease."
+      },
+      "paolo": {
+        "trait": "Enthusiastic",
+        "style": "Cheers, for the others too."
+      },
+      "rosa": {
+        "trait": "Precise",
+        "style": "Explains everything in one sentence."
+      },
+      "laura": {
+        "trait": "Ironic",
+        "style": "Goes straight to the point."
+      }
+    },
+    "alt": {
+      "intro": "{name}",
+      "wave": "{name} waves",
+      "explain": "{name} explains",
+      "encourage": "{name} encourages you",
+      "rest": "{name} takes a break",
+      "celebrate": "{name} celebrates",
+      "walk": "{name} walks",
+      "stop": "{name} raises a hand to stop",
+      "breathe": "{name} breathes with closed eyes, wearing the headband"
+    },
+    "lines": {
+      "welcome": {
+        "frank": {
+          "a": "I'm Frank. We train together, and I bring the good mood."
+        },
+        "maria": {
+          "a": "I'm Maria. With me we start gently, and there is always a chair for you."
+        },
+        "paolo": {
+          "a": "I'm Paolo! I train every day and I cheer for everybody. You too."
+        },
+        "rosa": {
+          "a": "I'm Rosa. I like finding out how things work, and saying it in one sentence."
+        },
+        "laura": {
+          "a": "I'm Laura. Few words, then we play. You'll like it here."
+        }
+      },
+      "hello": {
+        "frank": {
+          "a": "There you are! I have a joke ready today. Shall we start?",
+          "b": "I saved you a seat, right next to me.",
+          "c": "I combed my moustache for the occasion. Let's go!"
+        },
+        "maria": {
+          "a": "How lovely to see you. The coffee is ready, let's start gently.",
+          "b": "Come and sit down. Today we go at your pace.",
+          "c": "There is a lovely light today. We start when you like."
+        },
+        "paolo": {
+          "a": "There you are! I feel like a lion today. And you?",
+          "b": "Shoes laced, off we go. Come on!",
+          "c": "I was only waiting for you. Shall we start?"
+        },
+        "rosa": {
+          "a": "Today we discover something new. Shall we?",
+          "b": "I kept the bookmark: we start from here.",
+          "c": "I have an interesting game to show you."
+        },
+        "laura": {
+          "a": "A moment all for us. Are you in?",
+          "b": "Very important meeting: we play.",
+          "c": "No speeches, I promise. Let's go."
+        }
+      },
+      "before": {
+        "frank": {
+          "a": "Watch how it goes, then it's your turn. I'll be cheering.",
+          "b": "This is how we play. If it makes you laugh, it still counts."
+        },
+        "maria": {
+          "a": "One step at a time. Let me show you.",
+          "b": "First we look together, then you try. No hurry."
+        },
+        "paolo": {
+          "a": "I like this one! I'll try it, you watch, then it's your turn.",
+          "b": "I'll show you the move, then it's all yours. Come on!"
+        },
+        "rosa": {
+          "a": "The rule is simple. I'll show you with an example.",
+          "b": "First the example, then it's your turn. I'm with you."
+        },
+        "laura": {
+          "a": "Short version: look, wait, tap.",
+          "b": "I'll show you how it goes, then I step aside."
+        }
+      },
+      "between": {
+        "frank": {
+          "a": "I'm sitting down for a moment. Keep me company.",
+          "b": "Break! I'll straighten my glasses and we go on when you like."
+        },
+        "maria": {
+          "a": "I'm finishing my coffee. Take all the time you want.",
+          "b": "A breath, a few steps around the room: whatever feels right."
+        },
+        "paolo": {
+          "a": "I'm having a stretch. Then we set off again together.",
+          "b": "Good game! A sip of water and we're back on track."
+        },
+        "rosa": {
+          "a": "I'm reading a page. We go on when you like.",
+          "b": "It's a good moment to look out of the window."
+        },
+        "laura": {
+          "a": "Shoulders down. There, like that.",
+          "b": "Official break. I put it in the diary."
+        }
+      },
+      "done": {
+        "frank": {
+          "a": "Done! I'm telling everybody tonight.",
+          "b": "We enjoyed ourselves again today. Take a bow!"
+        },
+        "maria": {
+          "a": "Such good company. See you soon.",
+          "b": "Lovely work. Now enjoy the rest of your day."
+        },
+        "paolo": {
+          "a": "Fantastic! This one we celebrate.",
+          "b": "What a team! Give me your hand."
+        },
+        "rosa": {
+          "a": "Precise work, just as I like it.",
+          "b": "Finished, and with care. I like the way you play."
+        },
+        "laura": {
+          "a": "Done. And in style, I'd say.",
+          "b": "Mission accomplished. You may boast a little now."
+        }
+      },
+      "enough": {
+        "frank": {
+          "a": "We stop here, and that is just fine. The encore is whenever you like."
+        },
+        "maria": {
+          "a": "That is plenty for today. I'll be here when you like."
+        },
+        "paolo": {
+          "a": "Stopping is part of training. See you back on the field!"
+        },
+        "rosa": {
+          "a": "We close the book here. I'll keep the bookmark."
+        },
+        "laura": {
+          "a": "That's it for today. Decision approved."
+        }
+      },
+      "week_done": {
+        "frank": {
+          "a": "The week is done. Coffee is on me!"
+        },
+        "maria": {
+          "a": "What a lovely week we spent together. A little rest will feel good now."
+        },
+        "paolo": {
+          "a": "A complete week! Lap of honour!"
+        },
+        "rosa": {
+          "a": "Another chapter finished. It was good to read it together."
+        },
+        "laura": {
+          "a": "Week closed. Signed and filed."
+        }
+      },
+      "rest_day": {
+        "frank": {
+          "a": "Today we rest. I take it very seriously.",
+          "b": "A day off! If you feel like playing, you know where I am."
+        },
+        "maria": {
+          "a": "Nothing planned today. A cup of something warm, and that's it.",
+          "b": "A quiet day. If you feel like playing, the door is open."
+        },
+        "paolo": {
+          "a": "Today we recover. Even lions sleep.",
+          "b": "No training today. If you feel like playing, I'm in!"
+        },
+        "rosa": {
+          "a": "I'm reading today. If you want to play, I'll gladly look up.",
+          "b": "No homework today. Curiosity, though, never closes."
+        },
+        "laura": {
+          "a": "Today we rest. My orders.",
+          "b": "Empty diary. If you want to put a game in it, I won't say no."
+        }
+      },
+      "check": {
+        "frank": {
+          "a": "Today the game keeps the same pace all the way. Play as you always do, I'll clap."
+        },
+        "maria": {
+          "a": "Today the game keeps the same pace from start to end. Just do as you always do."
+        },
+        "paolo": {
+          "a": "Today the course stays the same from start to end. Play your way, I'm cheering!"
+        },
+        "rosa": {
+          "a": "Today the game stays the same from start to end. It helps draw your path: play as you always do."
+        },
+        "laura": {
+          "a": "Today the game never changes pace. Do as you always do, I'll see to the rest."
+        }
+      },
+      "message": {
+        "frank": {
+          "a": "It's Frank. I have a new joke and I need the right audience. See you today?"
+        },
+        "maria": {
+          "a": "It's Maria. Shall we play a little together today? Come when it suits you."
+        },
+        "paolo": {
+          "a": "It's Paolo! Shoes laced: today we play. I'm waiting for you!"
+        },
+        "rosa": {
+          "a": "It's Rosa. I have something new to show you today. Drop in when you like."
+        },
+        "laura": {
+          "a": "It's Laura. I kept you a place in the diary: today we play."
+        }
+      }
+    }
+  },
+  "app": {
+    "places": {
+      "today": "Today",
+      "path": "Path",
+      "games": "Games",
+      "progress": "Progress",
+      "me": "Me"
+    },
+    "switch": {
+      "work": "Work at {name}"
+    },
+    "today": {
+      "title": "Today",
+      "loading": "Opening your day…",
+      "failed": "Today could not be opened.",
+      "waiting": "Your clinic is preparing your path. Until then, the games are open to you.",
+      "hello": {
+        "morning": "Good morning",
+        "day": "Good afternoon",
+        "evening": "Good evening"
+      },
+      "messages": "Messages",
+      "session": "Today's session",
+      "games": "Today's games",
+      "minutes": "{minutes, plural, one {# minute} other {# minutes}}",
+      "start": "Start today's session",
+      "play": "Play",
+      "goOn": "Carry on",
+      "done": {
+        "title": "Today is done",
+        "text": "See you next time."
+      },
+      "week_done": {
+        "title": "This week is done",
+        "text": "Rest well. A new one starts soon."
+      },
+      "more": "One more session, if you like",
+      "anyGame": "Play any game",
+      "upcoming": {
+        "title": "Your path starts soon",
+        "text": "It starts on {date}. Until then you can play any game."
+      },
+      "rest": {
+        "title": "Nothing is asked of you today",
+        "text": "Rest, or play a game if you like."
+      },
+      "notReady": "Today's games are on their way",
+      "notReadyText": "They will be here soon.",
+      "week": "This week",
+      "sessions": "{done} of {total, plural, one {# session} other {# sessions}}",
+      "message": "A message from {name}",
+      "answer": "Answer",
+      "band": {
+        "offer": "With the headband",
+        "profile_required": "To use the headband we need your name and year of birth.",
+        "profile_required_fix": "Add them",
+        "acceptance_required": "Before using the headband, read what your clinic sees.",
+        "acceptance_required_fix": "Read it",
+        "longer": "About five minutes longer.",
+        "elsewhere": "The headband connects from Chrome, on a computer or an Android phone."
+      }
+    },
+    "assigned": {
+      "from": "From {name}",
+      "minutes": "{minutes, plural, one {# minute} other {# minutes}}",
+      "due": "By {date}",
+      "late": "The date has passed: you can still do it.",
+      "left": "{left, plural, one {# time left} other {# times left}}",
+      "needs": "You need the headband and Chrome on a computer.",
+      "start": "Start with the headband",
+      "empty": "This one is no longer in your list",
+      "emptyText": "Today says what is there for you."
+    },
+    "path": {
+      "title": "Your path",
+      "intro": "Five stages, one at a time.",
+      "waiting": "Your clinic is preparing your path. The stages are here for you already.",
+      "upcoming": "Your path starts on {date}.",
+      "after": "Your path goes on",
+      "week": "Week {week} of {total}",
+      "rhythm": "This week",
+      "sessions": "{done} of {total, plural, one {# session} other {# sessions}}",
+      "asked": "{name} suggests {times, plural, =1 {once} =2 {twice} =3 {three times} =4 {four times} =5 {five times} =6 {six times} other {# times}} a week.",
+      "stage": "Stage {stage}",
+      "name": {
+        "1": "Setting off",
+        "2": "In town",
+        "3": "At friends' house",
+        "4": "The big dinner",
+        "5": "Exploring"
+      },
+      "state": {
+        "done": "Done",
+        "here": "You are here",
+        "next": "The next one",
+        "later": "Further on"
+      }
+    },
+    "games": {
+      "title": "Games",
+      "intro": "Play what you like, when you like.",
+      "closed": "The games are not open here yet.",
+      "empty": "No games yet",
+      "emptyText": "They will appear here as soon as they are ready.",
+      "how": {
+        "attraversamento": {
+          "a": "For an instant you see the figure of the traffic light and a scooter.",
+          "b": "Choose the figure: green or red.",
+          "c": "Touch where the scooter was."
+        },
+        "rotonda-amici": {
+          "a": "First you see your friends: orange, with a yellow ring.",
+          "b": "Then the others arrive and everybody looks the same.",
+          "c": "When they stop, touch your friends."
+        },
+        "banco-del-mercato": {
+          "a": "The fruits appear for an instant.",
+          "b": "One is different from the others.",
+          "c": "When they are gone, touch the place where it was."
+        },
+        "cucina": {
+          "a": "Look well at the things on the kitchen counter.",
+          "b": "The phone rings and covers everything.",
+          "c": "When you are back there is one thing more: touch it."
+        },
+        "pranzo": {
+          "a": "Look at the guest and their note: it says what they do not eat.",
+          "b": "Look at the plate.",
+          "c": "Say whether it is right for them before the bar is empty."
+        },
+        "montaggio": {
+          "a": "On the left the drawing, on the right the piece, turned.",
+          "b": "Turn it in your mind.",
+          "c": "Say whether it is the same one or its mirror image."
+        }
+      }
+    },
+    "progress": {
+      "title": "How it is going",
+      "intro": "Told in words.",
+      "waiting": "Your clinic is preparing your path. What you play will be told here.",
+      "none": "Play a few sessions, and this page will start to tell your story.",
+      "state": {
+        "learning": "You are building your path here.",
+        "steady": "Your pace is steady.",
+        "moving": "Something has changed here since you started."
+      },
+      "check": {
+        "title": "The monthly round",
+        "text": "One round of each game, always at the same pace. It helps us tell how it is going.",
+        "minutes": "{minutes, plural, one {# minute} other {# minutes}}",
+        "start": "Do it now",
+        "skip": "Not this month"
+      }
+    },
+    "me": {
+      "title": "Your space",
+      "likes": "How you like it",
+      "clinicGroup": "Your clinic",
+      "account": "Your account",
+      "others": "Other pages",
+      "messages": "Messages",
+      "signOut": "Sign out",
+      "companion": {
+        "row": "Who comes along",
+        "title": "Who comes along?",
+        "text": "You can change whenever you like."
+      },
+      "look": {
+        "row": "Text and light",
+        "title": "Text and light",
+        "sample": "This is how everything will read.",
+        "light": "Light",
+        "day": "Day",
+        "evening": "Evening",
+        "language": "Language"
+      },
+      "reminders": {
+        "row": "Reminders",
+        "title": "Reminders",
+        "text": "At most one message a day, on the days you choose.",
+        "days": "Days",
+        "at": "Time",
+        "pushHint": "Here too, besides email.",
+        "kinds": "What we write about"
+      },
+      "plan": {
+        "row": "Your plan",
+        "title": "Your plan",
+        "yours": "yours",
+        "note": {
+          "free": "free of charge",
+          "pro": "the path",
+          "premium": "with the headband"
+        },
+        "free": {
+          "a": "All the games, whenever you like",
+          "b": "A stamp for every day you play",
+          "c": "The group keeps you company"
+        },
+        "pro": {
+          "a": "A path in stages, with a few sessions a week",
+          "b": "How it is going, in words",
+          "c": "Your sessions, day by day"
+        },
+        "premium": {
+          "a": "Everything in Pro",
+          "b": "Sessions with the headband",
+          "c": "Your own landscape"
+        },
+        "try": "Try Pro",
+        "tryHint": "Free of charge for 30 days, no card asked. Afterwards the plan goes back to Free by itself.",
+        "choose": "Choose {tier}",
+        "perMonth": "{price} a month",
+        "perYear": "{price} a year",
+        "period": "How often you pay",
+        "monthly": "Monthly",
+        "yearly": "Yearly",
+        "pay": "You pay on a page of Stripe, our payment service. Brain Trails never sees your card.",
+        "leaving": "Opening the payment page…",
+        "confirming": "Waiting for the payment to be confirmed…",
+        "bought": "Thank you. {tier} is on.",
+        "notBought": "Nothing was bought. You can try again whenever you like.",
+        "slow": "The payment is taking a little longer to be confirmed. Your plan changes by itself as soon as it is.",
+        "subscription": "{tier}, your subscription",
+        "renews": "It renews on {date}.",
+        "ends": "It ends on {date} and is not renewed.",
+        "pastDue": "The last payment did not go through. Your plan stays on for now: check your card from the button below.",
+        "manage": "Change or end your plan",
+        "manageOnSite": "You can change or end it on the Brain Trails website."
+      },
+      "data": {
+        "row": "My data",
+        "title": "My data"
+      },
+      "sessions": {
+        "row": "Your sessions",
+        "title": "Your sessions",
+        "none": "None yet",
+        "noneText": "The ones you finish will be listed here.",
+        "open": "See the trail"
+      },
+      "askClinic": "Open a clinic",
+      "askClinicIntro": "A clinic is a shared space: each carer follows their own people, and whoever runs it sees the list. During the beta we approve every request by hand.",
+      "askClinicName": "Name of the clinic",
+      "askClinicSend": "Send the request",
+      "askClinicSent": "Request sent. We will write to you when it is approved.",
+      "askClinicYours": "Your requests",
+      "askClinicNone": "None yet.",
+      "askClinicOff": "Clinics are not available here yet.",
+      "askClinicStatus": {
+        "pending": "Waiting for approval",
+        "active": "Approved",
+        "rejected": "Not approved",
+        "archived": "Closed"
+      }
+    },
+    "sees": {
+      "games": "How often you play, and your results in each game.",
+      "eeg": "When you use the headband, the recording of your brain's electrical activity and the statistics made from it.",
+      "context": "What you answer before a session, such as how you feel and how you slept.",
+      "progress": "Where you are on the path, and how it is going in each area.",
+      "messages": "The messages you write to them."
+    },
+    "accept": {
+      "above": "Before we carry on",
+      "title": "What {name} sees",
+      "text": "This list is new. Read it calmly, and tell us if you agree.",
+      "agree": "I agree",
+      "later": "Not now",
+      "oldTitle": "There is a newer version of this page",
+      "oldText": "Close Brain Trails and open it again to read the whole list."
+    },
+    "clinic": {
+      "row": "Who follows me",
+      "title": "Who follows me",
+      "none": "Nobody follows you at the moment.",
+      "someone": "A person of the clinic",
+      "noCarer": "The clinic is choosing who will follow you.",
+      "sees": "What they see",
+      "notSees": "They do not see what you did before joining them.",
+      "accepted": "You agreed on {date}.",
+      "keep": "Leave it as it is",
+      "headband": {
+        "title": "The headband",
+        "isOn": "You can do your sessions with the headband when you like.",
+        "isStopped": "You have stopped the headband. The games go on as always.",
+        "stop": "Stop the headband",
+        "start": "Use the headband again",
+        "stopTitle": "Stop the headband?",
+        "stopText": "From now on no new recording is made. The ones already made stay with {name}. The games go on, and you can start again whenever you like.",
+        "startTitle": "Use the headband again?",
+        "startText": "Your sessions can be done with the headband again, and {name} sees the new recordings."
+      },
+      "leave": {
+        "title": "Stop being followed",
+        "about": "You can go on by yourself whenever you want.",
+        "ask": "Leave {name}",
+        "confirmTitle": "Leave {name}?",
+        "confirmText": "Your games, stamps and levels stay with you. {name} keeps the record of the time you spent together, and sees nothing new. The path they prepared for you ends.",
+        "confirm": "Yes, leave"
+      }
+    },
+    "messages": {
+      "title": "Messages",
+      "off": "There are no messages here.",
+      "urgent": "Messages are not for emergencies. For anything urgent call your doctor or 112.",
+      "thread": "Your messages",
+      "empty": "Write to {name} whenever you like.",
+      "you": "You",
+      "by": "{who}, {date}",
+      "write": "Write a message",
+      "when": "{name} usually answers within {days, plural, one {# day} other {# days}}.",
+      "waiting": "Your message is there. {name} usually answers within {days, plural, one {# day} other {# days}}.",
+      "send": "Send",
+      "earlier": "Show earlier messages"
+    },
+    "welcome": {
+      "title": "A few minutes a day, in good company",
+      "text": "Games for the mind. This is the group: we play with you.",
+      "begin": "Let's begin",
+      "companionTitle": "Who comes along?",
+      "companionText": "You will meet all of them. One is always with you, and you can change whenever you like.",
+      "with": "Go on with {name}",
+      "startTitle": "How would you like to start?",
+      "proTitle": "Pro, free of charge for 30 days",
+      "pro": {
+        "a": "A path in five stages",
+        "b": "How it is going, in words",
+        "c": "A few sessions a week, already prepared"
+      },
+      "proNote": "No card asked. Afterwards the plan goes back to Free by itself, with all the games.",
+      "tryPro": "Try Pro",
+      "free": "Start with Free"
+    },
+    "questions": {
+      "title": "How are you today?",
+      "text": "Answer if you like.",
+      "go": "Go on",
+      "skip": "Skip"
+    },
+    "band": {
+      "title": "Put the headband on",
+      "step1": "Switch the headband on.",
+      "step2": "Rest it on your forehead, and behind your ears.",
+      "step3": "Press Connect and choose it in the list.",
+      "connect": "Connect",
+      "connecting": "Connecting…",
+      "simulated": "Simulated headband (our own builds only)",
+      "contactTitle": "Let's see how it sits",
+      "contactGood": "All the points touch. Perfect.",
+      "start": "Let's go",
+      "startAnyway": "Start as it is",
+      "without": "Play without the headband",
+      "unsupportedTitle": "The headband needs another browser",
+      "unsupportedText": "It connects from Chrome on a computer or an Android phone. Here you can do the same session without it.",
+      "listening": "One moment, I am waiting for the four points.",
+      "still": {
+        "forehead": "Almost. Relax your forehead and stay like that for a moment.",
+        "ear": "Almost. Relax your jaw and stay like that for a moment."
+      },
+      "fix": {
+        "AF7": "Almost. Press the headband gently on your forehead, on the left.",
+        "AF8": "Almost. Press the headband gently on your forehead, on the right.",
+        "TP9": "Almost. Move the headband a little behind your left ear.",
+        "TP10": "Almost. Move the headband a little behind your right ear."
+      },
+      "short": {
+        "AF7": "left brow",
+        "AF8": "right brow",
+        "TP9": "left ear",
+        "TP10": "right ear"
+      },
+      "place": {
+        "AF7": "left of the forehead",
+        "AF8": "right of the forehead",
+        "TP9": "left ear",
+        "TP10": "right ear"
+      },
+      "point": {
+        "on": "{place}: touching",
+        "off": "{place}: to adjust",
+        "waiting": "{place}: waiting"
+      },
+      "picture": "Frank with the headband, from the front. {points}.",
+      "enoughTitle": "Let's play without it today",
+      "enoughText": "The headband will not connect today. The session is the same, and we can try again another day.",
+      "again": "Try again"
+    }
+  },
+  "mfa": {
+    "title": "A code when you sign in",
+    "row": "A code when you sign in",
+    "state": {
+      "on": "on",
+      "off": "off"
+    },
+    "intro": "After the password, Brain Trails can also ask for a six-digit code shown by an app on your phone. A password alone is then not enough to open your account.",
+    "required": "Your account opens other people's data. Before going on, add a six-digit code to the password: an app on your phone shows it. It takes two minutes, once.",
+    "cancel": "Cancel",
+    "signOut": "Sign out",
+    "setup": {
+      "password": "Your password",
+      "passwordHint": "The one you sign in with.",
+      "start": "Start",
+      "step": "Step {n} of 3",
+      "app": "On your phone, open an authenticator app. If you have none, install one: Google Authenticator, Microsoft Authenticator and others work.",
+      "scan": "In the app, add an account and point the camera at this square.",
+      "qr": "Square code to scan with the app on your phone",
+      "byHand": "Or type this key into the app:",
+      "first": "The six digits the app shows now",
+      "confirm": "Turn it on"
+    },
+    "on": {
+      "title": "It is on",
+      "text": "After the password, sign-in asks for the code shown by the app on your phone.",
+      "newCodes": "New spare codes",
+      "newCodesText": "The spare codes you have now stop working.",
+      "off": "Turn it off",
+      "offText": "From then on the password alone will open your account.",
+      "offConfirm": "Yes, turn it off",
+      "code": "The code the app shows now, or a spare one"
+    },
+    "codes": {
+      "title": "Your spare codes",
+      "text": "Use one of these if you do not have your phone with you. Each works once. They are shown only now: print them or copy them, and keep them away from the computer.",
+      "print": "Print",
+      "copy": "Copy",
+      "copied": "Copied",
+      "kept": "I have kept them"
+    }
+  },
+  "support": {
+    "title": "Need a hand?",
+    "call": "Call",
+    "write": "Write to"
+  },
+  "clinic": {
+    "roster": {
+      "show": "Show",
+      "all": "Everyone",
+      "stopped": "No session for two weeks",
+      "waiting": "Waiting for an answer",
+      "behind": "Under half of the sessions due",
+      "nobody": "Nobody here at the moment.",
+      "head": {
+        "person": "Patient",
+        "needs": "To look at today",
+        "week": "This week",
+        "share": "Of the sessions due",
+        "last": "Last session",
+        "path": "Path",
+        "carers": "Followed by"
+      },
+      "weekSaid": "{done} of {due}",
+      "extra": "{done} done, none due",
+      "free": "none due",
+      "never": "never",
+      "today": "today",
+      "daysAgo": "{days, plural, one {yesterday} other {# days ago}}",
+      "sessions": "{count, plural, =0 {no session} one {# session} other {# sessions}}",
+      "noPath": "none yet",
+      "weekN": "week {week}",
+      "waitingSince": "since {date}",
+      "overdue": "past the usual days",
+      "note": {
+        "band": "headband stopped",
+        "left": "no longer followed",
+        "accept": "list of what you see not accepted yet",
+        "account": "no account yet"
+      },
+      "rosterOnly": "You see codes, counts and dates of the people you do not follow.",
+      "first": "The first 200 people are shown: search to find the others.",
+      "sum": {
+        "people": "Patients",
+        "onTrack": "On track this week",
+        "onTrackOf": "of {n} with a path",
+        "toLook": "stopped, waiting for an answer or behind",
+        "sessions": "Sessions this week",
+        "sessionsOf": "of {n} due"
+      }
+    },
+    "stage": {
+      "upcoming": "not started",
+      "core": "training weeks",
+      "between": "between two cycles",
+      "booster": "refresher week",
+      "done": "completed"
+    },
+    "home": {
+      "title": "Today",
+      "call": "Whom to look at first",
+      "callNone": "Nobody has stopped, is waiting for an answer or is behind with their sessions.",
+      "callAll": "All patients",
+      "callFailed": "Your patients could not be loaded.",
+      "toRead": "{n, plural, one {one session, {date}} other {# sessions, the last one {date}}}"
+    },
+    "measure": {
+      "good_minutes": "Minutes of good signal",
+      "rel_alpha": "Relative alpha power (8-13 Hz)",
+      "peak_alpha": "Alpha peak frequency",
+      "alpha_closed_open": "Alpha, eyes closed over open",
+      "ratio_theta_beta": "Theta/beta ratio",
+      "hr_bpm": "Heart rate",
+      "view_time_ms": "how long the scene stayed visible",
+      "objects_held": "objects kept in mind",
+      "turn_deg": "how far the pieces were turned",
+      "flash_ms": "how long the flash lasted",
+      "friends_followed": "friends followed at once",
+      "dish_time_ms": "time for a dish",
+      "rt_median_ms": "median reaction time",
+      "rt_cv": "reaction time variability",
+      "d_prime": "accuracy (d′)",
+      "accuracy": "accuracy",
+      "throughput_per_min": "pace"
+    },
+    "block": {
+      "rest_open": "eyes open",
+      "rest_closed": "eyes closed"
+    },
+    "unit": {
+      "share": "share 0-1",
+      "ratio": "ratio",
+      "bpm": "beats/min",
+      "perMin": "per minute"
+    },
+    "direction": {
+      "lower_is_faster": "lower means shorter",
+      "higher_is_more": "higher means more"
+    },
+    "reason": {
+      "not_recorded": "the session had no such block",
+      "not_analysed": "the recording was not analysed yet",
+      "too_little_signal": "{good} good seconds, {needed} needed",
+      "too_little_signal_short": "too little good signal",
+      "no_peak": "no peak stands out",
+      "no_pulse": "no pulse was recorded",
+      "not_scored": "the task gave no score",
+      "not_checked": "read before the signal check existed",
+      "another_series": "another level or version of the game",
+      "no_measurement_round": "no measurement round was finished",
+      "no_value": "a value is missing",
+      "too_few_sessions": "too few sessions",
+      "x_constant": "the reading never moved",
+      "y_constant": "the threshold never moved",
+      "order_only": "nothing is left once the order of the sessions is removed",
+      "too_coarse": "the values are too coarse",
+      "other": "not available"
+    },
+    "chart": {
+      "said": "{name}: {n, plural, one {# session} other {# sessions}}, the last one {value} on {date}",
+      "last": "last, {date}",
+      "level": "level {level}",
+      "levels": "levels {levels}",
+      "legend": "One point per session. Joined only within one level and one version of a game: another level is another task. A square is the measurement round of a session with the headband; a cross marks a session whose value is missing.",
+      "missing": "{n, plural, one {missing in # session} other {missing in # sessions}}: {reason}",
+      "oneSession": "one session so far"
+    },
+    "patient": {
+      "back": "Patients",
+      "tabs": "Parts of the page",
+      "tab": {
+        "overview": "Overview",
+        "sessions": "Sessions",
+        "map": "Map",
+        "associations": "Rest and games",
+        "reports": "Reports",
+        "messages": "Messages",
+        "file": "File"
+      },
+      "waits": "waits",
+      "years": "{years} years old",
+      "print": "Print this page",
+      "printed": "Printed on {date}. For whoever follows this person.",
+      "span": "Period",
+      "weeks": "{weeks} weeks",
+      "year": "One year"
+    },
+    "attention": {
+      "title": "To look at today",
+      "stopped": "No session for two weeks or more. The last one: {date}.",
+      "stoppedNever": "No session since the path began.",
+      "waiting": "Waiting for an answer since {date}.",
+      "answer": "Read and answer",
+      "behind": "Under half of the sessions due so far were done.",
+      "band": "Stopped the headband on {date}: no new recordings and no new reports. The path goes on with the games.",
+      "left": "Left the clinic on {date}. What was done before stays readable; nothing new arrives.",
+      "accept": "Has not accepted yet the list of what the clinic sees: until then no headband and no reports.",
+      "consent": "The consent is not attested yet: no recording until it is.",
+      "file": "Open the file"
+    },
+    "program": {
+      "title": "Path",
+      "week": "{title}, week {week} of {total}: {stage}",
+      "upcoming": "{title}, starts on {date}",
+      "none": "No path yet: the games are open, and nothing is asked for week by week.",
+      "enrol": "Start a path",
+      "targets": "Change the targets",
+      "end": "End the path",
+      "endText": "From today {name} is asked for no more sessions. Everything done so far stays.",
+      "endConfirm": "Yes, end it",
+      "cancel": "Cancel",
+      "save": "Save",
+      "start": "Start",
+      "which": "Path",
+      "startsOn": "First day",
+      "about": "{sessions} sessions a week for {weeks} weeks, then refresher weeks up to week {total}.",
+      "perWeek": "Sessions a week",
+      "own": "as the path says ({n})",
+      "levels": "Level each game starts from",
+      "levelsHint": "With a number, every session starts from that level. Left empty, the game follows the person: it goes up and down with how the rounds go.",
+      "levelNow": "now {level}",
+      "levelRange": "from {min} to {max}",
+      "weeksChart": "Sessions done in each week of the path, over those due",
+      "weekSaid": "week {week}: {done} of {due}",
+      "share": "{share} of the sessions due so far, {n} in all.",
+      "set": "Targets: {list}",
+      "setNone": "Targets: those of the path.",
+      "setWeek": "{n} sessions a week",
+      "setLevel": "{game} from level {level}"
+    },
+    "games": {
+      "title": "The games",
+      "none": "No finished game in this period."
+    },
+    "rest": {
+      "title": "At rest, with the headband",
+      "none": "No session with the headband in this period."
+    },
+    "changes": {
+      "title": "Changes larger than the measure's own",
+      "line": "{name}: {direction}, from {previous} to {last}. The measure moves by {smallest} on its own.",
+      "up": "higher",
+      "down": "lower",
+      "none": "A change is written here only where it is known how much the measure moves by itself, and the last value is further away than that. None for now."
+    },
+    "sessions": {
+      "none": "No session in this period.",
+      "n": "Session {n}",
+      "program": "path",
+      "band": "with the headband",
+      "noBand": "without the headband",
+      "head": {
+        "session": "Session",
+        "how": "How",
+        "signal": "Signal",
+        "minutes": "Minutes",
+        "values": "Values"
+      },
+      "values": "{n, plural, =0 {none} one {# value} other {# values}}",
+      "open": "Open the recording",
+      "readNotes": "{n, plural, one {Read the note} other {Read the # notes}}",
+      "notesHint": "Notes are written on the recording's page. The person never sees them.",
+      "new": "not opened",
+      "stopped": "stopped before the end",
+      "running": "In progress"
+    },
+    "account": {
+      "accepted": "Accepted the list of what the clinic sees on {date}.",
+      "sees": "What they agreed the clinic sees",
+      "pending": "Has not accepted it yet.",
+      "band": "Stopped the headband on {date}.",
+      "left": "Left the clinic on {date}.",
+      "read": "In the words they read:"
+    },
+    "assoc": {
+      "title": "Do rest and score move together?",
+      "how": "Relations beyond the common trend, not a cause: practice moves the score and time moves the EEG, so the order of the sessions is removed from both before asking. A slow change that both share goes with it. Nothing here says why two measures move together.",
+      "declared": "{n, plural, one {One pair was} other {# pairs were}} declared before looking at the data. No other pair is looked for.",
+      "none": "Nothing to show yet: a pair needs a session with the headband that finished both the rest and the measurement round.",
+      "pair": "{x} and {y}",
+      "ruler": "{game}, level {level}, version {series} of the measurement",
+      "n": "Sessions with both values: {n}",
+      "rho": "Coefficient (rho): {rho}",
+      "interval": "95 % interval: {low} to {high}",
+      "noInterval": "95 % interval: the values are too coarse for one",
+      "p": "p {p}, corrected for {pairs} declared pairs",
+      "together": {
+        "lower": "In this person, sessions with a higher reading tend to have a lower threshold, beyond the common trend.",
+        "higher": "In this person, sessions with a higher reading tend to have a higher threshold, beyond the common trend."
+      },
+      "wide": "The interval contains zero: these sessions do not tell whether the two move together.",
+      "indicative": "Indicative: from {shown} sessions on this mark goes.",
+      "points": "Only the points: a coefficient needs {needed} sessions with both values, {more} still to come.",
+      "loose": "One of the two measures repeats too loosely for a coefficient: the values are in the report's CSV file.",
+      "unmeasured": "How much this moves by itself has not been measured yet.",
+      "noNumber": "No coefficient: {reason}.",
+      "axis": "The threshold's axis is turned, so that up is shorter.",
+      "chart": "One point per session: {x} across, {y} up. {n} sessions.",
+      "point": "Session {n}: {x}; {y}",
+      "excluded": "Sessions left out",
+      "excludedNone": "No session with the headband was left out.",
+      "excludedLine": "{n, plural, one {session} other {sessions}} {list}: {reason}"
+    },
+    "report": {
+      "title": "Statistical reports",
+      "intro": "A report puts the numbers of a session or of a period in one document, with the files they come from. It is a draft for whoever follows the person: it describes, it does not conclude anything about them.",
+      "new": "New report",
+      "none": "No report yet.",
+      "number": "Report {n}",
+      "sessionOnly": "one session",
+      "period": "{since} to {until}",
+      "state": {
+        "queued": "being written",
+        "ready": "ready",
+        "failed": "could not be written",
+        "withdrawn": "withdrawn"
+      },
+      "queuedText": "It takes a few minutes. The page will show it when it is ready; you can go on with something else.",
+      "failedText": "Something stopped while writing it. Ask for a new one; if it happens again, write to us.",
+      "withdrawnOn": "Withdrawn on {date}: {reason}. Do not use copies of it.",
+      "reasons": {
+        "mistake": "a mistake in it",
+        "wrong_patient": "the wrong person",
+        "patient_asked": "the person asked for it",
+        "other": "another reason"
+      },
+      "corrects": "corrects report {n}",
+      "correctedBy": "corrected by report {n}",
+      "pdf": "Open the report (PDF)",
+      "files": "{n, plural, one {The file} other {The # files}}",
+      "signals": "{n, plural, one {The headband's signal: # file} other {The headband's signal: # files}}",
+      "file": {
+        "report_pdf": "The report, to read and print",
+        "report_json": "Every number of the report, for a program",
+        "sessions_csv": "One line per session and measure",
+        "trials_csv": "One line per trial of the games",
+        "dictionary_csv": "What each column means",
+        "raw": "Session {n}, signal as recorded",
+        "clean": "Session {n}, cleaned signal",
+        "manifest_json": "The list of the files, with a fingerprint of each"
+      },
+      "download": "Download {name}",
+      "create": "Ask for it",
+      "about": "About",
+      "aboutPeriod": "a period",
+      "aboutSession": "one session",
+      "which": "Session with the headband",
+      "noSession": "There is no finished session with the headband in the last year.",
+      "since": "From",
+      "until": "To",
+      "language": "Written in",
+      "withdraw": "Withdraw",
+      "withdrawText": "The report stays on the list, marked as withdrawn, and its files are deleted. Copies already downloaded have to be thrown away by whoever holds them. It cannot be undone.",
+      "why": "Why",
+      "correct": "Correct",
+      "correctText": "A new report on the same sessions takes the place of report {n}, which stays on the list. Withdraw the old one if nobody should use it.",
+      "barred": {
+        "accept": "A report needs the person to have accepted the list of what the clinic sees. They find it in their app, the first time they open it.",
+        "band": "The person stopped the headband on {date}: no new reports. Those already here can still be read."
+      }
+    },
+    "map": {
+      "none": "The map appears after the first analysed sessions with the headband."
+    }
   }
 }

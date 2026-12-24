@@ -43,9 +43,83 @@ function redirectToLogin(): void {
   window.location.assign(`/login?${login}`);
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+/** The one page of an account that owes its second factor (`src/lib/mfa.ts`). */
+export const SECURITY_PATH = "/account/security";
+
+/**
+ * Lead an account the backend refuses until its second factor is on (403
+ * `mfa_setup_required`) to the page where it is set up. The shell does the same from
+ * `GET /auth/me`; this is for a page that was open when the rule came into force.
+ */
+function redirectToSetup(): void {
+  if (typeof window === "undefined") return;
+  if (window.location.pathname === SECURITY_PATH) return;
+  window.location.assign(SECURITY_PATH);
+}
+
+/**
+ * How many things on the page asked not to be thrown away by that full load. While any
+ * does, a lost sign-in redirects nobody: every call fails like any other, and the one
+ * that asked says what happened when it is ready to.
+ */
+let stays = 0;
+
+/**
+ * Keep the visitor on the page through a lost sign-in, until the returned function is
+ * called. For a screen in the middle of something a full page load would destroy (a
+ * training session being played): not only its own writes, any call the page makes
+ * meanwhile (the next exercise's files, a query asked again, a usage batch) would
+ * otherwise take the person to the sign-in page under their feet.
+ */
+export function stayOnLostSignIn(): () => void {
+  stays += 1;
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    stays -= 1;
+  };
+}
+
+/**
+ * Whether an error is the sign-in having gone (the 401 `unauthorized` described above),
+ * for a caller that asked to be told (`lostSignIn: "throw"`) and now has to say so.
+ */
+export function isSignInLost(error: unknown): boolean {
+  return (
+    error instanceof ApiRequestError &&
+    error.status === 401 &&
+    error.error.code === "unauthorized"
+  );
+}
+
+/** How one call is made, whatever its method. */
+export interface CallOptions {
+  /**
+   * What a lost sign-in does. By default the visitor is sent to sign in again, with a
+   * full page load. A caller holding work that such a load would throw away (a training
+   * session being saved) asks for `"throw"`: the error reaches it like any other, and
+   * it is the caller's to say what happened and to keep the work.
+   */
+  lostSignIn?: "redirect" | "throw";
+  /** Gives the call up when it fires: a deadline, a screen that is gone. */
+  signal?: AbortSignal;
+  /**
+   * Lets the request outlive the page (a save sent as the page goes away). The browser
+   * allows such requests about 64 KB in all, so only for a small body.
+   */
+  keepalive?: boolean;
+}
+
+async function request<T>(
+  path: string,
+  init?: RequestInit,
+  options: CallOptions = {}
+): Promise<T> {
   const response = await fetch(path, {
     ...init,
+    ...(options.signal ? { signal: options.signal } : {}),
+    ...(options.keepalive ? { keepalive: true } : {}),
     headers: { "Content-Type": "application/json", ...init?.headers },
   });
   if (!response.ok) {
@@ -56,7 +130,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     } catch {
       /* non-JSON error body */
     }
-    if (isSessionLost(path, response.status, error)) redirectToLogin();
+    if (
+      options.lostSignIn !== "throw" &&
+      stays === 0 &&
+      isSessionLost(path, response.status, error)
+    )
+      redirectToLogin();
+    if (stays === 0 && error.code === "mfa_setup_required") redirectToSetup();
     throw new ApiRequestError(response.status, error);
   }
   // 204 No Content (e.g. storing a session's plan) has no body to parse.
@@ -65,7 +145,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 /** Per-call options for writes. */
-export interface WriteOptions {
+export interface WriteOptions extends CallOptions {
   /**
    * Optimistic concurrency: the revision the caller last saw. The backend answers 409
    * `conflict` when the object changed since (e.g. an experiment draft edited in two
@@ -80,14 +160,18 @@ function write<T>(
   body: unknown,
   options: WriteOptions = {}
 ): Promise<T> {
-  return request<T>(`/api/backend/${path}`, {
-    method,
-    body: body === undefined ? undefined : JSON.stringify(body),
-    headers:
-      options.ifMatch === undefined
-        ? undefined
-        : { "If-Match": String(options.ifMatch) },
-  });
+  return request<T>(
+    `/api/backend/${path}`,
+    {
+      method,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      headers:
+        options.ifMatch === undefined
+          ? undefined
+          : { "If-Match": String(options.ifMatch) },
+    },
+    options
+  );
 }
 
 export const api = {
@@ -98,10 +182,11 @@ export const api = {
     write<T>("PUT", path, body, options),
   patch: <T>(path: string, body?: unknown, options?: WriteOptions) =>
     write<T>("PATCH", path, body, options),
-  login: (email: string, password: string) =>
+  /** `code` is the second factor's, asked for with a 401 `mfa_code_required`. */
+  login: (email: string, password: string, code?: string) =>
     request<{ status: string }>("/api/auth/login", {
       method: "POST",
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, ...(code ? { code } : {}) }),
     }),
   delete: <T>(path: string, body?: unknown, options?: WriteOptions) =>
     write<T>("DELETE", path, body, options),

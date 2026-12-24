@@ -93,133 +93,139 @@ export default async function PrivacyPage({
   const t = await getTranslations("privacy");
   const s = await getTranslations("privacy.sections");
   return (
-    <main className="type-body mx-auto w-full max-w-2xl px-6 py-16 text-pretty text-ink-2">
-      <p className="type-eyebrow text-ink-3">
-        {t("eyebrow", { version: POLICY_VERSION })}
-      </p>
-      <h1 className="type-title mt-3 text-ink">{t("title")}</h1>
-
-      <div className="mt-8 rounded-[var(--radius-card)] bg-surface-2 p-5">
-        <p>{t.rich("draft", { strong })}</p>
-      </div>
-
-      <p className="mt-6">{t("intro")}</p>
-
-      <Section title={s("whatItIs.title")}>
-        <p>{s("whatItIs.p1")}</p>
-        <p>{s("whatItIs.p2")}</p>
-      </Section>
-
-      <Section title={s("whoWeAre.title")}>
-        <p>{s("whoWeAre.p1")}</p>
-        <p>
-          {s("whoWeAre.addressee")}
-          <br />
-          {s("whoWeAre.postalAddress")}
-          <br />
-          {email(PRIVACY_EMAIL)}
+    <main className="mx-auto w-full max-w-3xl px-4 py-8">
+      <div
+        data-tone="strong"
+        data-solid
+        className="g-panel type-body px-6 py-10 text-pretty text-ink-2 sm:px-10"
+      >
+        <p className="type-eyebrow text-ink-3">
+          {t("eyebrow", { version: POLICY_VERSION })}
         </p>
-      </Section>
+        <h1 className="type-title mt-3 text-ink">{t("title")}</h1>
 
-      <Section title={s("collect.title")}>
-        <p>{s.rich("collect.p1", { strong })}</p>
-        <p>{s.rich("collect.p2", { strong })}</p>
-        <p>{s.rich("collect.p3", { strong })}</p>
-        <p>{s("collect.p4")}</p>
-        <p>{s.rich("collect.p5", { strong })}</p>
-      </Section>
+        <div className="mt-8 rounded-[var(--radius-card)] bg-surface-2 p-5">
+          <p>{t.rich("draft", { strong })}</p>
+        </div>
 
-      <Section title={s("use.title")}>
-        <p>{s("use.p1")}</p>
-        <p>{s.rich("use.p2", { strong })}</p>
-        <p>{s.rich("use.p3", { strong })}</p>
-        <p>{s("use.p4")}</p>
-      </Section>
+        <p className="mt-6">{t("intro")}</p>
 
-      <Section title={s("consent.title")}>
-        <p>{s("consent.p1")}</p>
-        <p>{s("consent.p2")}</p>
-      </Section>
+        <Section title={s("whatItIs.title")}>
+          <p>{s("whatItIs.p1")}</p>
+          <p>{s("whatItIs.p2")}</p>
+        </Section>
 
-      <Section title={s("pseudonymised.title")}>
-        <p>{s("pseudonymised.p1")}</p>
-        <p>{s("pseudonymised.p2")}</p>
-      </Section>
+        <Section title={s("whoWeAre.title")}>
+          <p>{s("whoWeAre.p1")}</p>
+          <p>
+            {s("whoWeAre.addressee")}
+            <br />
+            {s("whoWeAre.postalAddress")}
+            <br />
+            {email(PRIVACY_EMAIL)}
+          </p>
+        </Section>
 
-      <Section title={s("storage.title")}>
-        <p>{s("storage.p1")}</p>
-        <p>{s("storage.p2")}</p>
-      </Section>
+        <Section title={s("collect.title")}>
+          <p>{s.rich("collect.p1", { strong })}</p>
+          <p>{s.rich("collect.p2", { strong })}</p>
+          <p>{s.rich("collect.p3", { strong })}</p>
+          <p>{s("collect.p4")}</p>
+          <p>{s.rich("collect.p5", { strong })}</p>
+        </Section>
 
-      <Section title={s("security.title")}>
-        <p>{s("security.p1")}</p>
-        <ul className="ml-5 list-disc space-y-2">
-          <li>
-            {s.rich("security.platforms.1", {
-              link: external(AWS_ENCRYPTION_URL),
-            })}
-          </li>
-          <li>
-            {s.rich("security.platforms.2", {
-              link: external(NEON_SECURITY_URL),
-            })}
-          </li>
-          <li>{s("security.platforms.3")}</li>
-        </ul>
-        <p>{s("security.p2")}</p>
-        <ul className="ml-5 list-disc space-y-2">
-          <li>{s("security.own.1")}</li>
-          <li>{s("security.own.2")}</li>
-          <li>{s("security.own.3")}</li>
-          <li>{s("security.own.4")}</li>
-        </ul>
-        <p>{s("security.p3")}</p>
-      </Section>
+        <Section title={s("use.title")}>
+          <p>{s("use.p1")}</p>
+          <p>{s.rich("use.p2", { strong })}</p>
+          <p>{s.rich("use.p3", { strong })}</p>
+          <p>{s("use.p4")}</p>
+        </Section>
 
-      <Section title={s("retention.title")}>
-        <p>{s("retention.p1")}</p>
-        <p>{s("retention.p2")}</p>
-        <p>{s.rich("retention.p3", { strong })}</p>
-        <p>{s("retention.p4")}</p>
-        <p>{s("retention.p5")}</p>
-      </Section>
+        <Section title={s("consent.title")}>
+          <p>{s("consent.p1")}</p>
+          <p>{s("consent.p2")}</p>
+        </Section>
 
-      <Section title={s("disclosure.title")}>
-        <p>{s("disclosure.p1")}</p>
-      </Section>
+        <Section title={s("pseudonymised.title")}>
+          <p>{s("pseudonymised.p1")}</p>
+          <p>{s("pseudonymised.p2")}</p>
+        </Section>
 
-      <Section title={s("rights.title")}>
-        <p>{s.rich("rights.p1", { strong })}</p>
-        <p>{s.rich("rights.p2", { email, privacyEmail: PRIVACY_EMAIL })}</p>
-        <p>{s("rights.p3")}</p>
-      </Section>
+        <Section title={s("storage.title")}>
+          <p>{s("storage.p1")}</p>
+          <p>{s("storage.p2")}</p>
+        </Section>
 
-      <Section title={s("cookies.title")}>
-        <p>{s("cookies.p1")}</p>
-        <p>{s("cookies.p2")}</p>
-      </Section>
+        <Section title={s("security.title")}>
+          <p>{s("security.p1")}</p>
+          <ul className="ml-5 list-disc space-y-2">
+            <li>
+              {s.rich("security.platforms.1", {
+                link: external(AWS_ENCRYPTION_URL),
+              })}
+            </li>
+            <li>
+              {s.rich("security.platforms.2", {
+                link: external(NEON_SECURITY_URL),
+              })}
+            </li>
+            <li>{s("security.platforms.3")}</li>
+          </ul>
+          <p>{s("security.p2")}</p>
+          <ul className="ml-5 list-disc space-y-2">
+            <li>{s("security.own.1")}</li>
+            <li>{s("security.own.2")}</li>
+            <li>{s("security.own.3")}</li>
+            <li>{s("security.own.4")}</li>
+          </ul>
+          <p>{s("security.p3")}</p>
+        </Section>
 
-      <Section title={s("age.title")}>
-        <p>{s("age.p1")}</p>
-      </Section>
+        <Section title={s("retention.title")}>
+          <p>{s("retention.p1")}</p>
+          <p>{s("retention.p2")}</p>
+          <p>{s.rich("retention.p3", { strong })}</p>
+          <p>{s("retention.p4")}</p>
+          <p>{s("retention.p5")}</p>
+        </Section>
 
-      <Section title={s("otherServices.title")}>
-        <p>{s("otherServices.p1")}</p>
-      </Section>
+        <Section title={s("disclosure.title")}>
+          <p>{s("disclosure.p1")}</p>
+        </Section>
 
-      <Section title={s("changes.title")}>
-        <p>{s("changes.p1")}</p>
-      </Section>
+        <Section title={s("rights.title")}>
+          <p>{s.rich("rights.p1", { strong })}</p>
+          <p>{s.rich("rights.p2", { email, privacyEmail: PRIVACY_EMAIL })}</p>
+          <p>{s("rights.p3")}</p>
+        </Section>
 
-      <Section title={s("contact.title")}>
-        <p>{s.rich("contact.p1", { email, privacyEmail: PRIVACY_EMAIL })}</p>
-      </Section>
+        <Section title={s("cookies.title")}>
+          <p>{s("cookies.p1")}</p>
+          <p>{s("cookies.p2")}</p>
+        </Section>
 
-      {inOwnTab ? (
-        <CloseTabButton className={EXIT_CLASS} />
-      ) : (
-        <BackLink className={EXIT_CLASS} />
-      )}
+        <Section title={s("age.title")}>
+          <p>{s("age.p1")}</p>
+        </Section>
+
+        <Section title={s("otherServices.title")}>
+          <p>{s("otherServices.p1")}</p>
+        </Section>
+
+        <Section title={s("changes.title")}>
+          <p>{s("changes.p1")}</p>
+        </Section>
+
+        <Section title={s("contact.title")}>
+          <p>{s.rich("contact.p1", { email, privacyEmail: PRIVACY_EMAIL })}</p>
+        </Section>
+
+        {inOwnTab ? (
+          <CloseTabButton className={EXIT_CLASS} />
+        ) : (
+          <BackLink className={EXIT_CLASS} />
+        )}
+      </div>
     </main>
   );
 }

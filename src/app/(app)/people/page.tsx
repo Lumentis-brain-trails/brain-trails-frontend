@@ -20,6 +20,9 @@ import { useFormatLocale } from "@/i18n/formatLocale";
 import { api } from "@/lib/api";
 import type { components } from "@/lib/api-types";
 import { useErrorMessage } from "@/lib/errorMessage";
+import { MessageSettingsCard } from "@/components/therapy/MessageSettingsCard";
+import { Sheet } from "@/components/Sheet";
+import { useFeature } from "@/lib/features";
 import { formatDate } from "@/lib/format";
 import {
   type Seat,
@@ -57,6 +60,7 @@ export default function PeoplePage() {
   const workspace = useCurrentWorkspace();
   const organisation = workspace && workspace.kind !== "personal";
   const manager = managesMembers(workspace);
+  const programsOn = useFeature("programs");
   const isOwner = seatOf(workspace) === "owner";
   const base = workspace ? `workspaces/${workspace.id}` : "";
 
@@ -110,8 +114,14 @@ export default function PeoplePage() {
       queryClient.invalidateQueries({ queryKey: WORKSPACES_QUERY_KEY });
       // A full load: every list is scoped to the workspace, none may show the old one.
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-      window.location.assign("/home");
+      window.location.assign("/today");
     },
+  });
+  const [lost, setLost] = useState<Member | null>(null);
+  const resetCode = useMutation({
+    mutationFn: (m: Member) =>
+      api.delete<void>(`${base}/members/${m.user_id}/mfa`),
+    onSuccess: () => setLost(null),
   });
   const failure = [change, remove, revoke, leave].find((m) => m.isError)?.error;
 
@@ -198,6 +208,18 @@ export default function PeoplePage() {
                   variant="ghost"
                   size="sm"
                   onClick={() => {
+                    resetCode.reset();
+                    setLost(m);
+                  }}
+                >
+                  {t("members.lostPhone")}
+                </Button>
+              )}
+              {choices.length > 0 && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
                     if (
                       window.confirm(
                         t("members.removeConfirm", { email: m.email })
@@ -229,6 +251,35 @@ export default function PeoplePage() {
           );
         })}
       </Card>
+      {resetCode.isSuccess && (
+        <p role="status" className="mt-3 text-[14px]">
+          {t("members.lostPhoneDone", { email: resetCode.variables.email })}
+        </p>
+      )}
+      {lost && (
+        <Sheet
+          title={t("members.lostPhoneTitle", { email: lost.email })}
+          onClose={() => setLost(null)}
+        >
+          <p>{t("members.lostPhoneText")}</p>
+          {resetCode.isError && (
+            <div className="mt-4">
+              <ErrorBanner message={errorMessage(resetCode.error)} />
+            </div>
+          )}
+          <div className="mt-6 flex justify-end gap-2">
+            <Button variant="secondary" onClick={() => setLost(null)}>
+              {t("members.lostPhoneCancel")}
+            </Button>
+            <Button
+              disabled={resetCode.isPending}
+              onClick={() => resetCode.mutate(lost)}
+            >
+              {t("members.lostPhoneConfirm")}
+            </Button>
+          </div>
+        </Sheet>
+      )}
       <p className="mt-3 text-[13px] text-ink-3">
         {edition === "therapy" ? t("secrecy.therapy") : t("secrecy.research")}
       </p>
@@ -316,6 +367,10 @@ export default function PeoplePage() {
             ))}
           </Card>
         </>
+      )}
+
+      {programsOn && workspace.kind === "practice" && (
+        <MessageSettingsCard workspaceId={workspace.id} manager={manager} />
       )}
     </main>
   );

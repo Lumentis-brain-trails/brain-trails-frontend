@@ -89,6 +89,12 @@ export const KIND_IDENTITY: Record<string, KindIdentity> = {
     tone: "#49c2a8",
     family: "task",
   },
+  exercise: {
+    label: "Exercise",
+    hint: "A published exercise, pinned to its version; each person starts at their own level.",
+    tone: "#f2b134",
+    family: "task",
+  },
   heartbeat: {
     label: "Heartbeat counting",
     hint: "Count your own heartbeats between two tones, without touching your pulse.",

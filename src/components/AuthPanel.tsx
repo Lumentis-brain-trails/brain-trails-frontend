@@ -1,8 +1,9 @@
 import { cn } from "@/components/ui";
 
 /**
- * The glass pane the auth forms sit on: translucent over the brand ground so the
- * ribbons still read through it, a hairline edge, the sheet radius.
+ * The pane of glass the forms of the way in sit on (`.g-panel` in `glass.css`, the tone
+ * where people read at length): the landscape shows through its edge, the words stand on
+ * near-white.
  */
 export function AuthPanel({
   className,
@@ -10,10 +11,8 @@ export function AuthPanel({
 }: React.ComponentProps<"div">) {
   return (
     <div
-      className={cn(
-        "rounded-[var(--radius-sheet)] border border-hairline bg-white/[0.04] p-8 backdrop-blur-2xl",
-        className
-      )}
+      data-tone="strong"
+      className={cn("g-panel p-7 sm:p-8", className)}
       {...props}
     />
   );

@@ -1,59 +1,37 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { NextRequest } from "next/server";
-import { config, middleware } from "./middleware";
+import { middleware } from "./middleware";
+
+const signedIn = (path: string) =>
+  new NextRequest(`http://localhost${path}`, {
+    headers: { cookie: "bt_token=x" },
+  });
 
 describe("middleware", () => {
   test("redirects anonymous visitors to /login with the origin path", () => {
-    const res = middleware(new NextRequest("http://localhost/recordings/abc"));
+    const res = middleware(new NextRequest("http://localhost/patients/abc"));
     expect(res.status).toBe(307);
     const location = new URL(res.headers.get("location")!);
     expect(location.pathname).toBe("/login");
-    expect(location.searchParams.get("from")).toBe("/recordings/abc");
+    expect(location.searchParams.get("from")).toBe("/patients/abc");
   });
 
   test("lets sessions through", () => {
-    const req = new NextRequest("http://localhost/admin", {
-      headers: { cookie: "bt_token=x" },
-    });
-    expect(middleware(req).status).toBe(200);
+    expect(middleware(signedIn("/admin")).status).toBe(200);
+    expect(middleware(signedIn("/today/run/a1")).status).toBe(200);
   });
 
-  test("guards only the authenticated areas", () => {
-    expect(config.matcher).toEqual([
-      "/home",
-      "/people",
-      // an organisation's subjects and the client shell (backend T3)
-      "/patients",
-      "/patients/:path*",
-      "/my",
-      "/my/:path*",
-      "/organisations/:path*",
-      // a teacher's school and a held student's waiting page (backend V4-0012)
-      "/school",
-      "/school/:path*",
-      "/waiting",
-      // the Learning modules, for a class
-      "/learning",
-      "/learning/:path*",
-      "/account",
-      "/library",
-      "/library/:path*",
-      "/recordings/:path*",
-      "/neurometrics",
-      "/neurometrics/:path*",
-      "/media",
-      "/media/:path*",
-      "/protocols",
-      "/protocols/:path*",
-      "/admin/:path*",
-      // the operator console and the participant's window (V3-0007)
-      "/console/:path*",
-      // the remote console and its waiting room (T5)
-      "/live/:path*",
-      "/run/:path*",
-      // a student's side of the class game
-      "/play",
-    ]);
+  test("a retired page leads to the front door, whoever asks", () => {
+    for (const path of ["/protocols/p1/edit", "/recordings/r1", "/home"]) {
+      const res = middleware(signedIn(path));
+      expect(res.status, path).toBe(307);
+      expect(new URL(res.headers.get("location")!).pathname).toBe("/today");
+    }
+    // signed out: the sign-in page, with no way back to a page that is gone
+    const res = middleware(new NextRequest("http://localhost/recordings/abc"));
+    const location = new URL(res.headers.get("location")!);
+    expect(location.pathname).toBe("/login");
+    expect(location.searchParams.get("from")).toBeNull();
   });
 });

@@ -19,8 +19,11 @@ vi.mock("next-intl/server", async () => {
 
 test("entry screen shows the name and both ways in", async () => {
   render(await Home());
+  expect(screen.getByText("Braintrails")).toBeInTheDocument();
   expect(
-    screen.getByRole("heading", { name: "Braintrails" })
+    screen.getByRole("heading", {
+      name: "The group is waiting for you on the trail.",
+    })
   ).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute(
     "href",

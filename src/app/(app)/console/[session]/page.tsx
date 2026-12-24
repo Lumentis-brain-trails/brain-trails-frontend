@@ -787,11 +787,11 @@ function Console({
                 nudge={nudge}
               />
             )}
-            {session && phase === "running" && (
+            {session?.recording_id && phase === "running" && (
               <LiveNotes
                 clock={sessionClock}
                 save={async (body, tStartS) => {
-                  await saveLiveNote(session.recording_id, { body, tStartS });
+                  await saveLiveNote(session.recording_id!, { body, tStartS });
                 }}
               />
             )}

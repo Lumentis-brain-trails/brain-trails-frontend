@@ -138,6 +138,14 @@ const SYMBOLS: Record<string, React.ReactNode> = {
       <circle cx="104" cy="36" r="4" />
     </>
   ),
+  // a gate in a garden: two posts, the door ajar
+  exercise: (
+    <>
+      <path d="M48 70V30M112 70V30" />
+      <path d="M48 36l30 6v28l-30-6z" opacity="0.6" />
+      <path d="M28 70h104" opacity="0.45" />
+    </>
+  ),
   heartbeat: <path d="M28 46h30l8-16 12 32 10-22 6 6h38" />,
   neurofeedback: (
     <>

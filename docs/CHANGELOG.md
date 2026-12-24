@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- The app was rebuilt in two rooms (backend ADR V6-0005). The person who trains has the
+  glass look and its places whatever their tier; a clinic at work has the desk
+  (`DeskShell`, the design's clinic boards: warm paper, one quiet column with its day, its
+  patients and its people, four numbers above the list). The rail of the first product is
+  gone, and every page it led to is retired (`src/lib/retired.ts`): protocols and their
+  builder, media, recordings, neurometrics, the old neurofeedback and landscape pages, the
+  remote console, learning, school, the transfer import. Their code stays; the middleware
+  sends each address to the first page and no screen links to them. A laboratory and a
+  school can no longer be chosen or asked for. The entry screen, sign-in, registration and
+  the privacy note stand on the app's landscape, and the admin's pages on the desk.
+
 - The app speaks Italian, all of it (backend ADR V3-0018). The language follows the
   browser on a first visit and can be switched between English and Italiano from the
   account page and from the footer of the entry screens; it applies at once, without a

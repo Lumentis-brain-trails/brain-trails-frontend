@@ -1,0 +1,207 @@
+/* The carer's map: dense, light whatever the app's appearance, and made to be printed. */
+.sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 16px;
+}
+.group {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+/* a long choice wraps on a phone: nothing to look at is ever out of the window */
+.group > [role="radiogroup"] {
+  flex-wrap: wrap;
+  border-radius: 16px;
+}
+.dates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.dates input {
+  width: 150px;
+}
+.plates {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.plates[data-two] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.one {
+  max-width: 860px;
+}
+.figure {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 6px;
+  margin: 0;
+  min-width: 0;
+}
+.plate {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-y;
+}
+.plate[data-pointing] {
+  cursor: crosshair;
+}
+.level,
+.number,
+.end {
+  font:
+    600 15px var(--font-sans, system-ui),
+    sans-serif;
+  fill: #16201e;
+  font-variant-numeric: tabular-nums;
+}
+.level,
+.end {
+  stroke: #ffffff;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.level,
+.number {
+  text-anchor: middle;
+}
+.number {
+  font-weight: 700;
+  font-size: 17px;
+}
+/* two plates are half as wide: what is written on them keeps its size on the page */
+.plates[data-two] .level,
+.plates[data-two] .end {
+  font-size: 21px;
+  stroke-width: 5px;
+}
+.plates[data-two] .number {
+  font-size: 26px;
+}
+.plates[data-two] .spot {
+  r: 20px;
+}
+.legend > div {
+  max-width: 100%;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  font-size: 14px;
+}
+.scale {
+  display: flex;
+  align-items: flex-start;
+}
+.scale li {
+  display: grid;
+  flex: 0 1 48px;
+  min-width: 0;
+}
+.scale li > i {
+  height: 16px;
+  border: 1px solid #22323c;
+  margin-left: -1px;
+}
+.scale li > span {
+  transform: translateX(50%);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.swatch {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 20px;
+  border: 1px solid #22323c;
+  font-size: 13px;
+  font-weight: 700;
+}
+.trace {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.traceText {
+  font:
+    500 14px var(--font-sans, system-ui),
+    sans-serif;
+  fill: #48544f;
+}
+.onlyPrint {
+  display: none;
+}
+@media (max-width: 700px) {
+  .sheet {
+    padding: 14px;
+  }
+  .scale {
+    font-size: 12px;
+  }
+  .plates[data-two] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .plates[data-two] .level,
+  .plates[data-two] .end {
+    font-size: 21px;
+  }
+}
+
+/* printed alone: the page's other parts step aside, the map fills one sheet */
+@media print {
+  :global(html[data-print-map]) body * {
+    visibility: hidden;
+  }
+  :global(html[data-print-map]) .sheet,
+  :global(html[data-print-map]) .sheet * {
+    visibility: visible;
+  }
+  :global(html[data-print-map]) body {
+    height: 100vh;
+    overflow: hidden;
+  }
+  :global(html[data-print-map]) .sheet {
+    position: absolute;
+    inset: 0 0 auto;
+    border: 0;
+    padding: 0;
+  }
+  :global(html[data-print-map]) .screenOnly,
+  :global(html[data-print-map]) .screenOnly * {
+    display: none;
+  }
+  .onlyPrint {
+    display: block;
+  }
+  .figure {
+    break-inside: avoid;
+  }
+  .sheet,
+  .sheet * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

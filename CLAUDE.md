@@ -40,6 +40,8 @@ nothing secret may ever be committed.
 | `src/lib/builder/`                                                                                              | the builder's model: `draft.ts` (pure edits over the tree: insert, move, group, clip widths), `history.ts` (undo/redo as whole drafts), `fields.ts` + `schemas.ts` (the inspector's forms, from the exported block JSON Schema)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `src/lib/review/timeline.ts`                                                                                    | reading a session back: blocks from `block_start`/`block_end`, and the video's own clock from the onsets' `media_time_ms` (S20)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `src/lib/protocol/`                                                                                             | the runtime: `tree.ts` + `resolve.ts` (a stored protocol tree + the session seed -> the flat plan), `media.ts` (media ids -> links), `schema.ts`/`registry.ts` (each kind's config), `catalog.ts` (`/protocols` types, `planFor`), `session.ts` (start, plan, finish, capture upload); `schemas/` holds the exported JSON Schema and the official templates (`npm run schemas`; the backend copies them)                                                                                                                                                                                                                                                                                                          |
+| `src/app/glass.css`, `src/components/glass/`                                                                    | the glass look of the person who trains (backend plan V6; `docs/DESIGN.md`): tokens under `[data-skin="glass"]` set by `GlassRoot`, `Screen`/`Backdrop`/`Panel` and the pieces the screens are built from                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | nothing outside the scope changes (test); every text is measured on every landscape (`contrast.test.ts`); see them all at `/admin/gallery` |
+| `src/components/cast/`, `src/components/coins/`                                                                 | the five people (shapes as data in `shapes/`, limbs computed in `figure.ts`, who says what in `voice.ts`) and the six games' coins                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | lines are `cast.lines.<moment>.<who>.<variant>`; words never said to an end user: `src/i18n/consumerWords.test.ts`                         |
 | `src/components/builder/`                                                                                       | timeline, bin, inspectors, publish dialog (`/protocols/[id]/edit`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `src/components/compare/`, `src/lib/compare/`                                                                   | the recording page's comparison view: two blocks side by side (subgrid columns), each with its trail drawn flat on the session's terrain (`BlockTrail`: softened, on a light blue ground; the 3D `LandscapeSurface` is the Brain Landscape page's), a focus per column (`FocusControls`: a stretch of the block and the kinds of trial to keep; every number recomputed by `GET /recordings/{id}/selection`, backend V3-0017), labels coloured by what was on screen and marked by what was done, the task repainted from the timeline, and rows the reader adds from a menu that explains each (band power, dynamics, task scores with the average person), each cell blue/yellow when its block is higher/lower |
 | `src/components/protocol/`                                                                                      | `ProtocolRunner` (one step at a time, stamps every marker) and `kinds/` (one file per block kind: instructions, fixation, baseline, rest, countdown, video, audio, text, questionnaire, quiz, breathing, go/no-go, image sets)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
@@ -89,13 +91,12 @@ reconnect. The protocol is the backend's `docs/api/live-protocol.md`.
 
 ## The therapy edition (backend plan V4, sprint T6)
 
-Behind `therapy` (practices): `src/components/therapy/` holds the patient page's
-`PatientTimeline` (eight weeks, adherence, changes in words, the named measures, sessions
-with notes and "not opened", the landscape with every trail, what the patient may see),
-the clinic home (`ClinicHome` on `/home`: waiting for review, due today, my patients) and
-`SessionInWords` on a recording. The patient's `/my` shows `AfterSession` (done, streak,
-the map before and after - behind `client_summary`, off) and, when shared in full,
-`/my/results/[recording]`. `src/lib/therapy.ts` reads the backend's measures; labels are
+Behind `therapy` (practices): the pages of a clinic are "The clinic's area", below;
+`src/components/therapy/` holds its home (`ClinicHome` on `/home`: sessions to read, by
+patient, and who needs an answer) and `SessionInWords` on a recording. The patient's Today shows `AfterSession` (the map before
+and after - behind `client_summary`, off) and, when shared in full,
+`/today/results/[recording]`. `PatientMessages` is the carer's side of the thread and
+`MessageSettingsCard` (on `/people`) the clinic's switch and its days to answer. `src/lib/therapy.ts` reads the backend's measures; labels are
 `therapy.metrics.*` and `therapy.families.*`.
 
 ## The console (backend plan OPS, sprint O1)
@@ -161,17 +162,67 @@ reformatted.
 
 ## Patients, assignments and the client shell (backend V4 sprint T3)
 
-Behind `workspaces_multi` (subjects) and `assignments` (assignments, invitations, `/my`).
+Behind `workspaces_multi` (subjects) and `assignments` (assignments, invitations).
 `/patients` and `/patients/[id]` are one page for both editions: "Patients" in a clinic,
 "Participants" in a laboratory (`subjectWords`, `src/lib/subjects.ts`); a roster row
 (`readable: false`) shows code, carers and dates only. `AssignDialog` assigns from a
 subject's page or a protocol's; `SubjectPicker` is the run's and the console's "who is
 being recorded?". The run itself is `src/components/run/RunProtocol.tsx`, shared by
-`/protocols/[id]/run` and the client's `/my/run/[assignment]` (`client`: no scores, no
-recording link). The **client shell** is the `(client)` route group (`ClientShell`): an
-account whose `GET /auth/me` says `shell: client` is sent there by `AppShell` and has no
-other page. `/join` opens a subject's invitation into a client account
-(`POST /invitations/register`).
+`/protocols/[id]/run` and Today's `/today/run/[assignment]` (`client`: no scores, no
+recording link). `/join` lists what the clinic will see and opens a subject's invitation
+into a client account (`POST /invitations/register`, with the version of the list that
+was read); it stands in the `(door)` route group, in the glass look.
+
+## Whoever trains (backend plan V6, sprints 3 and 4)
+
+A patient and a person on their own use the same screens, in the glass look:
+`/today`, `/path`, `/exercises`, `/progress`, `/account` (Me and its pages), plus
+`/messages` and `/welcome`. `src/lib/surface.ts` decides, in one place, who gets them
+(`surfaceOf`), how a page is framed (`frameOf`) and where an address leads instead
+(`detour`); `components/shell/places.ts` which places exist for an account - one it does
+not have is absent, never greyed. Whoever both trains and holds a seat gets `OrgSwitch`.
+`/my` is gone: `src/lib/moved.ts` redirects each old address, because emails hold them.
+
+- **Today** (`src/lib/today.ts`, pure): one session, one goal, one button. With a program
+  the coins are that program's session; without, the trail's three games.
+- **A session** (`TodaySession`, `TrailSession`): a moment before, between and after the
+  games (`components/moments/`), each ended by the person, nothing inside a game. With
+  the headband, a block whose condition is `measurement` is one round (`singleRound`),
+  and losing the headband never ends the session (`headband_lost` at finish). The
+  capture is `useCapture` (`src/lib/muse/`), shared with `RunProtocol`; `BandMoment` puts
+  it on with one instruction at a time (`HeadbandFit`), a rest without contact is done
+  once more (`src/lib/restContact.ts`; `repeated: true` on its `block_end`), and Today
+  offers it only where a headband can be reached (`useHeadbandHere`).
+- **Progress**: three states told in words, never a number or a direction
+  (`consumerWords.test.ts` covers all of these namespaces).
+- **Your plan** (`/account/plan`, `src/lib/billing.ts`; backend V6-0006, flag
+  `billing`): where payment is on and the backend says this account may buy, each plan
+  above the person's own carries its price and a button. The card is typed on a page of
+  Stripe's: the browser leaves for it and comes back with `?outcome=`, read once and
+  taken off the address; the page then asks again until the subscription shows. One
+  subscription at a time: it is changed or ended on Stripe's page ("Change or end your
+  plan"). Inside the native shell nothing is sold (`sellsHere`). The BFF lets through
+  `billing/plans`, `billing/checkout` and `billing/portal` only.
+- **Voices**: `src/lib/voices.ts` lists the recorded files; with none, `Listen` draws
+  nothing. No speech synthesis.
+- **Context questions**: built-in options are drawn by key
+  (`components/context/ContextDrawing`), and at home only the items marked `home` are asked.
+
+## The clinic's area (backend plan V6, sprints 5 and 8)
+
+`src/components/clinic/`, inside `ClinicShell` (`data-skin="clinic"`: light, dense, prints
+on A4 in grey). Words that judge are refused by `src/i18n/clinicWords.test.ts`, and nobody
+is ever put beside other people here (gap L23): `CompareView` drops the average person.
+
+- `Roster` (order and filters in `src/lib/roster.ts`, from the backend's `needs`).
+- `PatientPage`, in parts by `?tab=`: overview (program, adherence, what was accepted),
+  sessions (`MeasureChart`: a line breaks where the level or the series changes, and a
+  missing value says why), the map (`PatientMap`), rest and games together
+  (`Associations`, behind `statistical_report`), `Reports`, messages, the person's file.
+  Measures and their words: `src/lib/measures.ts`, which keeps six of the rest readings.
+- `Reports`: asked for, waited for gently, each file fetched on the tap (its link lasts
+  five minutes), corrected by a newer one or withdrawn with a reason. In Italian it is
+  "rapporto statistico", never "referto".
 
 ## Neurofeedback (backend V4-0009, sprint T5b)
 
@@ -191,3 +242,26 @@ only kind that gets `TaskContext.signal` (the live EEG) and `TaskContext.adjustm
 `eegFeed`; with the console they cross the channel (`eeg` messages, `eegFeedFrom`).
 `schemas/neurofeedback-golden.json` is written by `engine.test.ts` (`npm run schemas`) and
 pins the backend's Python twin (`make schemas-sync` copies it).
+
+## The landscape twice, and Frank's moment (backend plan V6, sprint 7)
+
+- **The carer's map** (`technical_map`, on `/patients/[id]`): `src/components/clinic/`.
+  `PatientMap` asks for the flag of the patient's own workspace and falls back to the old
+  landscape; `TechnicalMap` is the sheet (one layer, contours at round values, hatching
+  where there are too few windows, a caption that is always there, two periods on one
+  scale). The numbers are in `src/lib/contours.ts` and `technicalMap.ts` (pure), the inks
+  in `mapInk.ts`: no red against green, and it survives a grey printer.
+- **The person's island** (`island`, on `/island`, alone or as a patient):
+  `src/components/island/`. The ways in, on Me and on `/progress`, are there only when
+  `useIslandDoor` knows it is (`GET /landscape/status`). `src/lib/island.ts` turns `GET /landscape/island` into ground,
+  trees, water and mist, always the same for the same data; `scene.ts` draws it with
+  `three`, imported only there and only on this page; `FlatIsland` is what a browser
+  without WebGL gets. "New" is told against what this device saw last (`bt:island:seen:`).
+- **The moment with Frank** (`moment` and `neurofeedback`): `src/lib/neurofeedback/moment.ts`
+  decides (pure, replayed on the recorded fixture), `src/components/moment/` is the hook
+  and the screens; `TodaySession` mounts it between two games, writing through
+  `RunLog.between` (what belongs to no step). `/admin/gallery` plays it on an invented
+  signal.
+- `src/lib/landscape.fixture.ts` invents a person with any number of sessions and answers
+  as the API does. `src/i18n/landscapeWords.test.ts` holds the words none of the three
+  may use.

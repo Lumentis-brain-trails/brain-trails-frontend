@@ -319,7 +319,8 @@
           "oldest": "Oldest queued: how long the oldest job still waiting for a worker has waited. Minutes is normal after an upload; hours means no worker is claiming.",
           "stale": "Stale claim: a running job whose lock is older than {minutes} minutes. Its worker died; the next poll puts it back in the queue, or fails it when its attempts are used up.",
           "loop": "Retry loop: a job claimed twice or more that is still queued or running - a worker killed in the middle of it, again and again (out of memory). After {attempts} attempts the job fails.",
-          "failed": "Failed (24 h): jobs that ended failed in the last 24 hours. Last failures lists the newest 20 with the worker's error."
+          "failed": "Failed (24 h): jobs that ended failed in the last 24 hours. Last failures lists the newest 20 with the worker's error.",
+          "alarms": "Alarms: looked at each time this panel is refreshed. The worker is stopped when a job has waited over an hour and none is running; the queue is late when one is; messages do not leave when the provider refused some in 24 hours or they are an hour past their time."
         }
       },
       "pods": {
@@ -364,7 +365,27 @@
         "failedJobs": "{loops} in a retry loop · {stale} stale",
         "restarts": "{oom} out of memory · {pods} pods"
       },
-      "homeCluster": "Pods and logs read the home environment's cluster ({home}), not {env}."
+      "homeCluster": "Pods and logs read the home environment's cluster ({home}), not {env}.",
+      "alarms": {
+        "quiet": "Nothing needs you: the worker is taking jobs, the queue is on time, messages are leaving.",
+        "unknown": "This snapshot was taken before the alarms existed: refresh to look.",
+        "other": "New alarm: {key}. This page has no words for it yet.",
+        "worker_stopped": {
+          "title": "The worker has stopped",
+          "what": "The oldest job has waited {minutes, plural, one {# minute} other {# minutes}} (limit {limit}) and none is running.",
+          "do": "Look at the worker's pod below: its state, its last stop, its log. Then restart it."
+        },
+        "queue_late": {
+          "title": "The queue is late",
+          "what": "The worker is at work, and the oldest job has waited {minutes, plural, one {# minute} other {# minutes}} (limit {limit}).",
+          "do": "Wait if the queue is going down. If it is not, look for a retry loop in the list below."
+        },
+        "messages_not_leaving": {
+          "title": "Messages are not leaving",
+          "what": "{n, plural, one {# message was} other {# messages were}} refused in the last 24 hours, or are more than an hour late.",
+          "do": "Look at Resend's logs first, then at Redis for push."
+        }
+      }
     },
     "betaTesters": {
       "intro": "Who gets into the beta and who is in it. Moved here from the app's Admin pages: every decision is the product's own, made with your product account and recorded in its audit log.",
@@ -471,6 +492,12 @@
         "active": "Active in a week or month: finished at least one session in it.",
         "retained": "Retained at week N: active in the N-th week after the week of the first finished session (week 0 is that week). The table shows weeks 0 to {last}; a dash is a week not reached yet.",
         "weeks": "Weeks start on Monday, Rome time. A period of N weeks ends with the current week, which is still running.",
+        "tier": "Tier: the one written on the act's usage event when it happened, never the person's tier today (it is not stored, and a change must not rewrite history). A session has the tier of the person who ran it when they started it; a message has the recipient's when it was scheduled (email) or sent (push). Unknown: acts with no tier on record, from before tiers or with entitlements off.",
+        "sessionsPerWeek": "Sessions per person per week: an active person's finished sessions in the period, divided by the period's weeks they had an account in (the current week counts); the tier's figure is the mean of its people. A person is in the tier of their last finished session in the period.",
+        "weeksActive": "Weeks active: the period's weeks in which a person finished at least one session; the tier's figure is the mean.",
+        "retainedDays": "Retained at day N ({days}): of the people whose first finished session ever is in the period and at least N days old, the share who finished another session N or more days after it, by the tier of that first session. A dash: nobody has reached that day yet.",
+        "message": "A message is one of Frank's that went out: a push sent, or an email the provider took, due in the period and at least {hours} hours ago, so each one has had its whole window.",
+        "followed": "Followed by a session: the person started a session (any outcome, running it or being recorded) within {hours} hours after the message was due. Computed by the report, never stored. Clicked: the message's link was followed; there is no open-tracking pixel.",
         "verified": "Verified: the person proved their email address. The acceptance sends the link, so this step comes after it. Environments that do not ask for verification leave it empty, so the step reads 0 there.",
         "accepted": "Accepted: the beta application was decided 'accepted'.",
         "sessionsSteps": "The funnel counts the people who registered in the period; the session steps count their first and second finished sessions, whenever they happened.",
@@ -482,6 +509,36 @@
         "lastWeek": "week of {week}",
         "sessions": "Finished sessions per week",
         "active": "Active people per week"
+      },
+      "byTier": {
+        "title": "By tier",
+        "refresh": "This snapshot was taken before the tiers were counted: refresh it.",
+        "noSessions": "Nobody finished a session in this period.",
+        "tier": "Tier",
+        "people": "People",
+        "sessionsPerWeek": "Sessions per person per week",
+        "weeksActive": "Weeks active",
+        "retention": "Retention at day N, by the tier of the first session",
+        "noFirst": "Nobody finished a first session in this period.",
+        "firstSessions": "First sessions",
+        "dayN": "Day {n}",
+        "messages": "Frank's messages followed by a session, by tier and channel",
+        "noMessages": "No message went out in this period.",
+        "channel": "Channel",
+        "sent": "Messages",
+        "followed": "Followed by a session",
+        "clicked": "Clicked"
+      },
+      "tiers": {
+        "all": "Everyone",
+        "free": "Free",
+        "pro": "Pro",
+        "premium": "Premium",
+        "unknown": "Unknown"
+      },
+      "channels": {
+        "email": "Email",
+        "push": "Push"
       }
     },
     "env": {

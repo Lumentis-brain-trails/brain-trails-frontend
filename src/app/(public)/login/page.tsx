@@ -12,6 +12,7 @@ import { useErrorMessage } from "@/lib/errorMessage";
 import { type AccountForm, accountSchema } from "@/lib/schemas";
 import { useValidationMessage } from "@/lib/validationMessage";
 import { AuthPanel } from "@/components/AuthPanel";
+import { SupportContacts } from "@/components/SupportContacts";
 import { Button, ErrorBanner, Field, Input } from "@/components/ui";
 
 function LoginForm() {
@@ -25,6 +26,10 @@ function LoginForm() {
   // The thrown error itself, not its sentence: it is put into words at render, so it
   // follows the language if that is switched while the banner is up.
   const [error, setError] = useState<unknown>(null);
+  // the password was right and the account asks for its second factor: from the app on
+  // the phone, or one of the spare codes for who does not have it at hand
+  const [asking, setAsking] = useState<"app" | "spare" | null>(null);
+  const [code, setCode] = useState("");
   const form = useForm<AccountForm>({ resolver: zodResolver(accountSchema) });
 
   /**
@@ -42,12 +47,25 @@ function LoginForm() {
   async function onSubmit(values: AccountForm) {
     setError(null);
     try {
-      await api.login(values.email, values.password);
+      await api.login(
+        values.email,
+        values.password,
+        asking ? code.trim() : undefined
+      );
       // a session that expired never signed out: nothing of it may show to this one
       queryClient.clear();
-      router.push(params.get("from") ?? "/home");
+      router.push(params.get("from") ?? "/today");
     } catch (e) {
-      if (e instanceof ApiRequestError && e.error.code === "account_pending") {
+      setCode(""); // each is good once
+      if (
+        e instanceof ApiRequestError &&
+        e.error.code === "mfa_code_required"
+      ) {
+        setAsking("app");
+      } else if (
+        e instanceof ApiRequestError &&
+        e.error.code === "account_pending"
+      ) {
         router.push("/pending");
       } else setError(e);
     }
@@ -56,10 +74,10 @@ function LoginForm() {
   return (
     <div className="enter-up flex w-full max-w-[400px] flex-col items-center">
       <h1 className="font-display text-center text-[clamp(2.4rem,7vw,3.5rem)] leading-[1.05] font-bold tracking-[-0.034em]">
-        {t("title")}
+        {asking ? t("code.title") : t("title")}
       </h1>
       <p className="font-display mt-3 text-center text-[17px] font-light text-ink-2">
-        {t("subtitle")}
+        {asking ? form.getValues("email") : t("subtitle")}
       </p>
       <AuthPanel className="mt-9 w-full">
         <form
@@ -68,50 +86,125 @@ function LoginForm() {
           noValidate
         >
           {error !== null && <ErrorBanner message={describe(error)} />}
-          <Field
-            label={t("email")}
-            error={fieldError(form.formState.errors.email?.message)}
-          >
-            <Input
-              type="email"
-              autoComplete="email"
-              autoFocus
-              {...form.register("email")}
+          {asking ? (
+            <CodeStep
+              key={asking}
+              which={asking}
+              code={code}
+              onCode={setCode}
+              onOther={() => {
+                setCode("");
+                setError(null);
+                setAsking(asking === "app" ? "spare" : "app");
+              }}
+              onBack={() => {
+                setCode("");
+                setError(null);
+                setAsking(null);
+              }}
             />
-          </Field>
-          <Field
-            label={t("password")}
-            error={fieldError(form.formState.errors.password?.message)}
-          >
-            <Input
-              type="password"
-              autoComplete="current-password"
-              {...form.register("password")}
-            />
-          </Field>
+          ) : (
+            <>
+              <Field
+                label={t("email")}
+                error={fieldError(form.formState.errors.email?.message)}
+              >
+                <Input
+                  type="email"
+                  autoComplete="email"
+                  autoFocus
+                  {...form.register("email")}
+                />
+              </Field>
+              <Field
+                label={t("password")}
+                error={fieldError(form.formState.errors.password?.message)}
+              >
+                <Input
+                  type="password"
+                  autoComplete="current-password"
+                  {...form.register("password")}
+                />
+              </Field>
+            </>
+          )}
           <Button
             type="submit"
             size="lg"
             className="mt-2 w-full"
-            disabled={form.formState.isSubmitting}
+            disabled={
+              form.formState.isSubmitting ||
+              (asking !== null && code.trim().length < 6)
+            }
           >
             {form.formState.isSubmitting ? t("submitting") : t("submit")}
           </Button>
         </form>
       </AuthPanel>
-      <p className="mt-7 text-center text-[14px] text-ink-2">
-        {t.rich("newHere", {
-          link: (chunks) => (
-            <Link
-              className="font-semibold text-ink hover:underline"
-              href="/register"
-            >
-              {chunks}
-            </Link>
-          ),
-        })}
-      </p>
+      {!asking && (
+        <p className="mt-7 text-center text-[14px] text-ink-2">
+          {t.rich("newHere", {
+            link: (chunks) => (
+              <Link
+                className="font-semibold text-ink hover:underline"
+                href="/register"
+              >
+                {chunks}
+              </Link>
+            ),
+          })}
+        </p>
+      )}
+      <SupportContacts className="mt-7 flex flex-col items-center text-center" />
     </div>
+  );
+}
+
+/** The second factor's field, in place of the address and the password. */
+function CodeStep({
+  which,
+  code,
+  onCode,
+  onOther,
+  onBack,
+}: {
+  which: "app" | "spare";
+  code: string;
+  onCode: (code: string) => void;
+  onOther: () => void;
+  onBack: () => void;
+}) {
+  const t = useTranslations("public.login.code");
+  const app = which === "app";
+  return (
+    <>
+      <Field
+        label={t(app ? "app" : "spare")}
+        hint={t(app ? "appHint" : "spareHint")}
+      >
+        <Input
+          // a phone shows its digits, and offers the code it was sent
+          inputMode={app ? "numeric" : "text"}
+          autoComplete={app ? "one-time-code" : "off"}
+          autoCapitalize="none"
+          spellCheck={false}
+          maxLength={20}
+          autoFocus
+          value={code}
+          onChange={(e) => onCode(e.target.value)}
+          className="h-14 text-center font-mono text-[22px] tracking-[0.14em]"
+        />
+      </Field>
+      {!app && <p className="text-[14px] text-ink-2">{t("lost")}</p>}
+      <div className="flex flex-wrap justify-between gap-2">
+        <Button variant="ghost" onClick={onBack}>
+          {t("back")}
+        </Button>
+        <Button variant="ghost" onClick={onOther}>
+          {t(app ? "noPhone" : "havePhone")}
+        </Button>
+      </div>
+    </>
   );
 }
 

@@ -2,10 +2,12 @@ import { describe, expect, test } from "vitest";
 import {
   REPORTS,
   count,
+  decimal,
   funnelRows,
   maxOf,
   median,
   percent,
+  retainedAt,
   series,
   share,
 } from "./stats";
@@ -53,5 +55,28 @@ describe("statistics helpers", () => {
     expect(median(36.4)).toBe("36");
     expect(median(null)).toBe("–");
     expect(REPORTS).toEqual(["acquisition", "engagement", "consent"]);
+  });
+});
+
+describe("by tier", () => {
+  test("means keep one decimal and hide with a dash", () => {
+    expect(decimal(0.75)).toBe("0.8");
+    expect(decimal(2)).toBe("2.0");
+    expect(decimal(null)).toBe("–");
+  });
+
+  test("retention at a day reads that day's share, or a dash", () => {
+    const row = {
+      tier: "all",
+      people: 12,
+      after: [
+        { days: 7, people: 10, share: 0.4 },
+        { days: 30, people: 0, share: null },
+      ],
+    };
+    expect(retainedAt(row, 7)).toBe("40%");
+    expect(retainedAt(row, 30)).toBe("–");
+    expect(retainedAt(row, 60)).toBe("–");
+    expect(retainedAt({ ...row, after: null }, 7)).toBe("–");
   });
 });
