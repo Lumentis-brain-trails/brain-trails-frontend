@@ -9,7 +9,9 @@
  * opening the page: a person who looks and goes back leaves no stopped session behind
  * them. Then the steps of the plan the server resolved, in order and exactly as given,
  * through each block's own renderer; a moment between two that only the person ends
- * (`components/moments`); and the end, which the person closes. The markers go to the
+ * (`components/moments`); and the end, which the person closes. The pause between two
+ * games and the end carry a sentence from the trail (`TrailNote`); the questions, the
+ * headband's moments and the rests carry none. The markers go to the
  * session as they do in any run (`createRunLog`, the session's sink) and `finish`
  * carries each step's summary, with the level it ended on for the server to keep.
  *
@@ -54,6 +56,7 @@ import { GameRow, type RowGame } from "@/components/moments/GameRow";
 import { HeadbandFit } from "@/components/moments/HeadbandFit";
 import { Moment } from "@/components/moments/Moment";
 import { QuestionsMoment } from "@/components/moments/QuestionsMoment";
+import { TrailNote } from "@/components/trails/TrailNote";
 import { baselineTaskKind } from "@/components/protocol/kinds/BaselineTask";
 import { exerciseTaskKind } from "@/components/protocol/kinds/ExerciseTask";
 import { api, isSignInLost, stayOnLostSignIn } from "@/lib/api";
@@ -950,7 +953,16 @@ export function TodaySession({
           above={<GameRow games={row(next)} />}
           title={t("pauseTitle")}
           text={t("pauseText", { title: names[next] })}
-          extra={bandLost}
+          extra={
+            <>
+              {/* between two games only: not after the rests, before the first one.
+                  Without the way to "Why trails": it would leave a running session. */}
+              {run.plan.steps.slice(0, next).some((s) => !isRest(s)) && (
+                <TrailNote position={next} />
+              )}
+              {bandLost}
+            </>
+          }
         >
           <BigButton icon="play" onClick={() => carryOn(next)}>
             {t("next")}
@@ -1038,6 +1050,8 @@ export function TodaySession({
                 </div>
               </Panel>
             )}
+            {/* the session is saved by now: the way to "Why trails" loses nothing */}
+            <TrailNote position="end" more />
             {bandLost}
           </>
         }

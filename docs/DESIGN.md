@@ -235,8 +235,8 @@ which brings their small print to 17 px.
 `Backdrop`: sky, sun, one far hill, near hills. Six palettes (`data-sky`), chosen by the
 hour (`skyAt`) or by the screen. Nothing small is painted on it: words stand on these
 hills, on them or on glass that lets them through, and a dot beside a letter reads as
-part of the letter. The dotted trail is drawn where it means something, between the
-coins of a day. The ground begins at
+part of the letter. The dotted trail is drawn where it means something: between the
+coins of a day, and in the pictures of "Why trails". The ground begins at
 `horizon`, which grows with the text; whoever stands in the header has their feet on the
 panel below, a little above it. `Screen` puts the landscape, the column and the bar
 together; in a wide window the same bar becomes a column on the left.
@@ -268,6 +268,16 @@ One per game: an object with a small face, in full colour, on a flat disc in the
 of what it trains, with a hard-edged shadow. They stay apart at 48 px and in grey. The
 same drawing opened up (`GameScene`) is the top of the game's page. The games themselves
 keep their own look.
+
+### The pictures of "Why trails"
+
+Six small landscapes, one per card (`TrailArt`): the sky, a mountain, two hills and the
+sun in the tones of the landscape they are shown on, a trail in round cream dots (smaller
+and paler where it is closing), brambles a shade darker than their hill, and the marks
+people leave: a post with a coloured band, a cairn of three stones, a signpost. Flat, no
+words, always decoration. The shapes are data shared with the phone app
+(`components/trails/art.ts`); each app draws them its own way. A card with its picture
+fits a phone without scrolling at the usual text size, so the page has no bar of places.
 
 ### The island
 

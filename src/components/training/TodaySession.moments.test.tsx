@@ -298,6 +298,12 @@ const heading = (name: string) => screen.findByRole("heading", { name });
 const body = (path: string) =>
   post.mock.calls.filter(([p]) => p === path).map(([, b]) => b);
 const finish = () => body("sessions/s1/finish")[0] as Record<string, unknown>;
+/** The sentence from the trail on screen, by its key; null when there is none. */
+const note = () =>
+  document
+    .querySelector("[data-trail-note]")
+    ?.getAttribute("data-trail-note") ?? null;
+const why = () => screen.queryByRole("link", { name: en.app.trails.note.more });
 
 test("at home only the questions marked for it are asked, and they are kept with the session", async () => {
   features = { context_questionnaire: true };
@@ -305,6 +311,7 @@ test("at home only the questions marked for it are asked, and they are kept with
   open();
   await tap(s.go);
   expect(await heading(en.app.questions.title)).toBeTruthy();
+  expect(note()).toBeNull();
   expect(screen.getByText(words.emotions.label)).toBeTruthy();
   expect(screen.queryByText(words.last_2h.label)).toBeNull();
   expect(post).not.toHaveBeenCalled();
@@ -328,22 +335,39 @@ test("with the headband: put on, two rests, one round without a second, then the
   open({ headband: true });
   await tap(s.go);
   expect(await heading(en.app.band.contactTitle)).toBeTruthy();
+  // the sentence from the trail belongs to the pauses between games: not to the
+  // headband's moments, the rests, or the pause before the first game
+  expect(note()).toBeNull();
   await tap(en.app.band.start);
   // a rest is told before it begins, and the person begins it
   expect(await heading(s.rest.open.title)).toBeTruthy();
+  expect(note()).toBeNull();
   expect(body("me/program/today/start")).toEqual([{ headband: true }]);
   expect(seen).toEqual([]);
   await tap(s.restGo);
+  expect(note()).toBeNull();
   await tap("end of baseline");
   expect(await heading(s.rest.closed.title)).toBeTruthy();
+  expect(note()).toBeNull();
   await tap(s.restGo);
   await tap("end of baseline");
   await heading(s.pauseTitle);
+  expect(note()).toBeNull();
   await tap(s.next);
+  expect(note()).toBeNull();
   await tap("end of exercise");
+  // between two games: one sentence, never the closing one, and no way out of a
+  // session that is still running
+  await heading(s.pauseTitle);
+  expect(note()).not.toBeNull();
+  expect(note()).not.toBe("h");
+  expect(why()).toBeNull();
   await tap(s.next);
   await tap("end of exercise");
   expect(await heading(s.doneTitle)).toBeTruthy();
+  // the end, saved: the closing sentence, and the way to "Why trails"
+  expect(note()).toBe("h");
+  expect(why()?.getAttribute("href")).toBe("/account/trails");
   expect(seen.map((c) => [c.stepId, c.singleRound])).toEqual([
     ["r-open", false],
     ["r-closed", false],

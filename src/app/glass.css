@@ -757,6 +757,40 @@
       background: transparent;
     }
 
+    /* "Why trails": where the person is among the cards. The one on screen is longer,
+       not only darker. */
+    .g-steps {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .g-step {
+      width: 10px;
+      height: 10px;
+      box-sizing: border-box;
+      border-radius: 5px;
+      border: 2px solid var(--g-control);
+    }
+    .g-step[data-on] {
+      width: 26px;
+      border: 0;
+      background: var(--g-active);
+    }
+    /* its pictures: a frame flatter than the drawing, which leaves out the top of the
+       sky (nothing is drawn there) and keeps a card on one phone screen; brambles a
+       shade darker than the hill they grow on, whatever the hour */
+    .g-trail-art {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 11 / 5;
+      border-radius: 16px;
+    }
+    .g-trail-bramble {
+      stroke: color-mix(in srgb, var(--hill, #7fae3f) 45%, #06180a);
+    }
+
     /* rows */
     .g-row {
       display: flex;

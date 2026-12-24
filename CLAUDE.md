@@ -199,6 +199,20 @@ not have is absent, never greyed. Whoever both trains and holds a seat gets `Org
   nothing. No speech synthesis.
 - **Context questions**: built-in options are drawn by key
   (`components/context/ContextDrawing`), and at home only the items marked `home` are asked.
+- **Why trails** (`/account/trails`, a row in Me for everybody, a patient included): six
+  cards read one at a time on how the brain's pathways are like mountain trails, each with
+  its picture (`components/trails/TrailArt`), on a page without the bar of places so that
+  a card fits a phone. A session's pauses carry one sentence from the trail (`TrailNote`,
+  through `Moment`'s `extra`): between two games and at the end, in `TodaySession` and
+  `TrailSession`, never in a game, the questions, the headband's moments or a rest.
+  `src/lib/trailNotes.ts` picks it from the day and the pause; the closing one is the
+  end's only, and so is the way to the page (a link there would leave a running session).
+  The pictures' shapes are data in `components/trails/art.ts`, the same file as the phone
+  app's (`brain-trails-app/src/components/trails/art.ts`): change it in both. The words
+  are `app.trails.*` and promise nothing about health (`consumerWords.test.ts`).
+- **Your sessions** (`/account/sessions`): one entry per calendar day played, from the
+  sessions (finished, or left early after a game) and the rounds kept for the person
+  (`sessionDays` in `src/lib/sessionHistory.ts`); dates and names of games, nothing else.
 
 ## The clinic's area (backend plan V6, sprints 5 and 8)
 

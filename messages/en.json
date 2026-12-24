@@ -6743,6 +6743,54 @@
       "enoughTitle": "Let's play without it today",
       "enoughText": "The headband will not connect today. The session is the same, and we can try again another day.",
       "again": "Try again"
+    },
+    "trails": {
+      "row": "How the trails work",
+      "title": "Why trails",
+      "next": "Go on",
+      "previous": "Previous",
+      "done": "Done",
+      "step": "{n} of {total}",
+      "cards": {
+        "walked": {
+          "title": "A trail is made by walking",
+          "text": "On a mountain, nobody draws a trail. It appears where people pass: the grass gives way, the ground hardens, and the way becomes easy to see. Your brain works in a similar way. Its cells talk to each other along connections, and the ones used often become clear and quick to travel."
+        },
+        "preferred": {
+          "title": "The well-trodden way is the one you take",
+          "text": "Once a trail is clear, your feet find it by themselves. In the brain, too, the routes used most become the preferred ones: a thought, a word or a gesture arrives sooner because the way is already open. And trails meet: from a clear one it is easy to reach others."
+        },
+        "brambles": {
+          "title": "Where nobody passes, the brambles come back",
+          "text": "A trail left alone does not vanish in a day. Little by little the brambles close in, the marks fade, and at a fork it is hard to tell which way to go. Connections that are seldom used grow faint in much the same way."
+        },
+        "upkeep": {
+          "title": "Keeping the trails open",
+          "text": "Mountain trails stay open because somebody walks them and clears them, season after season. A few minutes of practice, often, is that kind of upkeep. Each game here walks trails of its own: paying attention, deciding quickly, holding a few things in mind, planning the steps."
+        },
+        "often": {
+          "title": "Little and often",
+          "text": "Upkeep is never one big job. A short walk, a few times a week, keeps a trail open in a way that one long march now and then does not. That is why a session here is short, and why the app would rather see you tomorrow than keep you today."
+        },
+        "honest": {
+          "title": "What we can say, and what we cannot",
+          "text": "That the brain keeps changing with use, at every age, is well established. How far a given exercise carries over into everyday life is still being studied. So this app speaks of practice and of trails kept open: it makes no promise and measures nobody."
+        }
+      },
+      "note": {
+        "title": "From the trail",
+        "more": "Why trails"
+      },
+      "notes": {
+        "a": "A trail is made by walking it.",
+        "b": "Every round is a few steps on a trail of yours.",
+        "c": "Trails that are walked stay clear of brambles.",
+        "d": "From a clear trail it is easy to reach others.",
+        "e": "Little and often: that is how a trail stays open.",
+        "f": "The way you take often is the way your feet find by themselves.",
+        "g": "Nobody clears a whole mountain in a day. One stretch at a time.",
+        "h": "Today you walked your trails. That is the upkeep."
+      }
     }
   },
   "mfa": {

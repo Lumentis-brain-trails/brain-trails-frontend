@@ -3,7 +3,8 @@
 /**
  * The trail's games of today, one after the other (plan V6, sprint 3): what the APK's
  * launcher did from one button, with a moment before the first, one between two, and an
- * end, each ended by the person.
+ * end, each ended by the person. The pause between two games and the end carry a
+ * sentence from the trail (`TrailNote`).
  *
  * Free play in the trail's rules (`lib/exercises/trail.ts`): no session is opened and
  * the markers go nowhere; each round and its level are kept for the person by the
@@ -31,6 +32,7 @@ import {
 import { GameRow } from "@/components/moments/GameRow";
 import { Moment } from "@/components/moments/Moment";
 import { useWeekDays } from "@/components/today/week";
+import { TrailNote } from "@/components/trails/TrailNote";
 import { useEntitlements } from "@/lib/entitlements";
 import { useErrorMessage } from "@/lib/errorMessage";
 import {
@@ -144,6 +146,11 @@ function Day({ day, backHref }: { day: TrailToday; backHref: string }) {
             ? t("pauseText", { title: nameOf(game) })
             : host && t("with", { name: NAME[host] })
         }
+        // a sentence from the trail in the pause between two games, never before the
+        // first; without the way to "Why trails", which would leave the day half played
+        extra={
+          between ? <TrailNote position={played.size} date={now} /> : undefined
+        }
       >
         <BigButton
           icon="play"
@@ -178,7 +185,12 @@ function Day({ day, backHref }: { day: TrailToday; backHref: string }) {
       moment="done"
       title={t("doneTitle")}
       text={t("doneGames")}
-      extra={<DayDone now={now} />}
+      extra={
+        <>
+          <DayDone now={now} />
+          <TrailNote position="end" date={now} more />
+        </>
+      }
     >
       <BigButton href={backHref}>{t("done")}</BigButton>
     </Moment>

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- "Why trails" (`/account/trails`, from a row in Me): six cards, read one at a time, on
+  how the brain's pathways are like mountain trails - clear where they are walked, closed
+  by brambles where nobody passes, kept open by a little practice often - each with its
+  own picture, and a last one on what is known and what is still being studied. A
+  sentence from the trail is said in a session's pauses, between two games and at its
+  end. "Your sessions" now lists every day played: a session left early after a game and
+  a game played on its own are days too.
 - The app was rebuilt in two rooms (backend ADR V6-0005). The person who trains has the
   glass look and its places whatever their tier; a clinic at work has the desk
   (`DeskShell`, the design's clinic boards: warm paper, one quiet column with its day, its

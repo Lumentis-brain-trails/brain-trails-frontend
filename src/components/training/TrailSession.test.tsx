@@ -31,22 +31,36 @@ beforeEach(() => {
 afterEach(cleanup);
 const tap = async (name: string | RegExp) =>
   fireEvent.click(await screen.findByRole("button", { name }));
+/** The sentence from the trail on screen, by its key; null when there is none. */
+const note = () =>
+  document
+    .querySelector("[data-trail-note]")
+    ?.getAttribute("data-trail-note") ?? null;
+const why = () => screen.queryByRole("link", { name: en.app.trails.note.more });
 
 test("the day's three games, a moment around each that only the person ends", async () => {
   renderApp(<TrailSession backHref="/today" />);
+  // before the first game there is nothing from the trail yet
+  await screen.findByRole("button", { name: s.go });
+  expect(note()).toBeNull();
   await tap(s.go);
   const games: string[] = [];
+  const notes: (string | null)[] = [];
   for (let i = 0; i < 3; i++) {
     const game = await screen.findByRole("button", { name: /@/ });
     games.push(game.textContent!);
     // the game and nothing else
     expect(screen.getAllByRole("button")).toHaveLength(1);
     expect(screen.queryByRole("heading")).toBeNull();
+    expect(note()).toBeNull();
     fireEvent.click(game);
     if (i < 2) {
       expect(
         await screen.findByRole("heading", { name: s.pauseTitle })
       ).toBeTruthy();
+      // a sentence from the trail, and no way out of the day half played
+      notes.push(note());
+      expect(why()).toBeNull();
       await tap(s.next);
     }
   }
@@ -54,6 +68,12 @@ test("the day's three games, a moment around each that only the person ends", as
   expect(
     await screen.findByRole("heading", { name: s.doneTitle })
   ).toBeTruthy();
+  // two pauses, two different sentences, neither the one kept for the end
+  expect(notes.every((key) => key !== null && key !== "h")).toBe(true);
+  expect(new Set(notes).size).toBe(2);
+  expect(note()).toBe("h");
+  expect(screen.getByText(en.app.trails.notes.h)).toBeTruthy();
+  expect(why()?.getAttribute("href")).toBe("/account/trails");
   expect(screen.getByRole("link", { name: s.done }).getAttribute("href")).toBe(
     "/today"
   );
@@ -77,4 +97,6 @@ test("leaving a game, or stopping between two, is said to be fine", async () => 
   expect(
     await screen.findByRole("heading", { name: s.enoughTitle })
   ).toBeTruthy();
+  // a day stopped early is not told it walked its trails
+  expect(note()).toBeNull();
 });

@@ -31,6 +31,7 @@ export function Me() {
   const tMfa = useTranslations("mfa");
   const tTier = useTranslations("plan.tier");
   const tIsland = useTranslations("island");
+  const tTrails = useTranslations("app.trails");
   const signOut = useSignOut();
   const me = useMe().data;
   const client = me?.shell === "client";
@@ -92,6 +93,10 @@ export function Me() {
             href="/account/reminders"
           />
         )}
+      </Rows>
+      {/* why the app speaks of trails: for everybody, a clinic's patient included */}
+      <Rows>
+        <ListRow title={tTrails("row")} href="/account/trails" />
       </Rows>
       {(clinic || messages?.enabled) && (
         <Rows label={t("clinicGroup")}>

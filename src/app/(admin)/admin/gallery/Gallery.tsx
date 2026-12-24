@@ -55,6 +55,10 @@ import {
   Title,
   WeekDots,
 } from "@/components/glass";
+import { useSky } from "@/components/glass/sky";
+import { TrailArt } from "@/components/trails/TrailArt";
+import { TrailNote } from "@/components/trails/TrailNote";
+import { TRAIL_CARDS } from "@/components/trails/art";
 import { MomentDemo } from "./MomentDemo";
 import {
   DoneScreen,
@@ -276,6 +280,7 @@ export function Gallery() {
   const t = useTranslations("admin.gallery");
   const tGlass = useTranslations("glass");
   const tCast = useTranslations("cast");
+  const tTrails = useTranslations("app.trails");
   const [text, setText] = useState<TextSize>("normal");
   const [light, setLight] = useState<Light>("day");
   const [solid, setSolid] = useState(false);
@@ -286,6 +291,7 @@ export function Gallery() {
   // noon, so no time zone moves it to another day
   const date = new Date(`${day || FIRST_DAY}T12:00:00`);
   const sample = { sky, date, companion };
+  const palette = useSky(sky);
 
   return (
     <GlassRoot
@@ -394,6 +400,26 @@ export function Gallery() {
 
         <Section title={t("sections.pieces")}>
           <Pieces sky={sky} />
+        </Section>
+
+        {/* the pictures of "Why trails" on the chosen sky, and the note of a pause */}
+        <Section title={tTrails("title")}>
+          <div
+            data-sky={palette}
+            className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))]"
+          >
+            {TRAIL_CARDS.map((card) => (
+              <Panel key={card} solid className="flex flex-col gap-2">
+                <TrailArt card={card} className="g-trail-art" />
+                <b className="g-heading">{tTrails(`cards.${card}.title`)}</b>
+              </Panel>
+            ))}
+          </div>
+          <div className="relative isolate grid gap-4 overflow-hidden rounded-[36px] p-5 [grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))]">
+            <Backdrop sky={sky} horizon={40} />
+            <TrailNote position={1} date={date} />
+            <TrailNote position="end" date={date} more />
+          </div>
         </Section>
 
         <Section title={t("sections.cast")}>

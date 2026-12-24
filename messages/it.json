@@ -6743,6 +6743,54 @@
       "enoughTitle": "Per oggi giochiamo senza",
       "enoughText": "La fascia oggi non si collega. La sessione è la stessa, e un altro giorno riproviamo.",
       "again": "Prova ancora"
+    },
+    "trails": {
+      "row": "Come funzionano i sentieri",
+      "title": "Perché i sentieri",
+      "next": "Avanti",
+      "previous": "Precedente",
+      "done": "Fatto",
+      "step": "{n} di {total}",
+      "cards": {
+        "walked": {
+          "title": "Un sentiero nasce camminando",
+          "text": "In montagna nessuno disegna un sentiero. Compare dove si passa: l'erba si piega, il terreno si indurisce e la via diventa facile da vedere. Il cervello funziona in modo simile. Le sue cellule si parlano lungo dei collegamenti, e quelli usati spesso diventano chiari e rapidi da percorrere."
+        },
+        "preferred": {
+          "title": "La via battuta è quella che si prende",
+          "text": "Quando un sentiero è chiaro, i piedi lo trovano da soli. Anche nel cervello le vie usate spesso diventano quelle preferite: un pensiero, una parola o un gesto arrivano prima perché la strada è già aperta. E i sentieri si incontrano: da uno ben tenuto è facile raggiungerne altri."
+        },
+        "brambles": {
+          "title": "Dove non passa nessuno tornano le fratte",
+          "text": "Un sentiero lasciato solo non sparisce in un giorno. Un po' alla volta le fratte lo chiudono, i segni sbiadiscono e a un bivio è difficile capire da che parte andare. I collegamenti poco usati si fanno deboli in modo molto simile."
+        },
+        "upkeep": {
+          "title": "Tenere aperti i sentieri",
+          "text": "I sentieri di montagna restano aperti perché qualcuno li percorre e li pulisce, stagione dopo stagione. Qualche minuto di esercizio, spesso, è quel tipo di manutenzione. Ogni gioco qui percorre dei sentieri suoi: fare attenzione, decidere in fretta, tenere a mente qualche cosa, preparare i passi."
+        },
+        "often": {
+          "title": "Poco e spesso",
+          "text": "La manutenzione non è mai un solo grande lavoro. Una camminata breve, qualche volta a settimana, tiene aperto un sentiero come una lunga marcia ogni tanto non riesce a fare. Per questo qui una sessione è breve, e l'app preferisce rivederti domani che trattenerti oggi."
+        },
+        "honest": {
+          "title": "Cosa possiamo dire, e cosa no",
+          "text": "Che il cervello continui a cambiare con l'uso, a ogni età, è ben stabilito. Quanto un certo esercizio si trasferisca nella vita di tutti i giorni è ancora oggetto di studio. Per questo l'app parla di esercizio e di sentieri tenuti aperti: non fa promesse e non misura nessuno."
+        }
+      },
+      "note": {
+        "title": "Dal sentiero",
+        "more": "Perché i sentieri"
+      },
+      "notes": {
+        "a": "Un sentiero nasce camminando.",
+        "b": "Ogni giro è qualche passo su un tuo sentiero.",
+        "c": "I sentieri percorsi restano liberi dalle fratte.",
+        "d": "Da un sentiero aperto è facile raggiungerne altri.",
+        "e": "Poco e spesso: così un sentiero resta aperto.",
+        "f": "La via che fai spesso è quella che i piedi trovano da soli.",
+        "g": "Nessuno pulisce una montagna in un giorno. Un tratto alla volta.",
+        "h": "Oggi hai percorso i tuoi sentieri. È questa la manutenzione."
+      }
     }
   },
   "mfa": {

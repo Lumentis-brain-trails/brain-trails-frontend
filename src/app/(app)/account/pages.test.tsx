@@ -72,8 +72,15 @@ test("Me: what an account does not have is absent", async () => {
   renderApp(<Me />);
   expect(await screen.findByText(en.app.me.plan.row)).toBeTruthy();
   expect(hrefs()).toEqual(
-    expect.arrayContaining(["/account/companion", "/account/look"])
+    expect.arrayContaining([
+      "/account/companion",
+      "/account/look",
+      "/account/trails",
+    ])
   );
+  expect(
+    screen.getByRole("link", { name: en.app.trails.row }).getAttribute("href")
+  ).toBe("/account/trails");
   for (const absent of ["/account/clinic", "/messages", "/account/sessions"])
     expect(hrefs()).not.toContain(absent);
 });
@@ -94,6 +101,8 @@ test("Me, for a patient: who follows me and the messages; no plan to buy", async
     )
   );
   expect(screen.queryByText(en.app.me.plan.row)).toBeNull();
+  // why the app speaks of trails is for a patient as for anybody
+  expect(hrefs()).toContain("/account/trails");
 });
 
 test("who comes along is chosen among the five and kept", async () => {

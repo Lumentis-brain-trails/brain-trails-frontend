@@ -39,6 +39,14 @@ test("an address of the other room leads to one's own first page", () => {
     expect(detour(path, "glass", true), path).toBe("/today");
   expect(detour("/account/clinic", "glass", true)).toBeNull();
   expect(detour("/island", "glass", true)).toBeNull();
+  // "Why trails" is a page of the person's room like how the app looks: theirs alone or
+  // as a patient, in the glass frame, and not a page of a clinic at work
+  for (const path of ["/account/look", "/account/trails"]) {
+    expect(frameOf(path, "glass"), path).toBe("glass");
+    expect(detour(path, "glass", false), path).toBeNull();
+    expect(detour(path, "glass", true), path).toBeNull();
+    expect(detour(path, "clinic", false), path).toBe("/account");
+  }
   // a clinic at work has no Today of the person's
   for (const path of ["/today", "/island", "/exercises"])
     expect(detour(path, "clinic", false), path).toBe("/clinic");

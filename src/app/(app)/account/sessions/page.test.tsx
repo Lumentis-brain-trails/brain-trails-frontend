@@ -1,0 +1,140 @@
+/** "Your sessions": every day played, from the sessions and the rounds kept. */
+import { cleanup, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import en from "../../../../../messages/en.json";
+import {
+  answer,
+  newWorld,
+  patientWorld,
+  refusal,
+  renderApp,
+} from "@/test/person";
+import { regionalLocale } from "@/i18n/formatLocale";
+import { formatDate } from "@/lib/format";
+import { resetPinnedWorkspace } from "@/lib/workspace";
+import SessionsPage from "./page";
+
+let world = newWorld();
+let sessions: unknown[] = [];
+const get = vi.fn((path: string) =>
+  path.startsWith("sessions?") ? Promise.resolve(sessions) : answer(world, path)
+);
+vi.mock("@/lib/api", async (orig) => ({
+  ...(await orig<typeof import("@/lib/api")>()),
+  api: { get: (p: string) => get(p) },
+}));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/account/sessions",
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn(), refresh: vi.fn() }),
+}));
+
+beforeEach(() => {
+  world = newWorld();
+  world.tier = "pro";
+  sessions = [];
+  get.mockClear();
+  resetPinnedWorkspace();
+  window.localStorage.clear();
+});
+afterEach(cleanup);
+
+/** A moment of the person's own calendar in December 2026, as the API writes it. */
+const at = (day: number, hour: number) =>
+  new Date(2026, 11, day, hour).toISOString();
+/** That day as the page writes it, in this browser's flavour of English. */
+const date = (day: number) =>
+  formatDate(at(day, 12), regionalLocale("en", navigator.languages));
+const session = (
+  id: string,
+  status: string,
+  day: number,
+  ...slugs: string[]
+) => ({
+  id,
+  status,
+  started_at: at(day, 10),
+  ended_at: null,
+  title: "Program session",
+  block_scores: slugs.map((slug) => ({ exercise: `${slug}@0.4.0` })),
+});
+const SESSIONS = [
+  session("done", "done", 20, "attraversamento", "cucina"),
+  session("left", "aborted", 18, "pranzo"),
+  session("unplayed", "aborted", 16),
+];
+const ROUNDS = [
+  { slug: "cucina", at: at(20, 11) },
+  { slug: "montaggio", at: at(17, 9) },
+  { slug: "montaggio", at: at(17, 15) },
+];
+
+/** Each row as "date | what", in the order shown. */
+const rows = () =>
+  [...document.querySelectorAll(".g-row")].map((row) =>
+    [...row.children].map((part) => part.textContent).join(" | ")
+  );
+const s = en.app.me.sessions;
+
+test("every day played is listed: a session left early, a game played on its own", async () => {
+  sessions = SESSIONS;
+  world.answers["me/exercise-rounds"] = ROUNDS;
+  renderApp(<SessionsPage />);
+  await waitFor(() => expect(rows()).toHaveLength(3));
+  expect(rows()).toEqual([
+    `${date(20)} | The crossing, The kitchen`,
+    `${date(18)} | Lunch`,
+    `${date(17)} | Assembly`,
+  ]);
+  // dates and names of games, and nothing that measures: no time, level or count
+  expect(screen.queryByRole("link", { name: s.open })).toBeNull();
+  expect(get).toHaveBeenCalledWith("me/exercise-rounds");
+});
+
+test("rounds that cannot be read take nothing away: the sessions alone are shown", async () => {
+  sessions = SESSIONS;
+  world.answers["me/exercise-rounds"] = refusal(500, "internal");
+  renderApp(<SessionsPage />);
+  await waitFor(() => expect(rows()).toHaveLength(2));
+  expect(rows()).toEqual([
+    `${date(20)} | The crossing, The kitchen`,
+    `${date(18)} | Lunch`,
+  ]);
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("nothing played yet: the page says so", async () => {
+  sessions = [session("unplayed", "aborted", 16)];
+  renderApp(<SessionsPage />);
+  expect(await screen.findByText(s.none)).toBeTruthy();
+  expect(rows()).toEqual([]);
+});
+
+test("below Pro there is no history, and the rounds are not asked for", async () => {
+  world.tier = "free";
+  world.answers["me/exercise-rounds"] = ROUNDS;
+  renderApp(<SessionsPage />);
+  expect(await screen.findByText(s.none)).toBeTruthy();
+  expect(get).not.toHaveBeenCalledWith("me/exercise-rounds");
+});
+
+test("a clinic's patient: their days from the clinic's list and their rounds, a shared result still a tap away", async () => {
+  world = patientWorld();
+  world.answers["me/sessions?limit=50"] = [
+    { ...session("shared", "done", 20), recording_id: "rec-1" },
+    { ...session("plain", "done", 19) },
+    { ...session("stopped", "aborted", 18) },
+  ];
+  world.answers["me/exercise-rounds"] = [
+    { slug: "cucina", at: at(19, 11) },
+    { slug: "pranzo", at: at(18, 11) },
+  ];
+  renderApp(<SessionsPage />);
+  await waitFor(() => expect(rows()).toHaveLength(3));
+  expect(rows()[0].startsWith(`${date(20)} | ${s.open}`)).toBe(true);
+  expect(
+    screen.getByRole("link", { name: new RegExp(s.open) }).getAttribute("href")
+  ).toBe("/today/results/rec-1");
+  expect(rows()[1]).toBe(`${date(19)} | The kitchen`);
+  // left early: the clinic's list does not say what was played, the rounds do
+  expect(rows()[2]).toBe(`${date(18)} | Lunch`);
+});

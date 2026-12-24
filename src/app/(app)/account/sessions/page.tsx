@@ -1,10 +1,16 @@
 "use client";
 
 /**
- * The person's past sessions: when, and what they played. No measure and no level: how
- * it is going is said in words, on its own page. A clinic's patient reads the list their
- * clinic holds, with the way to a result where it is shared in full; everybody else
- * their own (`GET /sessions?mine=true`), which is empty below Pro.
+ * The person's days of play: when, and what they played. No measure and no level: how it
+ * is going is said in words, on its own page.
+ *
+ * One entry per calendar day, from the two places a day of play is kept: the sessions
+ * (finished, or left early once a game was played) and the rounds kept for the person
+ * (`GET /me/exercise-rounds`), where a game played on its own is found. A clinic's
+ * patient reads the sessions their clinic holds, with the way to a result where it is
+ * shared in full; everybody else their own (`GET /sessions?mine=true`), which is empty
+ * below Pro, where the rounds are not asked for either: history is Pro's. Rounds that
+ * cannot be read take nothing away: the sessions alone are shown.
  */
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
@@ -13,11 +19,18 @@ import { SubPage } from "@/components/me/SubPage";
 import { useFormatLocale } from "@/i18n/formatLocale";
 import { api } from "@/lib/api";
 import { useErrorMessage } from "@/lib/errorMessage";
+import { atLeast, useOwnTier } from "@/lib/entitlements";
 import { localized, useExercises } from "@/lib/exercises/catalogue";
+import { type ExerciseRound, useExerciseRounds } from "@/lib/exercises/rounds";
 import { formatDate } from "@/lib/format";
 import { useMe } from "@/lib/me";
 import { useOfficialTexts } from "@/lib/protocol/official";
-import { finished, playedSlugs, useMySessions } from "@/lib/sessionHistory";
+import {
+  type PlayedDay,
+  playedDays,
+  sessionDays,
+  useMySessions,
+} from "@/lib/sessionHistory";
 import type { MySession } from "@/lib/subjects";
 import { useCurrentWorkspace } from "@/lib/workspace";
 
@@ -48,26 +61,53 @@ export default function SessionsPage() {
     localized(cards.find((c) => c.slug === slug)?.title, locale) || slug;
   const list = new Intl.ListFormat(locale, { type: "unit" });
 
-  const rows: Row[] | undefined = patient
-    ? clinic.data
-        ?.filter((s) => s.status === "done")
-        .map((s) => ({
-          id: s.id,
-          at: s.started_at,
-          what: official.card({
-            title: s.title,
-            slug: s.slug ?? "",
-            visibility: s.visibility ?? "",
-          }).title,
-          recording: s.recording_id ?? null,
+  // the rounds are history too: asked for by whoever has one, once that is known
+  const tier = useOwnTier();
+  const known = me !== undefined && (patient || tier !== null);
+  const history = patient || (tier !== null && atLeast(tier, "pro"));
+  const kept = useExerciseRounds(known && history);
+  const rounds = !known
+    ? undefined
+    : !history || kept.isError
+      ? NO_ROUNDS
+      : kept.data;
+
+  // a patient's list says nothing of the games of a session: their rounds do, and a
+  // session left early is a day here through the rounds it left
+  const done = clinic.data?.filter((s) => s.status === "done");
+  const days: PlayedDay[] | undefined = patient
+    ? done &&
+      rounds &&
+      playedDays([
+        ...done.map((s) => ({ at: s.started_at, slugs: [], session: s.id })),
+        ...rounds.map((r) => ({ at: r.at, slugs: [r.slug] })),
+      ])
+    : own.data && rounds && sessionDays(own.data, rounds);
+
+  const rows: Row[] | undefined = days?.flatMap((day) => {
+    const sessions = day.sessions.flatMap(
+      (id) => done?.find((s) => s.id === id) ?? []
+    );
+    const what =
+      list.format(day.slugs.map(nameOf)) ||
+      (sessions[0]
+        ? official.card({
+            title: sessions[0].title,
+            slug: sessions[0].slug ?? "",
+            visibility: sessions[0].visibility ?? "",
+          }).title
+        : "");
+    // a result shared in full keeps its own way in, one row each as before
+    const shared = sessions.flatMap((s) => s.recording_id ?? []);
+    return shared.length > 0
+      ? shared.map((recording): Row => ({
+          id: recording,
+          at: day.at,
+          what,
+          recording,
         }))
-    : own.data &&
-      finished(own.data).map((s) => ({
-        id: s.id,
-        at: s.started_at,
-        what: list.format(playedSlugs(s).map(nameOf)),
-        recording: null,
-      }));
+      : [{ id: day.day, at: day.at, what, recording: null }];
+  });
   const error = clinic.error ?? own.error;
   return (
     <SubPage title={t("title")}>
@@ -90,3 +130,5 @@ export default function SessionsPage() {
     </SubPage>
   );
 }
+
+const NO_ROUNDS: ExerciseRound[] = [];

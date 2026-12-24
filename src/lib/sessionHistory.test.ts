@@ -3,7 +3,10 @@ import {
   type SessionOut,
   exerciseSlug,
   finished,
+  localDay,
+  playedDays,
   playedSlugs,
+  sessionDays,
 } from "./sessionHistory";
 
 const base = {
@@ -40,11 +43,97 @@ test("the games of a session: each once, in order, malformed rows skipped", () =
   expect(playedSlugs({ block_scores: null })).toEqual([]);
 });
 
-test("history keeps finished sessions only", () => {
+const games = (...slugs: string[]) =>
+  slugs.map((slug) => ({
+    exercise: `${slug}@0.4.0`,
+  })) as SessionOut["block_scores"];
+
+/** A moment of the person's own calendar, as the API writes it. */
+const at = (day: number, hour: number, minute = 0) =>
+  new Date(2026, 11, day, hour, minute).toISOString();
+
+test("history keeps the sessions finished and the ones left after a game", () => {
   const list = [
     base,
-    { ...base, id: "s2", status: "running" },
+    { ...base, id: "s2", status: "running", block_scores: games("cucina") },
     { ...base, id: "s3", status: "aborted" },
+    { ...base, id: "s4", status: "aborted", block_scores: games("pranzo") },
+    { ...base, id: "s5", status: "aborted", block_scores: [{ kind: "rest" }] },
   ] as SessionOut[];
-  expect(finished(list).map((s) => s.id)).toEqual(["s1"]);
+  expect(finished(list).map((s) => s.id)).toEqual(["s1", "s4"]);
+});
+
+test("a day is the person's own calendar day", () => {
+  expect(localDay(at(8, 0, 5))).toBe("2026-12-08");
+  expect(localDay(at(8, 23, 55))).toBe("2026-12-08");
+  expect(localDay(new Date(2027, 0, 3, 9).toISOString())).toBe("2027-01-03");
+  expect(localDay("not a time")).toBeNull();
+});
+
+test("days played: one entry a day, the newest first, each game once in the order first played", () => {
+  const days = playedDays([
+    { at: at(9, 18), slugs: ["pranzo", "cucina"], session: "late" },
+    { at: at(8, 23, 50), slugs: ["montaggio"] },
+    { at: at(9, 0, 10), slugs: ["cucina"] },
+    { at: at(9, 9), slugs: ["cucina", "attraversamento"], session: "early" },
+    { at: "", slugs: ["rotonda-amici"] },
+  ]);
+  expect(days).toEqual([
+    {
+      day: "2026-12-09",
+      at: at(9, 18),
+      slugs: ["cucina", "attraversamento", "pranzo"],
+      sessions: ["late", "early"],
+    },
+    {
+      day: "2026-12-08",
+      at: at(8, 23, 50),
+      slugs: ["montaggio"],
+      sessions: [],
+    },
+  ]);
+  expect(playedDays([])).toEqual([]);
+});
+
+test("a person's days: sessions left early with a game, and games played on their own", () => {
+  const sessions = [
+    {
+      ...base,
+      id: "done",
+      started_at: at(10, 10),
+      block_scores: games("cucina"),
+    },
+    // left early after one game: a day played all the same
+    {
+      ...base,
+      id: "left",
+      status: "aborted",
+      started_at: at(7, 17),
+      block_scores: games("pranzo"),
+    },
+    // opened and closed before any game: not a day played
+    { ...base, id: "unplayed", status: "aborted", started_at: at(5, 9) },
+    { ...base, id: "running", status: "running", started_at: at(4, 9) },
+  ] as SessionOut[];
+  const rounds = [
+    // the session's own rounds, kept too: the game is still named once
+    { slug: "cucina", at: at(10, 10, 4) },
+    { slug: "cucina", at: at(10, 10, 9) },
+    // a game played on its own, on a day without a session
+    { slug: "montaggio", at: at(6, 11) },
+    // and one late in the evening of a day with a session
+    { slug: "attraversamento", at: at(7, 23, 40) },
+  ];
+  expect(
+    sessionDays(sessions, rounds).map((d) => [d.day, d.slugs, d.sessions])
+  ).toEqual([
+    ["2026-12-10", ["cucina"], ["done"]],
+    ["2026-12-07", ["pranzo", "attraversamento"], ["left"]],
+    ["2026-12-06", ["montaggio"], []],
+  ]);
+  // without the rounds (they could not be read) the sessions alone are days
+  expect(sessionDays(sessions, []).map((d) => d.day)).toEqual([
+    "2026-12-10",
+    "2026-12-07",
+  ]);
 });

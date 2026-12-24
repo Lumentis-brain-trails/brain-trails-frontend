@@ -89,6 +89,20 @@ test("a screen has one main region, its title and the bar beside it", () => {
   );
 });
 
+test("nothing small is painted on the landscape: no dotted trail behind a page", () => {
+  const { container } = show(
+    <Screen sky="water" bar={<BottomBar places={[]} />}>
+      <SkyHeader title="Me" />
+    </Screen>
+  );
+  const backdrop = container.querySelector(".g-backdrop")!;
+  expect(backdrop.querySelectorAll("path, rect").length).toBeGreaterThan(3);
+  expect(
+    backdrop.querySelector("[stroke-dasharray], [class*=trail]")
+  ).toBeNull();
+  expect(backdrop.querySelector("[stroke]")).toBeNull();
+});
+
 test("a button is a button, a link is a link, and off is off", () => {
   const go = vi.fn();
   show(
