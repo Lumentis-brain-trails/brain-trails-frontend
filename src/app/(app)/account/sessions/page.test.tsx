@@ -135,6 +135,24 @@ test("a clinic's patient: their days from the clinic's list and their rounds, a 
     screen.getByRole("link", { name: new RegExp(s.open) }).getAttribute("href")
   ).toBe("/today/results/rec-1");
   expect(rows()[1]).toBe(`${date(19)} | The kitchen`);
-  // left early: the clinic's list does not say what was played, the rounds do
+  // left early before any game: the day is there through the round played on its own
   expect(rows()[2]).toBe(`${date(18)} | Lunch`);
+});
+
+test("a patient's sessions are listed by their games: a program's session, and one stopped after a game", async () => {
+  world = patientWorld();
+  world.answers["me/sessions?limit=50"] = [
+    session("program", "done", 21, "attraversamento", "cucina", "montaggio"),
+    session("stopped", "aborted", 19, "pranzo"),
+    session("unplayed", "aborted", 17),
+    session("running", "running", 16, "cucina"),
+  ];
+  // nothing played on its own: the sessions alone say what was played
+  world.answers["me/exercise-rounds"] = [];
+  renderApp(<SessionsPage />);
+  await waitFor(() => expect(rows()).toHaveLength(2));
+  expect(rows()).toEqual([
+    `${date(21)} | The crossing, The kitchen, Assembly`,
+    `${date(19)} | Lunch`,
+  ]);
 });

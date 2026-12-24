@@ -7,10 +7,13 @@
  * One entry per calendar day, from the two places a day of play is kept: the sessions
  * (finished, or left early once a game was played) and the rounds kept for the person
  * (`GET /me/exercise-rounds`), where a game played on its own is found. A clinic's
- * patient reads the sessions their clinic holds, with the way to a result where it is
- * shared in full; everybody else their own (`GET /sessions?mine=true`), which is empty
- * below Pro, where the rounds are not asked for either: history is Pro's. Rounds that
- * cannot be read take nothing away: the sessions alone are shown.
+ * patient reads the sessions their clinic holds (`GET /me/sessions`), with the way to a
+ * result where it is shared in full; everybody else their own (`GET /sessions?mine=true`),
+ * which is empty below Pro, where the rounds are not asked for either: history is Pro's.
+ * Either list names the games finished in each session (`block_scores`), so a program's
+ * session and one stopped after a game are listed by their games, as in the phone app
+ * (`SessionsScreen`). Rounds that cannot be read take nothing away: the sessions alone
+ * are shown.
  */
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
@@ -27,7 +30,7 @@ import { useMe } from "@/lib/me";
 import { useOfficialTexts } from "@/lib/protocol/official";
 import {
   type PlayedDay,
-  playedDays,
+  finished,
   sessionDays,
   useMySessions,
 } from "@/lib/sessionHistory";
@@ -72,16 +75,10 @@ export default function SessionsPage() {
       ? NO_ROUNDS
       : kept.data;
 
-  // a patient's list says nothing of the games of a session: their rounds do, and a
-  // session left early is a day here through the rounds it left
-  const done = clinic.data?.filter((s) => s.status === "done");
+  // the patient's sessions worth a day: finished, or stopped after a game was played
+  const done = clinic.data && finished(clinic.data);
   const days: PlayedDay[] | undefined = patient
-    ? done &&
-      rounds &&
-      playedDays([
-        ...done.map((s) => ({ at: s.started_at, slugs: [], session: s.id })),
-        ...rounds.map((r) => ({ at: r.at, slugs: [r.slug] })),
-      ])
+    ? clinic.data && rounds && sessionDays(clinic.data, rounds)
     : own.data && rounds && sessionDays(own.data, rounds);
 
   const rows: Row[] | undefined = days?.flatMap((day) => {

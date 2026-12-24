@@ -46,9 +46,7 @@ export function exerciseSlug(ref: string): string {
  * The games of a session, in the order they ran, each once. Rows that are not an
  * exercise (a task block of a headband protocol) are left out, and so is a malformed one.
  */
-export function playedSlugs(
-  session: Pick<SessionOut, "block_scores">
-): string[] {
+export function playedSlugs(session: { block_scores?: unknown }): string[] {
   const rows: unknown[] = Array.isArray(session.block_scores)
     ? session.block_scores
     : [];
@@ -65,7 +63,9 @@ export function playedSlugs(
  * a session that was stopped too, so its games are known; one stopped before any game
  * was played is nothing the person did, and one still running is not history yet.
  */
-export function finished(sessions: SessionOut[]): SessionOut[] {
+export function finished<S extends { status: string; block_scores?: unknown }>(
+  sessions: readonly S[]
+): S[] {
   return sessions.filter(
     (s) =>
       s.status === "done" ||
@@ -136,10 +136,17 @@ export function playedDays(played: readonly Played[]): PlayedDay[] {
 /**
  * A person's own days of play, from both places they are kept: their sessions
  * (`finished`: left early too, once a game was played) and the rounds kept for them, which
- * is where a game played on its own is found.
+ * is where a game played on its own is found. The same for whoever trains alone
+ * (`GET /sessions?mine=true`) and for a clinic's patient (`GET /me/sessions`): both lists
+ * name the games finished in each session (`block_scores`), a stopped one included.
  */
 export function sessionDays(
-  sessions: SessionOut[],
+  sessions: readonly {
+    id: string;
+    status: string;
+    started_at: string;
+    block_scores?: unknown;
+  }[],
   rounds: readonly { slug: string; at: string }[]
 ): PlayedDay[] {
   return playedDays([
