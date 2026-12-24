@@ -94,6 +94,11 @@ export function Ladder({ steps, label }: { steps: boolean[]; label: string }) {
  */
 export function StrongerLine() {
   const t = useTranslations("app.progress");
+  return <GoodNews>{t("stronger")}</GoodNews>;
+}
+
+/** A few words of good news on the accent's paper, with the flag on its hill. */
+export function GoodNews({ children }: { children: React.ReactNode }) {
   return (
     <span className="g-stronger g-small">
       <svg aria-hidden width="18" height="18" viewBox="0 0 18 18">
@@ -110,7 +115,7 @@ export function StrongerLine() {
           stroke="var(--p-ink)"
         />
       </svg>
-      <span>{t("stronger")}</span>
+      <span>{children}</span>
     </span>
   );
 }

@@ -154,6 +154,9 @@ describe("BFF proxy", () => {
       ["subjects", "s1", "carers"],
       ["assignments", "a1"],
       ["me", "assignments"],
+      // the person's own statistics and one session opened (V6)
+      ["me", "statistics"],
+      ["me", "sessions", "s1"],
     ]) {
       const req = new NextRequest(
         `http://localhost/api/backend/${path.join("/")}`
@@ -165,6 +168,8 @@ describe("BFF proxy", () => {
       "http://localhost:8000/subjects/s1/carers",
       "http://localhost:8000/assignments/a1",
       "http://localhost:8000/me/assignments",
+      "http://localhost:8000/me/statistics",
+      "http://localhost:8000/me/sessions/s1",
     ]);
   });
 

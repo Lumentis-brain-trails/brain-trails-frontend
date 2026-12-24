@@ -1153,6 +1153,16 @@
       color: var(--g-paper-ink);
     }
 
+    /* ---- the statistics: a panel a game, two across where there is room ---- */
+    .g-charts {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--g-gap);
+    }
+    .g-tag-leaf {
+      background: var(--g-tone-leaf);
+    }
+
     /* the account's own cards, drawn for the workspace: their small print grows here */
     .g-cards {
       --text-xs: calc(17px * var(--g-scale));
@@ -1555,6 +1565,9 @@
       }
       .g-story-path .g-map-window {
         height: max(480px, calc(100dvh - 190px));
+      }
+      .g-charts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       .g-open-page,
       .g-backpack {

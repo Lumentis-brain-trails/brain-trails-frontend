@@ -7371,5 +7371,72 @@
       "best": "Il tuo zaino più grande finora",
       "first": "Con un gioco oggi si prepara il primo."
     }
+  },
+  "statistics": {
+    "row": "Le tue statistiche",
+    "title": "Le tue statistiche",
+    "how": "Ogni linea è un gioco. Quando sale, il gioco è diventato più difficile e tu hai tenuto il passo.",
+    "withPro": "con Pro",
+    "pro": {
+      "title": "Fa parte di Pro",
+      "text": "Con Pro puoi aprire ogni sessione e vedere com'è andato ciascun gioco, e seguire ogni gioco nell'ultima settimana, nell'ultimo mese o nell'ultimo anno."
+    },
+    "window": {
+      "label": "Periodo",
+      "week": "Settimana",
+      "month": "Mese",
+      "year": "Anno"
+    },
+    "totals": {
+      "week": "Nell'ultima settimana",
+      "month": "Nell'ultimo mese",
+      "year": "Nell'ultimo anno",
+      "days": "{count, plural, one {<figure>#</figure> giorno di gioco} other {<figure>#</figure> giorni di gioco}}",
+      "sessions": "{count, plural, one {<figure>#</figure> sessione} other {<figure>#</figure> sessioni}}",
+      "minutes": "{count, plural, one {<figure>#</figure> minuto} other {<figure>#</figure> minuti}}",
+      "said": "{period}: {days, plural, one {# giorno di gioco} other {# giorni di gioco}}, {sessions, plural, one {# sessione} other {# sessioni}}, {minutes, plural, one {# minuto} other {# minuti}}."
+    },
+    "none": {
+      "week": "Una settimana tranquilla",
+      "month": "Un mese tranquillo",
+      "year": "Un anno tranquillo",
+      "text": "In questo periodo non hai giocato. I tuoi giochi sono lì quando ne hai voglia."
+    },
+    "measure": {
+      "view_time_ms": "quanto è rimasta visibile la scena",
+      "objects_held": "oggetti tenuti a mente",
+      "turn_deg": "di quanto erano girati i pezzi",
+      "flash_ms": "quanto è durato il lampo",
+      "friends_followed": "amici seguiti insieme",
+      "dish_time_ms": "tempo per un piatto",
+      "other": "quello che il gioco misura"
+    },
+    "unit": {
+      "ms": "{count, plural, one {# millisecondo} other {# millisecondi}}",
+      "deg": "{count, plural, one {# grado} other {# gradi}}"
+    },
+    "measured": "{what}: {value}",
+    "session": {
+      "when": "Ore {time}",
+      "headband": "Con la fascia",
+      "stars": "{stars, plural, one {# stella} other {# stelle}} su 5",
+      "right": "{right} risposte giuste su {total}",
+      "none": "In questa sessione nessun gioco è arrivato in fondo.",
+      "compare": {
+        "best": "Il tuo record a questo livello",
+        "shorter": "Più breve dell'ultima volta",
+        "lower": "Più basso dell'ultima volta",
+        "more": "Di più dell'ultima volta",
+        "same": "Come l'ultima volta"
+      }
+    },
+    "game": {
+      "now": "Adesso: livello {level}, {stars, plural, one {# stella} other {# stelle}} su 5",
+      "highest": "Il tuo punto più alto: livello {level}, {stars, plural, one {# stella} other {# stelle}}",
+      "chart": "{game}: una linea dal livello {fromLevel}, {fromStars, plural, one {# stella} other {# stelle}}, del {from} al livello {toLevel}, {toStars, plural, one {# stella} other {# stelle}}, del {to}.",
+      "chartOne": "{game}: un punto, livello {level}, {stars, plural, one {# stella} other {# stelle}}, del {on}."
+    },
+    "level": "Livello {level}",
+    "open": "Sessione, ore {time}"
   }
 }

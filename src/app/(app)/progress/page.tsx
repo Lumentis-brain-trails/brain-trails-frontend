@@ -52,6 +52,7 @@ import {
   useSkipCheck,
 } from "@/lib/progress";
 import { packLine } from "@/lib/streak";
+import { useStatisticsDoor } from "@/lib/statistics";
 import { ladderSteps, monthStamps } from "@/lib/progressShapes";
 import { useTrainingScreens } from "@/lib/programs";
 
@@ -60,9 +61,12 @@ export default function ProgressPage() {
   const errorMessage = useErrorMessage();
   const tIsland = useTranslations("island");
   const island = useIslandDoor();
+  const tStatistics = useTranslations("statistics");
   const router = useRouter();
   const on = useTrainingScreens();
   const progress = useProgress(on === true);
+  // the numbers, for who asks for them: a row only where the backend has them
+  const statistics = useStatisticsDoor(on === true) === "open";
   const refused =
     progress.error instanceof ApiRequestError ? progress.error.status : null;
   // Free has no such page: an old link leads to Today
@@ -119,9 +123,12 @@ export default function ProgressPage() {
           )}
         </Panel>
       )}
-      {island && (
+      {(statistics || island) && (
         <Rows>
-          <ListRow title={tIsland("title")} href="/island" />
+          {statistics && (
+            <ListRow title={tStatistics("row")} href="/account/statistics" />
+          )}
+          {island && <ListRow title={tIsland("title")} href="/island" />}
         </Rows>
       )}
     </AppScreen>

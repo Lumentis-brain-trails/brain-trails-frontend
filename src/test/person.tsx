@@ -178,6 +178,11 @@ export async function answer(world: World, path: string): Promise<unknown> {
     case "me/clinic":
     case "me/messages":
       throw refusal(404, "no_clinic");
+    // a backend from before the person's statistics, unless a test gives them
+    case "me/statistics?window=month":
+      throw world.tier === "free"
+        ? refusal(403, "tier_required")
+        : refusal(404, "not_found");
     case "workspaces":
       return [
         {

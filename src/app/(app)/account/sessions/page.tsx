@@ -2,7 +2,9 @@
 
 /**
  * The person's days of play: when, and what they played. No measure and no level: how it
- * is going is said in words, on its own page.
+ * is going is said in words, on its own page. Where the backend opens the statistics to
+ * the person, each session of a day is a row that opens it (`[id]`), by its hour; a day
+ * of games played on their own has nothing to open.
  *
  * One entry per calendar day, from the two places a day of play is kept: the sessions
  * (finished, or left early once a game was played) and the rounds kept for the person
@@ -34,6 +36,8 @@ import {
   sessionDays,
   useMySessions,
 } from "@/lib/sessionHistory";
+import { useTrainingScreens } from "@/lib/programs";
+import { useStatisticsDoor } from "@/lib/statistics";
 import type { MySession } from "@/lib/subjects";
 import { useCurrentWorkspace } from "@/lib/workspace";
 
@@ -42,10 +46,13 @@ interface Row {
   at: string;
   what: string;
   recording: string | null;
+  /** The session the row opens, where the statistics are the person's to read. */
+  session?: string;
 }
 
 export default function SessionsPage() {
   const t = useTranslations("app.me.sessions");
+  const tStatistics = useTranslations("statistics");
   const errorMessage = useErrorMessage();
   const locale = useLocale();
   const dates = useFormatLocale();
@@ -81,6 +88,18 @@ export default function SessionsPage() {
     ? clinic.data && rounds && sessionDays(clinic.data, rounds)
     : own.data && rounds && sessionDays(own.data, rounds);
 
+  const opens = useStatisticsDoor(useTrainingScreens() === true) === "open";
+  const hour = new Intl.DateTimeFormat(dates, {
+    hour: "numeric",
+    minute: "2-digit",
+  });
+  const startOf = new Map(
+    [...(clinic.data ?? []), ...(own.data ?? [])].map((s) => [
+      s.id,
+      s.started_at,
+    ])
+  );
+
   const rows: Row[] | undefined = days?.flatMap((day) => {
     const sessions = day.sessions.flatMap(
       (id) => done?.find((s) => s.id === id) ?? []
@@ -103,7 +122,18 @@ export default function SessionsPage() {
           what,
           recording,
         }))
-      : [{ id: day.day, at: day.at, what, recording: null }];
+      : [
+          { id: day.day, at: day.at, what, recording: null },
+          ...(opens
+            ? day.sessions.map((session): Row => ({
+                id: session,
+                at: startOf.get(session) ?? day.at,
+                what,
+                recording: null,
+                session,
+              }))
+            : []),
+        ];
   });
   const error = clinic.error ?? own.error;
   return (
@@ -115,10 +145,20 @@ export default function SessionsPage() {
           {rows.map((row) => (
             <ListRow
               key={row.id}
-              title={formatDate(row.at, dates)}
-              value={row.recording ? t("open") : row.what}
+              title={
+                row.session
+                  ? tStatistics("open", {
+                      time: hour.format(new Date(row.at)),
+                    })
+                  : formatDate(row.at, dates)
+              }
+              value={
+                row.recording ? t("open") : row.session ? undefined : row.what
+              }
               href={
-                row.recording ? `/today/results/${row.recording}` : undefined
+                row.recording
+                  ? `/today/results/${row.recording}`
+                  : row.session && `/account/sessions/${row.session}`
               }
             />
           ))}

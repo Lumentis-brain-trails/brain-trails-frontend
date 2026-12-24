@@ -7371,5 +7371,72 @@
       "best": "Your best pack so far",
       "first": "A game today packs the first one."
     }
+  },
+  "statistics": {
+    "row": "Your statistics",
+    "title": "Your statistics",
+    "how": "Each line is one game. When it goes up, the game got harder and you kept up with it.",
+    "withPro": "with Pro",
+    "pro": {
+      "title": "This comes with Pro",
+      "text": "With Pro you can open each session and see how every game went, and follow each game over the last week, month or year."
+    },
+    "window": {
+      "label": "Period",
+      "week": "Week",
+      "month": "Month",
+      "year": "Year"
+    },
+    "totals": {
+      "week": "In the last week",
+      "month": "In the last month",
+      "year": "In the last year",
+      "days": "{count, plural, one {<figure>#</figure> day played} other {<figure>#</figure> days played}}",
+      "sessions": "{count, plural, one {<figure>#</figure> session} other {<figure>#</figure> sessions}}",
+      "minutes": "{count, plural, one {<figure>#</figure> minute} other {<figure>#</figure> minutes}}",
+      "said": "{period}: {days, plural, one {# day played} other {# days played}}, {sessions, plural, one {# session} other {# sessions}}, {minutes, plural, one {# minute} other {# minutes}}."
+    },
+    "none": {
+      "week": "A quiet week",
+      "month": "A quiet month",
+      "year": "A quiet year",
+      "text": "Nothing was played in this period. Your games are there whenever you feel like it."
+    },
+    "measure": {
+      "view_time_ms": "how long the scene stayed visible",
+      "objects_held": "objects kept in mind",
+      "turn_deg": "how far the pieces were turned",
+      "flash_ms": "how long the flash lasted",
+      "friends_followed": "friends followed at once",
+      "dish_time_ms": "time for a dish",
+      "other": "what the game measures"
+    },
+    "unit": {
+      "ms": "{count, plural, one {# millisecond} other {# milliseconds}}",
+      "deg": "{count, plural, one {# degree} other {# degrees}}"
+    },
+    "measured": "{what}: {value}",
+    "session": {
+      "when": "At {time}",
+      "headband": "With the headband",
+      "stars": "{stars, plural, one {# star} other {# stars}} out of 5",
+      "right": "{right} right answers out of {total}",
+      "none": "No game was finished in this session.",
+      "compare": {
+        "best": "Your best at this level",
+        "shorter": "Shorter than last time",
+        "lower": "Lower than last time",
+        "more": "More than last time",
+        "same": "The same as last time"
+      }
+    },
+    "game": {
+      "now": "Now: level {level}, {stars, plural, one {# star} other {# stars}} out of 5",
+      "highest": "Your highest: level {level}, {stars, plural, one {# star} other {# stars}}",
+      "chart": "{game}: a line from level {fromLevel}, {fromStars, plural, one {# star} other {# stars}} on {from} to level {toLevel}, {toStars, plural, one {# star} other {# stars}} on {to}.",
+      "chartOne": "{game}: one point, level {level}, {stars, plural, one {# star} other {# stars}}, on {on}."
+    },
+    "level": "Level {level}",
+    "open": "Session at {time}"
   }
 }

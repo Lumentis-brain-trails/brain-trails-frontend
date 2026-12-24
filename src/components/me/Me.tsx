@@ -22,6 +22,7 @@ import { useCompanion, useMe } from "@/lib/me";
 import { useMyMessages } from "@/lib/messages";
 import { useTrainingScreens } from "@/lib/programs";
 import { useSignOut } from "@/lib/signOut";
+import { useStatisticsDoor } from "@/lib/statistics";
 
 export function Me() {
   const t = useTranslations("app.me");
@@ -32,6 +33,7 @@ export function Me() {
   const tTier = useTranslations("plan.tier");
   const tIsland = useTranslations("island");
   const tTrails = useTranslations("app.trails");
+  const tStatistics = useTranslations("statistics");
   const signOut = useSignOut();
   const me = useMe().data;
   const client = me?.shell === "client";
@@ -47,6 +49,8 @@ export function Me() {
   const organisations = useFeature("workspaces_multi");
   const seats = useSeats();
   const island = useIslandDoor();
+  // open, or Pro's to tell a Free person about; a patient is told of no plan
+  const statistics = useStatisticsDoor(screens);
   const history = client || (tier !== null && atLeast(tier, "pro"));
 
   // somebody's patient works nowhere; anybody else may ask for a clinic of their own
@@ -122,6 +126,13 @@ export function Me() {
         )}
         {history && (
           <ListRow title={t("sessions.row")} href="/account/sessions" />
+        )}
+        {(statistics === "open" || (statistics === "pro" && !client)) && (
+          <ListRow
+            title={tStatistics("row")}
+            value={statistics === "pro" ? tStatistics("withPro") : undefined}
+            href="/account/statistics"
+          />
         )}
         {island && <ListRow title={tIsland("title")} href="/island" />}
         {me?.mfa && (
