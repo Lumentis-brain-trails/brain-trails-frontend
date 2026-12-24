@@ -18,8 +18,10 @@ import type { Association, Report } from "@/lib/reports";
 import type { Subject } from "@/lib/subjects";
 import { Associations } from "./Associations";
 import { MeasureChart, missingLines } from "./MeasureChart";
+import { PatientOverview } from "./PatientOverview";
 import { PatientPage } from "./PatientPage";
 import { PatientProgram } from "./PatientProgram";
+import { PatientSessions } from "./PatientSessions";
 import { Reports } from "./Reports";
 import { Roster } from "./Roster";
 
@@ -258,6 +260,35 @@ describe("a measure over the weeks", () => {
     expect(container.querySelectorAll("rect")).toHaveLength(1);
   });
 
+  test("a game played on their own is a point of its own shape, told in words", () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    const alone = (day: number, id: string) =>
+      point(day, { session_id: null, round_id: id, solo: true });
+    const { container } = chart([
+      point(2),
+      alone(3, "own-1"),
+      alone(5, "own-2"),
+      point(6),
+    ]);
+    // the same task at the same level: one line through all four
+    expect(container.querySelectorAll("polyline")).toHaveLength(1);
+    // two discs for the sessions, two diamonds for what was played outside one
+    expect(container.querySelectorAll("circle")).toHaveLength(2);
+    const diamonds = [...container.querySelectorAll("[data-mark=alone]")];
+    expect(diamonds).toHaveLength(2);
+    expect(diamonds[0].querySelector("title")?.textContent).toBe(
+      `Dec 3, 2026: 303 ms, ${t.chart.alone}`
+    );
+    expect(container.querySelector("circle title")?.textContent).toBe(
+      "Dec 2, 2026: 302 ms"
+    );
+    // two points without a session are still two: nothing is keyed by a null
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+    // and the page's legend says what a diamond is
+    expect(t.chart.legend).toMatch(/diamond/);
+  });
+
   test("a missing value leaves a cross and its reason, not a gap nobody explains", () => {
     const missing = (id: string) => ({
       id,
@@ -288,6 +319,210 @@ describe("a measure over the weeks", () => {
       { n: 2, reason: "too_little_signal" },
       { n: 1, reason: "no_peak" },
     ]);
+  });
+});
+
+describe("every game the person played", () => {
+  const session = (n: number, more: object = {}) => ({
+    id: `s${n}`,
+    title: "Program session",
+    status: "done",
+    started_at: `2026-12-${String(10 + n).padStart(2, "0")}T09:00:00Z`,
+    minutes: 3,
+    assignment_id: null,
+    recording_id: null,
+    verdict: null,
+    notes: 0,
+    opened: false,
+    capture: "none",
+    order: n,
+    measures: { "game.cucina.objects_held": 4 + n / 10 },
+    reasons: {},
+    ...more,
+  });
+  const round = (n: number, more: object = {}) => ({
+    id: `own-${n}`,
+    exercise: "cucina",
+    at: `2026-12-${String(10 + n).padStart(2, "0")}T16:30:00Z`,
+    level: 2,
+    stars: 3,
+    right: 8,
+    total: 10,
+    key: "game.cucina.objects_held",
+    value: 4.1,
+    ...more,
+  });
+  const timeline = (more: object = {}) => ({
+    subject_id: "p1",
+    since: "2026-11-01T00:00:00Z",
+    until: "2026-12-24T00:00:00Z",
+    weeks: 8,
+    share_results: "nothing",
+    sessions: [session(1), session(2)],
+    assignments: [],
+    adherence: null,
+    measures: [
+      {
+        key: "game.cucina.objects_held",
+        family: "cucina",
+        metric: "objects_held",
+        unit: null,
+        direction: "higher_is_more",
+        points: [],
+      },
+    ],
+    changes: [],
+    rounds: [],
+    games: [],
+    ...more,
+  });
+
+  test("the overview says, game by game, the level now, when last played, and how many rounds and how", async () => {
+    answers({
+      config: on("therapy"),
+      "subjects/p1/timeline": timeline({
+        games: [
+          {
+            exercise: "cucina",
+            level: 5,
+            last_played_at: "2026-12-23T16:00:00Z",
+            in_sessions: 5,
+            alone: 6,
+          },
+          {
+            exercise: "pranzo",
+            level: null,
+            last_played_at: null,
+            in_sessions: 1,
+            alone: 0,
+          },
+        ],
+      }),
+    });
+    show(<PatientOverview subject={subject()} weeks={8} />);
+    const table = (await screen.findByRole("heading", { name: t.played.title }))
+      .closest("section")!
+      .querySelector("table")!;
+    expect(
+      [...table.querySelectorAll("th")].map((th) => th.textContent)
+    ).toEqual(Object.values(t.played.head));
+    const rows = [...table.querySelectorAll("tbody tr")].map((tr) =>
+      [...tr.querySelectorAll("td")].map((td) => td.textContent)
+    );
+    expect(rows).toEqual([
+      [
+        messages.therapy.families.cucina,
+        "5",
+        "Dec 23, 2026",
+        "5 rounds",
+        "6 rounds",
+      ],
+      [
+        messages.therapy.families.pranzo,
+        "–",
+        t.played.notYet,
+        "1 round",
+        "none",
+      ],
+    ]);
+    // the rounds played alone are listed one by one, a tab away
+    expect(
+      screen.getByRole("link", { name: t.played.seeAlone }).getAttribute("href")
+    ).toBe("?tab=sessions#alone");
+  });
+
+  test("a timeline of an older backend, without the games, draws no such table", async () => {
+    const old: Record<string, unknown> = timeline();
+    delete old.games;
+    delete old.rounds;
+    answers({ config: on("therapy"), "subjects/p1/timeline": old });
+    show(<PatientOverview subject={subject()} weeks={8} />);
+    expect(
+      await screen.findByRole("heading", { name: t.games.title })
+    ).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: t.played.title })).toBeNull();
+  });
+
+  test("a session stopped before its end keeps the games finished in it", async () => {
+    answers({
+      "subjects/p1/timeline": timeline({
+        sessions: [
+          session(1),
+          session(2, {
+            status: "aborted",
+            order: null,
+            minutes: 0,
+            measures: { "game.cucina.objects_held": 4.4 },
+          }),
+          session(3, { status: "aborted", order: null, measures: {} }),
+        ],
+      }),
+    });
+    show(<PatientSessions subjectId="p1" weeks={8} />);
+    const rows = (await screen.findAllByRole("row")).map((r) => r.textContent);
+    // newest first: stopped with nothing finished, stopped with one game, a whole one
+    expect(rows[1]).toContain(t.sessions.stopped);
+    expect(rows[1]).not.toContain("finished");
+    expect(rows[1]).toContain("none");
+    expect(rows[2]).toContain(`${t.sessions.stopped} · 1 game finished`);
+    expect(rows[2]).toContain("1 value");
+    // and its value is behind it, like any other session's
+    fireEvent.click(screen.getAllByRole("button", { name: "1 value" })[0]);
+    expect(await screen.findByText("4.4")).toBeTruthy();
+  });
+
+  test("the games played on their own have a place: newest first, with what the game showed", async () => {
+    answers({
+      "subjects/p1/timeline": timeline({
+        sessions: [],
+        rounds: [
+          round(1),
+          round(3, { stars: 2, right: null, total: null }),
+          round(2, { exercise: "pranzo", key: null, value: null }),
+        ],
+      }),
+    });
+    show(<PatientSessions subjectId="p1" weeks={8} />);
+    const section = (
+      await screen.findByRole("heading", { name: t.alone.title })
+    ).closest("section")!;
+    expect(section.id).toBe("alone");
+    expect(
+      [...section.querySelectorAll("th")].map((th) => th.textContent)
+    ).toEqual(Object.values(t.alone.head));
+    const rows = [...section.querySelectorAll("tbody tr")].map((tr) =>
+      [...tr.querySelectorAll("td")].map((td) => td.textContent)
+    );
+    // with its time, in the reader's own zone
+    expect(rows.map((r) => r[0].replace(/\d\d:30 [AP]M$/, "h:30"))).toEqual([
+      "Dec 13, 2026, h:30",
+      "Dec 12, 2026, h:30",
+      "Dec 11, 2026, h:30",
+    ]);
+    expect(rows[0].slice(1, 5)).toEqual([
+      messages.therapy.families.cucina,
+      "2",
+      "2",
+      "–",
+    ]);
+    // a round whose host sent no value says so, and keeps its date, level and stars
+    expect(rows[1].slice(1)).toEqual([
+      messages.therapy.families.pranzo,
+      "2",
+      "3",
+      "8 of 10",
+      t.alone.noValue,
+    ]);
+    expect(rows[2][5]).toContain("4.1");
+    expect(rows[2][5]).toContain(t.measure.objects_held);
+    // no session in the period is still said, above them
+    expect(screen.getByText(t.sessions.none)).toBeTruthy();
+  });
+
+  test("nobody played on their own: said, not left out", async () => {
+    answers({ "subjects/p1/timeline": timeline() });
+    show(<PatientSessions subjectId="p1" weeks={8} />);
+    expect(await screen.findByText(t.alone.none)).toBeTruthy();
   });
 });
 

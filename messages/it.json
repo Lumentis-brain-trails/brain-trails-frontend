@@ -6965,13 +6965,14 @@
       "other": "non disponibile"
     },
     "chart": {
-      "said": "{name}: {n, plural, one {# sessione} other {# sessioni}}, l'ultima {value} il {date}",
+      "said": "{name}: {n, plural, one {# valore} other {# valori}}, l'ultimo {value} il {date}",
       "last": "ultimo, {date}",
       "level": "livello {level}",
       "levels": "livelli {levels}",
-      "legend": "Un punto per sessione. Uniti solo dentro lo stesso livello e la stessa versione di un gioco: un altro livello è un altro compito. Il quadrato è la partita di misura di una sessione con la fascia; la croce segna una sessione in cui il valore manca.",
+      "legend": "Un punto per sessione, e uno per ogni partita giocata per conto suo, fuori da una sessione: un rombo. Uniti solo dentro lo stesso livello e la stessa versione di un gioco: un altro livello è un altro compito. Il quadrato è la partita di misura di una sessione con la fascia; la croce segna una sessione in cui il valore manca.",
       "missing": "{n, plural, one {manca in # sessione} other {manca in # sessioni}}: {reason}",
-      "oneSession": "una sola sessione finora"
+      "oneValue": "un solo valore finora",
+      "alone": "giocata per conto suo"
     },
     "patient": {
       "back": "Pazienti",
@@ -7070,7 +7071,8 @@
       "notesHint": "Le note si scrivono nella pagina della registrazione. La persona non le vede mai.",
       "new": "non aperta",
       "stopped": "interrotta prima della fine",
-      "running": "In corso"
+      "running": "In corso",
+      "finished": "{n, plural, one {# partita finita} other {# partite finite}}"
     },
     "account": {
       "accepted": "Ha accettato l'elenco di ciò che vede la clinica il {date}.",
@@ -7169,6 +7171,35 @@
     },
     "map": {
       "none": "La mappa compare dopo le prime sessioni analizzate con la fascia."
+    },
+    "played": {
+      "title": "Quanto gioca",
+      "intro": "Ogni gioco in questo periodo: il livello a cui è ora, quando è stato giocato l'ultima volta, e quante partite nelle sessioni e per conto suo.",
+      "head": {
+        "game": "Gioco",
+        "level": "Livello attuale",
+        "last": "Ultima partita",
+        "sessions": "Nelle sessioni",
+        "alone": "Per conto suo"
+      },
+      "rounds": "{n, plural, =0 {nessuna} one {# partita} other {# partite}}",
+      "notYet": "non ancora",
+      "seeAlone": "Vedi le partite giocate per conto suo"
+    },
+    "alone": {
+      "title": "Partite giocate per conto suo",
+      "intro": "Fuori da una sessione, quando la persona ha voluto: le più recenti per prime. Il valore c'è quando il gioco lo ha inviato.",
+      "none": "Nessuna partita giocata per conto suo in questo periodo.",
+      "head": {
+        "when": "Quando",
+        "game": "Gioco",
+        "level": "Livello",
+        "stars": "Stelle",
+        "right": "Risposte giuste",
+        "value": "Valore"
+      },
+      "right": "{right} su {total}",
+      "noValue": "non inviato dal gioco"
     }
   }
 }

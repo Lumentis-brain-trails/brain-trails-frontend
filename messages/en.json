@@ -6965,13 +6965,14 @@
       "other": "not available"
     },
     "chart": {
-      "said": "{name}: {n, plural, one {# session} other {# sessions}}, the last one {value} on {date}",
+      "said": "{name}: {n, plural, one {# value} other {# values}}, the last one {value} on {date}",
       "last": "last, {date}",
       "level": "level {level}",
       "levels": "levels {levels}",
-      "legend": "One point per session. Joined only within one level and one version of a game: another level is another task. A square is the measurement round of a session with the headband; a cross marks a session whose value is missing.",
+      "legend": "One point per session, and one for each game played on their own, outside a session: a diamond. Joined only within one level and one version of a game: another level is another task. A square is the measurement round of a session with the headband; a cross marks a session whose value is missing.",
       "missing": "{n, plural, one {missing in # session} other {missing in # sessions}}: {reason}",
-      "oneSession": "one session so far"
+      "oneValue": "one value so far",
+      "alone": "played on their own"
     },
     "patient": {
       "back": "Patients",
@@ -7070,7 +7071,8 @@
       "notesHint": "Notes are written on the recording's page. The person never sees them.",
       "new": "not opened",
       "stopped": "stopped before the end",
-      "running": "In progress"
+      "running": "In progress",
+      "finished": "{n, plural, one {# game finished} other {# games finished}}"
     },
     "account": {
       "accepted": "Accepted the list of what the clinic sees on {date}.",
@@ -7169,6 +7171,35 @@
     },
     "map": {
       "none": "The map appears after the first analysed sessions with the headband."
+    },
+    "played": {
+      "title": "How often they play",
+      "intro": "Each game in this period: the level it is at now, when it was last played, and how many rounds were played in sessions and on their own.",
+      "head": {
+        "game": "Game",
+        "level": "Level now",
+        "last": "Last played",
+        "sessions": "In sessions",
+        "alone": "On their own"
+      },
+      "rounds": "{n, plural, =0 {none} one {# round} other {# rounds}}",
+      "notYet": "not yet",
+      "seeAlone": "See the games played on their own"
+    },
+    "alone": {
+      "title": "Games played on their own",
+      "intro": "Outside a session, whenever the person liked: the newest first. The value is there when the game sent it.",
+      "none": "No game played on their own in this period.",
+      "head": {
+        "when": "When",
+        "game": "Game",
+        "level": "Level",
+        "stars": "Stars",
+        "right": "Right answers",
+        "value": "Value"
+      },
+      "right": "{right} of {total}",
+      "noValue": "not sent by the game"
     }
   }
 }

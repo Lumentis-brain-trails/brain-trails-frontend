@@ -15,6 +15,10 @@ import { subjectQueryKey } from "@/lib/subjects";
 export type Timeline = components["schemas"]["TimelineOut"];
 export type TimelineSession = components["schemas"]["TimelineSessionOut"];
 export type Measure = components["schemas"]["MeasureOut"];
+/** A game played on its own, outside a session, in the timeline's window. */
+export type TimelineRound = components["schemas"]["TimelineRoundOut"];
+/** One game in the window: its level now, when last played, how many rounds and how. */
+export type TimelineGame = components["schemas"]["TimelineGameOut"];
 export type Change = components["schemas"]["ChangeOut"];
 export type ReviewItem = components["schemas"]["ReviewItemOut"];
 export type SubjectLandscape = components["schemas"]["SubjectLandscapeOut"];

@@ -5,6 +5,11 @@
  * first; behind each one its values, and the reason where one is missing. Notes are read
  * here on request only: reading them opens the recording, which is audited and takes it
  * off the review list.
+ *
+ * A session stopped before its end keeps the games that were finished in it: the row
+ * says how many, and their values are behind it like any other session's. Under the
+ * sessions, the games the person played on their own (`PlayedAlone`): what somebody
+ * plays outside a session is theirs to play and the clinic's to see (V6-0002).
  */
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -14,9 +19,19 @@ import { useFormatLocale } from "@/i18n/formatLocale";
 import { api } from "@/lib/api";
 import type { components } from "@/lib/api-types";
 import { useErrorMessage } from "@/lib/errorMessage";
-import { formatDate } from "@/lib/format";
-import { type Reason, isNamed, useMeasureWords } from "@/lib/measures";
-import { type Measure, type TimelineSession, useTimeline } from "@/lib/therapy";
+import { formatDate, formatDateTime } from "@/lib/format";
+import {
+  type Reason,
+  isGameMeasure,
+  isNamed,
+  useMeasureWords,
+} from "@/lib/measures";
+import {
+  type Measure,
+  type TimelineRound,
+  type TimelineSession,
+  useTimeline,
+} from "@/lib/therapy";
 
 type Note = components["schemas"]["AnnotationOut"];
 
@@ -38,8 +53,19 @@ export function PatientSessions({
   if (timeline.isError)
     return <ErrorBanner message={errorMessage(timeline.error)} />;
   const sessions = [...timeline.data.sessions].reverse();
+  const alone = (
+    <PlayedAlone
+      rounds={timeline.data.rounds ?? []}
+      measures={timeline.data.measures}
+    />
+  );
   if (sessions.length === 0)
-    return <Card className="p-4! text-ink-2">{t("none")}</Card>;
+    return (
+      <>
+        <Card className="p-4! text-ink-2">{t("none")}</Card>
+        {alone}
+      </>
+    );
   return (
     <>
       <Card inset className="relative overflow-x-auto">
@@ -77,7 +103,85 @@ export function PatientSessions({
         </table>
       </Card>
       <p className="mt-3 text-[13px] text-ink-3">{t("notesHint")}</p>
+      {alone}
     </>
+  );
+}
+
+/**
+ * The games played outside a session, newest first: when, which, at what level, what
+ * the game showed (stars, right answers) and the round's value where the game sent it.
+ */
+function PlayedAlone({
+  rounds,
+  measures,
+}: {
+  rounds: readonly TimelineRound[];
+  measures: readonly Measure[];
+}) {
+  const t = useTranslations("clinic.alone");
+  const words = useMeasureWords();
+  const locale = useFormatLocale();
+  const unitOf = (key: string) => measures.find((m) => m.key === key)?.unit;
+  const newest = [...rounds].sort((a, b) => (a.at < b.at ? 1 : -1));
+  return (
+    <section id="alone" className="mt-8 scroll-mt-6">
+      <h3 className="type-heading">{t("title")}</h3>
+      <p className="mt-1 max-w-[90ch] text-[13px] text-ink-3">{t("intro")}</p>
+      {newest.length === 0 ? (
+        <Card className="mt-2 p-4! text-ink-2">{t("none")}</Card>
+      ) : (
+        <Card inset className="mt-2 overflow-x-auto">
+          <table className="c-table min-w-[720px]">
+            <thead>
+              <tr>
+                <th scope="col">{t("head.when")}</th>
+                <th scope="col">{t("head.game")}</th>
+                <th scope="col">{t("head.level")}</th>
+                <th scope="col">{t("head.stars")}</th>
+                <th scope="col">{t("head.right")}</th>
+                <th scope="col">{t("head.value")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {newest.map((r) => (
+                <tr key={r.id}>
+                  <td className="whitespace-nowrap">
+                    <time dateTime={r.at}>{formatDateTime(r.at, locale)}</time>
+                  </td>
+                  <td className="font-semibold">
+                    {words.where(`game.${r.exercise}.level`) ?? r.exercise}
+                  </td>
+                  <td className="tabular-nums">{r.level}</td>
+                  <td className="tabular-nums">{r.stars}</td>
+                  <td className="tabular-nums">
+                    {r.right != null && r.total != null
+                      ? t("right", { right: r.right, total: r.total })
+                      : "–"}
+                  </td>
+                  <td>
+                    {r.key != null && r.value != null ? (
+                      <>
+                        <span className="font-semibold whitespace-nowrap">
+                          {words.value(r.key, r.value, unitOf(r.key))}
+                        </span>
+                        <span className="block text-[13px] text-ink-3">
+                          {[words.what(r.key), words.unit(r.key, unitOf(r.key))]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </span>
+                      </>
+                    ) : (
+                      <span className="text-ink-3">{t("noValue")}</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Card>
+      )}
+    </section>
   );
 }
 
@@ -94,6 +198,7 @@ function Row({
   const tTherapy = useTranslations("therapy");
   const locale = useFormatLocale();
   const values = Object.keys(s.measures).filter(isNamed).length;
+  const games = Object.keys(s.measures).filter(isGameMeasure).length;
   return (
     <tr>
       <td>
@@ -105,6 +210,8 @@ function Row({
             s.order !== null && t("n", { n: s.order }),
             s.title === PROGRAM_TITLE ? t("program") : s.title,
             s.status === "aborted" && t("stopped"),
+            // what was finished before it was stopped is kept, and said
+            s.status === "aborted" && games > 0 && t("finished", { n: games }),
           ]
             .filter(Boolean)
             .join(" · ")}

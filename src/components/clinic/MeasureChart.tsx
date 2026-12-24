@@ -6,6 +6,11 @@
  * groups differ by dash and by mark, not by colour, so a grey print tells them apart. A
  * session whose value is missing leaves a cross on the axis, and the reason below.
  *
+ * A game played on its own, outside a session, is a point too (`solo`: no session, the
+ * round's own id, the moment it ended): a diamond, said in words to whoever points at
+ * it and in the page's legend, so that what the person chose to play is told from what
+ * the path asked for.
+ *
  * It never says whether the value is good, and draws no band around it (gaps L15, L23).
  */
 import { useTranslations } from "next-intl";
@@ -122,8 +127,15 @@ export function MeasureChart({
                   strokeDasharray={DASH[i % DASH.length]}
                 />
                 {line.points.map((p) => (
-                  <Mark key={p.session_id} x={x(p.at)} y={y(p.value)} point={p}>
-                    {`${formatDate(p.at, locale)}: ${show(p.value)}`}
+                  <Mark
+                    key={p.session_id ?? p.round_id ?? p.at}
+                    x={x(p.at)}
+                    y={y(p.value)}
+                    point={p}
+                  >
+                    {`${formatDate(p.at, locale)}: ${show(p.value)}${
+                      p.solo ? `, ${t("chart.alone")}` : ""
+                    }`}
                   </Mark>
                 ))}
                 {levels.length > 1 && line.level !== null && (
@@ -161,7 +173,7 @@ export function MeasureChart({
       <p className="text-[13px] leading-snug text-ink-3">
         {[
           hi > lo && `${show(lo)} – ${show(hi)}`,
-          points.length === 1 && t("chart.oneSession"),
+          points.length === 1 && t("chart.oneValue"),
           m.direction &&
             t.has(`direction.${m.direction}` as never) &&
             t(`direction.${m.direction as "higher_is_more"}`),
@@ -192,7 +204,10 @@ export function missingLines(
   return [...by.values()];
 }
 
-/** A square is the measurement round of a session with the headband, a disc any other. */
+/**
+ * A square is the measurement round of a session with the headband, a diamond a game
+ * played on its own, a disc any other round of a session.
+ */
 function Mark({
   x,
   y,
@@ -204,6 +219,19 @@ function Mark({
   point: Point;
   children: string;
 }) {
+  if (point.solo)
+    return (
+      <path
+        data-mark="alone"
+        d={`M${x} ${y - 4.2}L${x + 4.2} ${y}L${x} ${y + 4.2}L${x - 4.2} ${y}Z`}
+        fill={point.level == null ? "currentColor" : "var(--surface)"}
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinejoin="round"
+      >
+        <title>{children}</title>
+      </path>
+    );
   return point.measurement ? (
     <rect x={x - 3} y={y - 3} width="6" height="6" fill="currentColor">
       <title>{children}</title>

@@ -2,8 +2,12 @@
 
 /**
  * How a patient is doing, on one page of paper (plan V6, sprint 5): what asks for
- * somebody today, the path, each game's threshold, the readings at rest. Everything else
- * is a tab away.
+ * somebody today, the path, how often each game is played and at which level, each
+ * game's threshold, the readings at rest. Everything else is a tab away.
+ *
+ * "How often they play" counts every round the person finished: those of the sessions,
+ * a session stopped before its end included, and those played on their own, which are
+ * listed one by one in the sessions' tab.
  *
  * Values and dates, no judgement: a change is written only when the backend lists one,
  * which it does where the measure's own movement is known and exceeded (gap L15), and
@@ -18,7 +22,7 @@ import { useFeature } from "@/lib/features";
 import { formatDate } from "@/lib/format";
 import { isGameMeasure, isNamed, useMeasureWords } from "@/lib/measures";
 import { type Subject, subjectLabel } from "@/lib/subjects";
-import { type Timeline, useTimeline } from "@/lib/therapy";
+import { type Timeline, type TimelineGame, useTimeline } from "@/lib/therapy";
 import { MeasureChart } from "./MeasureChart";
 import { PatientProgram } from "./PatientProgram";
 
@@ -138,6 +142,7 @@ function Measures({ data }: { data: Timeline }) {
     };
   return (
     <>
+      {(data.games ?? []).length > 0 && <Played games={data.games ?? []} />}
       <section>
         <h3 className="type-heading">{t("games.title")}</h3>
         {games.length > 0 ? (
@@ -174,6 +179,66 @@ function Measures({ data }: { data: Timeline }) {
         <Changes data={data} />
       </section>
     </>
+  );
+}
+
+/**
+ * Each game in the period, one line: the level it is at now, when it was last played,
+ * and how many rounds in sessions and on their own. Counts and dates, as everything
+ * here: how often somebody plays is never said to be much or little.
+ */
+function Played({ games }: { games: readonly TimelineGame[] }) {
+  const t = useTranslations("clinic.played");
+  const words = useMeasureWords();
+  const locale = useFormatLocale();
+  const alone = games.some((g) => g.alone > 0);
+  return (
+    <section>
+      <h3 className="type-heading">{t("title")}</h3>
+      <p className="mt-1 max-w-[90ch] print:max-w-none text-[13px] text-ink-3">
+        {t("intro")}
+      </p>
+      <Card inset className="mt-2 overflow-x-auto">
+        <table className="c-table min-w-[560px]">
+          <thead>
+            <tr>
+              <th scope="col">{t("head.game")}</th>
+              <th scope="col">{t("head.level")}</th>
+              <th scope="col">{t("head.last")}</th>
+              <th scope="col">{t("head.sessions")}</th>
+              <th scope="col">{t("head.alone")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {games.map((g) => (
+              <tr key={g.exercise}>
+                <td className="font-semibold">
+                  {words.where(`game.${g.exercise}.level`) ?? g.exercise}
+                </td>
+                <td className="tabular-nums">{g.level ?? "–"}</td>
+                <td>
+                  {g.last_played_at
+                    ? formatDate(g.last_played_at, locale)
+                    : t("notYet")}
+                </td>
+                <td>{t("rounds", { n: g.in_sessions })}</td>
+                <td>{t("rounds", { n: g.alone })}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Card>
+      {alone && (
+        <p className="c-noprint mt-2 text-[14px]">
+          <Link
+            href="?tab=sessions#alone"
+            className="font-semibold underline underline-offset-4"
+          >
+            {t("seeAlone")}
+          </Link>
+        </p>
+      )}
+    </section>
   );
 }
 

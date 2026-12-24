@@ -250,9 +250,14 @@ is ever put beside other people here (gap L23): `CompareView` drops the average 
 - `Roster` (order and filters in `src/lib/roster.ts`, from the backend's `needs`).
 - `PatientPage`, in parts by `?tab=`: overview (program, adherence, what was accepted),
   sessions (`MeasureChart`: a line breaks where the level or the series changes, and a
-  missing value says why), the map (`PatientMap`), rest and games together
+  missing value says why; a game played outside a session is a diamond), the map
+  (`PatientMap`), rest and games together
   (`Associations`, behind `statistical_report`), `Reports`, messages, the person's file.
   Measures and their words: `src/lib/measures.ts`, which keeps six of the rest readings.
+  The clinic sees every game the person finished (backend `fix/v6-clinic-sees-play`):
+  the overview has "How often they play" (per game: level now, last played, rounds in
+  sessions and on their own), the sessions' tab lists the games played alone under the
+  sessions, and a session stopped before its end keeps the games finished in it.
 - `Reports`: asked for, waited for gently, each file fetched on the tap (its link lasts
   five minutes), corrected by a newer one or withdrawn with a reason. In Italian it is
   "rapporto statistico", never "referto".
