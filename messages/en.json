@@ -6484,6 +6484,8 @@
       "closed": "The games are not open here yet.",
       "empty": "No games yet",
       "emptyText": "They will appear here as soon as they are ready.",
+      "level": "Level {level}",
+      "new": "New",
       "how": {
         "attraversamento": {
           "a": "For an instant you see the figure of the traffic light and a scooter.",

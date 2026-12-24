@@ -18,7 +18,7 @@ import { SubPage } from "@/components/me/SubPage";
 import { ApiRequestError } from "@/lib/api";
 import { useFormatLocale } from "@/i18n/formatLocale";
 import { useErrorMessage } from "@/lib/errorMessage";
-import { formatDate } from "@/lib/format";
+import { formatDateTime } from "@/lib/format";
 import {
   MESSAGE_MAX,
   type MyThread,
@@ -87,7 +87,8 @@ function Thread({ thread }: { thread: MyThread }) {
                   message.side === "patient"
                     ? t("you")
                     : (message.author ?? thread.organisation),
-                date: formatDate(message.created_at, locale),
+                // with its hour, as in the phone app: two messages of one day say which came first
+                date: formatDateTime(message.created_at, locale),
               })}
             >
               <span className="whitespace-pre-line">{message.body}</span>

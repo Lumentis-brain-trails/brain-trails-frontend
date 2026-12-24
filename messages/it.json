@@ -6484,6 +6484,8 @@
       "closed": "I giochi non sono ancora aperti qui.",
       "empty": "Ancora nessun gioco",
       "emptyText": "Compariranno qui appena saranno pronti.",
+      "level": "Livello {level}",
+      "new": "Nuovo",
       "how": {
         "attraversamento": {
           "a": "Per un istante vedi l'omino del semaforo e un monopattino.",

@@ -68,6 +68,32 @@ test("a game played today wears its tick, the others are ready", async () => {
   expect(crossing.querySelector("[class*=badge]")).toBeNull();
 });
 
+test("each tile says where the person stands: a level, or that the game is new", async () => {
+  // two levels passed, the third reached
+  world.answers["me/exercise-rounds"] = [5, 5, 2].map((stars, i) => ({
+    slug: "cucina",
+    id: `r${i}`,
+    level: i + 1,
+    stars,
+    at: new Date(2026, 11, 1 + i).toISOString(),
+    cond: "larga",
+    ms: 400,
+    right: 8,
+    total: 10,
+  }));
+  // played only inside sessions: no round of its own, the level kept for it
+  world.answers["me/exercise-levels"] = [{ slug: "pranzo", level: 2 }];
+  renderApp(<GamesPage />);
+  const kitchen = await screen.findByRole("link", { name: /The kitchen/ });
+  await vi.waitFor(() => expect(kitchen.textContent).toContain("Level 3"));
+  expect(screen.getByRole("link", { name: /Lunch/ }).textContent).toContain(
+    "Level 2"
+  );
+  expect(
+    screen.getByRole("link", { name: /The crossing/ }).textContent
+  ).toContain(en.app.games.new);
+});
+
 test("where the games are not open it says so, and draws no tile", async () => {
   world.features.exercises = false;
   renderApp(<GamesPage />);

@@ -28,10 +28,11 @@ import { useErrorMessage } from "@/lib/errorMessage";
 import {
   exerciseHref,
   localized,
+  useExerciseLevels,
   useExercises,
 } from "@/lib/exercises/catalogue";
 import { useExerciseRounds } from "@/lib/exercises/rounds";
-import { trailOrder } from "@/lib/exercises/trail";
+import { standingOf, trailOrder } from "@/lib/exercises/trail";
 import { useAppConfig } from "@/lib/features";
 import { useStory } from "@/lib/story";
 import { playedToday } from "@/lib/today";
@@ -60,7 +61,9 @@ function Tiles() {
   const locale = useLocale();
   const [now] = useState(() => new Date());
   const cards = useExercises();
-  const today = playedToday(useExerciseRounds().data ?? [], now);
+  const rounds = useExerciseRounds().data ?? [];
+  const kept = useExerciseLevels().data ?? [];
+  const today = playedToday(rounds, now);
   const story = useStory();
   // the games the story has not opened yet, with the page each opens at
   const waiting = new Map(
@@ -68,6 +71,11 @@ function Tiles() {
       ? story.progress.games.waiting.map((game) => [game.slug, game.atPage])
       : []
   );
+  /** Where the person stands in a game, in the tile's own words. */
+  const standing = (slug: string) => {
+    const level = standingOf(rounds, kept, slug);
+    return level.played ? t("level", { level: level.level }) : t("new");
+  };
   if (cards.isPending) return null;
   if (cards.isError)
     return <Notice kind="problem">{errorMessage(cards.error)}</Notice>;
@@ -93,6 +101,7 @@ function Tiles() {
                 slug={card.slug}
                 title={title}
                 note={tArea(card.slug)}
+                tag={standing(card.slug)}
                 href={href}
                 state={today.has(card.slug) ? "done" : "ready"}
               />

@@ -9,11 +9,16 @@ import { Panel } from "@/components/glass/Panel";
 import { Coin, type CoinState } from "./Coin";
 import type { GameSlug } from "./games";
 
-/** `note` is the ability, in two or three words; `state` as on the coin. */
+/**
+ * `note` is the ability, in two or three words; `state` as on the coin; `tag` where the
+ * person stands in the game ("Level 3", or "New" before the first round), as the phone
+ * app's tile says it.
+ */
 export function GameTile({
   slug,
   title,
   note,
+  tag,
   href,
   state,
   className,
@@ -21,6 +26,7 @@ export function GameTile({
   slug: GameSlug;
   title: string;
   note?: string;
+  tag?: string;
   href: string;
   state?: CoinState;
   className?: string;
@@ -36,6 +42,7 @@ export function GameTile({
       <Coin slug={slug} state={state} size={62} />
       <span className="g-body font-bold">{title}</span>{" "}
       {note && <span className="g-small">{note}</span>}
+      {tag && <b className="g-tag g-tag-leaf g-small mt-auto">{tag}</b>}
     </Panel>
   );
 }

@@ -81,10 +81,9 @@ export function levelOf(
  * `levelOf`, with the levels the server keeps (`GET /me/exercise-levels`): a game played
  * only inside sessions leaves no round of its own, yet it was played, and its level is
  * the one kept for it. The person's own rounds, where there are any, say more (the
- * stars) and win. Twin of the phone app's `standingOf`, which its Games screen writes on
- * each tile ("Level 3", or "New"). The web's Games page writes neither a level nor
- * "New" on a tile, so nothing here calls it yet: whatever comes to say where a person
- * stands in a game goes through this, never through `levelOf` alone.
+ * stars) and win. Twin of the phone app's `standingOf`: the Games page writes it on each
+ * tile ("Level 3", or "New"), here as there. Whatever says where a person stands in a
+ * game goes through this, never through `levelOf` alone.
  */
 export function standingOf(
   rounds: readonly ExerciseRound[],
