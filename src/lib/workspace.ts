@@ -5,9 +5,10 @@
  * Everything the backend stores belongs to a workspace; every list call names the one it
  * wants with `?workspace=`. An account has its personal workspace and, with
  * `workspaces_multi` on, the clinics and laboratories it holds a seat in. The switcher
- * chooses one; the choice is this browser's (localStorage), and anything it no longer
- * names - a seat given up, a request still pending - falls back to the personal one, as
- * does everything while the flag is off.
+ * chooses one; the choice is this browser's (localStorage). Where nothing usable was
+ * chosen - a first sign-in, a seat given up, a request still pending - whoever holds a
+ * seat in a clinic is at work there and everybody else is in their personal workspace
+ * (`pickCurrent`), as is everything while the flag is off.
  *
  * **A tab keeps the workspace it loaded with.** The choice is read once per page load and
  * changed only by `selectWorkspace` in that tab. A switch in another tab reloads this one
@@ -76,16 +77,31 @@ export function isUsable(workspace: Workspace): boolean {
 }
 
 /**
- * The workspace to work in: the selected one if it is still usable, else the first
- * usable one the API returned (the personal workspace comes first).
+ * The workspace to work in: the one chosen in this browser, while it is still usable.
+ *
+ * Where nothing usable was chosen (a first sign-in, another account's choice left
+ * behind, a seat given up), whoever holds a seat in a clinic is at work there, and
+ * everybody else is in their personal workspace, which the API lists first. A carer's
+ * first sign-in used to open their own training instead: the person's welcome and its
+ * trial offer stood between them and the desk, and every page of the clinic led back to
+ * it. Their own training is one choice away (the desk's column), and that choice is kept.
+ *
+ * `organisations: false` (the flag is off) is the personal workspace, whatever was
+ * chosen and whatever seats the list holds.
  */
 export function pickCurrent(
   workspaces: Workspace[] | undefined,
-  selectedId: string | null
+  selectedId: string | null,
+  organisations = true
 ): Workspace | undefined {
   if (!Array.isArray(workspaces)) return undefined;
   const usable = workspaces.filter(isUsable);
-  return usable.find((w) => w.id === selectedId) ?? usable[0];
+  if (!organisations) return usable[0];
+  return (
+    usable.find((w) => w.id === selectedId) ??
+    usable.find((w) => w.kind === "practice" && seatOf(w) !== null) ??
+    usable[0]
+  );
 }
 
 /** The edition a workspace kind mounts (V4-0006). */
@@ -195,7 +211,7 @@ export function useCurrentWorkspace(): Workspace | undefined {
   const applies = choiceApplies(useAppConfig());
   const workspaces = useWorkspaces().data;
   if (applies === undefined) return undefined;
-  return pickCurrent(workspaces, applies ? selected : null);
+  return pickCurrent(workspaces, applies ? selected : null, applies);
 }
 
 /** The current workspace's edition; `personal` while loading. */

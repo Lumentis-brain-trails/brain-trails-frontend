@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { isPlace, placesFor } from "@/components/shell/places";
-import { detour, frameOf, surfaceOf } from "./surface";
+import type { Workspace } from "@/lib/workspace";
+import { deskFor, detour, frameOf, surfaceOf } from "./surface";
 
 test("who trains has the glass; a clinic at work has the desk", () => {
   expect(surfaceOf({ shell: "app", kind: "personal" })).toBe("glass");
@@ -64,6 +65,22 @@ test("an address of the other room leads to one's own first page", () => {
   expect(detour("/patients/p1", "clinic", false)).toBeNull();
   expect(detour("/account/clinic", "clinic", false)).toBe("/account");
   expect(detour("/account/security", "clinic", false)).toBeNull();
+});
+
+test("a page of the desk takes whoever works in a clinic to work, from their own room", () => {
+  const clinic = { id: "c", kind: "practice" } as Workspace;
+  const other = { id: "d", kind: "practice" } as Workspace;
+  for (const path of ["/clinic", "/patients", "/patients/p1", "/people"])
+    expect(deskFor(path, "glass", false, [clinic, other]), path).toBe(clinic);
+  // not from a page of their own room, and not while the room is unknown
+  expect(deskFor("/today", "glass", false, [clinic])).toBeNull();
+  expect(deskFor("/welcome", "glass", false, [clinic])).toBeNull();
+  expect(deskFor("/patients", null, false, [clinic])).toBeNull();
+  // already at work: nothing to enter
+  expect(deskFor("/patients", "clinic", false, [clinic])).toBeNull();
+  // a person with no seat, and somebody's patient: Today, as before (`detour`)
+  expect(deskFor("/patients", "glass", false, [])).toBeNull();
+  expect(deskFor("/patients", "glass", true, [clinic])).toBeNull();
 });
 
 const keys = (over: Partial<Parameters<typeof placesFor>[0]>): string[] =>

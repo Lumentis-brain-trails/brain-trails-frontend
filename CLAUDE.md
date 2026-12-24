@@ -152,7 +152,8 @@ Read the wiki `index.md`; `git fetch && git status`; open PRs to `beta` and the 
 ## Organisations (backend V4 sprint T2)
 
 Behind the flag `workspaces_multi`. `src/lib/workspace.ts` keeps the current workspace
-(the switcher's choice, localStorage `bt-workspace`, falling back to the personal one)
+(the choice made in this browser, localStorage `bt-workspace`; with none, the clinic of
+whoever holds a seat, else the personal one: `pickCurrent`)
 and its edition (`useEdition`: kind -> personal / therapy / research), which picks the
 rail in `AppShell.sectionsFor`. `src/components/WorkspaceSwitcher.tsx` is the switcher;
 the pages are `/organisations/new` (request), `/people` (seats, invitations), `/join`
@@ -180,7 +181,10 @@ A patient and a person on their own use the same screens, in the glass look:
 `/notices`, `/messages` and `/welcome`. `src/lib/surface.ts` decides, in one place, who gets them
 (`surfaceOf`), how a page is framed (`frameOf`) and where an address leads instead
 (`detour`); `components/shell/places.ts` which places exist for an account - one it does
-not have is absent, never greyed. Whoever both trains and holds a seat gets `OrgSwitch`.
+not have is absent, never greyed. Whoever both trains and holds a seat gets `OrgSwitch`,
+starts at the desk (a first sign-in included), and is taken to work by a page of the desk
+opened from their own room (`deskFor`): the person's welcome, which a first Today leads
+to, is met the first time they enter their own room and never on the way to the clinic.
 `/my` is gone: `src/lib/moved.ts` redirects each old address, because emails hold them.
 
 - **Today** (`src/lib/today.ts`, pure): one session, one goal. With a program the coins

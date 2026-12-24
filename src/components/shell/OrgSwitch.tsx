@@ -34,6 +34,15 @@ export function switchTo(workspace: Workspace): void {
   window.location.assign(firstPageOf(workspace));
 }
 
+/**
+ * Work in `workspace` from now on, on the page already asked for (`deskFor`). A full
+ * load here too: nothing read for the other room stays on the screen.
+ */
+export function enterHere(workspace: Workspace): void {
+  selectWorkspace(workspace.id);
+  window.location.reload();
+}
+
 export function OrgSwitch() {
   const t = useTranslations("app.switch");
   const seats = useSeats();

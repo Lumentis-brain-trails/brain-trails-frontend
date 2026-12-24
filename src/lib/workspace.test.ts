@@ -75,8 +75,29 @@ describe("anyPending", () => {
 });
 
 describe("pickCurrent", () => {
-  it("is the personal workspace when nothing was chosen", () => {
-    expect(pickCurrent([PERSONAL, CLINIC], null)).toBe(PERSONAL);
+  it("is the personal workspace when nothing was chosen and there is no seat", () => {
+    expect(pickCurrent([PERSONAL], null)).toBe(PERSONAL);
+    // a clinic that lists the account without a seat is nobody's place of work
+    const read = ws("r", "practice", ["data_reader"]);
+    expect(pickCurrent([PERSONAL, read], null)).toBe(PERSONAL);
+  });
+
+  it("is the clinic for whoever holds a seat and never chose: a first sign-in", () => {
+    expect(pickCurrent([PERSONAL, CLINIC], null)).toBe(CLINIC);
+    // another account's choice, left in this browser, counts as none
+    expect(pickCurrent([PERSONAL, CLINIC], "somebody-else")).toBe(CLINIC);
+    // the first of them, as the API lists them
+    const other = ws("d", "practice", ["owner"]);
+    expect(pickCurrent([PERSONAL, CLINIC, other], null)).toBe(CLINIC);
+  });
+
+  it("keeps one's own training once it was chosen", () => {
+    expect(pickCurrent([PERSONAL, CLINIC], "p")).toBe(PERSONAL);
+  });
+
+  it("is the personal workspace while organisations are off, seat or not", () => {
+    expect(pickCurrent([PERSONAL, CLINIC], null, false)).toBe(PERSONAL);
+    expect(pickCurrent([PERSONAL, CLINIC], "c", false)).toBe(PERSONAL);
   });
 
   it("is the chosen one while it is usable", () => {
@@ -193,6 +214,20 @@ describe("useCurrentWorkspace", () => {
     selectWorkspace("c");
     const { result } = renderHook(() => useCurrentWorkspace(), { wrapper });
     await waitFor(() => expect(result.current?.id).toBe("c"));
+  });
+
+  it("is the clinic of whoever holds a seat, with nothing saved: a first sign-in", async () => {
+    responses.workspaces = [PERSONAL, CLINIC];
+    responses.config = { features: { workspaces_multi: true } };
+    const { result } = renderHook(() => useCurrentWorkspace(), { wrapper });
+    await waitFor(() => expect(result.current?.id).toBe("c"));
+  });
+
+  it("is one's own workspace with nothing saved and organisations off, seat or not", async () => {
+    responses.workspaces = [PERSONAL, CLINIC];
+    responses.config = { features: { workspaces_multi: false } };
+    const { result } = renderHook(() => useCurrentWorkspace(), { wrapper });
+    await waitFor(() => expect(result.current?.id).toBe("p"));
   });
 
   it("ignores the saved choice when organisations are off", async () => {

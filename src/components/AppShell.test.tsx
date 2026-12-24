@@ -207,6 +207,61 @@ test("a person has no clinic page: it leads to Today", async () => {
   }
 });
 
+test("a carer's first sign-in reaches the desk: the person's Today, and its welcome, are not on the way", async () => {
+  // a seat in Studio Uno, and nothing ever chosen in this browser
+  features.mockResolvedValue({ features: { workspaces_multi: true } });
+  workspaces.mockResolvedValue([OWN, CLINIC]);
+  // sign-in leads to /today: the page that would send a first visit to /welcome is
+  // never mounted, and the clinic's day is where it goes
+  const door = renderAt("/today", <p>own Today</p>);
+  await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/clinic"));
+  expect(screen.queryByText("own Today")).toBeNull();
+  expect(replace).not.toHaveBeenCalledWith("/welcome");
+  door.unmount();
+
+  // and the desk's own pages open, in the clinic's column
+  for (const path of ["/clinic", "/patients", "/people"]) {
+    replace.mockClear();
+    const view = renderAt(path);
+    expect(await screen.findByText("page")).toBeTruthy();
+    expect(
+      screen.getByRole("complementary", { name: "Sections" })
+    ).toBeTruthy();
+    expect(replace).not.toHaveBeenCalled();
+    view.unmount();
+  }
+  // nothing was chosen for them: their own training is still one press away
+  expect(window.localStorage.getItem(SELECTED_WORKSPACE_KEY)).toBeNull();
+});
+
+test("a carer in their own room who opens a page of the desk is taken to work, not to Today", async () => {
+  features.mockResolvedValue({ features: { workspaces_multi: true } });
+  workspaces.mockResolvedValue([OWN, CLINIC]);
+  // they chose their own training here, some day
+  window.localStorage.setItem(SELECTED_WORKSPACE_KEY, "p");
+  const reload = vi.fn();
+  vi.stubGlobal("location", { ...window.location, reload });
+  renderAt("/patients/abc-123");
+  await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+  expect(window.localStorage.getItem(SELECTED_WORKSPACE_KEY)).toBe("c");
+  // never by way of Today, where a first visit meets the welcome
+  expect(replace).not.toHaveBeenCalled();
+  expect(screen.queryByText("page")).toBeNull();
+  vi.unstubAllGlobals();
+});
+
+test("a carer who chose their own training keeps it: Today is theirs, with the way to work", async () => {
+  features.mockResolvedValue({ features: { workspaces_multi: true } });
+  workspaces.mockResolvedValue([OWN, CLINIC]);
+  window.localStorage.setItem(SELECTED_WORKSPACE_KEY, "p");
+  renderAt("/today", <AppScreen>own Today</AppScreen>);
+  expect(await screen.findByText("own Today")).toBeTruthy();
+  expect(
+    screen.getByRole("button", { name: "Work at Studio Uno" })
+  ).toBeTruthy();
+  expect(replace).not.toHaveBeenCalled();
+});
+
 test("someone's patient with no seat has the training pages only", async () => {
   me.mockResolvedValue({
     email: "pat@example.com",

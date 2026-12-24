@@ -10,7 +10,11 @@
  * place to work in any more (`isUsable` in `lib/workspace.ts`).
  */
 import { useMe } from "@/lib/me";
-import { useCurrentWorkspace, useWorkspaces } from "@/lib/workspace";
+import {
+  type Workspace,
+  useCurrentWorkspace,
+  useWorkspaces,
+} from "@/lib/workspace";
 
 export type Surface = "glass" | "clinic";
 
@@ -99,8 +103,26 @@ export function frameOf(
 }
 
 /**
+ * The clinic an address of the desk opens, for whoever asked for it from their own room
+ * and holds a seat: they are taken to work, on the page they asked for (a link in an
+ * email, the browser's way back). Without this the address led to Today, and a first
+ * Today starts with the person's welcome: a page of the desk is never behind that.
+ * Null for everybody else: a patient, a person with no seat, a carer already at work.
+ */
+export function deskFor(
+  pathname: string,
+  surface: Surface | null,
+  client: boolean,
+  seats: readonly Workspace[]
+): Workspace | null {
+  if (client || surface !== "glass" || !isClinicPath(pathname)) return null;
+  return seats[0] ?? null;
+}
+
+/**
  * Where an address leads instead, for the room the account is in; null to stay. A patient
- * has the training pages and no other; a person has no clinic page, a clinic no Today.
+ * has the training pages and no other; a person has no clinic page (`deskFor` first:
+ * one who works in a clinic is taken there), a clinic no Today.
  */
 export function detour(
   pathname: string,
