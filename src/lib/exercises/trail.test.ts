@@ -61,10 +61,10 @@ describe("levelOf", () => {
   });
 
   it("stays on the last level once every level is passed", () => {
-    const rounds = [1, 2, 3, 4, 5].map((level) =>
-      round("banco-del-mercato", daysAgo(6 - level), { level, stars: 4 })
+    const rounds = [1, 2, 3, 4, 5, 6, 7].map((level) =>
+      round("banco-del-mercato", daysAgo(8 - level), { level, stars: 4 })
     );
-    expect(levelOf(rounds, "banco-del-mercato").level).toBe(5);
+    expect(levelOf(rounds, "banco-del-mercato").level).toBe(7);
     expect(levelOf(rounds, "banco-del-mercato").stars).toBe(4);
   });
 });
@@ -269,18 +269,26 @@ describe("standingOf", () => {
       stars: 0,
       played: true,
     });
-    // within the game's own levels, whatever is stored
+    // within the game's own levels, whatever is stored: seven, five for the lunch
+    expect(
+      standingOf([], [{ slug: "cucina", level: 40 }], "cucina").level
+    ).toBe(7);
     expect(standingOf([], kept, "pranzo").level).toBe(5);
     expect(standingOf([], kept, "montaggio").level).toBe(1);
   });
 
-  it("the person's own rounds say more, and win", () => {
-    const rounds = [round("cucina", daysAgo(1), { level: 2, stars: 2 })];
-    expect(standingOf(rounds, kept, "cucina")).toEqual(
-      levelOf(rounds, "cucina")
-    );
-    // not the level the server keeps
-    expect(standingOf(rounds, kept, "cucina").level).not.toBe(4);
+  it("the level kept is where the person is, with the stars won at it", () => {
+    const rounds = [
+      round("cucina", daysAgo(2), { level: 4, stars: 2 }),
+      round("cucina", daysAgo(1), { level: 2, stars: 3 }),
+    ];
+    expect(standingOf(rounds, kept, "cucina")).toEqual({
+      level: 4,
+      stars: 2,
+      played: true,
+    });
+    // a game no level is kept for is read from its rounds
+    expect(standingOf(rounds, [], "cucina")).toEqual(levelOf(rounds, "cucina"));
   });
 
   it("with neither a round nor a level kept, a game is new", () => {

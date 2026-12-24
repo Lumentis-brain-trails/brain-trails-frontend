@@ -40,6 +40,8 @@ export const TWINS = [
   ["src/lib/islandPicture.ts", "src/lib/islandPicture.ts", "copy"],
   // the island from above as shapes: the walk's ground where there is no picture
   ["src/components/island/flat.ts", "src/features/island/flat.ts", "copy"],
+  // rounds and levels of free play that could not be sent, kept until they can
+  ["src/lib/roundOutbox.ts", "src/lib/roundOutbox.ts", "copy"],
   // the trail to the flag: neurofeedback as a walk (docs/APP-PARITY.md)
   ["src/lib/hike/block.ts", "src/lib/hike/block.ts", "copy"],
   ["src/lib/hike/ground.ts", "src/lib/hike/ground.ts", "copy"],

@@ -9,8 +9,13 @@
  */
 import type { ExerciseRound } from "./rounds";
 
-/** Levels in each game; a round earning `PASS_STARS` stars opens the next one. */
-export const LEVELS = 5;
+/** The most levels a game has; a round earning `PASS_STARS` stars opens the next one. */
+export const LEVELS = 7;
+
+/** How many levels a game has: the lunch's are its guest list, and it has five. */
+export function levelsOf(slug: string): number {
+  return slug === "pranzo" ? 5 : LEVELS;
+}
 export const PASS_STARS = 3;
 /** The week's goal: days with a stamp. */
 export const WEEK_DAYS = 4;
@@ -68,7 +73,7 @@ export function levelOf(
   const isOpen = (lv: number) =>
     lv === 1 || mine.some((r) => r.level === lv) || best(lv - 1) >= PASS_STARS;
   let last = 1;
-  for (let lv = 1; lv <= LEVELS; lv++) {
+  for (let lv = 1; lv <= levelsOf(slug); lv++) {
     if (!isOpen(lv)) continue;
     last = lv;
     if (best(lv) < PASS_STARS)
@@ -78,26 +83,28 @@ export function levelOf(
 }
 
 /**
- * `levelOf`, with the levels the server keeps (`GET /me/exercise-levels`): a game played
- * only inside sessions leaves no round of its own, yet it was played, and its level is
- * the one kept for it. The person's own rounds, where there are any, say more (the
- * stars) and win. Twin of the phone app's `standingOf`: the Games page writes it on each
- * tile ("Level 3", or "New"), here as there. Whatever says where a person stands in a
- * game goes through this, never through `levelOf` alone.
+ * Where the person stands in a game, for its tile: the level the server keeps for it
+ * (`GET /me/exercise-levels`), which is the one their next session starts at, with the
+ * best stars of their own rounds there. A game played only inside sessions leaves no
+ * round of its own and is still played; a game with no kept level falls back on the
+ * rounds (`levelOf`, the launcher's rule, which reads level 1 for somebody whose rounds
+ * all sit higher because a session took them there). Twin of the phone app's
+ * `standingOf`. Whatever says where a person stands in a game goes through this, never
+ * through `levelOf` alone.
  */
 export function standingOf(
   rounds: readonly ExerciseRound[],
   kept: readonly { slug: string; level: number }[],
   slug: string
 ): { level: number; stars: number; played: boolean } {
-  const own = levelOf(rounds, slug);
-  const level = kept.find((k) => k.slug === slug)?.level;
-  if (own.played || level === undefined) return own;
-  return {
-    level: Math.min(LEVELS, Math.max(1, level)),
-    stars: 0,
-    played: true,
-  };
+  const stored = kept.find((k) => k.slug === slug)?.level;
+  if (stored === undefined) return levelOf(rounds, slug);
+  const level = Math.min(levelsOf(slug), Math.max(1, stored));
+  const stars = rounds.reduce(
+    (m, r) => (r.slug === slug && r.level === level ? Math.max(m, r.stars) : m),
+    0
+  );
+  return { level, stars, played: true };
 }
 
 /**
