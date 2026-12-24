@@ -16,7 +16,7 @@ export type Tier = "free" | "pro" | "premium";
 export interface Grant {
   id: string;
   tier: Exclude<Tier, "free">;
-  source: "self_trial" | "admin" | "beta" | "licence";
+  source: "self_trial" | "admin" | "beta" | "stripe" | "licence";
   starts_at: string;
   ends_at: string | null;
 }

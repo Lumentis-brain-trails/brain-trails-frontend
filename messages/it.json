@@ -90,7 +90,14 @@
     "level_out_of_range": "Questo gioco non ha quel livello.",
     "starts_on_out_of_range": "Scegli un primo giorno entro trenta giorni da oggi.",
     "bad_report": "Controlla il periodo o la sessione: un periodo inizia prima della sua fine, e una sessione deve essere finita e con la fascia.",
-    "not_ready": "Non è ancora pronto."
+    "not_ready": "Non è ancora pronto.",
+    "billing_unavailable": "In questo momento i piani non si possono comprare. Riprova più tardi.",
+    "not_for_sale_here": "Da qui i piani non si possono comprare.",
+    "plan_not_offered": "Questo piano al momento non è in offerta.",
+    "already_subscribed": "Hai già un abbonamento. Puoi cambiarlo da questa pagina.",
+    "billing_provider_error": "Il servizio di pagamento non ha risposto. Riprova tra un momento.",
+    "no_subscription": "Non c'è un abbonamento da cambiare.",
+    "subscription_not_cancelled": "In questo momento non è stato possibile chiudere il tuo abbonamento, quindi non è stato cancellato niente. Riprova tra un momento."
   },
   "application": {
     "step": "Candidatura",
@@ -1847,6 +1854,7 @@
       "self_trial": "Prova {tier}",
       "admin": "{tier}, concesso dal team",
       "beta": "{tier} per i beta tester",
+      "stripe": "{tier}, il tuo abbonamento",
       "licence": "{tier} dalla tua clinica"
     },
     "until": "fino al {date}",
@@ -6584,7 +6592,25 @@
           "c": "Il tuo paesaggio"
         },
         "try": "Prova Pro",
-        "tryHint": "Gratis per 30 giorni, senza carta. Poi il piano torna Free, senza che tu debba fare nulla."
+        "tryHint": "Gratis per 30 giorni, senza carta. Poi il piano torna Free, senza che tu debba fare nulla.",
+        "choose": "Scegli {tier}",
+        "perMonth": "{price} al mese",
+        "perYear": "{price} all'anno",
+        "period": "Ogni quanto paghi",
+        "monthly": "Ogni mese",
+        "yearly": "Ogni anno",
+        "pay": "Paghi su una pagina di Stripe, il nostro servizio di pagamento. Brain Trails non vede mai la tua carta.",
+        "leaving": "Apro la pagina di pagamento…",
+        "confirming": "Aspetto la conferma del pagamento…",
+        "bought": "Grazie. {tier} è attivo.",
+        "notBought": "Non è stato comprato niente. Puoi riprovare quando vuoi.",
+        "slow": "La conferma del pagamento sta richiedendo un po' di più. Il tuo piano cambia da solo appena arriva.",
+        "subscription": "{tier}, il tuo abbonamento",
+        "renews": "Si rinnova il {date}.",
+        "ends": "Finisce il {date} e non si rinnova.",
+        "pastDue": "L'ultimo pagamento non è andato a buon fine. Per ora il tuo piano resta attivo: controlla la carta dal tasto qui sotto.",
+        "manage": "Cambia o chiudi il tuo piano",
+        "manageOnSite": "Puoi cambiarlo o chiuderlo dal sito di Brain Trails."
       },
       "data": {
         "row": "I miei dati",

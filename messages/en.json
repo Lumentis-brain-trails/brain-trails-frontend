@@ -90,7 +90,14 @@
     "level_out_of_range": "This game does not have that level.",
     "starts_on_out_of_range": "Choose a first day within thirty days of today.",
     "bad_report": "Check the period or the session: a period needs a start before its end, and a session has to be finished and with the headband.",
-    "not_ready": "It is not ready yet."
+    "not_ready": "It is not ready yet.",
+    "billing_unavailable": "Plans cannot be bought right now. Try again later.",
+    "not_for_sale_here": "Plans cannot be bought from here.",
+    "plan_not_offered": "This plan is not on offer at the moment.",
+    "already_subscribed": "You already have a subscription. You can change it from this page.",
+    "billing_provider_error": "The payment service did not answer. Try again in a moment.",
+    "no_subscription": "There is no subscription to change.",
+    "subscription_not_cancelled": "Your subscription could not be ended just now, so nothing was deleted. Try again in a moment."
   },
   "application": {
     "step": "Application",
@@ -1847,6 +1854,7 @@
       "self_trial": "{tier} trial",
       "admin": "{tier}, granted by the team",
       "beta": "{tier} for beta testers",
+      "stripe": "{tier}, your subscription",
       "licence": "{tier} from your clinic"
     },
     "until": "until {date}",
@@ -6584,7 +6592,25 @@
           "c": "Your own landscape"
         },
         "try": "Try Pro",
-        "tryHint": "Free of charge for 30 days, no card asked. Afterwards the plan goes back to Free by itself."
+        "tryHint": "Free of charge for 30 days, no card asked. Afterwards the plan goes back to Free by itself.",
+        "choose": "Choose {tier}",
+        "perMonth": "{price} a month",
+        "perYear": "{price} a year",
+        "period": "How often you pay",
+        "monthly": "Monthly",
+        "yearly": "Yearly",
+        "pay": "You pay on a page of Stripe, our payment service. Brain Trails never sees your card.",
+        "leaving": "Opening the payment page…",
+        "confirming": "Waiting for the payment to be confirmed…",
+        "bought": "Thank you. {tier} is on.",
+        "notBought": "Nothing was bought. You can try again whenever you like.",
+        "slow": "The payment is taking a little longer to be confirmed. Your plan changes by itself as soon as it is.",
+        "subscription": "{tier}, your subscription",
+        "renews": "It renews on {date}.",
+        "ends": "It ends on {date} and is not renewed.",
+        "pastDue": "The last payment did not go through. Your plan stays on for now: check your card from the button below.",
+        "manage": "Change or end your plan",
+        "manageOnSite": "You can change or end it on the Brain Trails website."
       },
       "data": {
         "row": "My data",

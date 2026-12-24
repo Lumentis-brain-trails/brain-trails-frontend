@@ -46,6 +46,11 @@ const ALLOWED_PREFIXES = [
   "exercises",
   // the paths a carer may put a patient on (plan V6, sprint 5)
   "programs",
+  // buying a plan (backend V6-0006): the plans, and the addresses of Stripe's pages.
+  // Stripe's webhook and its return page are the API's own: never through a session
+  "billing/plans",
+  "billing/checkout",
+  "billing/portal",
   "transfers/exports",
   "transfers/imports",
 ];

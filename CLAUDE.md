@@ -195,6 +195,14 @@ not have is absent, never greyed. Whoever both trains and holds a seat gets `Org
   offers it only where a headband can be reached (`useHeadbandHere`).
 - **Progress**: three states told in words, never a number or a direction
   (`consumerWords.test.ts` covers all of these namespaces).
+- **Your plan** (`/account/plan`, `src/lib/billing.ts`; backend V6-0006, flag
+  `billing`): where payment is on and the backend says this account may buy, each plan
+  above the person's own carries its price and a button. The card is typed on a page of
+  Stripe's: the browser leaves for it and comes back with `?outcome=`, read once and
+  taken off the address; the page then asks again until the subscription shows. One
+  subscription at a time: it is changed or ended on Stripe's page ("Change or end your
+  plan"). Inside the native shell nothing is sold (`sellsHere`). The BFF lets through
+  `billing/plans`, `billing/checkout` and `billing/portal` only.
 - **Voices**: `src/lib/voices.ts` lists the recorded files; with none, `Listen` draws
   nothing. No speech synthesis.
 - **Context questions**: built-in options are drawn by key

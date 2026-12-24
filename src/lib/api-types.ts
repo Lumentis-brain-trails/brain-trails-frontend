@@ -1215,6 +1215,131 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/billing/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Checkout
+         * @description Open Stripe's Checkout for a plan: the URL to send the person to.
+         *
+         *     The person's customer at Stripe is made the first time. 503 `billing_unavailable`;
+         *     403 `not_for_sale_here` (the platform may not offer it, or a clinic's patient-only
+         *     account); 422 `plan_not_offered` (no price here for that tier and period); 409
+         *     `already_subscribed` (send them to the portal); 502 `billing_provider_error`.
+         */
+        post: operations["start_checkout_billing_checkout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Plans
+         * @description The plans on sale with their prices, and the caller's subscription.
+         *
+         *     Answers 200 with `enabled` false where payment is off. Prices are read from Stripe
+         *     (remembered for the life of the process); a plan whose price cannot be read is left
+         *     out, and `can_buy` is false when none is left.
+         */
+        get: operations["list_plans_billing_plans_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/portal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open Portal
+         * @description Open Stripe's customer portal: change the plan, cancel, the invoices.
+         *
+         *     503 `billing_unavailable`; 404 `no_subscription` for a person who never started a
+         *     checkout; 502 `billing_provider_error`.
+         */
+        post: operations["open_portal_billing_portal_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Back From Stripe
+         * @description Where Stripe's pages send the person: a page that sends them on to the app.
+         *
+         *     `to=app` opens the phone app (`APP_SCHEME_URL`, `plan?outcome=...`), `to=web` the
+         *     web app's plan page (`APP_BASE_URL`). Both hosts are settings: nothing in the
+         *     request chooses where it leads. It says nothing about the payment: the app asks
+         *     `GET /billing/plans` and `GET /me/entitlements` for that.
+         */
+        get: operations["back_from_stripe_billing_return_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/stripe/webhook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stripe Webhook
+         * @description Stripe's events (unauthenticated; the signature is the proof).
+         *
+         *     400 `bad_signature` unless `Stripe-Signature` signs this body with the endpoint's
+         *     secret within five minutes; 400 `invalid_payload` for a signed body that is no
+         *     event; 503 `billing_unavailable` where payment is off, so Stripe keeps the event and
+         *     sends it again. An event already handled, by its id, answers 200 and changes
+         *     nothing; one that is not about a subscription is acknowledged and ignored. For the
+         *     rest the subscription is read from Stripe again and written (`app.billing.apply`);
+         *     if Stripe cannot be read the answer is 502, nothing is kept, and Stripe retries.
+         */
+        post: operations["stripe_webhook_billing_stripe_webhook_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/config": {
         parameters: {
             query?: never;
@@ -5794,6 +5919,27 @@ export interface components {
             minutes: number;
         };
         /**
+         * CheckoutIn
+         * @description The plan to buy, and the client buying it (which decides where it comes back to).
+         */
+        CheckoutIn: {
+            /**
+             * Period
+             * @enum {string}
+             */
+            period: "month" | "year";
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "ios" | "android" | "web";
+            /**
+             * Tier
+             * @enum {string}
+             */
+            tier: "pro" | "premium";
+        };
+        /**
          * CleanBlockOut
          * @description A block's spectra over its clean windows only (no window flag set).
          */
@@ -5982,6 +6128,8 @@ export interface components {
                 assignments: boolean;
                 /** @description Registration is a beta application; admin board with cohorts (S15). */
                 beta_applications: boolean;
+                /** @description Pro and Premium bought through Stripe; needs entitlements (V6-0006). */
+                billing: boolean;
                 /** @description Band power, per-block metrics, usability verdict (S20). */
                 block_metrics: boolean;
                 /** @description The protocol builder: timeline, media bin, groups (S19). */
@@ -6859,7 +7007,7 @@ export interface components {
              * Source
              * @enum {string}
              */
-            source: "self_trial" | "admin" | "beta" | "licence";
+            source: "self_trial" | "admin" | "beta" | "stripe" | "licence";
             /**
              * Starts At
              * Format: date-time
@@ -8330,6 +8478,44 @@ export interface components {
             };
         };
         /**
+         * PlanOut
+         * @description A plan on sale: `amount` in the currency's minor units (cents), per `period`.
+         */
+        PlanOut: {
+            /** Amount */
+            amount: number;
+            /** Currency */
+            currency: string;
+            /**
+             * Period
+             * @enum {string}
+             */
+            period: "month" | "year";
+            /**
+             * Tier
+             * @enum {string}
+             */
+            tier: "pro" | "premium";
+        };
+        /**
+         * PlansOut
+         * @description What can be bought here, and what the caller has.
+         *
+         *     `enabled` false: payment is off or not configured, and everything else is empty.
+         *     `can_buy` false with `enabled` true: this client may not offer the purchase (the
+         *     platform, or a clinic's patient-only account), though a subscription bought
+         *     elsewhere is still shown.
+         */
+        PlansOut: {
+            /** Can Buy */
+            can_buy: boolean;
+            /** Enabled */
+            enabled: boolean;
+            /** Plans */
+            plans: components["schemas"]["PlanOut"][];
+            subscription: components["schemas"]["SubscriptionOut"] | null;
+        };
+        /**
          * PointOut
          * @description One window of the trail: time span in seconds and 2D PCA coordinates.
          */
@@ -8344,6 +8530,17 @@ export interface components {
             t_end: number;
             /** T Start */
             t_start: number;
+        };
+        /**
+         * PortalIn
+         * @description The client asking, which decides where the portal comes back to.
+         */
+        PortalIn: {
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "ios" | "android" | "web";
         };
         /**
          * PrefsBody
@@ -9000,6 +9197,14 @@ export interface components {
             sd_ms: number | null;
             /** Slow Rate */
             slow_rate: number | null;
+        };
+        /**
+         * Received
+         * @description The webhook's acknowledgement.
+         */
+        Received: {
+            /** Received */
+            received: boolean;
         };
         /**
          * RecognitionOut
@@ -10328,6 +10533,38 @@ export interface components {
             weeks_trained: number;
         };
         /**
+         * SubscriptionOut
+         * @description The caller's subscription as the plan page shows it.
+         *
+         *     `status` is `canceled` for every way a subscription ends. `renews_at` is the next
+         *     payment, null when none is coming. `ends_at` is when what was bought stops: the
+         *     period's end once the person cancelled, the last day of grace while a payment is
+         *     past due, the day it ended afterwards; null while it simply renews.
+         */
+        SubscriptionOut: {
+            /** Cancel At Period End */
+            cancel_at_period_end: boolean;
+            /** Ends At */
+            ends_at: string | null;
+            /**
+             * Period
+             * @enum {string}
+             */
+            period: "month" | "year";
+            /** Renews At */
+            renews_at: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "trialing" | "past_due" | "canceled";
+            /**
+             * Tier
+             * @enum {string}
+             */
+            tier: "pro" | "premium";
+        };
+        /**
          * SummaryOut
          * @description One after-session picture for the patient: done and streak, or the map's change.
          */
@@ -10729,6 +10966,14 @@ export interface components {
              * Format: uuid
              */
             recording_id: string;
+        };
+        /**
+         * UrlOut
+         * @description A page of Stripe's to open in the browser.
+         */
+        UrlOut: {
+            /** Url */
+            url: string;
         };
         /**
          * UsageBatchIn
@@ -13042,6 +13287,166 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MessageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_checkout_billing_checkout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckoutIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UrlOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_plans_billing_plans_get: {
+        parameters: {
+            query?: {
+                platform?: "ios" | "android" | "web";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlansOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_portal_billing_portal_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortalIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UrlOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    back_from_stripe_billing_return_get: {
+        parameters: {
+            query: {
+                outcome: "success" | "cancel" | "portal";
+                to?: "app" | "web";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stripe_webhook_billing_stripe_webhook_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "stripe-signature"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Received"];
                 };
             };
             /** @description Validation Error */
