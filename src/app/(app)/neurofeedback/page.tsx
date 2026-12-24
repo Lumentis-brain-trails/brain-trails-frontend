@@ -19,7 +19,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { TargetPicker } from "@/components/neurofeedback/TargetPicker";
 import {
   Button,
@@ -39,11 +39,24 @@ import {
 import { useFeature } from "@/lib/features";
 import {
   FEEDBACKS,
+  GAME_FEEDBACKS,
   type Feedback,
   MINUTES,
   personalProtocol,
   saveDraft,
 } from "@/lib/neurofeedback/personal";
+import {
+  DEFAULT_LAMBDA,
+  MAX_LAMBDA,
+  MAX_TEMPERATURE,
+  DEFAULT_TEMPERATURE,
+  DEFAULT_FLOW_DENSITY,
+  flowLines,
+  navigationField,
+} from "@/lib/neurofeedback/navigation";
+import { DEFAULT_REWARD, MAX_LAG } from "@/lib/protocol/blocks";
+import { exploredBounds } from "@/lib/neurofeedback/mapView";
+import { DEFAULT_GAIN, DIRECTION_LAG } from "@/lib/neurofeedback/landscape";
 import type { ProtocolDetail } from "@/lib/protocol/catalog";
 import { useRelief } from "@/lib/relief";
 import { useCurrentWorkspace, useEdition } from "@/lib/workspace";
@@ -61,6 +74,12 @@ export default function NeurofeedbackPage() {
   const edition = useEdition();
   const nfOn = useFeature("neurofeedback");
   const liveOn = useFeature("live");
+  // the games (V4-0013) are offered only where their own flag is on
+  const gamesOn = useFeature("nf_games");
+  const offered = useMemo(
+    () => (gamesOn ? [...FEEDBACKS, ...GAME_FEEDBACKS] : FEEDBACKS),
+    [gamesOn]
+  );
   // your own map, in your own space: a link or a workspace switch never makes it a
   // clinic's or a lab's protocol
   const enabled = nfOn && liveOn && edition === "personal";
@@ -79,25 +98,90 @@ export default function NeurofeedbackPage() {
     epoch: 0,
     points: [],
   });
-  const custom = map && chosen.epoch === map.epoch ? chosen.points : [];
+  const custom = useMemo<Point[]>(
+    () => (map && chosen.epoch === map.epoch ? chosen.points : []),
+    [chosen, map]
+  );
   const setCustom = (points: Point[]) =>
     setChosen({ epoch: map?.epoch ?? 0, points });
-  const [feedback, setFeedback] = useState<Feedback>("plane");
+  const [feedback, setFeedback] = useState<Feedback>("map");
   // the place to head for is a basin to fall into: wells first, here
   const [relief, setRelief] = useRelief("neurofeedback", "wells");
   const tr = useTranslations("landscape.relief");
   const [minutes, setMinutes] = useState<number>(10);
+  // one mode (Andrea, 2026-12-22): heading there, then being there
+  const reward = DEFAULT_REWARD;
+  const [reach, setReach] = useState<number>(1);
+  const [lag, setLag] = useState<number>(DIRECTION_LAG);
+  const [lambda, setLambda] = useState<number>(DEFAULT_LAMBDA);
+  const [temperature, setTemperature] = useState<number>(DEFAULT_TEMPERATURE);
+  const [gain, setGain] = useState<number>(DEFAULT_GAIN);
 
-  const radius = useMemo(() => {
+  const baseRadius = useMemo(() => {
     if (focus) return focus.radius;
     if (map?.sigma) return RADIUS_SIGMAS * map.sigma;
     if (!map) return 1;
     return (map.bounds[1] - map.bounds[0]) * 0.06;
   }, [focus, map]);
-  const points: Point[] =
-    shownWhere === "focus" && focus
-      ? focus.points.map(([x, y]) => [x, y] as Point)
-      : custom;
+  // "being there": the reward turns from heading to closeness around this distance
+  const radius = baseRadius * reach;
+  const points = useMemo<Point[]>(
+    () =>
+      shownWhere === "focus" && focus
+        ? focus.points.map(([x, y]) => [x, y] as Point)
+        : custom,
+    [custom, focus, shownWhere]
+  );
+  // the navigation reward's flow lines, drawn on the map: the paths it pays for. They
+  // are drawn once when the map and its targets arrive, then only on "Redraw" (Andrea,
+  // 2026-12-22): the soft potential takes about half a second, and the reader should
+  // know which settings the lines show.
+  const [density, setDensity] = useState<number>(DEFAULT_FLOW_DENSITY);
+  const [drawn, setDrawn] = useState<{
+    key: string;
+    epoch: number;
+    lines: number[][][] | null;
+  } | null>(null);
+  const [drawing, setDrawing] = useState(false);
+  const flowKey = JSON.stringify([
+    map?.epoch,
+    points,
+    lambda,
+    temperature,
+    density,
+  ]);
+  const redraw = useCallback(() => {
+    if (!map) return;
+    setDrawing(true);
+    // let the button show it is working before the half-second solve
+    window.setTimeout(() => {
+      const nav =
+        points.length > 0
+          ? navigationField(map, points, lambda, temperature)
+          : null;
+      const frame = exploredBounds(map, points, radius);
+      const [x0, x1, y0, y1] = frame;
+      const spacing = Math.max(x1 - x0, y1 - y0) / density;
+      setDrawn({
+        key: flowKey,
+        epoch: map.epoch,
+        lines: nav ? flowLines(nav, spacing, frame) : null,
+      });
+      setDrawing(false);
+    }, 20);
+  }, [density, flowKey, lambda, map, points, radius, temperature]);
+  // the first drawing of a map comes by itself, once it has targets
+  const firstDraw = map && points.length > 0 && drawn?.epoch !== map.epoch;
+  useEffect(() => {
+    if (!firstDraw) return;
+    const timer = window.setTimeout(redraw, 0);
+    return () => window.clearTimeout(timer);
+    // only when a map first needs its lines, not on every setting
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [firstDraw]);
+  const lines =
+    map && points.length > 0 && drawn?.epoch === map.epoch ? drawn.lines : null;
+  const stale = lines !== null && drawn?.key !== flowKey;
 
   const start = useMutation({
     mutationFn: async () => {
@@ -109,6 +193,11 @@ export default function NeurofeedbackPage() {
             radius,
             epoch: map.epoch,
             preset: shownWhere === "focus" && focus ? "focus" : "custom",
+            reward,
+            lambda,
+            temperature,
+            lag,
+            gain,
           },
           feedback,
           minutes,
@@ -119,6 +208,7 @@ export default function NeurofeedbackPage() {
           start: t("protocol.start"),
           label: t("protocol.label"),
           warning: t("protocol.warning"),
+          map: t("protocol.map"),
         }
       );
       const id = await saveDraft(draft, t("protocol.title"), workspace);
@@ -200,7 +290,39 @@ export default function NeurofeedbackPage() {
                 onChange={setCustom}
                 title={t("where.map")}
                 relief={relief}
+                lines={lines}
+                // denser lines each lighter, so the picture keeps its tone
+                lineAlpha={0.3 * Math.sqrt(DEFAULT_FLOW_DENSITY / density)}
               />
+              <div className="flex flex-wrap items-center gap-3 px-2 pt-2">
+                <label className="flex items-center gap-2 text-[14px] text-ink-2">
+                  {t("flow.density", { value: density })}
+                  <input
+                    type="range"
+                    min={10}
+                    max={80}
+                    step={5}
+                    value={density}
+                    onChange={(e) => setDensity(Number(e.target.value))}
+                    className="w-32 accent-[var(--color-accent)]"
+                  />
+                </label>
+                <Button
+                  size="sm"
+                  variant={stale ? "primary" : "secondary"}
+                  onClick={redraw}
+                  disabled={drawing || points.length === 0}
+                >
+                  {drawing ? t("flow.drawing") : t("flow.redraw")}
+                </Button>
+                <p className="type-caption text-ink-3" aria-live="polite">
+                  {points.length === 0
+                    ? t("flow.noTarget")
+                    : stale
+                      ? t("flow.stale")
+                      : t("flow.current")}
+                </p>
+              </div>
               <div className="flex flex-wrap items-center gap-3 px-2 pt-2 pb-1">
                 <Segmented
                   label={tr("label")}
@@ -226,7 +348,7 @@ export default function NeurofeedbackPage() {
                 aria-labelledby="nf-what"
                 className="grid gap-2"
               >
-                {FEEDBACKS.map((f) => (
+                {offered.map((f) => (
                   <button
                     key={f}
                     type="button"
@@ -249,6 +371,90 @@ export default function NeurofeedbackPage() {
                   </button>
                 ))}
               </div>
+            </section>
+
+            <section aria-labelledby="nf-reward">
+              <h2 id="nf-reward" className="type-heading mb-2">
+                {t("reward.title")}
+              </h2>
+              <p className="type-caption text-ink-3">
+                {t("reward.navigationHelp")}
+              </p>
+              <label className="mt-3 block text-[14px] text-ink-2">
+                {t("reward.reach", { value: reach })}
+                <input
+                  type="range"
+                  min={0.5}
+                  max={3}
+                  step={0.1}
+                  value={reach}
+                  onChange={(e) => setReach(Number(e.target.value))}
+                  className="mt-1 block w-full accent-[var(--color-accent)]"
+                />
+                <span className="type-caption text-ink-3">
+                  {t("reward.reachHelp")}
+                </span>
+              </label>
+              <label className="mt-3 block text-[14px] text-ink-2">
+                {t("reward.lag", { value: lag })}
+                <input
+                  type="range"
+                  min={1}
+                  max={MAX_LAG}
+                  step={1}
+                  value={lag}
+                  onChange={(e) => setLag(Number(e.target.value))}
+                  className="mt-1 block w-full accent-[var(--color-accent)]"
+                />
+                <span className="type-caption text-ink-3">
+                  {t("reward.lagHelp")}
+                </span>
+              </label>
+              <label className="mt-3 block text-[14px] text-ink-2">
+                {t("reward.lambda", { value: lambda })}
+                <input
+                  type="range"
+                  min={0}
+                  max={MAX_LAMBDA}
+                  step={0.5}
+                  value={lambda}
+                  onChange={(e) => setLambda(Number(e.target.value))}
+                  className="mt-1 block w-full accent-[var(--color-accent)]"
+                />
+                <span className="type-caption text-ink-3">
+                  {t("reward.lambdaHelp")}
+                </span>
+              </label>
+              <label className="mt-3 block text-[14px] text-ink-2">
+                {t("reward.temperature", { value: temperature })}
+                <input
+                  type="range"
+                  min={0}
+                  max={MAX_TEMPERATURE}
+                  step={0.01}
+                  value={temperature}
+                  onChange={(e) => setTemperature(Number(e.target.value))}
+                  className="mt-1 block w-full accent-[var(--color-accent)]"
+                />
+                <span className="type-caption text-ink-3">
+                  {t("reward.temperatureHelp")}
+                </span>
+              </label>
+              <label className="mt-3 block text-[14px] text-ink-2">
+                {t("reward.gain", { value: gain })}
+                <input
+                  type="range"
+                  min={0.05}
+                  max={0.5}
+                  step={0.05}
+                  value={gain}
+                  onChange={(e) => setGain(Number(e.target.value))}
+                  className="mt-1 block w-full accent-[var(--color-accent)]"
+                />
+                <span className="type-caption text-ink-3">
+                  {t("reward.gainHelp")}
+                </span>
+              </label>
             </section>
 
             <section aria-labelledby="nf-long">

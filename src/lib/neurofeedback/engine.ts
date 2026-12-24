@@ -32,6 +32,8 @@ import {
   MUSCLE_BAND,
   TOTAL_BAND,
   bandPower,
+  hannEnergy,
+  inBandStats,
   powerSpectrum,
 } from "./spectrum";
 import { Picture } from "./picture";
@@ -44,6 +46,20 @@ export const HOP_SAMPLES = 24;
 /** Below this standard deviation (µV) a channel is flat: no contact, or a dead input. */
 export const FLAT_STD_UV = 0.5;
 
+/**
+ * Below this 30-45 Hz RMS (µV) high-frequency power is only the ADC noise floor of a
+ * quiet signal, never muscle (mirrors `MUSCLE_FLOOR_UV` in `window_flags.py`).
+ */
+export const MUSCLE_FLOOR_UV = 4.0;
+
+/**
+ * Raw broadband peak-to-peak ceiling (µV) checked before band-limiting to 1-45 Hz, so
+ * ADC railing or Nyquist saturation is still caught as `amplitude` rather than filtered
+ * out into a flat trace.
+ */
+export const RAW_SATURATION_MIN_UV = 500;
+export const RAW_SATURATION_FACTOR = 3.5;
+
 /** A baseline is usable when at least this share of its updates were clean... */
 export const BASELINE_MIN_CLEAN = 0.5;
 /** ...and at least this many. */
@@ -55,6 +71,28 @@ export const NUDGE_FACTOR = 1.05;
 export type GateReason = "amplitude" | "muscle" | "flat" | "gap";
 
 export type Phase = "baseline" | "training";
+
+/**
+ * Where a threshold came from: the baseline, the author's fixed value, the operator's
+ * nudge, or (V4-0013, mode `carry`) the run's previous block on the same signal.
+ */
+export type ThresholdCause = "baseline" | "fixed" | "operator" | "carried";
+
+/**
+ * The threshold a `carry` block starts from: the previous block's, or null when the run
+ * has none yet (the block then runs its baseline). Any other mode ignores it.
+ */
+export function carriedThreshold(
+  config: NeurofeedbackConfig,
+  carried: number | null | undefined
+): number | null {
+  return config.threshold.mode === "carry" &&
+    typeof carried === "number" &&
+    Number.isFinite(carried) &&
+    carried > 0
+    ? carried
+    : null;
+}
 
 /** One Muse packet of one electrode, as `useMuse` hands it on. */
 export interface EegPacket {
@@ -95,7 +133,7 @@ export type NfOutput =
       type: "threshold";
       threshold: number;
       previous: number | null;
-      cause: "baseline" | "fixed" | "operator";
+      cause: ThresholdCause;
     }
   | { type: "baseline_end"; updates: number; clean: number; extended: boolean }
   | { type: "baseline_extended"; updates: number; clean: number }
@@ -162,12 +200,26 @@ export function windowValue(
     const mean = sum / x.length;
     const std = Math.sqrt(Math.max(0, sq / x.length - mean * mean));
     if (std < FLAT_STD_UV) return { value: null, gated: "flat" };
-    if (hi - lo > artefact.max_ptp_uv)
+    if (
+      hi - lo >
+      Math.max(
+        RAW_SATURATION_MIN_UV,
+        artefact.max_ptp_uv * RAW_SATURATION_FACTOR
+      )
+    )
+      return { value: null, gated: "amplitude" };
+    const inBand = inBandStats(x, sfreq, TOTAL_BAND);
+    if (inBand.std < FLAT_STD_UV) return { value: null, gated: "flat" };
+    if (inBand.ptp > artefact.max_ptp_uv)
       return { value: null, gated: "amplitude" };
     const { power, binHz } = powerSpectrum(x, sfreq);
     const total = bandPower(power, binHz, TOTAL_BAND);
     if (!(total > 0)) return { value: null, gated: "flat" };
-    if (bandPower(power, binHz, MUSCLE_BAND) / total > artefact.max_muscle)
+    const muscle = bandPower(power, binHz, MUSCLE_BAND);
+    const muscleRmsUv = Math.sqrt(
+      (2 * muscle) / (x.length * hannEnergy(x.length))
+    );
+    if (muscleRmsUv >= MUSCLE_FLOOR_UV && muscle / total > artefact.max_muscle)
       return { value: null, gated: "muscle" };
     if (ratio) {
       num += bandPower(power, binHz, BANDS[ratio[0]]);
@@ -251,17 +303,32 @@ export class NeurofeedbackEngine {
   private baselineCount = 0;
   private baselineValues: number[] = [];
   private extended = false;
+  private trainingTotal: number;
   private trainingLeft: number;
   private finished = false;
   private readonly dt = HOP_SAMPLES / SFREQ;
+  /** A carried threshold (V4-0013): the block starts training at it, no baseline. */
+  private readonly carried: number | null;
 
-  constructor(private readonly config: NeurofeedbackConfig) {
+  /**
+   * `carried` is the threshold the run's previous block on this signal ended on, for a
+   * block whose threshold mode is `carry`; ignored otherwise.
+   */
+  constructor(
+    private readonly config: NeurofeedbackConfig,
+    carried?: number | null
+  ) {
     this.direction = nfDirection(config);
     this.channels = nfChannels(config);
     this.n = config.window_s * SFREQ;
     for (const c of this.channels) this.buffers.set(c, new ChannelBuffer());
-    this.baselineTarget = Math.round((config.baseline_s * SFREQ) / HOP_SAMPLES);
-    this.trainingLeft = Math.round((config.duration_s * SFREQ) / HOP_SAMPLES);
+    this.carried = carriedThreshold(config, carried);
+    this.baselineTarget =
+      this.carried === null
+        ? Math.round((config.baseline_s * SFREQ) / HOP_SAMPLES)
+        : 0;
+    this.trainingTotal = Math.round((config.duration_s * SFREQ) / HOP_SAMPLES);
+    this.trainingLeft = this.trainingTotal;
     this.phase = this.baselineTarget > 0 ? "baseline" : "training";
     this.picture = new Picture(config.min_level, config.ramp_s, config.effect);
   }
@@ -274,6 +341,11 @@ export class NeurofeedbackEngine {
     return this.phase;
   }
 
+  /** Whether the block took its threshold from the run's previous block (V4-0013). */
+  get isCarried(): boolean {
+    return this.carried !== null;
+  }
+
   get done(): boolean {
     return this.finished;
   }
@@ -281,6 +353,30 @@ export class NeurofeedbackEngine {
   /** The picture at rest (the baseline's), for the first frame before any update. */
   get restingBrightness(): number {
     return this.picture.brightness;
+  }
+
+  /** Progress `[0, 1]` through the active phase (`baseline` or `training`). */
+  get phaseProgress(): number {
+    if (this.finished) return 1;
+    if (this.phase === "baseline") {
+      return this.baselineTarget > 0
+        ? Math.max(0, Math.min(1, this.baselineCount / this.baselineTarget))
+        : 1;
+    }
+    return this.trainingTotal > 0
+      ? Math.max(
+          0,
+          Math.min(
+            1,
+            (this.trainingTotal - this.trainingLeft) / this.trainingTotal
+          )
+        )
+      : 1;
+  }
+
+  /** Whether the baseline was extended once due to noisy initial windows. */
+  get isBaselineExtended(): boolean {
+    return this.extended;
   }
 
   /**
@@ -307,6 +403,14 @@ export class NeurofeedbackEngine {
           threshold: this.threshold,
           previous: null,
           cause: "fixed",
+        });
+      } else if (this.carried !== null) {
+        this.threshold = this.carried;
+        out.push({
+          type: "threshold",
+          threshold: this.threshold,
+          previous: null,
+          cause: "carried",
         });
       }
     }
@@ -418,7 +522,7 @@ export class NeurofeedbackEngine {
     const clean = this.baselineValues.length;
     const usable =
       clean >= BASELINE_MIN_UPDATES && clean >= BASELINE_MIN_CLEAN * updates;
-    if (!usable && this.config.threshold.mode === "baseline") {
+    if (!usable && this.config.threshold.mode !== "fixed") {
       if (!this.extended) {
         this.extended = true;
         this.baselineTarget += Math.round(
@@ -436,7 +540,8 @@ export class NeurofeedbackEngine {
     const out: NfOutput[] = [
       { type: "baseline_end", updates, clean, extended: this.extended },
     ];
-    if (this.config.threshold.mode === "baseline") {
+    if (this.config.threshold.mode !== "fixed") {
+      // `baseline`, or `carry` with nothing to carry: the run's first such block
       const share = this.config.threshold.target_fraction;
       const previous = this.threshold;
       this.threshold = quantile(

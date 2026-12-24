@@ -75,6 +75,22 @@ export const countdownConfigSchema = z.object({
 });
 export type CountdownConfig = z.infer<typeof countdownConfigSchema>;
 
+/**
+ * Interactive artefact and baseline calibration board: the participant clicks any of the
+ * eight calibration buttons (1-minute eyes-closed / eyes-open spans with tone, or brief
+ * countdown-cued blinks, eye, jaw, head and headband actions stamped at countdown end)
+ * and downloads the exact millisecond sequence for preprocessing validation.
+ */
+export const artefactCheckConfigSchema = z.object({
+  /** Seconds counted down before a brief artefact action is executed and stamped. */
+  countdown_s: z.number().int().min(1).max(10).default(3),
+  /** Duration in seconds of the eyes-closed and eyes-open reference spans. */
+  eye_span_s: z.number().int().min(5).max(300).default(60),
+  /** Play a short tone when an eyes-closed or eyes-open span finishes. */
+  end_tone: z.boolean().default(true),
+});
+export type ArtefactCheckConfig = z.infer<typeof artefactCheckConfigSchema>;
+
 export const audioConfigSchema = z
   .object({
     ...mediaRefShape,
@@ -211,22 +227,67 @@ export const NF_SIGNALS = [
 ] as const;
 
 /**
+ * The feedbacks that are played rather than watched (V4-0013): the trained signal
+ * changes the game's world, the person's hands meet its challenge.
+ */
+export const NF_GAMES = ["lantern"] as const;
+
+/**
  * What the person watches while they train: the author's video, or one of the built-in
  * animations (V4-0010) - a plane that takes off, two notes that come into tune, the
- * landing page's two ribbons of light drawing together out of their blur.
+ * landing page's two ribbons of light drawing together out of their blur - or a game
+ * (`NF_GAMES`, V4-0013). Or (`map`, landscape blocks only, Andrea 2026-12-12) the
+ * person's map from above with a point gliding where they are.
  */
-export const NF_FEEDBACK = ["video", "plane", "tuning", "ribbons"] as const;
+export const NF_FEEDBACK = [
+  "video",
+  "plane",
+  "tuning",
+  "ribbons",
+  "map",
+  ...NF_GAMES,
+] as const;
+
+/** Whether a feedback is a game: played with the hands, scored at the end (V4-0013). */
+export function isNfGame(
+  feedback: string | undefined
+): feedback is (typeof NF_GAMES)[number] {
+  return (NF_GAMES as readonly string[]).includes(feedback ?? "");
+}
+
+/** The hands' levels a game climbs between rounds (V4-0013). */
+export const NF_GAME_MIN_LEVEL = 1;
+export const NF_GAME_MAX_LEVEL = 10;
 
 /** Most points a landscape target may hold. */
 export const NF_MAX_TARGETS = 3;
 
 /**
- * What a landscape block rewards (V4-0010, amended for Andrea's direction feedback):
- * being close to the target, heading towards it, or a blend of the two that leads with
- * the direction far away and with the closeness near
- * (`lib/neurofeedback/landscape.ts`).
+ * What a landscape block rewards (V4-0010, amended for Andrea's direction feedback and,
+ * 2026-12-12, the navigation potential): being close to the target, heading towards it,
+ * a blend of the two that leads with the direction far away and with the closeness
+ * near, or heading down the navigation potential, the cheapest way to the target that
+ * goes around the map's other holes (`lib/neurofeedback/navigation.ts`). Navigation is
+ * what new targets get (`DEFAULT_REWARD`); a stored block without a reward keeps the
+ * closeness it was made with.
  */
-export const NF_REWARDS = ["closeness", "direction", "blend"] as const;
+export const NF_REWARDS = [
+  "navigation",
+  "closeness",
+  "direction",
+  "blend",
+] as const;
+
+/**
+ * The reward a new landscape target gets (the Neurofeedback page, the builder). Since
+ * 2026-12-22 it is the only one offered (Andrea: "always heading there, then being
+ * there"): navigation blends heading down the potential with the closeness; the others
+ * stay for stored blocks.
+ */
+export const DEFAULT_REWARD = "navigation" as const;
+
+/** The longest step lag offered, in windows (seconds). */
+export const MAX_LAG = 8;
 
 /** The spring `K` when a block sets none: every direction of the map pulls alike. */
 export const IDENTITY_SPRING: [[number, number], [number, number]] = [
@@ -296,6 +357,31 @@ export const neurofeedbackConfigSchema = z
             z.tuple([z.number(), z.number().positive()]),
           ])
           .optional(),
+        /**
+         * The navigation reward's balance: the travel cost is `1 + lambda * depth` in a
+         * hole that is not the target's; 0 heads straight (the spring's reward), more
+         * goes around wrong holes. `DEFAULT_LAMBDA` when left out.
+         */
+        lambda: z.number().min(0).max(20).optional(),
+        /**
+         * The navigation potential's softening (Andrea, 2026-12-22), a share of the
+         * map's wider side: 0 is the cheapest way alone, more spreads the ways around a
+         * hole over its flank instead of all along its rim (`navigation.ts`).
+         * `DEFAULT_TEMPERATURE` (0.08) when left out.
+         */
+        temperature: z.number().min(0).max(0.25).optional(),
+        /**
+         * Seconds between the two averaged positions a step is read from (Andrea,
+         * 2026-12-22): 1 is the second's own step, more is a steadier, later one.
+         * `DIRECTION_LAG` (1) when left out.
+         */
+        lag: z.number().int().min(1).max(8).optional(),
+        /**
+         * The direction rewards' integrated picture (Andrea, 2026-12-12): each second
+         * the level moves by `gain * (cos - c0)`, `c0` the baseline's mean cosine.
+         * `DEFAULT_GAIN` (0.15) when left out.
+         */
+        gain: z.number().min(0.02).max(1).optional(),
       })
       .refine((t) => t.spring === undefined || isSpring(t.spring), {
         message:
@@ -322,8 +408,31 @@ export const neurofeedbackConfigSchema = z
           /** Relative power (0-1) for a band; the ratio itself for a ratio. */
           value: z.number().positive(),
         }),
+        z.object({
+          /**
+           * V4-0013: the threshold the run's previous neurofeedback block on the same
+           * signal (and targets) ended on, nudges included, with no baseline; the
+           * run's first such block runs its baseline and sets it as `baseline` does.
+           */
+          mode: z.literal("carry"),
+          target_fraction: z.number().min(0.1).max(0.9).default(0.4),
+        }),
       ])
       .default({ mode: "baseline", target_fraction: 0.4 }),
+    /**
+     * A game's own settings (V4-0013): the hands' level the block starts at, when the
+     * run has no level of its own yet; the level then climbs between rounds.
+     */
+    game: z
+      .object({
+        start_level: z
+          .number()
+          .int()
+          .min(NF_GAME_MIN_LEVEL)
+          .max(NF_GAME_MAX_LEVEL)
+          .default(1),
+      })
+      .optional(),
     window_s: z.union([z.literal(1), z.literal(2)]).default(1),
     smoothing_s: z.number().min(0.25).max(5).default(1),
     /** How long a full swing of the picture takes. */
@@ -342,8 +451,18 @@ export const neurofeedbackConfigSchema = z
     path: ["src"],
   })
   .refine((c) => c.baseline_s > 0 || c.threshold.mode === "fixed", {
-    message: "without a baseline the threshold must be fixed",
+    message:
+      "without a baseline the threshold must be fixed (a carried one needs a baseline for the run's first block)",
     path: ["threshold"],
+  })
+  .refine((c) => c.feedback !== "map" || c.signal === "landscape_region", {
+    message:
+      "the map picture shows a place on the landscape: it needs that signal",
+    path: ["feedback"],
+  })
+  .refine((c) => c.game === undefined || isNfGame(c.feedback), {
+    message: "game settings belong to a game feedback",
+    path: ["game"],
   })
   .refine((c) => (c.signal === "landscape_region") === Boolean(c.targets), {
     message: "a landscape signal needs targets, and only it",
@@ -380,6 +499,13 @@ export const neurofeedbackConfigSchema = z
         },
         then: { required: ["targets"] },
         else: { not: { required: ["targets"] } },
+      },
+      {
+        if: {
+          properties: { feedback: { enum: [...NF_GAMES] } },
+          required: ["feedback"],
+        },
+        else: { not: { required: ["game"] } },
       },
     ],
   });
