@@ -1342,7 +1342,8 @@
             "encoding": "Encoding",
             "neuroscience": "Neuroscience",
             "topology": "Topology",
-            "statistics": "Statistics"
+            "statistics": "Statistics",
+            "dynamics": "Dynamics"
           },
           "guide": {
             "none": "No guide for this step yet.",
@@ -1368,7 +1369,9 @@
             "incompatible_port": "{step} is wired to a step whose output it cannot read.",
             "join_needs_two": "{step} needs at least two inputs.",
             "too_many_variants": "The sweeps make too many variants.",
-            "classify_needs_ab": "{step} needs an A against B question."
+            "classify_needs_ab": "{step} needs an A against B question.",
+            "out_of_range": "A setting of {step} is outside the limits the lab accepts.",
+            "cover_conflict": "{step}: epsilon is for the fixed cover, delta for the variable and CkNN covers, and delta from percolation needs CkNN."
           },
           "save": {
             "title": "Save as template",
@@ -1386,6 +1389,44 @@
             "edit": "Can edit",
             "submit": "Save template",
             "saved": "Template {title} saved."
+          },
+          "paletteHint": "Drag a step onto the canvas, or click it to add it after the selected step.",
+          "canvasHint": "Drop a step on a node to read from it. Drag from a node's coloured output dot to another node to wire them. Click a wire to remove it; Delete removes the selected step or wire.",
+          "dropEmpty": "Drag a step here from the left to start a pipeline.",
+          "dropHere": "Drop to add {kind}",
+          "dropOnNode": "Drop to add {kind} reading from {id}",
+          "wireTitle": "{from} feeds {to}. Click to select.",
+          "wireRemove": "Remove this wire",
+          "inPort": "Reads: {ports}",
+          "outPort": "Gives {port}. Drag to another step to wire it.",
+          "param": {
+            "range": "From {min} to {max}",
+            "rangeOpen": "Above {min}, up to {max}",
+            "rangeAuto": "{range}; empty: picked by the lab",
+            "auto": "auto"
+          },
+          "kinds": {
+            "preprocess": "Filters, notch, reference, blink correction and ASR on the raw signal",
+            "quality_gate": "Leaves out windows flagged for contact, gaps, eye movement, muscle or motion",
+            "encode": "Windows as vectors: Petrus, band power or a model of the zoo",
+            "join": "Puts two to four encodings side by side",
+            "spectral_neuro": "1/f slope, alpha peak, asymmetry and band ratios",
+            "connectivity": "wPLI, PLV or coherence between the four channels",
+            "erp": "Averages around markers and reads a window's peak",
+            "classical": "Band power per block",
+            "reduce": "PCA or t-SNE, per run, person or recording",
+            "graph": "Ball Mapper cover: fixed, variable or CkNN balls",
+            "percolation": "The delta where the CkNN graph becomes one piece",
+            "neurometrics": "Entropy, recurrence, diameter and more on the map",
+            "navigation": "The navigation potential and its reward",
+            "nf_target": "A neurofeedback target learned from the scores",
+            "dynamic_states": "States told apart by what happens next",
+            "reliability": "Whether a measure holds on short pieces of a recording",
+            "growth": "How a person's map grows session by session",
+            "redraw": "A map redrawn from scratch against the grown one",
+            "classify": "Decodes A against B, new person or personalised",
+            "stats": "Group tests with corrections for many comparisons",
+            "mixed_model": "Mixed models with sessions and context as covariates"
           }
         },
         "figures": {
@@ -1408,7 +1449,20 @@
           "erpTitle": "Grand-average ERP · {channel}",
           "erpCaption": "Mean ± 1 SEM, negative up; grey: baseline, amber: the component's window.",
           "ms": "Time (ms)",
-          "uv": "Amplitude (µV)"
+          "uv": "Amplitude (µV)",
+          "travelTitle": "How far the walk goes in a given time",
+          "travelCaption": "From each dynamic_states step: the median distance covered in 1 s, the lag (ringed: the travel start's ball radius), 16 s and 64 s, averaged over the groups fitted. The states and the graph between them are not returned by the lab yet, only their counts and bits.",
+          "travelLag": "lag: ball radius",
+          "seconds": "Seconds (log)",
+          "distance": "Distance in the reduced space (log)",
+          "percTitle": "Percolation: {step}, {group}",
+          "percCaption": "Share of windows in the largest piece of the CkNN graph (k = {k}) as delta grows. Dashed lines are the readings the lab names.",
+          "delta": "delta (log)",
+          "largestPiece": "Largest piece",
+          "allLinks": "every link",
+          "apartLinks": "without overlapping windows",
+          "coverTitle": "Cover: {step}, {group}",
+          "coverCaption": "{balls} balls and {links} links, sized by their windows and coloured by the label most of them carry. Drawn for the groups that hold traced windows."
         },
         "tables": {
           "copyLatex": "Copy LaTeX",

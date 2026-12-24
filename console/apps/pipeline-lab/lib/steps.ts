@@ -432,8 +432,12 @@ export function graphStep(
     delta: null,
     k: 10,
     scale: 1,
+    delta_from: "nodes",
+    k_scope: "recording",
+    k_per_windows: 480,
+    density_power: 1,
     ...extra,
-  };
+  } as Step;
 }
 
 /**

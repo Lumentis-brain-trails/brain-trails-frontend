@@ -21,13 +21,13 @@ import {
 } from "./dag";
 
 describe("Research DAG engine", () => {
-  test("creates every one of the 16 step kinds cleanly and generates collision-free IDs", () => {
+  test("creates every one of the 21 step kinds cleanly and generates collision-free IDs", () => {
     let steps: Step[] = [];
     for (const kind of ALL_STEP_KINDS) {
       const s = createStep(steps, kind);
       steps = [...steps, s];
     }
-    expect(steps.length).toBe(16);
+    expect(steps.length).toBe(21);
     expect(nextStepId(steps, "encode")).toBe("enc2");
     expect(nextStepId(steps, "spectral_neuro")).toBe("spec2");
   });

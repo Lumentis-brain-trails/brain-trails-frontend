@@ -35,6 +35,22 @@ export interface StudioState {
 
 const StudioContext = createContext<StudioState | null>(null);
 
+/**
+ * Gives the Studio's tabs a state made elsewhere: the seam for component tests and for
+ * a stand-alone deployment that holds its own state. `StudioProvider` is the console's.
+ */
+export function StudioStateProvider({
+  value,
+  children,
+}: {
+  value: StudioState;
+  children: React.ReactNode;
+}) {
+  return (
+    <StudioContext.Provider value={value}>{children}</StudioContext.Provider>
+  );
+}
+
 /** The Studio's shared state; throws outside `StudioProvider`. */
 export function useStudio(): StudioState {
   const value = useContext(StudioContext);

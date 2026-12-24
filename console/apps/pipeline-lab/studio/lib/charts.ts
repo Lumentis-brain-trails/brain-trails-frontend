@@ -319,3 +319,122 @@ export function erpWaves(variant: LabVariant): ErpWave[] {
       Array.isArray(e.channels)
   );
 }
+
+/** A run value of a step, whether it was routed to the scores or the observations. */
+export function runValue(
+  variant: LabVariant,
+  stepId: string,
+  value: string
+): number | null {
+  const name = `${stepId}.${value}`;
+  const found =
+    variant.scores.find((s) => s.name === name) ??
+    variant.observations.find((o) => o.name === name);
+  const v = found?.value;
+  return typeof v === "number" && Number.isFinite(v) ? v : null;
+}
+
+/**
+ * How far the walk goes in a given time, for one `dynamic_states` step: the median
+ * distance covered in 1 s, `lag` s (the `travel` start's radius), 16 s and 64 s, as the
+ * backend reports them (means over the groups it fitted; one window a second). The
+ * steps are those whose `travel_radius` the run reports. Points
+ * the backend left empty are dropped; a curve with fewer than two points is not drawn.
+ */
+export interface TravelCurve {
+  step: string;
+  lag: number;
+  points: { seconds: number; distance: number }[];
+}
+
+export function travelCurves(
+  variant: LabVariant,
+  steps: readonly { id: string; kind: string; lag?: number }[]
+): TravelCurve[] {
+  const curves: TravelCurve[] = [];
+  // The run's own values name the steps (the experiment on screen may have changed
+  // since the run); the experiment only lends each step's lag, 4 by default.
+  const ids = [
+    ...new Set(
+      [...variant.scores, ...variant.observations]
+        .map((v) => v.name)
+        .filter((n) => n.endsWith(".travel_radius"))
+        .map((n) => n.slice(0, -".travel_radius".length))
+    ),
+  ];
+  for (const id of ids) {
+    const step = steps.find(
+      (s) => s.id === id && s.kind === "dynamic_states"
+    ) ?? { id, kind: "dynamic_states" };
+    const lag = step.lag ?? 4;
+    const at: [number, string][] = [
+      [1, "travel_1s"],
+      [lag, "travel_radius"],
+      [16, "travel_16s"],
+      [64, "travel_64s"],
+    ];
+    const seen = new Set<number>();
+    const points = at
+      .map(([seconds, key]) => ({
+        seconds,
+        distance: runValue(variant, step.id, key),
+      }))
+      .filter((p): p is { seconds: number; distance: number } => {
+        if (p.distance === null || seen.has(p.seconds)) return false;
+        seen.add(p.seconds);
+        return true;
+      })
+      .sort((a, b) => a.seconds - b.seconds);
+    if (points.length >= 2) curves.push({ step: step.id, lag, points });
+  }
+  return curves;
+}
+
+/** One group's percolation curve (`LabPercolationOut`), checked for shape. */
+export interface PercolationCurve {
+  step: string;
+  group: string;
+  k: number;
+  /** `[delta, S1, S1 apart]`, delta ascending. */
+  curve: [number, number, number][];
+  marks: Record<string, number | null>;
+}
+
+/** The variant's percolation curves with at least two well-formed rows. */
+export function percolationCurves(variant: LabVariant): PercolationCurve[] {
+  const raw: unknown[] = variant.percolations ?? [];
+  const out: PercolationCurve[] = [];
+  for (const item of raw) {
+    const p = item as Partial<PercolationCurve> & { curve?: unknown };
+    if (typeof p.step !== "string" || !Array.isArray(p.curve)) continue;
+    const rows = p.curve
+      .filter(
+        (r): r is [number, number, number] =>
+          Array.isArray(r) &&
+          r.length >= 3 &&
+          r.every((x) => typeof x === "number" && Number.isFinite(x)) &&
+          (r[0] as number) > 0
+      )
+      .sort((a, b) => a[0] - b[0]);
+    if (rows.length < 2) continue;
+    out.push({
+      step: p.step,
+      group: String(p.group ?? ""),
+      k: Number(p.k ?? 0),
+      curve: rows,
+      marks: (p.marks ?? {}) as Record<string, number | null>,
+    });
+  }
+  return out;
+}
+
+/** A log10 scale from a positive domain onto a pixel range. */
+export function logScale(
+  [d0, d1]: [number, number],
+  [r0, r1]: [number, number]
+): (v: number) => number {
+  const l0 = Math.log10(d0);
+  const l1 = Math.log10(d1);
+  const span = l1 - l0 || 1;
+  return (v) => r0 + ((Math.log10(v) - l0) / span) * (r1 - r0);
+}

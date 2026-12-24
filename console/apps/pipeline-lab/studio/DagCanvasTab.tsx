@@ -18,14 +18,17 @@ import { useErrorText } from "@console/components/useErrorText";
 import type { CatalogOut, TemplateCreateIn, TemplateOut } from "./lib/types";
 import {
   ALL_STEP_KINDS,
+  PORT_COLORS,
   STEP_META,
+  addStepToDag,
   connectStepsInDag,
   compatibleSources,
   countVariants,
-  createStep,
   disconnectStepsInDag,
+  dropSource,
   inputsOf,
   layoutDag,
+  paramSpec,
   parseSweepInput,
   recommendedNextKinds,
   removeStepFromDag,
@@ -35,6 +38,12 @@ import {
   type StepCategory,
   type StepKind,
 } from "./lib/dag";
+import { ParamInput } from "./ParamInput";
+import {
+  CATEGORY_TINT,
+  PipelineCanvas,
+  STEP_DRAG_TYPE,
+} from "./PipelineCanvas";
 import { parseTags } from "./lib/studio";
 import { Modal, Panel } from "./shared";
 import { useStudio } from "./StudioContext";
@@ -44,16 +53,9 @@ const CATEGORIES: StepCategory[] = [
   "encoding",
   "neuroscience",
   "topology",
+  "dynamics",
   "statistics",
 ];
-
-const CATEGORY_TINT: Record<StepCategory, string> = {
-  preprocessing: "#38bdf8",
-  encoding: "#a78bfa",
-  neuroscience: "#34d399",
-  topology: "#fbbf24",
-  statistics: "#f472b6",
-};
 
 interface MethodGuide {
   id: string;
@@ -68,68 +70,6 @@ interface MethodGuide {
 }
 
 const RESERVED = new Set(["id", "kind", "input", "sweep"]);
-
-/** Edits one parameter of a step: numbers, booleans and text inline, the rest as JSON. */
-function ParamInput({
-  name,
-  value,
-  onChange,
-}: {
-  name: string;
-  value: unknown;
-  onChange: (v: unknown) => void;
-}) {
-  const [draft, setDraft] = useState(() => JSON.stringify(value));
-  if (typeof value === "boolean") {
-    return (
-      <label className="flex items-center gap-2 text-[13px]">
-        <input
-          type="checkbox"
-          checked={value}
-          onChange={(e) => onChange(e.target.checked)}
-        />
-        <span className="font-mono">{name}</span>
-      </label>
-    );
-  }
-  if (
-    typeof value === "number" ||
-    typeof value === "string" ||
-    value === null
-  ) {
-    return (
-      <Field label={name}>
-        <Input
-          className="h-8 font-mono text-[13px]"
-          value={value === null ? "" : String(value)}
-          onChange={(e) => {
-            const raw = e.target.value;
-            if (typeof value === "number")
-              onChange(raw === "" ? null : Number(raw));
-            else onChange(raw === "" && value === null ? null : raw);
-          }}
-        />
-      </Field>
-    );
-  }
-  return (
-    <Field label={name}>
-      <Textarea
-        className="font-mono text-[12px]"
-        rows={2}
-        value={draft}
-        onChange={(e) => setDraft(e.target.value)}
-        onBlur={() => {
-          try {
-            onChange(JSON.parse(draft));
-          } catch {
-            setDraft(JSON.stringify(value));
-          }
-        }}
-      />
-    </Field>
-  );
-}
 
 /** Save the current pipeline as a private, shared or public template. */
 function SaveTemplateModal({ onClose }: { onClose: () => void }) {
@@ -233,9 +173,12 @@ function SaveTemplateModal({ onClose }: { onClose: () => void }) {
 }
 
 /**
- * Tab 3: the pipeline as a graph. Nodes are laid out topologically with typed, coloured
- * wires; the palette highlights what fits after the selected step; the inspector edits its
- * inputs, parameters and sweeps; the guide drawer explains the method from `/lab/catalog`.
+ * Tab 3: the pipeline as a graph you build by hand. Steps are dragged from the palette
+ * onto the canvas (or clicked, which adds them after the selected step), wires drawn
+ * from a node's output port to another node (`PipelineCanvas`); nodes are laid out
+ * topologically with typed, coloured wires; the palette highlights what fits after the
+ * selected step; the inspector edits inputs, parameters (within the backend's limits,
+ * `PARAM_SPECS`) and sweeps; the guide drawer explains the method from `/lab/catalog`.
  */
 export function DagCanvasTab() {
   const t = useTranslations("console.pipelineLab.studio.canvas");
@@ -248,6 +191,7 @@ export function DagCanvasTab() {
   const [saveOpen, setSaveOpen] = useState(false);
   const [sweepParam, setSweepParam] = useState("");
   const [sweepRaw, setSweepRaw] = useState("");
+  const [draggingKind, setDraggingKind] = useState<StepKind | null>(null);
 
   const layout = useMemo(() => layoutDag(steps), [steps]);
   const selected = steps.find((s) => s.id === selectedId) ?? null;
@@ -269,10 +213,14 @@ export function DagCanvasTab() {
   const setSteps = (next: Step[]) =>
     setExperiment({ ...experiment, steps: next });
 
-  function add(kind: StepKind) {
-    const step = createStep(steps, kind, selected?.id);
-    setSteps([...steps, step]);
-    setSelectedId(step.id);
+  function add(kind: StepKind, onNodeId?: string) {
+    const added = addStepToDag(
+      steps,
+      kind,
+      dropSource(steps, kind, onNodeId, selectedId)
+    );
+    setSteps(added.steps);
+    setSelectedId(added.step.id);
   }
 
   const params = selected
@@ -286,6 +234,7 @@ export function DagCanvasTab() {
   return (
     <div className="grid gap-6 2xl:grid-cols-[14rem_minmax(0,1fr)_22rem] xl:grid-cols-[14rem_minmax(0,1fr)]">
       <Panel title={t("palette")}>
+        <p className="mb-3 text-[12px] text-slate-400">{t("paletteHint")}</p>
         {CATEGORIES.map((cat) => (
           <div key={cat} className="mb-3">
             <div
@@ -294,22 +243,42 @@ export function DagCanvasTab() {
             >
               {t(`categories.${cat}`)}
             </div>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="space-y-1">
               {ALL_STEP_KINDS.filter((k) => STEP_META[k].category === cat).map(
                 (k) => (
                   <button
                     key={k}
                     type="button"
+                    draggable
+                    data-testid={`palette-${k}`}
+                    onDragStart={(e) => {
+                      e.dataTransfer.setData(STEP_DRAG_TYPE, k);
+                      e.dataTransfer.effectAllowed = "copy";
+                      setDraggingKind(k);
+                    }}
+                    onDragEnd={() => setDraggingKind(null)}
                     onClick={() => add(k)}
                     className={cn(
-                      "rounded-md border px-2 py-1 font-mono text-[12px]",
+                      "flex w-full cursor-grab items-start gap-2 rounded-lg border px-2 py-1.5 text-left active:cursor-grabbing",
                       recommended.has(k)
                         ? "border-sky-400 bg-sky-400/15 text-sky-100"
                         : "border-white/10 text-slate-300 hover:bg-white/5"
                     )}
                     title={recommended.has(k) ? t("recommended") : undefined}
                   >
-                    {k}
+                    <span
+                      aria-hidden
+                      className="mt-1 h-2 w-2 shrink-0 rounded-full"
+                      style={{
+                        background: PORT_COLORS[STEP_META[k].produces],
+                      }}
+                    />
+                    <span className="min-w-0">
+                      <span className="block font-mono text-[12px]">{k}</span>
+                      <span className="block text-[11px] leading-snug text-slate-400">
+                        {t(`kinds.${k}`)}
+                      </span>
+                    </span>
                   </button>
                 )
               )}
@@ -343,79 +312,19 @@ export function DagCanvasTab() {
             }
           />
         </Field>
-        <div className="mt-4 overflow-auto rounded-xl border border-white/10 bg-[radial-gradient(circle,rgba(255,255,255,0.06)_1px,transparent_1px)] [background-size:18px_18px]">
-          <svg
-            role="img"
-            aria-label={t("graphLabel")}
-            width={layout.width}
-            height={layout.height}
-            viewBox={`0 0 ${layout.width} ${layout.height}`}
-          >
-            {layout.edges.map((e) => (
-              <path
-                key={e.id}
-                d={e.pathD}
-                fill="none"
-                stroke={e.color}
-                strokeWidth={2}
-                strokeOpacity={0.8}
-              />
-            ))}
-            {layout.nodes.map((n) => {
-              const meta = STEP_META[n.step.kind];
-              const active = n.step.id === selectedId;
-              return (
-                <g
-                  key={n.step.id}
-                  transform={`translate(${n.x},${n.y})`}
-                  onClick={() => setSelectedId(n.step.id)}
-                  className="cursor-pointer"
-                >
-                  <rect
-                    width={n.width}
-                    height={n.height}
-                    rx={14}
-                    fill="rgba(15,23,42,0.92)"
-                    stroke={active ? "#38bdf8" : CATEGORY_TINT[meta.category]}
-                    strokeWidth={active ? 2.5 : 1.2}
-                  />
-                  <rect
-                    width={6}
-                    height={n.height}
-                    rx={3}
-                    fill={CATEGORY_TINT[meta.category]}
-                  />
-                  <text
-                    x={18}
-                    y={28}
-                    fill="#e2e8f0"
-                    fontSize={14}
-                    fontWeight={600}
-                  >
-                    {n.step.id}
-                  </text>
-                  <text
-                    x={18}
-                    y={50}
-                    fill="#94a3b8"
-                    fontSize={12}
-                    fontFamily="monospace"
-                  >
-                    {n.step.kind}
-                  </text>
-                  <text
-                    x={18}
-                    y={78}
-                    fill={CATEGORY_TINT[meta.category]}
-                    fontSize={11}
-                  >
-                    {t("produces", { port: meta.produces })}
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
-        </div>
+        <PipelineCanvas
+          steps={steps}
+          layout={layout}
+          selectedId={selectedId}
+          draggingKind={draggingKind}
+          onSelect={setSelectedId}
+          onSteps={setSteps}
+          onDropKind={(kind, onNodeId) => {
+            add(kind, onNodeId);
+            setDraggingKind(null);
+          }}
+        />
+        <p className="mt-2 text-[12px] text-slate-400">{t("canvasHint")}</p>
         {issues.length > 0 && (
           <ul className="mt-4 space-y-1 text-[13px] text-amber-200">
             {issues.map((i, idx) => (
@@ -544,6 +453,7 @@ export function DagCanvasTab() {
                   key={name}
                   name={name}
                   value={value}
+                  spec={paramSpec(selected.kind, name)}
                   onChange={(v) =>
                     setSteps(updateStepInDag(steps, selected.id, { [name]: v }))
                   }
@@ -606,7 +516,11 @@ export function DagCanvasTab() {
                         updateStepInDag(steps, selected.id, {
                           sweep: {
                             ...(selected.sweep ?? {}),
-                            [sweepParam]: parseSweepInput(sweepParam, sweepRaw),
+                            [sweepParam]: parseSweepInput(
+                              sweepParam,
+                              sweepRaw,
+                              selected.kind
+                            ),
                           },
                         })
                       );

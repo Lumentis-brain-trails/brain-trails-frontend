@@ -12,6 +12,7 @@ import {
   kernelDensity,
   linearScale,
   linePath,
+  logScale,
   MUSE_POSITIONS,
   niceTicks,
   pairedPersonMeans,
@@ -19,9 +20,12 @@ import {
   sequentialColor,
   type ConnectivityMatrix,
   type ErpWave,
+  type PercolationCurve,
   type PsdCurve,
   type Topography,
+  type TravelCurve,
 } from "./lib/charts";
+import type { LabGroupGraph } from "@console/lib/client";
 
 type SvgRef = React.RefObject<SVGSVGElement | null>;
 
@@ -710,6 +714,330 @@ export function EffectBars({
           </text>
         </g>
       ))}
+    </svg>
+  );
+}
+
+/** X axis tick labels at the given values, with the axis title under them. */
+function XAxis({
+  ticks,
+  sx,
+  y,
+  label,
+  mid,
+  format = (v: number) => String(v),
+}: {
+  ticks: number[];
+  sx: (v: number) => number;
+  y: number;
+  label: string;
+  mid: number;
+  format?: (v: number) => string;
+}) {
+  return (
+    <g>
+      {ticks.map((v) => (
+        <text
+          key={v}
+          x={sx(v)}
+          y={y + 16}
+          fill={MUTED}
+          fontSize={11}
+          textAnchor="middle"
+        >
+          {format(v)}
+        </text>
+      ))}
+      <text x={mid} y={y + 36} fill={INK} fontSize={12} textAnchor="middle">
+        {label}
+      </text>
+    </g>
+  );
+}
+
+function YTitle({ label, h }: { label: string; h: number }) {
+  return (
+    <text
+      x={14}
+      y={h / 2}
+      fill={INK}
+      fontSize={12}
+      transform={`rotate(-90 14 ${h / 2})`}
+      textAnchor="middle"
+    >
+      {label}
+    </text>
+  );
+}
+
+const fmt = (v: number) =>
+  Math.abs(v) >= 100
+    ? v.toFixed(0)
+    : Math.abs(v) >= 1
+      ? v.toFixed(1)
+      : v.toPrecision(2);
+
+/**
+ * The travel curve of `dynamic_states`: the median distance the walk covers against the
+ * time it has, both on log axes, one line per step. The lag's point (the `travel`
+ * start's ball radius) is ringed.
+ */
+export function TravelChart({
+  svgRef,
+  curves,
+  xLabel,
+  yLabel,
+  lagLabel,
+}: {
+  svgRef: SvgRef;
+  curves: TravelCurve[];
+  xLabel: string;
+  yLabel: string;
+  lagLabel: string;
+}) {
+  const W = 560;
+  const H = 320;
+  const m = { l: 64, r: 24, t: 34, b: 52 };
+  const xs = curves.flatMap((c) => c.points.map((p) => p.seconds));
+  const ys = curves
+    .flatMap((c) => c.points.map((p) => p.distance))
+    .filter((v) => v > 0);
+  const x0 = Math.min(...xs);
+  const x1 = Math.max(...xs);
+  const y0 = Math.min(...ys) * 0.8;
+  const y1 = Math.max(...ys) * 1.25;
+  const sx = logScale([x0, x1], [m.l, W - m.r]);
+  const sy = logScale([y0, y1], [H - m.b, m.t]);
+  const yTicks = [y0 / 0.8, Math.sqrt((y0 / 0.8) * (y1 / 1.25)), y1 / 1.25];
+  return (
+    <svg
+      ref={svgRef}
+      width={W}
+      height={H}
+      viewBox={`0 0 ${W} ${H}`}
+      role="img"
+      aria-label={yLabel}
+    >
+      <YAxis ticks={yTicks} sy={sy} x0={m.l} x1={W - m.r} format={fmt} />
+      <XAxis
+        ticks={[...new Set(xs)].sort((a, b) => a - b)}
+        sx={sx}
+        y={H - m.b}
+        label={xLabel}
+        mid={(m.l + W - m.r) / 2}
+      />
+      <YTitle label={yLabel} h={H} />
+      {curves.map((c, i) => {
+        const color = PALETTE[i % PALETTE.length];
+        const d = c.points
+          .map((p, k) => `${k ? "L" : "M"} ${sx(p.seconds)} ${sy(p.distance)}`)
+          .join(" ");
+        return (
+          <g key={c.step}>
+            <path d={d} fill="none" stroke={color} strokeWidth={2} />
+            {c.points.map((p) => (
+              <g key={p.seconds}>
+                <circle
+                  cx={sx(p.seconds)}
+                  cy={sy(p.distance)}
+                  r={4}
+                  fill={color}
+                />
+                {p.seconds === c.lag && (
+                  <>
+                    <circle
+                      cx={sx(p.seconds)}
+                      cy={sy(p.distance)}
+                      r={8}
+                      fill="none"
+                      stroke={color}
+                      strokeWidth={1.5}
+                    />
+                    <text
+                      x={sx(p.seconds) + 10}
+                      y={sy(p.distance) + 16}
+                      fill={color}
+                      fontSize={11}
+                    >
+                      {lagLabel}
+                    </text>
+                  </>
+                )}
+              </g>
+            ))}
+          </g>
+        );
+      })}
+      <Legend items={curves.map((c) => c.step)} x={m.l} y={10} />
+    </svg>
+  );
+}
+
+/**
+ * A percolation curve: the share of windows in the largest piece of the CkNN graph
+ * against delta (log axis), with every link (solid) and without the links between
+ * windows that share samples (dashed); the readings the backend names are marked.
+ */
+export function PercolationChart({
+  svgRef,
+  curve,
+  xLabel,
+  yLabel,
+  allLabel,
+  apartLabel,
+}: {
+  svgRef: SvgRef;
+  curve: PercolationCurve;
+  xLabel: string;
+  yLabel: string;
+  allLabel: string;
+  apartLabel: string;
+}) {
+  const W = 640;
+  const H = 320;
+  const m = { l: 56, r: 24, t: 34, b: 52 };
+  const deltas = curve.curve.map((r) => r[0]);
+  const sx = logScale([deltas[0], deltas[deltas.length - 1]], [m.l, W - m.r]);
+  const sy = linearScale([0, 1], [H - m.b, m.t]);
+  const line = (col: 1 | 2) =>
+    curve.curve
+      .map((r, k) => `${k ? "L" : "M"} ${sx(r[0])} ${sy(r[col])}`)
+      .join(" ");
+  const lo = Math.ceil(Math.log10(deltas[0]) * 2) / 2;
+  const hi = Math.floor(Math.log10(deltas[deltas.length - 1]) * 2) / 2;
+  const xTicks: number[] = [];
+  for (let e = lo; e <= hi + 1e-9; e += 0.5)
+    xTicks.push(Number((10 ** e).toPrecision(2)));
+  const marks = Object.entries(curve.marks).filter(
+    (e): e is [string, number] =>
+      typeof e[1] === "number" &&
+      e[1] >= deltas[0] &&
+      e[1] <= deltas[deltas.length - 1]
+  );
+  return (
+    <svg
+      ref={svgRef}
+      width={W}
+      height={H}
+      viewBox={`0 0 ${W} ${H}`}
+      role="img"
+      aria-label={yLabel}
+    >
+      <YAxis
+        ticks={[0, 0.25, 0.5, 0.75, 1]}
+        sy={sy}
+        x0={m.l}
+        x1={W - m.r}
+        format={(v) => `${Math.round(v * 100)}%`}
+      />
+      <XAxis
+        ticks={xTicks}
+        sx={sx}
+        y={H - m.b}
+        label={xLabel}
+        mid={(m.l + W - m.r) / 2}
+        format={fmt}
+      />
+      <YTitle label={yLabel} h={H} />
+      {marks.map(([name, d], i) => (
+        <g key={name}>
+          <line
+            x1={sx(d)}
+            x2={sx(d)}
+            y1={m.t}
+            y2={H - m.b}
+            stroke={PALETTE[(i + 2) % PALETTE.length]}
+            strokeDasharray="3 3"
+            strokeOpacity={0.8}
+          />
+          <text
+            x={sx(d) + 3}
+            y={m.t + 10 + 12 * (i % 4)}
+            fill={PALETTE[(i + 2) % PALETTE.length]}
+            fontSize={10}
+          >
+            {name}
+          </text>
+        </g>
+      ))}
+      <path d={line(1)} fill="none" stroke={PALETTE[0]} strokeWidth={2} />
+      <path
+        d={line(2)}
+        fill="none"
+        stroke={PALETTE[1]}
+        strokeWidth={2}
+        strokeDasharray="6 4"
+      />
+      <Legend items={[allLabel, apartLabel]} x={m.l} y={10} />
+    </svg>
+  );
+}
+
+/**
+ * A group's Ball Mapper cover as the backend laid it out: balls sized by their windows,
+ * coloured by the label most of their windows carry, joined where they share windows.
+ */
+export function CoverGraphChart({
+  svgRef,
+  graph,
+  label,
+}: {
+  svgRef: SvgRef;
+  graph: LabGroupGraph;
+  label: string;
+}) {
+  const W = 640;
+  const H = 420;
+  const pad = 24;
+  const sx = linearScale(extent(graph.x), [pad, W - pad]);
+  const sy = linearScale(extent(graph.y), [H - pad, pad]);
+  const maxMass = Math.max(1, ...graph.mass);
+  const labels = [
+    ...new Set(graph.labels.flatMap((l) => Object.keys(l ?? {}))),
+  ].sort();
+  const colourOf = (i: number) => {
+    const counts = graph.labels[i] ?? {};
+    let best = "";
+    let n = -1;
+    for (const [k, v] of Object.entries(counts))
+      if (v > n) {
+        best = k;
+        n = v;
+      }
+    const at = labels.indexOf(best);
+    return at < 0 ? MUTED : PALETTE[at % PALETTE.length];
+  };
+  return (
+    <svg
+      ref={svgRef}
+      width={W}
+      height={H + 24}
+      viewBox={`0 0 ${W} ${H + 24}`}
+      role="img"
+      aria-label={label}
+    >
+      {graph.edges.map(([a, b], i) => (
+        <line
+          key={i}
+          x1={sx(graph.x[a])}
+          y1={sy(graph.y[a])}
+          x2={sx(graph.x[b])}
+          y2={sy(graph.y[b])}
+          stroke={MUTED}
+          strokeOpacity={0.5}
+        />
+      ))}
+      {graph.x.map((_, i) => (
+        <circle
+          key={i}
+          cx={sx(graph.x[i])}
+          cy={sy(graph.y[i])}
+          r={3 + 9 * Math.sqrt(graph.mass[i] / maxMass)}
+          fill={colourOf(i)}
+          fillOpacity={0.8}
+        />
+      ))}
+      <Legend items={labels.slice(0, 5)} x={pad} y={H + 6} />
     </svg>
   );
 }

@@ -1342,7 +1342,8 @@
             "encoding": "Codifica",
             "neuroscience": "Neuroscienze",
             "topology": "Topologia",
-            "statistics": "Statistica"
+            "statistics": "Statistica",
+            "dynamics": "Dinamica"
           },
           "guide": {
             "none": "Ancora nessuna guida per questo passo.",
@@ -1368,7 +1369,9 @@
             "incompatible_port": "{step} è collegato a un passo di cui non può leggere l'uscita.",
             "join_needs_two": "{step} ha bisogno di almeno due ingressi.",
             "too_many_variants": "Le variazioni producono troppe varianti.",
-            "classify_needs_ab": "{step} richiede una domanda A contro B."
+            "classify_needs_ab": "{step} richiede una domanda A contro B.",
+            "out_of_range": "Un'impostazione di {step} è fuori dai limiti che il laboratorio accetta.",
+            "cover_conflict": "{step}: epsilon è per la copertura fissa, delta per quelle variabili e CkNN, e il delta dalla percolazione richiede CkNN."
           },
           "save": {
             "title": "Salva come modello",
@@ -1386,6 +1389,44 @@
             "edit": "Può modificare",
             "submit": "Salva il modello",
             "saved": "Modello {title} salvato."
+          },
+          "paletteHint": "Trascina un passo sulla tela, oppure cliccalo per aggiungerlo dopo il passo selezionato.",
+          "canvasHint": "Rilascia un passo su un nodo per fargli leggere quel nodo. Trascina dal pallino colorato di uscita di un nodo a un altro nodo per collegarli. Clicca un collegamento per toglierlo; Canc toglie il passo o il collegamento selezionato.",
+          "dropEmpty": "Trascina qui un passo da sinistra per iniziare una pipeline.",
+          "dropHere": "Rilascia per aggiungere {kind}",
+          "dropOnNode": "Rilascia per aggiungere {kind} che legge {id}",
+          "wireTitle": "{from} alimenta {to}. Clicca per selezionarlo.",
+          "wireRemove": "Togli questo collegamento",
+          "inPort": "Legge: {ports}",
+          "outPort": "Dà {port}. Trascina su un altro passo per collegarlo.",
+          "param": {
+            "range": "Da {min} a {max}",
+            "rangeOpen": "Sopra {min}, fino a {max}",
+            "rangeAuto": "{range}; vuoto: lo sceglie il laboratorio",
+            "auto": "auto"
+          },
+          "kinds": {
+            "preprocess": "Filtri, notch, riferimento, correzione dei battiti di ciglia e ASR sul segnale grezzo",
+            "quality_gate": "Esclude le finestre segnate per contatto, buchi, movimenti degli occhi, muscoli o movimento",
+            "encode": "Le finestre come vettori: Petrus, potenza di banda o un modello dello zoo",
+            "join": "Mette fianco a fianco da due a quattro codifiche",
+            "spectral_neuro": "Pendenza 1/f, picco alfa, asimmetria e rapporti tra bande",
+            "connectivity": "wPLI, PLV o coerenza tra i quattro canali",
+            "erp": "Medie attorno ai marcatori e il picco in una finestra",
+            "classical": "Potenza di banda per blocco",
+            "reduce": "PCA o t-SNE, per esecuzione, persona o registrazione",
+            "graph": "Copertura Ball Mapper: palle fisse, variabili o CkNN",
+            "percolation": "Il delta a cui il grafo CkNN diventa un pezzo solo",
+            "neurometrics": "Entropia, ricorrenza, diametro e altro sulla mappa",
+            "navigation": "Il potenziale di navigazione e la sua ricompensa",
+            "nf_target": "Un obiettivo di neurofeedback appreso dai punteggi",
+            "dynamic_states": "Stati distinti da ciò che succede dopo",
+            "reliability": "Se una misura regge su brevi pezzi di una registrazione",
+            "growth": "Come cresce la mappa di una persona sessione dopo sessione",
+            "redraw": "Una mappa ridisegnata da zero a confronto con quella cresciuta",
+            "classify": "Distingue A da B, persona nuova o personalizzato",
+            "stats": "Test di gruppo con correzioni per i confronti multipli",
+            "mixed_model": "Modelli misti con sessioni e contesto come covariate"
           }
         },
         "figures": {
@@ -1408,7 +1449,20 @@
           "erpTitle": "ERP medio · {channel}",
           "erpCaption": "Media ± 1 SEM, negativo in alto; grigio: linea di base, ambra: la finestra della componente.",
           "ms": "Tempo (ms)",
-          "uv": "Ampiezza (µV)"
+          "uv": "Ampiezza (µV)",
+          "travelTitle": "Quanto si sposta il cammino in un dato tempo",
+          "travelCaption": "Da ogni passo dynamic_states: la distanza mediana percorsa in 1 s, nel lag (cerchiato: il raggio delle palle della partenza travel), in 16 s e in 64 s, in media sui gruppi stimati. Gli stati e il grafo tra di loro non sono ancora restituiti dal laboratorio, solo i loro conteggi e i bit.",
+          "travelLag": "lag: raggio delle palle",
+          "seconds": "Secondi (log)",
+          "distance": "Distanza nello spazio ridotto (log)",
+          "percTitle": "Percolazione: {step}, {group}",
+          "percCaption": "Quota di finestre nel pezzo più grande del grafo CkNN (k = {k}) al crescere di delta. Le linee tratteggiate sono le letture che il laboratorio nomina.",
+          "delta": "delta (log)",
+          "largestPiece": "Pezzo più grande",
+          "allLinks": "tutti i collegamenti",
+          "apartLinks": "senza le finestre sovrapposte",
+          "coverTitle": "Copertura: {step}, {group}",
+          "coverCaption": "{balls} palle e {links} collegamenti, grandi quanto le loro finestre e colorate con l'etichetta che porta la maggior parte di esse. Disegnata per i gruppi che contengono finestre seguite."
         },
         "tables": {
           "copyLatex": "Copia LaTeX",
