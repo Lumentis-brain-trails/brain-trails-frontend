@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { NextRequest } from "next/server";
-import { middleware } from "./middleware";
+import { config, middleware } from "./middleware";
 
 const signedIn = (path: string) =>
   new NextRequest(`http://localhost${path}`, {
@@ -20,6 +20,13 @@ describe("middleware", () => {
   test("lets sessions through", () => {
     expect(middleware(signedIn("/admin")).status).toBe(200);
     expect(middleware(signedIn("/today/run/a1")).status).toBe(200);
+  });
+
+  test("what is behind the bell is guarded like the rest of the person's room", () => {
+    expect(config.matcher).toContain("/notices");
+    expect(middleware(signedIn("/notices")).status).toBe(200);
+    const res = middleware(new NextRequest("http://localhost/notices"));
+    expect(new URL(res.headers.get("location")!).pathname).toBe("/login");
   });
 
   test("a retired page leads to the front door, whoever asks", () => {

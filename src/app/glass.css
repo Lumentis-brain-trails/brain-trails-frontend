@@ -8,69 +8,139 @@
  *
  * Choices are attributes, on the scope or on any part of it:
  *   data-text="normal | large | xlarge"   the person's text size
- *   data-light="day | evening"            absent: evening under data-theme="dark"
+ *   data-scene="morning | sunset | night" the moment of the day; absent, the one the
+ *                                         document is in (`data-scene` on <html>, kept
+ *                                         by `SceneKeeper`: the hour, or the one chosen)
  *   data-transparency="off"               solid panels, as the system can also ask
  *   data-motion="off"                     nothing moves, as the system can also ask
- *   data-sky="water | sun | ..."          the landscape's palette (`Screen`, `Backdrop`)
  *
- * Colours are read back by `glass/contrast.test.ts`, which measures every text on the
- * lightest and the darkest point a panel can lie on: change one here and it answers.
+ * Every colour is one of the palette's (`--p-*`) or a transparency of one; the names
+ * and values are `components/glass/tokens.ts`, the phone app's too. `palette.test.ts`
+ * holds this file to them, and `contrast.test.ts` measures every text on every point a
+ * panel can lie on, in each of the three moments: change one here and they answer.
  */
 
 /* ---- tokens -------------------------------------------------------------- */
 [data-skin="glass"] {
   color-scheme: light;
 
-  /* text */
-  --g-ink: #17302c;
-  --g-ink-2: #2b4640;
-  --g-strong: #084038;
-  --g-line: rgba(23, 48, 44, 0.16);
-  --g-control: #4c625d;
+  /* the Lumentis palette (docs/DESIGN.md): the logo, and what is drawn from it */
+  --p-navy: #435191;
+  --p-blue: #83a7e3;
+  --p-sky: #bad7f0;
+  --p-orange: #eba651;
+  --p-cream: #f5f1e5;
+  --p-night: #10201c;
+  --p-ink: #1c2548;
+  --p-navy-deep: #343f78;
+  --p-slate: #56608a;
+  --p-mist: #dfeaf8;
+  --p-paper: #fcf9f1;
+  --p-orange-light: #f6c877;
+  /* morning and day */
+  --p-clear: #cfe6fa;
+  --p-haze: #9fc3ec;
+  --p-meadow: #c4e8b0;
+  --p-hill: #93d0a0;
+  --p-sun-pale: #f9dc7a;
+  --p-wood: #2f5f47;
+  /* sunset, kept soft */
+  --p-peach: #fde7c9;
+  --p-glow: #f6c98f;
+  --p-lavender: #b3c3f0;
+  --p-lavender-deep: #8ea6e6;
+  --p-sun-low: #f4a261;
+  /* night */
+  --p-dusk: #17223f;
+  --p-dusk-far: #22305a;
+  --p-dusk-hill: #1c3a4a;
+  --p-dusk-meadow: #24485a;
+  --p-dusk-paper: #111a33;
+  --p-moon: #f3e6b8;
+  --p-star: #fff8ea;
+  /* said, never decorated with; there is no red */
+  --p-warm: #8a4b12;
+  --p-alarm: #d98a2b;
+  --p-white: #ffffff;
+  --p-ink-soft: #333f6b;
+  --p-star-soft: #e0e6f2;
+  --p-slate-light: #a9b8d6;
+  --p-warm-light: #ffe0d8;
+  --p-shadow: #000614;
 
-  /* panels: `panel` is the common one, `panel-strong` where people read at length */
-  --g-panel: rgba(255, 255, 255, 0.8);
-  --g-panel-strong: rgba(255, 255, 255, 0.88);
-  --g-solid: #f8fcfa;
+  /* text: the logo's blues are what is read and pressed */
+  --g-ink: var(--p-ink);
+  --g-ink-2: var(--p-ink-soft);
+  --g-strong: var(--p-navy-deep);
+  --g-line: rgba(28, 37, 72, 0.16);
+  --g-control: var(--p-slate);
+
+  /* panels: cream paper, a little see-through over the land; `panel-strong` where
+     people read at length */
+  --g-panel: rgba(252, 249, 241, 0.88);
+  --g-panel-strong: rgba(252, 249, 241, 0.94);
+  --g-solid: var(--p-cream);
   --g-rim: rgba(255, 255, 255, 0.85);
-  --g-shade: rgba(6, 58, 52, 0.2);
+  --g-shade: rgba(28, 37, 72, 0.2);
   --g-blur: blur(18px) saturate(1.3);
-  --g-scrim: rgba(5, 42, 37, 0.5);
+  --g-scrim: rgba(28, 37, 72, 0.5);
 
   /* the button that starts things, and the one that does not insist */
-  --g-main-a: #106257;
-  --g-main-b: #0b4f47;
-  --g-on-main: #ffffff;
+  --g-main-a: var(--p-navy);
+  --g-main-b: var(--p-navy-deep);
+  --g-on-main: var(--p-white);
   --g-main-rim: rgba(255, 255, 255, 0.4);
-  --g-sun-a: #ffdc73;
-  --g-sun-b: #f5bc2c;
-  --g-ghost: rgba(255, 255, 255, 0.94);
+  --g-sun-a: var(--p-orange-light);
+  --g-sun-b: var(--p-orange);
+  --g-ghost: rgba(252, 249, 241, 0.96);
 
-  --g-field: #ffffff;
-  --g-active: #0f6056;
-  --g-on-active: #ffffff;
-  --g-warm: #7a2226;
-  --g-dots: #2f7f75;
-  --g-ring: #17302c;
+  --g-field: var(--p-white);
+  --g-active: var(--p-navy);
+  --g-on-active: var(--p-white);
+  /* a problem's mark, never its words: those are in ink */
+  --g-warm: var(--p-warm);
+  /* something new: the dot on the bell and on a place */
+  --g-news: var(--p-alarm);
+  --g-dots: var(--p-blue);
+  --g-ring: var(--p-ink);
+  /* what somebody says: a white balloon with an inked outline, not a panel */
+  --g-balloon: var(--p-white);
+  /* what is drawn on the land in the pictures of "Why trails" */
+  --g-art-trail: var(--p-white);
+  --g-art-bramble: var(--p-wood);
+  --g-art-pole: var(--p-navy);
+  --g-art-stone: var(--p-cream);
+  --g-art-stone-2: var(--p-mist);
+  --g-art-band: var(--p-orange);
 
-  /* the paper tones keep dark ink, by day and by evening */
-  --g-tone-sun: #fbd460;
-  --g-tone-leaf: #b4d97c;
-  --g-tone-cream: #feebae;
+  /* the paper tones keep dark ink in every moment: `sun` is here and chosen, `leaf` is
+     behind me, `cream` is mine */
+  --g-tone-sun: var(--p-orange-light);
+  --g-tone-leaf: var(--p-mist);
+  --g-tone-cream: var(--p-cream);
+  --g-paper-ink: var(--p-ink);
 
-  /* type */
-  --g-serif: var(--font-display);
+  /* the landscape: the same on every screen, in the moment's colours (morning here) */
+  --sky: var(--p-clear);
+  --sky-far: var(--p-haze);
+  --hill: var(--p-hill);
+  --meadow: var(--p-meadow);
+  --sun: var(--p-sun-pale);
+  --on-sky: var(--p-ink);
+
+  /* type: one face in this room, in two weights, whatever a class asks for: one to
+     read, one for what names or starts something. A title is larger and bold. */
   --g-sans: var(--font-sans);
-  /* two weights in this room, whatever a class asks for: one to read, one for what
-     names or starts something. A third would be a difference nobody can name. */
   --font-weight-medium: 700;
   --font-weight-semibold: 700;
+  /* four sizes on a screen: the title, a heading, what is read (a button's label is
+     that size, in bold), what is said in passing (the bar's names are that size) */
   --g-scale: 1;
   --g-title: 34px;
   --g-heading: 22px;
   --g-body: 20px;
-  --g-small: 18px;
-  --g-label: 21px;
+  --g-small: 17px;
+  --g-label: 20px;
   --g-nav: 17px;
   --g-target: 56px;
 
@@ -81,8 +151,8 @@
   /* the tokens of globals.css, so its primitives sit well inside the glass */
   --canvas: var(--g-solid);
   --surface: var(--g-solid);
-  --surface-2: rgba(23, 48, 44, 0.07);
-  --surface-3: rgba(23, 48, 44, 0.13);
+  --surface-2: rgba(28, 37, 72, 0.07);
+  --surface-3: rgba(28, 37, 72, 0.13);
   --ink: var(--g-ink);
   --ink-2: var(--g-ink-2);
   --ink-3: var(--g-ink-2);
@@ -90,8 +160,19 @@
   --hairline-strong: var(--g-control);
   --accent: var(--g-active);
   --accent-hover: var(--g-strong);
-  --accent-soft: rgba(15, 96, 86, 0.12);
+  --accent-soft: rgba(67, 81, 145, 0.12);
   --on-accent: var(--g-on-active);
+  --glass: var(--g-panel-strong);
+  --scrim: var(--g-scrim);
+  /* its status colours too: there is no red and no green in this room. A problem's
+     words are in ink on a ground of pale amber; what went well is in the navy of
+     everything that is read */
+  --danger: var(--g-ink);
+  --danger-soft: rgba(138, 75, 18, 0.16);
+  --warn: var(--g-ink);
+  --warn-soft: rgba(246, 200, 119, 0.4);
+  --ok: var(--g-strong);
+  --ok-soft: rgba(67, 81, 145, 0.12);
 
   position: relative;
   isolation: isolate;
@@ -107,8 +188,9 @@
   --g-title: 38px;
   --g-heading: 25px;
   --g-body: 23px;
-  --g-small: 20px;
-  --g-label: 24px;
+  --g-small: 19px;
+  --g-label: 23px;
+  /* five names still fit a phone's bar: they grow less than the rest */
   --g-nav: 17px;
   --g-target: 62px;
 }
@@ -118,41 +200,65 @@
   --g-title: 42px;
   --g-heading: 29px;
   --g-body: 27px;
-  --g-small: 23px;
+  --g-small: 22px;
   --g-label: 27px;
   --g-nav: 18px;
   --g-target: 68px;
 }
 
-/* evening: the same landscape after sunset, dark glass, cream ink */
-[data-skin="glass"][data-light="evening"],
-[data-theme="dark"] [data-skin="glass"]:not([data-light="day"]) {
+/* sunset: the day's paper and ink; only the landscape changes */
+[data-skin="glass"][data-scene="sunset"],
+[data-scene="sunset"] [data-skin="glass"]:not([data-scene]) {
+  --sky: var(--p-peach);
+  --sky-far: var(--p-glow);
+  --hill: var(--p-lavender-deep);
+  --meadow: var(--p-lavender);
+  --sun: var(--p-sun-low);
+}
+
+/* night: the same land with the light out, dark paper, cream ink */
+[data-skin="glass"][data-scene="night"],
+[data-scene="night"] [data-skin="glass"]:not([data-scene]) {
   color-scheme: dark;
-  --g-ink: #fff8ea;
-  --g-ink-2: #e3ece4;
-  --g-strong: #bfe6df;
+  --g-ink: var(--p-star);
+  --g-ink-2: var(--p-star-soft);
+  --g-strong: var(--p-sky);
   --g-line: rgba(255, 248, 234, 0.2);
-  --g-control: #a9c4bc;
-  --g-panel: rgba(9, 43, 39, 0.82);
-  --g-panel-strong: rgba(9, 43, 39, 0.9);
-  --g-solid: #0b332e;
+  --g-control: var(--p-slate-light);
+  --g-panel: rgba(17, 26, 51, 0.86);
+  --g-panel-strong: rgba(17, 26, 51, 0.93);
+  --g-solid: var(--p-dusk-paper);
   --g-rim: rgba(255, 255, 255, 0.2);
-  --g-shade: rgba(0, 12, 10, 0.4);
-  --g-scrim: rgba(0, 12, 10, 0.66);
-  --g-main-a: #bfe6df;
-  --g-main-b: #9ed3c9;
-  --g-on-main: #0a2b27;
+  --g-shade: rgba(0, 6, 20, 0.4);
+  --g-scrim: rgba(0, 6, 20, 0.66);
+  --g-main-a: var(--p-sky);
+  --g-main-b: var(--p-haze);
+  --g-on-main: var(--p-dusk-paper);
   --g-main-rim: rgba(255, 255, 255, 0.7);
-  --g-ghost: rgba(9, 43, 39, 0.94);
-  --g-field: #0b332e;
-  --g-active: #bfe6df;
-  --g-on-active: #0a2b27;
-  --g-warm: #ffe0d8;
-  --g-dots: #8fcabf;
-  --g-ring: #fff8ea;
+  --g-ghost: rgba(17, 26, 51, 0.95);
+  --g-field: var(--p-dusk-paper);
+  --g-active: var(--p-blue);
+  --g-on-active: var(--p-dusk-paper);
+  --g-warm: var(--p-warm-light);
+  --g-ring: var(--p-star);
+  --g-balloon: var(--p-dusk-paper);
+  --g-art-trail: var(--p-star);
+  --g-art-bramble: var(--p-dusk-paper);
+  --g-art-pole: var(--p-sky);
+  --g-art-stone: var(--p-star-soft);
+  --g-art-stone-2: var(--p-slate-light);
+  --sky: var(--p-dusk);
+  --sky-far: var(--p-dusk-far);
+  --hill: var(--p-dusk-hill);
+  --meadow: var(--p-dusk-meadow);
+  --sun: var(--p-moon);
+  --on-sky: var(--p-star);
   --surface-2: rgba(255, 248, 234, 0.1);
   --surface-3: rgba(255, 248, 234, 0.18);
-  --accent-soft: rgba(191, 230, 223, 0.16);
+  --accent-soft: rgba(131, 167, 227, 0.16);
+  --danger-soft: rgba(255, 224, 216, 0.16);
+  --warn-soft: rgba(246, 200, 119, 0.2);
+  --ok-soft: rgba(131, 167, 227, 0.16);
 }
 
 /* solid panels: asked by the person or the system, or because the browser has no blur */
@@ -180,149 +286,36 @@
   }
 }
 
-/* ---- the landscape's palettes --------------------------------------------- */
-/* sky, the hill far away, the near hills in two greens, the sun, and
-   what is written straight on the sky (titles; never on the hills) */
-[data-skin="glass"] [data-sky="water"] {
-  --sky: #62bdb1;
-  --sky-far: #4dab9f;
-  --hill: #7fae3f;
-  --meadow: #a9d16b;
-  --sun: #f9cb46;
-  --on-sky: #17302c;
-}
-[data-skin="glass"] [data-sky="sun"] {
-  --sky: #f9cb46;
-  --sky-far: #e3a51f;
-  --hill: #7fae3f;
-  --meadow: #a9d16b;
-  --sun: #feebae;
-  --on-sky: #17302c;
-}
-[data-skin="glass"] [data-sky="coral"] {
-  --sky: #f27a6e;
-  --sky-far: #d9574f;
-  --hill: #7fae3f;
-  --meadow: #a9d16b;
-  --sun: #f9cb46;
-  --on-sky: #17302c;
-}
-[data-skin="glass"] [data-sky="violet"] {
-  --sky: #6c58ae;
-  --sky-far: #53418f;
-  --hill: #7fae3f;
-  --meadow: #a9d16b;
-  --sun: #f9cb46;
-  --on-sky: #ffffff;
-}
-[data-skin="glass"] [data-sky="leaf"] {
-  --sky: #bfe6df;
-  --sky-far: #5bb8ac;
-  --hill: #7fae3f;
-  --meadow: #a9d16b;
-  --sun: #f9cb46;
-  --on-sky: #17302c;
-}
-[data-skin="glass"] [data-sky="pine"] {
-  --sky: #12695f;
-  --sky-far: #0d5b52;
-  --hill: #0a5048;
-  --meadow: #0d5b52;
-  --sun: #8fcabf;
-  --on-sky: #ffffff;
-}
-
-:is(
-    [data-skin="glass"][data-light="evening"],
-    [data-theme="dark"] [data-skin="glass"]:not([data-light="day"])
-  )
-  [data-sky] {
-  --hill: #2a4a1c;
-  --meadow: #36591f;
-  --sun: #f3dfa0;
-  --on-sky: #fff8ea;
-}
-:is(
-    [data-skin="glass"][data-light="evening"],
-    [data-theme="dark"] [data-skin="glass"]:not([data-light="day"])
-  )
-  [data-sky="water"] {
-  --sky: #1d5954;
-  --sky-far: #174a46;
-}
-:is(
-    [data-skin="glass"][data-light="evening"],
-    [data-theme="dark"] [data-skin="glass"]:not([data-light="day"])
-  )
-  [data-sky="sun"] {
-  --sky: #6b4c12;
-  --sky-far: #573c0c;
-}
-:is(
-    [data-skin="glass"][data-light="evening"],
-    [data-theme="dark"] [data-skin="glass"]:not([data-light="day"])
-  )
-  [data-sky="coral"] {
-  --sky: #74322f;
-  --sky-far: #5e2624;
-}
-:is(
-    [data-skin="glass"][data-light="evening"],
-    [data-theme="dark"] [data-skin="glass"]:not([data-light="day"])
-  )
-  [data-sky="violet"] {
-  --sky: #382a66;
-  --sky-far: #2a1e52;
-}
-:is(
-    [data-skin="glass"][data-light="evening"],
-    [data-theme="dark"] [data-skin="glass"]:not([data-light="day"])
-  )
-  [data-sky="leaf"] {
-  --sky: #2c5a52;
-  --sky-far: #1f4a43;
-}
-:is(
-    [data-skin="glass"][data-light="evening"],
-    [data-theme="dark"] [data-skin="glass"]:not([data-light="day"])
-  )
-  [data-sky="pine"] {
-  --sky: #0d4a43;
-  --sky-far: #0a3e38;
-  --hill: #08342f;
-  --meadow: #0a3e38;
-}
-
 /* ---- pieces --------------------------------------------------------------- */
 /* In a layer below Tailwind's utilities, so a class on the element still wins. */
 @layer components {
   [data-skin="glass"] {
     /* type */
-    /* two games in a row on a phone, never more than three */
+    /* two games across on a phone, so that all six are in sight; never more than
+       three */
     .g-tiles {
       display: grid;
       grid-template-columns: repeat(
         auto-fit,
-        minmax(max(30%, min(100%, calc(152px * var(--g-scale)))), 1fr)
+        minmax(max(30%, min(100%, calc(150px * var(--g-scale)))), 1fr)
       );
-      gap: 12px;
+      gap: 10px;
     }
     .g-game-scene {
       height: 340px;
     }
+    /* a title is larger and bold, in the same face as everything else */
     .g-title,
-    .g-heading,
-    .g-tile-title {
-      font-family: var(--g-serif);
-      font-weight: 600;
+    .g-heading {
+      font-family: var(--g-sans);
+      font-weight: 700;
       overflow-wrap: break-word;
     }
     .g-title {
       text-wrap: balance;
     }
     /* a game's name may be one long word: it breaks well, and only when it must */
-    .g-heading,
-    .g-tile-title {
+    .g-heading {
       hyphens: auto;
       hyphenate-limit-chars: 12 5 4;
     }
@@ -341,10 +334,6 @@
     .g-small {
       font-size: var(--g-small);
       line-height: 1.3;
-    }
-    .g-tile-title {
-      font-size: calc(19px * var(--g-scale));
-      line-height: 1.12;
     }
     .g-who {
       display: block;
@@ -385,23 +374,24 @@
     }
     .g-panel:is([data-tone="sun"], [data-tone="leaf"], [data-tone="cream"]) {
       color-scheme: light;
-      --g-ink: #17302c;
-      --g-ink-2: #2b4640;
-      --g-strong: #084038;
-      --g-line: rgba(23, 48, 44, 0.24);
-      --g-ring: #17302c;
-      --g-control: #4c625d;
-      --g-panel-strong: rgba(255, 255, 255, 0.88);
-      --g-solid: #f8fcfa;
-      --g-main-a: #106257;
-      --g-main-b: #0b4f47;
-      --g-on-main: #ffffff;
-      --g-ghost: rgba(255, 255, 255, 0.94);
-      --g-field: #ffffff;
-      --g-active: #0f6056;
-      --g-on-active: #ffffff;
-      --g-warm: #7a2226;
-      --g-dots: #2f7f75;
+      --g-ink: var(--p-ink);
+      --g-ink-2: var(--p-ink-soft);
+      /* on a coloured paper the darker ink: the navy of a link is too pale there */
+      --g-strong: var(--p-ink);
+      --g-line: rgba(28, 37, 72, 0.24);
+      --g-ring: var(--p-ink);
+      --g-control: var(--p-slate);
+      --g-panel-strong: rgba(252, 249, 241, 0.94);
+      --g-solid: var(--p-cream);
+      --g-main-a: var(--p-navy);
+      --g-main-b: var(--p-navy-deep);
+      --g-on-main: var(--p-white);
+      --g-ghost: rgba(252, 249, 241, 0.96);
+      --g-field: var(--p-white);
+      --g-active: var(--p-navy);
+      --g-on-active: var(--p-white);
+      --g-warm: var(--p-warm);
+      --g-balloon: var(--p-white);
       --ink: var(--g-ink);
       --ink-2: var(--g-ink-2);
       --ink-3: var(--g-ink-2);
@@ -411,7 +401,7 @@
     .g-panel[data-tone="sun"] {
       background: var(--g-tone-sun);
       box-shadow:
-        0 0 0 3.5px #17302c,
+        0 0 0 3.5px var(--g-paper-ink),
         0 10px 26px var(--g-shade);
     }
     .g-panel[data-tone="leaf"] {
@@ -457,7 +447,7 @@
     }
     .g-button[data-kind="sun"] {
       background: linear-gradient(var(--g-sun-a), var(--g-sun-b));
-      color: #17302c;
+      color: var(--g-paper-ink);
       box-shadow:
         inset 0 1.5px 0 rgba(255, 255, 255, 0.8),
         0 8px 18px var(--g-shade);
@@ -563,7 +553,8 @@
       height: 12px;
       border-radius: 50%;
       border: 2px solid var(--g-solid);
-      background: #c93f38;
+      /* amber, never red: red beside green is lost on many eyes */
+      background: var(--g-news);
     }
 
     /* a row of coins: they shrink together when the card is narrower than all of them */
@@ -666,6 +657,147 @@
       margin: -84px -12px calc(var(--g-gap) * -1 - 2px) -30px;
     }
 
+    /* Today's head: the date and the greeting on the sky, the bell at the top right,
+       with a little room above them */
+    .g-today-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-top: 12px;
+      padding-inline: 4px;
+    }
+    .g-today-words {
+      display: flex;
+      flex: 1;
+      min-width: 0;
+      flex-direction: column;
+      gap: 2px;
+    }
+    /* what is new is behind it; a dot when there is something */
+    .g-bell {
+      position: relative;
+      display: flex;
+      flex: none;
+      width: var(--g-target);
+      height: var(--g-target);
+      box-sizing: border-box;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: var(--g-ghost);
+      box-shadow: inset 0 0 0 1.5px var(--g-rim);
+      color: var(--g-ink);
+    }
+    .g-bell .g-dot {
+      top: 9px;
+      right: 10px;
+    }
+
+    /* whoever comes along, whole, standing on the land at the right, and what they say
+       in a balloon on the left: white with an inked outline and a tail towards them.
+       Unlike a panel on purpose: a panel is what the app shows, a balloon what somebody
+       says. */
+    .g-saying {
+      display: flex;
+      align-items: flex-end;
+      /* on a wide window the balloon stays a balloon, beside whoever speaks */
+      justify-content: flex-end;
+      gap: 12px;
+    }
+    .g-saying[data-side="left"] {
+      flex-direction: row-reverse;
+    }
+    .g-balloon {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      max-width: 34em;
+      box-sizing: border-box;
+      margin-bottom: 6px;
+      padding: 12px 16px;
+      border: 2.5px solid var(--g-ink);
+      border-radius: 28px;
+      background: var(--g-balloon);
+      color: var(--g-ink);
+    }
+    .g-balloon-tail {
+      position: absolute;
+      top: 18px;
+      right: -25px;
+      width: 30px;
+      height: 30px;
+      overflow: visible;
+    }
+    .g-saying[data-side="left"] .g-balloon-tail {
+      right: auto;
+      left: -25px;
+      transform: scaleX(-1);
+    }
+    .g-balloon-tail .g-tail-fill {
+      fill: var(--g-balloon);
+    }
+    .g-balloon-tail .g-tail-line {
+      fill: none;
+      stroke: var(--g-ink);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    /* the frame is wider than the figure: the balloon may reach into it */
+    .g-saying-figure {
+      display: flex;
+      flex: none;
+      margin: 0 -10px 0 -22px;
+    }
+    .g-saying[data-side="left"] .g-saying-figure {
+      margin: 0 -22px 0 -10px;
+    }
+
+    /* the day's session: one card that is the button. Its foot, when it has one (the
+       headband), is a second and quieter way in under a line. */
+    .g-session-go {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-radius: var(--g-r-panel);
+      text-decoration: none;
+    }
+    .g-session-foot:empty {
+      display: none;
+    }
+    .g-session-foot {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px 20px 16px;
+      border-top: 1.5px solid var(--g-line);
+    }
+    .g-play {
+      display: flex;
+      flex: none;
+      width: var(--g-target);
+      height: var(--g-target);
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: var(--g-active);
+      color: var(--g-on-active);
+    }
+
+    /* the stages of the path, the areas of "how it is going": rows in one panel */
+    .g-stage {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: var(--g-target);
+      padding: 0 10px;
+      border-radius: 18px;
+    }
+    .g-stage[aria-current="step"] {
+      background: var(--g-tone-sun);
+      color: var(--g-paper-ink);
+    }
+
     /* the account's own cards, drawn for the workspace: their small print grows here */
     .g-cards {
       --text-xs: calc(17px * var(--g-scale));
@@ -701,6 +833,19 @@
       top: 0;
       height: var(--hz);
       overflow: visible;
+    }
+    /* the goal: a small flag on the top of the far hill, under the sun */
+    .g-backdrop-flag {
+      left: calc(100% * 333 / 390 - 3px);
+      top: calc(var(--hz) * 162.6 / 300 - 40px);
+      width: 26px;
+      height: 42px;
+    }
+    .g-backdrop-flag .g-flag-pole {
+      fill: var(--on-sky);
+    }
+    .g-backdrop-flag .g-flag-cloth {
+      fill: var(--g-active);
     }
     .g-backdrop-low {
       top: calc(var(--hz) - 1px);
@@ -788,7 +933,7 @@
       border-radius: 16px;
     }
     .g-trail-bramble {
-      stroke: color-mix(in srgb, var(--hill, #7fae3f) 45%, #06180a);
+      stroke: var(--g-art-bramble);
     }
 
     /* rows */
@@ -931,19 +1076,16 @@
       opacity: 1;
     }
 
-    /* a game's tile */
+    /* a game's tile: its coin, its name, what it trains, on the same paper as the
+       rest. The coin is the only thing in the game's own colour. */
     .g-tile {
-      position: relative;
       display: flex;
-      min-height: 206px;
+      min-height: calc(132px * var(--g-scale));
       flex-direction: column;
-      gap: 10px;
-      overflow: hidden;
-      padding: 12px 10px 10px 14px;
-      border-radius: 24px;
-      box-shadow:
-        0 0 0 2.5px rgba(255, 255, 255, 0.85),
-        0 10px 22px var(--g-shade);
+      align-items: center;
+      gap: 4px;
+      padding: 12px 8px;
+      text-align: center;
       text-decoration: none;
     }
 
@@ -964,7 +1106,7 @@
       padding: 22px 20px max(22px, env(safe-area-inset-bottom));
     }
     .g-sheet::backdrop {
-      background: var(--g-scrim, rgba(5, 42, 37, 0.5));
+      background: var(--g-scrim, rgba(28, 37, 72, 0.5));
     }
     .g-sheet[open] {
       animation: g-rise var(--m-base) var(--m-out) both;
@@ -1076,12 +1218,18 @@
     [data-skin="glass"] .g-moment-figure {
       zoom: 0.6;
     }
-    [data-skin="glass"] .g-header-figure {
+    [data-skin="glass"] :is(.g-header-figure, .g-saying-figure) {
       zoom: 0.72;
     }
     /* with the largest text there is no room for the figure and the words: the words */
     [data-skin="glass"][data-text="xlarge"]
-      :is(.g-header-figure, .g-speech-face, .g-moment-figure) {
+      :is(
+        .g-header-figure,
+        .g-speech-face,
+        .g-moment-figure,
+        .g-saying-figure,
+        .g-balloon-tail
+      ) {
       display: none !important;
     }
     /* and the words may be as wide as the page, so nothing is painted behind them */
@@ -1091,17 +1239,15 @@
     [data-skin="glass"][data-text="xlarge"] .g-backdrop-sun {
       display: none;
     }
-    /* and what starts the day comes before the drawings of what it holds */
-    [data-skin="glass"][data-text="xlarge"] .g-today > :first-child {
-      order: -2;
-    }
-    [data-skin="glass"][data-text="xlarge"] .g-today > .g-foot {
-      order: -1;
-    }
   }
 }
 
 /* outside the layers: the classes below are utilities, or unlayered (`globals.css`) */
+/* a button that takes something away fills with ink when it is hovered: what is written
+   on it is the paper's colour, by day and by night */
+[data-skin="glass"] .hover\:bg-danger:hover {
+  color: var(--g-solid);
+}
 [data-skin="glass"] .g-cards .type-caption {
   font-size: calc(17px * var(--g-scale));
 }
@@ -1190,6 +1336,13 @@
 }
 [data-skin="clinic"] .type-heading {
   font-size: 17px;
+}
+/* the entry screens were written with the desk's titles: in the person's room they are
+   in its one face, bold. After the desk's rule, so a glass piece shown on the desk (the
+   gallery) keeps the room's face too. */
+[data-skin="glass"] :is(.type-display, .type-title, .type-heading) {
+  font-family: var(--g-sans);
+  font-weight: 700;
 }
 /* a session on the whole screen: the column steps aside */
 html[data-focus] [data-skin="clinic"] :is(.c-side, .c-bar) {

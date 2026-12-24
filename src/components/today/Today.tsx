@@ -1,50 +1,56 @@
 "use client";
 
 /**
- * Today (plan V6, sprint 3): one thing to do, one goal for the week, one button.
+ * Today (plan V6, sprint 3): one thing to do, one goal for the week.
  *
  * What it says is decided in `lib/today.ts`. With a program it is the program's session
  * of today, and nothing else asks to be played (gap L3); without one, the trail's games.
- * A clinic's patient also finds their carer's last message and, under the session, what
- * the clinic assigned. The headband is a second and quieter choice, there only when the
- * account may use it, and otherwise not mentioned unless the person can do something.
+ * A clinic's patient also finds, under the session, what the clinic assigned. The
+ * headband is a second and quieter choice, there only when the account may use it, and
+ * otherwise not mentioned unless the person can do something.
+ *
+ * How it is arranged (the phone app's `TodayScreen`, the same): the date and the
+ * greeting on the sky with the bell at the top right; the land starting low, and whoever
+ * comes along standing on it, whole, beside what they say in a balloon; the day's
+ * session as one card that starts it when pressed (`SessionCard`); the week under it.
+ * What is new (the clinic's message, the monthly round) is behind the bell
+ * (`components/notices`), and the day tells the bell: a bell that watched the program
+ * itself would ask for it again each time this page is redrawn.
  */
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Character } from "@/components/cast/Character";
 import type { Pose } from "@/components/cast/figure";
 import type { Moment as MomentName } from "@/components/cast/voice";
 import { Medal } from "@/components/coins/CoinRow";
 import {
+  Bell,
   BigButton,
-  Foot,
   GoalDots,
-  Initials,
   Notice,
   Panel,
-  Pill,
+  Saying,
   SectionTitle,
-  SkyHeader,
-  Speech,
   TextLink,
   WeekDots,
 } from "@/components/glass";
-import { GameRow } from "@/components/moments/GameRow";
 import { Listen, useLine } from "@/components/moments/Moment";
 import { AppScreen } from "@/components/shell/GlassShell";
 import { OrgSwitch } from "@/components/shell/OrgSwitch";
 import { Acceptance, useAsksAcceptance } from "@/components/clinic/Acceptance";
 import { AfterSession } from "@/components/therapy/AfterSession";
 import { useFormatLocale } from "@/i18n/formatLocale";
+import { aboutToday } from "@/lib/about";
 import { useMyClinic } from "@/lib/clinic";
+import type { MyEntitlements } from "@/lib/entitlements";
 import { useErrorMessage } from "@/lib/errorMessage";
 import { localized, useExercises } from "@/lib/exercises/catalogue";
 import { useExerciseRounds } from "@/lib/exercises/rounds";
 import { useFeature } from "@/lib/features";
 import { formatDate } from "@/lib/format";
 import { useHeadbandHere } from "@/lib/headband";
-import { useMyMessages } from "@/lib/messages";
+import { useMe } from "@/lib/me";
+import { useProgress } from "@/lib/progress";
 import {
   type MyProgram,
   useTrainingScreens,
@@ -59,10 +65,18 @@ import {
 } from "@/lib/today";
 import { useWelcome } from "@/lib/welcome";
 import { Assigned } from "./Assigned";
+import { SessionCard } from "./SessionCard";
 import { useWeekDays } from "./week";
 
 const PART = (hour: number) =>
   hour < 5 ? "evening" : hour < 13 ? "morning" : hour < 18 ? "day" : "evening";
+
+/**
+ * From this many letters a sentence is said in the smaller size, so that the balloon
+ * stays beside the figure: the characters' own lines are shorter, what they tell about
+ * the app is longer.
+ */
+const LONG_SENTENCE = 90;
 
 export function Today() {
   const t = useTranslations("app.today");
@@ -107,9 +121,10 @@ export function Today() {
         <Assigned />
       </Page>
     );
-  if (view.kind === "program") return <ProgramDay program={view.program} />;
+  if (view.kind === "program")
+    return <ProgramDay program={view.program} plan={view.entitlements} />;
   return (
-    <Page>
+    <Page plan={view.entitlements}>
       {view.kind === "waiting" && <Notice>{t("waiting")}</Notice>}
       <TrailDay />
       <Assigned />
@@ -117,65 +132,106 @@ export function Today() {
   );
 }
 
-/** The header, whoever keeps the person company, and the day under them. */
+/**
+ * The head of the day, whoever keeps the person company, and the day under them.
+ *
+ * `plan` and `news` are handed down by the day: this page is taken away while the plan
+ * or the program is asked for, so asking for either from here would ask again each time
+ * it comes back.
+ */
 function Page({
   moment = "hello",
   pose = "wave",
+  news = false,
+  plan,
   children,
 }: {
   moment?: MomentName;
   pose?: Pose;
+  /** Something new is behind the bell. */
+  news?: boolean;
+  /** The person's plan, where plans are on: what they may be told about the app. */
+  plan?: MyEntitlements;
   children: React.ReactNode;
 }) {
   const t = useTranslations("app.today");
   const tCast = useTranslations("cast");
+  const tAbout = useTranslations("app.about");
+  const tNotices = useTranslations("app.notices");
   const locale = useLocale();
   const line = useLine(moment);
   const [now] = useState(() => new Date());
-  const messages = useMyMessages().data;
+  const me = useMe().data;
   const date = new Intl.DateTimeFormat(locale, {
     weekday: "long",
     day: "numeric",
     month: "long",
   }).format(now);
+  // on the days for it, whoever comes along tells something about the app itself
+  // instead of their own line; only when greeting, never over a "well done" or a day
+  // of rest
+  const about =
+    moment === "hello" && me && plan?.enabled
+      ? aboutToday(
+          {
+            tier: plan.tier,
+            patient: me.shell === "client" || me.is_client === true,
+            trial: plan.trial_available,
+          },
+          now
+        )
+      : null;
+  const said = about ? tAbout(about) : tCast(line.key);
   return (
-    <AppScreen horizon={290} label={t("title")}>
+    // a wide sky with the greeting and the bell at its top, the land starting low, and
+    // whoever comes along standing on it beside what they say
+    <AppScreen
+      horizon={300}
+      sun={{ x: 0.8, y: 0.55, r: 62 }}
+      label={t("title")}
+    >
       {/* on a wide window the same switch stands at the foot of the places */}
       <div className="g-narrow empty:hidden">
         <OrgSwitch />
       </div>
-      <SkyHeader
-        above={
-          <span className="inline-block first-letter:uppercase">{date}</span>
-        }
-        title={t(`hello.${PART(now.getHours())}`)}
-        action={
-          messages?.enabled && (
-            <Pill icon="messages" href="/messages">
-              {t("messages")}
-            </Pill>
-          )
-        }
-        figure={<Character who={line.who} pose={pose} size={200} />}
-        height={204}
-      />
-      <Speech who={line.who}>
-        {tCast(line.key)} <Listen line={line.key} />
-      </Speech>
+      <header className="g-today-head g-on-sky">
+        <div className="g-today-words">
+          <p className="g-small m-0 font-bold">
+            <span className="inline-block first-letter:uppercase">{date}</span>
+          </p>
+          <h1 className="g-title m-0">{t(`hello.${PART(now.getHours())}`)}</h1>
+        </div>
+        <Bell
+          href="/notices"
+          label={tNotices("title")}
+          news={news ? tNotices("news") : undefined}
+        />
+      </header>
+      <Saying who={line.who} pose={pose} small={said.length > LONG_SENTENCE}>
+        {said} {!about && <Listen line={line.key} />}
+      </Saying>
       {children}
     </AppScreen>
   );
 }
 
-function ProgramDay({ program }: { program: MyProgram }) {
+function ProgramDay({
+  program,
+  plan,
+}: {
+  program: MyProgram;
+  plan: MyEntitlements;
+}) {
   const t = useTranslations("app.today");
   const locale = useLocale();
   const dates = useFormatLocale();
   const [now] = useState(() => new Date());
   const today = programToday(program, now);
+  // the monthly round does not decide what Today shows: asking for it here is safe
+  const round = useProgress().data?.check?.due === true;
+  const news = round || latestMessage(program.messages, now) !== null;
   const after = (
     <>
-      <CarerMessage program={program} now={now} />
       <AfterSession />
       <Assigned />
     </>
@@ -183,25 +239,18 @@ function ProgramDay({ program }: { program: MyProgram }) {
 
   if (today.kind === "session")
     return (
-      <Page>
-        <Panel as="section" className="g-today flex flex-col gap-4">
-          <SectionTitle note={t("minutes", { minutes: today.minutes })}>
-            {t("session")}
-          </SectionTitle>
-          <Games
-            games={today.slots.map((slot, i) => ({
-              slug: slot.exercise,
-              title: localized(slot.title, locale) || slot.exercise,
-              state: i === 0 ? "next" : "ready",
-            }))}
-          />
-          <Foot>
-            <BigButton icon="play" href="/today/session">
-              {t("start")}
-            </BigButton>
-          </Foot>
-          <Band offer={today.band} />
-        </Panel>
+      <Page news={news} plan={plan}>
+        <SessionCard
+          title={t("session")}
+          note={t("minutes", { minutes: today.minutes })}
+          label={t("start")}
+          games={today.slots.map((slot, i) => ({
+            slug: slot.exercise,
+            title: localized(slot.title, locale) || slot.exercise,
+            state: i === 0 ? "next" : "ready",
+          }))}
+          foot={<Band offer={today.band} />}
+        />
         <Week goal={today.goal} />
         {after}
       </Page>
@@ -212,14 +261,13 @@ function ProgramDay({ program }: { program: MyProgram }) {
       <Page
         moment={today.kind === "done" ? "done" : "week_done"}
         pose="celebrate"
+        news={news}
+        plan={plan}
       >
-        <Panel className="flex items-center gap-4">
-          <Medal size={84} />
-          <div className="min-w-0">
-            <h2 className="g-heading m-0">{t(`${today.kind}.title`)}</h2>
-            <span className="g-small">{t(`${today.kind}.text`)}</span>
-          </div>
-        </Panel>
+        <DoneCard
+          title={t(`${today.kind}.title`)}
+          text={t(`${today.kind}.text`)}
+        />
         <Week goal={today.goal} />
         <Panel className="flex flex-col items-center gap-1 text-center">
           <TextLink href="/today/session">{t("more")}</TextLink>
@@ -230,7 +278,7 @@ function ProgramDay({ program }: { program: MyProgram }) {
     );
 
   return (
-    <Page moment="rest_day" pose="rest">
+    <Page moment="rest_day" pose="rest" news={news} plan={plan}>
       <Panel>
         <h2 className="g-heading m-0">
           {t(today.kind === "not_ready" ? "notReady" : `${today.kind}.title`)}
@@ -246,6 +294,28 @@ function ProgramDay({ program }: { program: MyProgram }) {
       </Panel>
       {after}
     </Page>
+  );
+}
+
+/** The golden stamp of a finished day, and what it says. */
+function DoneCard({
+  title,
+  text,
+  children,
+}: {
+  title: string;
+  text: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <Panel className="flex items-center gap-4">
+      <Medal size={84} />
+      <div className="min-w-0">
+        <h2 className="g-heading m-0">{title}</h2>
+        <span className="g-small">{text}</span>
+        {children}
+      </div>
+    </Panel>
   );
 }
 
@@ -268,58 +338,31 @@ function TrailDay() {
   return (
     <>
       {next ? (
-        <Panel as="section" className="g-today flex flex-col gap-4">
-          <SectionTitle>{t("games")}</SectionTitle>
-          <Games
-            games={games.map((card) => ({
-              slug: card.slug,
-              title: localized(card.title, locale) || card.slug,
-              state: done.has(card.slug)
-                ? "done"
-                : card.slug === next.slug
-                  ? "next"
-                  : "ready",
-            }))}
-          />
-          <Foot>
-            <BigButton icon="play" href="/today/session">
-              {t(done.size > 0 ? "goOn" : "play")}
-            </BigButton>
-          </Foot>
-        </Panel>
+        <SessionCard
+          title={t("games")}
+          label={t(done.size > 0 ? "goOn" : "play")}
+          games={games.map((card) => ({
+            slug: card.slug,
+            title: localized(card.title, locale) || card.slug,
+            state: done.has(card.slug)
+              ? "done"
+              : card.slug === next.slug
+                ? "next"
+                : "ready",
+          }))}
+        />
       ) : (
-        <Panel className="flex items-center gap-4">
-          <Medal size={84} />
-          <div className="min-w-0">
-            <h2 className="g-heading m-0">{t("done.title")}</h2>
-            <span className="g-small">{t("done.text")}</span>
-            <div className="mt-1">
-              <TextLink href="/exercises">{t("anyGame")}</TextLink>
-            </div>
+        <DoneCard title={t("done.title")} text={t("done.text")}>
+          <div className="mt-1">
+            <TextLink href="/exercises">{t("anyGame")}</TextLink>
           </div>
-        </Panel>
+        </DoneCard>
       )}
-      <Panel as="section">
-        <SectionTitle className="mb-3">{t("week")}</SectionTitle>
+      <Panel as="section" className="flex flex-col gap-2 py-3.5">
+        <SectionTitle>{t("week")}</SectionTitle>
         <WeekDots label={t("week")} days={days} />
       </Panel>
     </>
-  );
-}
-
-/** The day's games as coins, and their names in one line under them. */
-function Games({
-  games,
-}: {
-  games: React.ComponentProps<typeof GameRow>["games"];
-}) {
-  return (
-    <div className="flex flex-col gap-2">
-      <GameRow games={games} />
-      <p className="g-small m-0 text-center" aria-hidden>
-        {games.map((g) => g.title).join(" · ")}
-      </p>
-    </div>
   );
 }
 
@@ -369,29 +412,5 @@ function Band({ offer }: { offer: BandOffer }) {
         {t(`${offer}_fix`)}
       </TextLink>
     </p>
-  );
-}
-
-/** The carer's last message, for the days it is news; the thread keeps all of them. */
-function CarerMessage({ program, now }: { program: MyProgram; now: Date }) {
-  const t = useTranslations("app.today");
-  const thread = useMyMessages().data;
-  const message = latestMessage(program.messages, now);
-  if (!message) return null;
-  return (
-    <Panel as="section" tone="strong" className="flex flex-col gap-2.5">
-      <div className="flex items-center gap-3">
-        <Initials name={message.organisation} size={48} />
-        <h2 className="g-heading m-0 min-w-0">
-          {t("message", { name: message.organisation })}
-        </h2>
-      </div>
-      <p className="g-body m-0 whitespace-pre-line">{message.body}</p>
-      {thread?.enabled && (
-        <div>
-          <TextLink href="/messages">{t("answer")}</TextLink>
-        </div>
-      )}
-    </Panel>
   );
 }

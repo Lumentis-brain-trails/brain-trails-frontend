@@ -63,12 +63,12 @@ function Ring({ elapsed, label }: { elapsed: number; label: string }) {
       aria-valuenow={Math.round(elapsed * 100)}
       className={styles.ring}
     >
-      <circle cx="31" cy="31" r="25" stroke="rgba(255,255,255,.28)" />
+      <circle cx="31" cy="31" r="25" stroke="var(--g-line)" />
       <circle
         cx="31"
         cy="31"
         r="25"
-        stroke="#fbd460"
+        stroke="var(--g-active)"
         strokeLinecap="round"
         strokeDasharray={around}
         strokeDashoffset={around * (1 - elapsed)}
@@ -83,7 +83,7 @@ function Ask({ onAnswer }: { onAnswer: MomentOffer["onAnswer"] }) {
   const t = useTranslations("moment");
   const title = useFocusOnMount();
   return (
-    <Screen sky="pine" horizon={300} label={t("label")} className={COLUMN}>
+    <Screen horizon={300} label={t("label")} className={COLUMN}>
       <SkyHeader
         title={
           <span
@@ -122,13 +122,7 @@ function InTheClearing({
   const { walk, elapsed, leave } = useClearing({ ...pause, onEnd });
   const near = walk >= NEAR;
   return (
-    <Screen
-      sky="pine"
-      horizon={260}
-      sun={NO_SUN}
-      label={t("label")}
-      className={COLUMN}
-    >
+    <Screen horizon={260} sun={NO_SUN} label={t("label")} className={COLUMN}>
       <SkyHeader
         title={
           <span
@@ -168,7 +162,7 @@ function Back({ next, onDone }: { next?: string; onDone: () => void }) {
   const t = useTranslations("moment");
   const title = useFocusOnMount();
   return (
-    <Screen sky="leaf" horizon={300} label={t("label")} className={COLUMN}>
+    <Screen horizon={300} label={t("label")} className={COLUMN}>
       <SkyHeader
         title={
           <span

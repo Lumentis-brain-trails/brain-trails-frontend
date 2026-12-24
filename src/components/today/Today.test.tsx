@@ -9,6 +9,7 @@ import {
   patientWorld,
   renderApp,
 } from "@/test/person";
+import { ABOUT_ALL, aboutToday } from "@/lib/about";
 import { resetPinnedWorkspace } from "@/lib/workspace";
 import { Today } from "./Today";
 
@@ -29,7 +30,24 @@ const here = vi.hoisted(() => ({ headband: true }));
 vi.mock("@/lib/headband", () => ({ useHeadbandHere: () => here.headband }));
 
 const t = en.app.today;
+const FREE = { tier: "free", patient: false, trial: true } as const;
+/** The first day from `from` on which a Free person is told (or not) what `told` says. */
+function dayWhen(told: (key: ReturnType<typeof aboutToday>) => boolean) {
+  for (let n = 0; n < 60; n += 1) {
+    const day = new Date(2026, 11, 24 + n, 10);
+    if (told(aboutToday(FREE, day))) return day;
+  }
+  throw new Error("no such day");
+}
+/** A day on which whoever comes along says their own line. */
+const OWN_LINE = dayWhen((key) => key === null);
+/** What is said in the balloon, after the speaker's name. */
+const said = () => document.querySelector(".g-balloon p")?.textContent ?? "";
+
 beforeEach(() => {
+  // only the calendar is held still: what is said depends on the day
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(OWN_LINE);
   world = newWorld();
   here.headband = true;
   get.mockClear();
@@ -39,25 +57,44 @@ beforeEach(() => {
   window.sessionStorage.clear();
   window.localStorage.setItem("bt-welcomed", "1");
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
-/** The screen's main buttons: today there is one thing to do. */
-const main = () =>
-  [
-    ...document.querySelectorAll<HTMLAnchorElement>(
-      "a.g-button[data-kind=main]"
-    ),
+/**
+ * What starts something on the screen: the day's session is one card that is the
+ * button, and there is no large button beside it.
+ */
+const main = () => {
+  expect(document.querySelectorAll(".g-button[data-kind=main]")).toHaveLength(
+    0
+  );
+  return [
+    ...document.querySelectorAll<HTMLAnchorElement>("a.g-session-go"),
   ].map((a) => a.getAttribute("href"));
+};
+const bell = () => screen.getByRole("link", { name: /^Notifications/ });
 const link = (name: string) => screen.queryByRole("link", { name });
 
-test("Free: today's three games, one button, the week in days; nothing of a program", async () => {
+test("Free: today's three games as one card to press, the week in days; nothing of a program", async () => {
   renderApp(<Today />);
   expect(await screen.findByRole("link", { name: t.play })).toBeTruthy();
   expect(main()).toEqual(["/today/session"]);
   expect(screen.getByText(t.games)).toBeTruthy();
   expect(screen.queryByText(t.session)).toBeNull();
   expect(link(t.band.offer)).toBeNull();
-  expect(link(t.messages)).toBeNull();
+  // the card says what it holds to whoever listens: the name is the button's
+  const card = screen.getByRole("link", { name: t.play });
+  expect(
+    document.getElementById(card.getAttribute("aria-describedby")!)?.textContent
+  ).toBe("Today's games, The crossing, The roundabout, The market stall");
+  // the week in days, under it
+  expect(screen.getByRole("list", { name: t.week })).toBeTruthy();
+  // the bell is there and quiet: nothing is new
+  expect(bell().getAttribute("href")).toBe("/notices");
+  expect(bell().textContent).toBe(en.app.notices.title);
+  expect(bell().querySelector(".g-dot")).toBeNull();
   // nobody's patient: none of the clinic's calls is made
   for (const path of ["me/clinic", "me/messages", "me/assignments"])
     expect(get).not.toHaveBeenCalledWith(path);
@@ -76,7 +113,7 @@ test("with a program: its session is the one goal, never beside the trail's game
   expect(document.body.textContent).not.toMatch(/headband|premium/i);
 });
 
-test("the headband is a second and quieter choice, when it may be used", async () => {
+test("the headband is a second and quieter choice at the card's foot, when it may be used", async () => {
   world.tier = "premium";
   world.answers["me/program"] = { ...PROGRAM, headband: null };
   renderApp(<Today />);
@@ -86,6 +123,10 @@ test("the headband is a second and quieter choice, when it may be used", async (
   expect(main()).toEqual(["/today/session"]);
   // about how much longer it takes is said before the tap
   expect(screen.getByText(t.band.longer)).toBeTruthy();
+  // in the same card as the session, and not inside its link: a link holds no other
+  const card = offer.closest(".g-session")!;
+  expect(card.querySelector("a.g-session-go")).toBeTruthy();
+  expect(offer.closest("a.g-session-go")).toBeNull();
 });
 
 test("on a device that cannot reach a headband there is no choice, and one line says why", async () => {
@@ -126,7 +167,7 @@ test("today done, the week done, the day before: said, with games to play if one
   }
 });
 
-test("a patient: the session first, what the clinic assigned under it, the carer's message", async () => {
+test("a patient: the session first, what the clinic assigned under it, the carer's message behind the bell", async () => {
   world = patientWorld();
   world.features.assignments = true;
   world.answers["me/program"] = {
@@ -172,23 +213,136 @@ test("a patient: the session first, what the clinic assigned under it, the carer
   expect(
     start.compareDocumentPosition(assigned) & Node.DOCUMENT_POSITION_FOLLOWING
   ).toBeTruthy();
-  expect(screen.getByText("See you on Friday.")).toBeTruthy();
-  expect(link(t.answer)?.getAttribute("href")).toBe("/messages");
-  expect(link(t.messages)?.getAttribute("href")).toBe("/messages");
+  // the message is news, and is behind the bell: Today says there is something
+  expect(screen.queryByText("See you on Friday.")).toBeNull();
+  expect(link(t.answer)).toBeNull();
+  await waitFor(() =>
+    expect(bell().textContent).toBe(
+      `${en.app.notices.title}, ${en.app.notices.news}`
+    )
+  );
+  expect(bell().querySelector(".g-dot")).toBeTruthy();
 });
 
-test("messages switched off by the clinic are absent, not greyed", async () => {
-  world = patientWorld();
-  world.answers["me/messages"] = {
-    enabled: false,
-    organisation: "Studio Uno",
-    reply_days: 3,
-    waiting: false,
-    messages: [],
+test("the monthly round, when it is ready, is behind the bell too", async () => {
+  world.tier = "pro";
+  world.answers["me/program"] = PROGRAM;
+  world.answers["me/progress"] = {
+    areas: [],
+    check: { due: true, minutes: 6 },
   };
   renderApp(<Today />);
   await screen.findByRole("link", { name: t.start });
-  expect(link(t.messages)).toBeNull();
+  await waitFor(() => expect(bell().querySelector(".g-dot")).toBeTruthy());
+  // Today itself offers nothing of it: one thing to do
+  expect(main()).toEqual(["/today/session"]);
+  expect(document.body.textContent).not.toContain(en.app.progress.check.title);
+});
+
+test("the head of the day: the date and the greeting, then whoever comes along beside what they say", async () => {
+  renderApp(<Today />);
+  await screen.findByRole("link", { name: t.play });
+  const title = screen.getByRole("heading", { level: 1 });
+  expect(title.textContent).toBe(t.hello.morning);
+  const head = title.closest(".g-today-head")!;
+  expect(head.textContent).toContain(
+    new Intl.DateTimeFormat("en", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+    }).format(OWN_LINE)
+  );
+  expect(head.contains(bell())).toBe(true);
+  // a balloon and the whole figure, not a face on a disc and not a panel
+  const saying = document.querySelector(".g-saying")!;
+  expect(saying.querySelector(".g-balloon")).toBeTruthy();
+  expect(saying.querySelector(".g-saying-figure svg")).toBeTruthy();
+  expect(saying.querySelector(".g-panel")).toBeNull();
+  expect(document.querySelector(".g-speech-face")).toBeNull();
+  // in this order: the head, who speaks, the day
+  const order = [
+    head,
+    saying,
+    screen.getByRole("link", { name: t.play }),
+    screen.getByRole("list", { name: t.week }),
+  ];
+  for (let i = 1; i < order.length; i += 1)
+    expect(
+      order[i - 1].compareDocumentPosition(order[i]) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+});
+
+test("on the days for it the balloon tells something about the app, the same all day", async () => {
+  const day = dayWhen((key) => key === "trailsWalked");
+  for (const hour of [8, 20]) {
+    vi.setSystemTime(
+      new Date(day.getFullYear(), day.getMonth(), day.getDate(), hour)
+    );
+    const view = renderApp(<Today />);
+    await screen.findByRole("link", { name: t.play });
+    expect(said()).toContain(en.app.about.trailsWalked);
+    // a long sentence is said a size smaller, so the balloon stays beside the figure
+    expect(document.querySelector(".g-balloon p")!.className).toContain(
+      "g-small"
+    );
+    view.unmount();
+  }
+  // and on the other days their own line, in the usual size
+  vi.setSystemTime(OWN_LINE);
+  renderApp(<Today />);
+  await screen.findByRole("link", { name: t.play });
+  for (const sentence of Object.values(en.app.about))
+    expect(said()).not.toContain(sentence);
+  expect(document.querySelector(".g-balloon p")!.className).toContain("g-body");
+});
+
+test("nobody is told about a plan they are on, and a clinic's patient about no plan", async () => {
+  // the day a Free person hears what Pro adds
+  vi.setSystemTime(dayWhen((key) => key === "proPath"));
+  const free = renderApp(<Today />);
+  await screen.findByRole("link", { name: t.play });
+  expect(said()).toContain(en.app.about.proPath);
+  free.unmount();
+
+  world.tier = "pro";
+  world.answers["me/program"] = PROGRAM;
+  const pro = renderApp(<Today />);
+  await screen.findByRole("link", { name: t.start });
+  expect(said()).not.toContain(en.app.about.proPath);
+  expect(said()).not.toContain(en.app.about.proWords);
+  expect(said()).not.toContain(en.app.about.proTrial);
+  pro.unmount();
+
+  world = patientWorld();
+  renderApp(<Today />);
+  await screen.findByRole("link", { name: t.start });
+  const general = ABOUT_ALL.map((key) => en.app.about[key]);
+  expect(general.some((sentence) => said().includes(sentence))).toBe(true);
+});
+
+test("a day that is done keeps the character's own words: nothing about the app over a well done", async () => {
+  vi.setSystemTime(dayWhen((key) => key !== null));
+  world.tier = "pro";
+  world.answers["me/program"] = { ...PROGRAM, trained_today: true };
+  renderApp(<Today />);
+  expect(await screen.findByText(t.done.title)).toBeTruthy();
+  for (const sentence of Object.values(en.app.about))
+    expect(said()).not.toContain(sentence);
+});
+
+test("a failed program does not ask again for ever: the bell asks for nothing itself", async () => {
+  world.tier = "pro";
+  world.answers["me/program"] = new Error("down");
+  renderApp(<Today />);
+  expect(await screen.findByText(t.failed)).toBeTruthy();
+  expect(bell().querySelector(".g-dot")).toBeNull();
+  const asked = () =>
+    get.mock.calls.filter(([path]) => path === "me/program").length;
+  const before = asked();
+  await new Promise((resolve) => setTimeout(resolve, 150));
+  expect(asked()).toBe(before);
+  expect(screen.getByText(t.failed)).toBeTruthy();
 });
 
 test("a new list of what the clinic sees is asked first, and can wait: the games never do", async () => {

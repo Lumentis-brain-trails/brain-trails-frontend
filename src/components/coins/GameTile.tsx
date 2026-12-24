@@ -1,8 +1,13 @@
-/** A game on the Games page: a tile in its colour, two hills, its coin on a pale rim. */
+/**
+ * A game on the Games page: its coin, its name and what it trains, on the room's own
+ * paper. The coin is the only thing in the game's colour: six tiles in six colours read
+ * as noise, and two across they are all in sight at once.
+ */
 import Link from "next/link";
 import { cn } from "@/components/ui";
+import { Panel } from "@/components/glass/Panel";
 import { Coin, type CoinState } from "./Coin";
-import { GAMES, type GameSlug, HUES } from "./games";
+import type { GameSlug } from "./games";
 
 /** `note` is the ability, in two or three words; `state` as on the coin. */
 export function GameTile({
@@ -20,29 +25,17 @@ export function GameTile({
   state?: CoinState;
   className?: string;
 }) {
-  const hue = HUES[GAMES[slug].hue];
   return (
-    <Link
+    <Panel
+      as={Link}
       href={href}
+      tone="strong"
+      pad={false}
       className={cn("g-tile pressable", className)}
-      style={{ background: hue.main, color: hue.on }}
     >
-      <svg
-        aria-hidden
-        viewBox="0 0 173 206"
-        preserveAspectRatio="none"
-        className="absolute inset-0 h-full w-full"
-      >
-        <path d="M40 206 C61 150 130 145 201 158 V206 Z" fill={hue.shade} />
-        <path d="M-21 206 V176 C21 148 80 152 121 206 Z" fill={hue.dark} />
-      </svg>
-      <span className="relative flex flex-col gap-1">
-        <span className="g-tile-title">{title}</span>{" "}
-        {note && <span className="g-small">{note}</span>}
-      </span>
-      <span className="relative mt-auto self-end rounded-full bg-[#FFF8EA] p-[3px] leading-[0]">
-        <Coin slug={slug} state={state} size={104} />
-      </span>
-    </Link>
+      <Coin slug={slug} state={state} size={62} />
+      <span className="g-body font-bold">{title}</span>{" "}
+      {note && <span className="g-small">{note}</span>}
+    </Panel>
   );
 }

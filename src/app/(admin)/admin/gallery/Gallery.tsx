@@ -3,9 +3,10 @@
 /**
  * The glass look, all of it on one page (docs/DESIGN.md, "The glass look").
  *
- * The switches at the top are the ones a person has - text size, evening, solid panels,
- * no motion - plus the sky and the day, so every piece can be looked at in every state
- * before a screen is built from it. Nothing here is real data and nothing is saved.
+ * The switches at the top are the ones a person has - text size, the moment of the day,
+ * solid panels, no motion - plus the day, so every piece can be looked at in every
+ * state before a screen is built from it; the three moments also stand side by side.
+ * Nothing here is real data and nothing is saved.
  */
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -25,6 +26,7 @@ import { GAMES, GAME_SLUGS } from "@/components/coins/games";
 import {
   Backdrop,
   BackPill,
+  Bell,
   BigButton,
   Card,
   GlassIcon,
@@ -32,7 +34,6 @@ import {
   GoalDots,
   IconDisc,
   Initials,
-  type Light,
   ListRow,
   ListenPill,
   Message,
@@ -41,11 +42,12 @@ import {
   Pill,
   RadioRows,
   Rows,
-  SKIES,
+  SCENES_ORDER,
+  Saying,
+  type Scene,
   SectionTitle,
   Segments,
   Sheet,
-  type Sky,
   Speech,
   SwitchRow,
   TEXT_SIZES,
@@ -55,7 +57,7 @@ import {
   Title,
   WeekDots,
 } from "@/components/glass";
-import { useSky } from "@/components/glass/sky";
+import { SessionCard } from "@/components/today/SessionCard";
 import { TrailArt } from "@/components/trails/TrailArt";
 import { TrailNote } from "@/components/trails/TrailNote";
 import { TRAIL_CARDS } from "@/components/trails/art";
@@ -113,26 +115,52 @@ const Strip = ({ children }: { children: React.ReactNode }) => (
 );
 
 /** Pieces as they are met: over the landscape. */
-function Pieces({ sky }: { sky: Sky | "auto" }) {
+function Pieces() {
   const tGallery = useTranslations("admin.gallery");
   const t = useTranslations("admin.gallery.sample");
+  const tGame = useTranslations("admin.gallery.games");
   const tCast = useTranslations("cast");
+  const tAbout = useTranslations("app.about");
   const [company, setCompany] = useState<Companion>("everyone");
   const [voices, setVoices] = useState(true);
   const [open, setOpen] = useState(false);
   const week = useWeek();
   return (
     <div className="relative isolate overflow-hidden rounded-[36px] p-5">
-      <Backdrop sky={sky} horizon={260} />
+      <Backdrop horizon={260} />
       <div className="grid items-start gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))]">
         <div className="flex flex-col gap-4">
           <div className="flex flex-wrap gap-3">
             <BackPill onClick={nothing} />
             <ListenPill onClick={nothing} />
-            <Pill icon="bell" dot onClick={nothing}>
-              {t("notices")}
-            </Pill>
+            <Bell href="#notices" label={t("bell")} />
+            <Bell href="#notices" label={t("bell")} news={t("bellNews")} />
           </div>
+          {/* what somebody says: a short line of their own, and a long one about the
+              app, which is said a size smaller */}
+          <Saying who="maria">{tCast("lines.hello.maria.a")}</Saying>
+          <Saying who="paolo" pose="explain" side="left" small>
+            {tAbout("bandWhat")}
+          </Saying>
+          <SessionCard
+            title={t("session")}
+            note={t("minutes", { count: 10 })}
+            label={t("startSession")}
+            href="#session"
+            games={[
+              {
+                slug: "attraversamento",
+                title: tGame("attraversamento"),
+                state: "done",
+              },
+              {
+                slug: "rotonda-amici",
+                title: tGame("rotonda-amici"),
+                state: "next",
+              },
+              { slug: "pranzo", title: tGame("pranzo"), state: "ready" },
+            ]}
+          />
           <BigButton icon="play" onClick={nothing}>
             {t("play")}
           </BigButton>
@@ -206,7 +234,7 @@ function Pieces({ sky }: { sky: Sky | "auto" }) {
           <Card
             tone="leaf"
             art={
-              <IconDisc hue="pine">
+              <IconDisc>
                 <GlassIcon name="landscape" size={30} />
               </IconDisc>
             }
@@ -282,21 +310,19 @@ export function Gallery() {
   const tCast = useTranslations("cast");
   const tTrails = useTranslations("app.trails");
   const [text, setText] = useState<TextSize>("normal");
-  const [light, setLight] = useState<Light>("day");
+  const [scene, setScene] = useState<Scene>("morning");
   const [solid, setSolid] = useState(false);
   const [still, setStill] = useState(false);
-  const [sky, setSky] = useState<Sky | "auto">("water");
   const [companion, setCompanion] = useState<Companion>("everyone");
   const [day, setDay] = useState(FIRST_DAY);
   // noon, so no time zone moves it to another day
   const date = new Date(`${day || FIRST_DAY}T12:00:00`);
-  const sample = { sky, date, companion };
-  const palette = useSky(sky);
+  const sample = { date, companion };
 
   return (
     <GlassRoot
       text={text}
-      light={light}
+      scene={scene}
       transparency={solid ? "off" : undefined}
       motion={still ? "off" : undefined}
       className="min-h-full bg-canvas"
@@ -319,9 +345,9 @@ export function Gallery() {
             />
             <Segments
               legend={t("controls.light")}
-              value={light}
-              onChange={setLight}
-              options={(["day", "evening"] as const).map((value) => ({
+              value={scene}
+              onChange={setScene}
+              options={SCENES_ORDER.map((value) => ({
                 value,
                 label: t(`controls.${value}`),
               }))}
@@ -344,20 +370,26 @@ export function Gallery() {
                 label: t(`controls.${value}`),
               }))}
             />
-            <Segments
-              legend={t("controls.sky")}
-              value={sky}
-              onChange={setSky}
-              options={[
-                { value: "auto" as Sky | "auto", label: t("controls.auto") },
-                ...SKIES.map((value) => ({
-                  value,
-                  label: t(`skies.${value}`),
-                })),
-              ]}
-            />
           </div>
         </header>
+
+        {/* the same landscape and the same Today, three times a day */}
+        <Section title={t("sections.moments")}>
+          <Strip>
+            {SCENES_ORDER.map((moment) => (
+              <figure key={moment} className="m-0 flex flex-col gap-2">
+                <GlassRoot scene={moment} text={text}>
+                  <Phone>
+                    <TodayScreen {...sample} />
+                  </Phone>
+                </GlassRoot>
+                <figcaption className="g-small font-bold">
+                  {t(`controls.${moment}`)}
+                </figcaption>
+              </figure>
+            ))}
+          </Strip>
+        </Section>
 
         <Section title={t("sections.screens")}>
           <Strip>
@@ -378,7 +410,7 @@ export function Gallery() {
               <DoneScreen {...sample} />
             </Phone>
             <Phone>
-              <GamesScreen sky={sky} />
+              <GamesScreen />
             </Phone>
             <Phone>
               <GameScreen slug="pranzo" date={date} />
@@ -399,15 +431,12 @@ export function Gallery() {
         </Section>
 
         <Section title={t("sections.pieces")}>
-          <Pieces sky={sky} />
+          <Pieces />
         </Section>
 
-        {/* the pictures of "Why trails" on the chosen sky, and the note of a pause */}
+        {/* the pictures of "Why trails" in the chosen moment, and the note of a pause */}
         <Section title={tTrails("title")}>
-          <div
-            data-sky={palette}
-            className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))]"
-          >
+          <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))]">
             {TRAIL_CARDS.map((card) => (
               <Panel key={card} solid className="flex flex-col gap-2">
                 <TrailArt card={card} className="g-trail-art" />
@@ -416,7 +445,7 @@ export function Gallery() {
             ))}
           </div>
           <div className="relative isolate grid gap-4 overflow-hidden rounded-[36px] p-5 [grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))]">
-            <Backdrop sky={sky} horizon={40} />
+            <Backdrop horizon={40} />
             <TrailNote position={1} date={date} />
             <TrailNote position="end" date={date} more />
           </div>
@@ -424,7 +453,7 @@ export function Gallery() {
 
         <Section title={t("sections.cast")}>
           <div className="relative isolate overflow-hidden rounded-[36px] p-5">
-            <Backdrop sky={sky} horizon={270} />
+            <Backdrop horizon={270} />
             <Group people={WHO} />
           </div>
           {WHO.map((who) => (
@@ -432,10 +461,7 @@ export function Gallery() {
               <SectionTitle note={tCast(`who.${who}.trait`)}>
                 {NAME[who]}
               </SectionTitle>
-              <div
-                data-sky="water"
-                className="mt-3 flex flex-wrap rounded-[18px] bg-(--sky)"
-              >
+              <div className="mt-3 flex flex-wrap rounded-[18px] bg-(--sky)">
                 {POSES.map((pose) => (
                   <Character
                     key={pose}

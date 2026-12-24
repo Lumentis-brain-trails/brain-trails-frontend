@@ -1,4 +1,7 @@
-/** Titles inside the glass. On the sky, `SkyHeader` writes them. */
+/**
+ * Titles inside the glass, in the room's one face: larger and bold, never another
+ * typeface. On the sky, `SkyHeader` writes them.
+ */
 import { cn } from "@/components/ui";
 
 /** A screen's or a panel's title. */
@@ -44,7 +47,7 @@ export function Initials({ name, size = 54 }: { name: string; size?: number }) {
   return (
     <span
       aria-hidden
-      className="flex flex-none items-center justify-center rounded-full bg-[#BFE6DF] font-bold text-[#17302C]"
+      className="flex flex-none items-center justify-center rounded-full bg-(--g-tone-leaf) font-bold text-(--g-paper-ink)"
       style={{ width: size, height: size, fontSize: Math.round(size * 0.36) }}
     >
       {shown.join("")}

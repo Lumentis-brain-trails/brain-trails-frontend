@@ -4,8 +4,8 @@
  *
  * Flat, like the rest of the person's room: the sky, the sun and the hills take the
  * landscape's own tones (`--sky`, `--sun`, `--sky-far`, `--meadow`, `--hill` of the
- * screen it is on, so it follows the hour and the evening), and what is drawn on them
- * keeps its colour. Always decoration: the card's words say what it shows.
+ * screen it is on, so it follows the moment of the day), and what is drawn on them is in
+ * the palette's colours too. Always decoration: the card's words say what it shows.
  *
  * The mountain the trail climbs is painted in `--sky-far`, the far shape of every glass
  * landscape.
@@ -20,15 +20,17 @@ import {
   brambleStrokes,
 } from "./art";
 
-/** What is drawn on the hills: the same by day and by evening, as on the coins. */
+/**
+ * What is drawn on the land: the palette's, by day and after dark (`--g-art-*` in
+ * `glass.css`). The post and the signpost in the logo's navy, their band in its orange.
+ */
 const INK = {
-  dots: "#FFF8EA",
-  bramble: "#2C5A1E",
-  wood: "#6B3F1F",
-  band: "#D9574F",
-  stone: "#F3EFE3",
-  stoneShade: "#D2CBB8",
-  board: "#FFF8EA",
+  dots: "var(--g-art-trail)",
+  wood: "var(--g-art-pole)",
+  band: "var(--g-art-band)",
+  stone: "var(--g-art-stone)",
+  stoneShade: "var(--g-art-stone-2)",
+  board: "var(--g-art-stone)",
 } as const;
 
 /**
@@ -119,11 +121,11 @@ export function TrailArt({
       // a frame flatter than the picture takes its room from the empty sky at the top
       preserveAspectRatio="xMidYMax slice"
     >
-      <rect width={width} height={height} fill="var(--sky, #62BDB1)" />
-      {scene.sun && <circle {...TRAIL_SUN} fill="var(--sun, #F9CB46)" />}
-      <path d={TRAIL_HILLS.mountain} fill="var(--sky-far, #4DAB9F)" />
-      <path d={TRAIL_HILLS.far} fill="var(--meadow, #A9D16B)" />
-      <path d={TRAIL_HILLS.near} fill="var(--hill, #7FAE3F)" />
+      <rect width={width} height={height} fill="var(--sky)" />
+      {scene.sun && <circle {...TRAIL_SUN} fill="var(--sun)" />}
+      <path d={TRAIL_HILLS.mountain} fill="var(--sky-far)" />
+      <path d={TRAIL_HILLS.far} fill="var(--meadow)" />
+      <path d={TRAIL_HILLS.near} fill="var(--hill)" />
       <g fill="none" stroke={INK.dots} strokeLinecap="round">
         {scene.trails.map(({ d, kind }) => (
           <path
@@ -138,7 +140,7 @@ export function TrailArt({
       <g
         className="g-trail-bramble"
         fill="none"
-        stroke={INK.bramble}
+        stroke="var(--g-art-bramble)"
         strokeWidth="2.6"
         strokeLinecap="round"
       >

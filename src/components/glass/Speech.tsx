@@ -1,8 +1,66 @@
-/** Somebody of the cast says something. One line at a time, and never a number. */
-import type { Mood } from "@/components/cast/figure";
+/**
+ * Somebody of the cast says something. One line at a time, and never a number.
+ *
+ * `Saying` is the whole figure beside a speech balloon, as in a picture book; `Speech`
+ * their face on a disc beside their words, for the small places; `Voice` the words on a
+ * panel under whoever stands above it.
+ */
+import { Character, Portrait } from "@/components/cast/Character";
+import type { Mood, Pose } from "@/components/cast/figure";
 import { NAME, type Who } from "@/components/cast/shapes";
-import { Portrait } from "@/components/cast/Character";
+import { cn } from "@/components/ui";
 import { Panel } from "./Panel";
+
+/**
+ * The figure, whole, and what they say in a balloon beside them: white by day, with an
+ * inked outline and a tail that points at whoever is speaking. It is drawn unlike the
+ * panels on purpose: a panel holds what the app shows, the balloon what somebody says.
+ * `side` is where the figure stands. A long sentence is said in the smaller of the
+ * room's sizes (`small`), so the balloon stays beside the figure and not above it.
+ *
+ * The same piece as the phone app's `Saying`.
+ */
+export function Saying({
+  who,
+  pose = "wave",
+  size = 180,
+  side = "right",
+  small = false,
+  children,
+}: {
+  who: Who;
+  pose?: Pose;
+  size?: number;
+  side?: "left" | "right";
+  small?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="g-saying" data-side={side}>
+      <div className="g-balloon">
+        <p className={cn(small ? "g-small" : "g-body", "m-0")}>
+          {/* who is speaking, for whoever listens instead of looking */}
+          <span className="sr-only">{`${NAME[who]}: `}</span>
+          {children}
+        </p>
+        {/* the tail: filled over the outline where it leaves the balloon */}
+        <svg aria-hidden className="g-balloon-tail" viewBox="0 0 30 30">
+          <path
+            className="g-tail-fill"
+            d="M0 3 C10 5 19 2 28 0 C22 9 14 17 0 20 Z"
+          />
+          <path
+            className="g-tail-line"
+            d="M3 3.4 C12 5 20 2.4 28 0 C22 9 14 17 3 19.6"
+          />
+        </svg>
+      </div>
+      <div className="g-saying-figure">
+        <Character who={who} pose={pose} size={size} />
+      </div>
+    </div>
+  );
+}
 
 /** A face and its bubble, side by side. */
 export function Speech({

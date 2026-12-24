@@ -3,6 +3,7 @@
 /** Choosing: a few words in a row, one of several people, on or off, a line of text. */
 import { useId } from "react";
 import { Panel } from "./Panel";
+import { GlassIcon } from "./icons";
 
 /** Two or three short answers side by side; they wrap when the text is large. */
 export function Segments<T extends string>({
@@ -144,15 +145,35 @@ export function TextField({
         aria-describedby={note ? `${id}-note` : undefined}
         {...input}
       />
+      {/* what is wrong is told by its mark and its words: the mark in amber, the
+          words in ink and bold, never by a colour alone */}
       {note && (
         <span
           id={`${id}-note`}
-          className="g-small"
-          style={error ? { color: "var(--g-warm)", fontWeight: 700 } : {}}
+          className={error ? "g-small flex gap-2 font-bold" : "g-small"}
         >
+          {error && <ProblemMark />}
           {note}
         </span>
       )}
     </div>
+  );
+}
+
+/** The mark of a problem, beside its words: an exclamation mark on a deep amber disc. */
+export function ProblemMark({ size = 24 }: { size?: number }) {
+  return (
+    <span
+      aria-hidden
+      className="flex flex-none items-center justify-center rounded-full"
+      style={{
+        width: size,
+        height: size,
+        background: "var(--g-warm)",
+        color: "var(--g-solid)",
+      }}
+    >
+      <GlassIcon name="alert" size="70%" stroke={3} />
+    </span>
   );
 }

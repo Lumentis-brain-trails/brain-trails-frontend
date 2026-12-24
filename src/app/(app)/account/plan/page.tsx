@@ -40,9 +40,7 @@ export default function PlanPage() {
               className="flex flex-col gap-3"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                <h2 className="g-title m-0 text-[1.35em]">
-                  {tPlan(`tier.${tier}`)}
-                </h2>
+                <h2 className="g-heading m-0">{tPlan(`tier.${tier}`)}</h2>
                 <span className="g-small font-bold">
                   {current ? t("yours") : t(`note.${tier}`)}
                 </span>

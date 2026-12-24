@@ -1,16 +1,18 @@
 /**
- * Whatever hour it is, the words can be read (docs/DESIGN.md, "The glass look").
+ * Whatever moment of the day it is, the words can be read (docs/DESIGN.md, "The glass
+ * look").
  *
  * The colours are read from `glass.css` itself. A panel is see-through, so its colour
  * depends on what is behind it: every text is measured with the panel laid over each
- * colour of each landscape, the lightest and the darkest included. Blur only mixes those
- * colours, so no real screen is worse than the worst case here.
+ * colour of the landscape, the lightest and the darkest included, in each of the three
+ * moments. Blur only mixes those colours, so no real screen is worse than the worst case
+ * here.
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
 import { HUES } from "@/components/coins/games";
-import { SKIES } from "./sky";
+import { SCENES_ORDER } from "./tokens";
 
 const css = readFileSync(
   path.resolve(__dirname, "../../app/glass.css"),
@@ -74,69 +76,140 @@ function contrast(a: Rgb, b: Rgb): number {
 const between = (a: string, b: string) => contrast(parse(a).rgb, parse(b).rgb);
 
 const G = '[data-skin="glass"]';
-const DARK = `${G}[data-light="evening"], [data-theme="dark"] ${G}:not([data-light="day"])`;
-const day = rule(G);
-const evening = { ...day, ...rule(DARK) };
-const SATURATION = Number(/saturate\(([\d.]+)\)/.exec(day["--g-blur"])![1]);
+const held = (scene: string) =>
+  `${G}[data-scene="${scene}"], [data-scene="${scene}"] ${G}:not([data-scene])`;
 
-const LIGHTS = [
-  { light: "day", tokens: day },
-  { light: "evening", tokens: evening },
-] as const;
-
-function skyOf(light: string, sky: string): Vars {
-  const own = rule(`${G} [data-sky="${sky}"]`);
-  if (light === "day") return own;
-  return {
-    ...own,
-    ...rule(`:is(${DARK}) [data-sky]`),
-    ...rule(`:is(${DARK}) [data-sky="${sky}"]`),
-  };
+/** A rule's values with every `var(--name)` replaced by what the name holds. */
+function resolved(vars: Vars): Vars {
+  const value = (v: string, depth = 0): string =>
+    depth > 8
+      ? v
+      : v.replace(/var\((--[\w-]+)(?:,[^)]*)?\)/g, (whole, name: string) =>
+          name in vars ? value(vars[name], depth + 1) : whole
+        );
+  return Object.fromEntries(
+    Object.entries(vars).map(([k, v]) => [k, value(v)])
+  );
 }
 
-/** The worst contrast of `text` on `panel`, over every colour of a landscape. */
-function worst(text: string, panel: string, sky: Vars): number {
-  const behind = ["--sky", "--sky-far", "--hill", "--meadow", "--sun"].map(
-    (k) => saturate(parse(sky[k]).rgb, SATURATION)
-  );
+const base = rule(G);
+const day = resolved(base);
+const night = resolved({ ...base, ...rule(held("night")) });
+const SATURATION = Number(/saturate\(([\d.]+)\)/.exec(day["--g-blur"])![1]);
+
+/** Each moment of the day: its landscape, and the paper and ink it is read on. */
+const MOMENTS = {
+  morning: day,
+  sunset: resolved({ ...base, ...rule(held("sunset")) }),
+  night,
+} as const;
+
+const LAND = ["--sky", "--sky-far", "--hill", "--meadow", "--sun"] as const;
+const PANELS = ["--g-panel", "--g-panel-strong", "--g-ghost"] as const;
+const TEXTS = ["--g-ink", "--g-ink-2", "--g-strong"] as const;
+
+/** The worst contrast of `text` on `panel`, over every colour of the landscape. */
+function worst(text: string, panel: string, t: Vars): number {
+  const behind = LAND.map((k) => saturate(parse(t[k]).rgb, SATURATION));
   return Math.min(
     ...behind.map((b) => contrast(parse(text).rgb, over(panel, b)))
   );
 }
 
-describe.each(LIGHTS)("$light", ({ light, tokens: t }) => {
-  test.each(SKIES)("text on every panel over the %s sky", (name) => {
-    const sky = skyOf(light, name);
-    for (const panel of ["--g-panel", "--g-panel-strong", "--g-ghost"])
-      for (const text of ["--g-ink", "--g-ink-2", "--g-strong", "--g-warm"])
+test("morning and sunset share the day's paper and ink; the night has its own", () => {
+  for (const token of [...PANELS, ...TEXTS, "--g-solid", "--g-active"]) {
+    expect(MOMENTS.sunset[token], token).toBe(day[token]);
+    expect(night[token], token).not.toBe(day[token]);
+  }
+  // and each moment paints its own landscape
+  for (const k of LAND) {
+    expect(MOMENTS.sunset[k], k).not.toBe(day[k]);
+    expect(night[k], k).not.toBe(day[k]);
+  }
+});
+
+describe.each(SCENES_ORDER)("%s", (scene) => {
+  const t = MOMENTS[scene];
+
+  test("text on every panel, over every colour of the landscape", () => {
+    for (const panel of PANELS)
+      for (const text of TEXTS)
         expect(
-          worst(t[text], t[panel], sky),
+          worst(t[text], t[panel], t),
           `${text} on ${panel}`
         ).toBeGreaterThanOrEqual(7);
   });
 
-  test.each(SKIES)("titles straight on the %s sky", (name) => {
-    const sky = skyOf(light, name);
-    expect(between(sky["--on-sky"], sky["--sky"])).toBeGreaterThanOrEqual(4.5);
+  test("titles straight on the sky", () => {
+    expect(between(t["--on-sky"], t["--sky"])).toBeGreaterThanOrEqual(4.5);
     // the far hill is behind the figure; a large title may still touch it
-    expect(between(sky["--on-sky"], sky["--sky-far"])).toBeGreaterThanOrEqual(
-      3
-    );
+    expect(between(t["--on-sky"], t["--sky-far"])).toBeGreaterThanOrEqual(3);
   });
 
   test("solid panels, buttons and the place one is in", () => {
-    for (const text of ["--g-ink", "--g-ink-2", "--g-strong", "--g-warm"])
+    for (const text of TEXTS)
       expect(between(t[text], t["--g-solid"]), text).toBeGreaterThanOrEqual(7);
     for (const end of ["--g-main-a", "--g-main-b", "--g-active"]) {
       const label = end === "--g-active" ? "--g-on-active" : "--g-on-main";
       expect(between(t[label], t[end]), end).toBeGreaterThanOrEqual(7);
     }
     for (const end of ["--g-sun-a", "--g-sun-b"])
-      expect(between("#17302c", t[end]), end).toBeGreaterThanOrEqual(7);
+      expect(between(t["--g-paper-ink"], t[end]), end).toBeGreaterThanOrEqual(
+        7
+      );
     expect(between(t["--g-ink"], t["--g-field"])).toBeGreaterThanOrEqual(7);
     // the edge of a field or an empty day is not text: 3:1
     expect(between(t["--g-control"], t["--g-field"])).toBeGreaterThanOrEqual(3);
   });
+
+  test("what somebody says: ink on the balloon, whatever is behind it", () => {
+    // the balloon is not see-through: the land never mixes into it
+    expect(parse(t["--g-balloon"]).alpha).toBe(1);
+    expect(between(t["--g-ink"], t["--g-balloon"])).toBeGreaterThanOrEqual(7);
+    // its edge is seen on every colour it can be drawn on: by the inked outline, or
+    // where the outline is as pale as what is behind (the moon), by the paper itself
+    for (const k of LAND)
+      expect(
+        Math.max(between(t["--g-ink"], t[k]), between(t["--g-balloon"], t[k])),
+        k
+      ).toBeGreaterThanOrEqual(3);
+  });
+
+  test("a problem is a mark and its words: the mark in amber, the words in ink", () => {
+    // the exclamation mark on its disc
+    expect(between(t["--g-solid"], t["--g-warm"])).toBeGreaterThanOrEqual(4.5);
+    // the disc on every panel: a mark, not text
+    for (const panel of [...PANELS, "--g-solid"])
+      expect(
+        worst(t["--g-warm"], t[panel], t),
+        `the mark on ${panel}`
+      ).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe.each(SCENES_ORDER)("the app's own status colours, by %s", (scene) => {
+  const t = MOMENTS[scene];
+  test("are the room's: words in ink or navy on a pale ground, never red or green", () => {
+    for (const [words, ground] of [
+      ["--danger", "--danger-soft"],
+      ["--warn", "--warn-soft"],
+      ["--ok", "--ok-soft"],
+    ]) {
+      const on = over(t[ground], parse(t["--g-solid"]).rgb);
+      expect(
+        contrast(parse(t[words]).rgb, on),
+        `${words} on ${ground}`
+      ).toBeGreaterThanOrEqual(7);
+    }
+    expect(t["--danger"]).toBe(t["--g-ink"]);
+    expect(t["--ok"]).toBe(t["--g-strong"]);
+  });
+});
+
+test("amber is never the colour of words: a problem's words are in ink", () => {
+  // `--g-warm` reads 6:1 on cream, short of what text needs here; it fills a mark
+  const asText = /(?<![\w-])color:\s*var\(--g-(warm|news)\)/;
+  expect(css).not.toMatch(asText);
 });
 
 /** Every rule of the pieces' layer, as its own selector (without `&`) and body. */
@@ -145,20 +218,23 @@ const pieces = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
   body: m[2],
 }));
 
-describe("the paper tones, by day and by evening", () => {
+describe("the paper tones, in every moment", () => {
   const paper = pieces.find((r) =>
     /^\.g-panel:is\(\[data-tone="sun"\]/.test(r.selector)
   )!;
-  const own = Object.fromEntries(
-    [...paper.body.matchAll(/(--g-[\w-]+):\s*([^;]+);/g)].map((m) => [
-      m[1],
-      m[2].trim(),
-    ])
-  );
+  const own = resolved({
+    ...base,
+    ...Object.fromEntries(
+      [...paper.body.matchAll(/(--g-[\w-]+):\s*([^;]+);/g)].map((m) => [
+        m[1],
+        m[2].trim(),
+      ])
+    ),
+  });
 
   test("everything written on them reads", () => {
     for (const tone of ["--g-tone-sun", "--g-tone-leaf", "--g-tone-cream"]) {
-      for (const ink of ["--g-ink", "--g-strong"])
+      for (const ink of ["--g-ink", "--g-strong", "--g-paper-ink"])
         expect(between(own[ink], day[tone]), tone).toBeGreaterThanOrEqual(7);
       // the quieter ink, for a line under a title
       expect(between(own["--g-ink-2"], day[tone]), tone).toBeGreaterThanOrEqual(
@@ -167,24 +243,36 @@ describe("the paper tones, by day and by evening", () => {
     }
   });
 
-  test("whatever the evening changes for text and controls is the day's again", () => {
-    // the evening's cream ink on a pale green card is what this is here for: a token
-    // the evening redefines and the paper does not take back would be read on paper
+  test("whatever the night changes for text and controls is the day's again", () => {
+    // the night's cream ink on a pale card is what this is here for: a token the night
+    // redefines and the paper does not take back would be read on paper
     const behindGlass = ["--g-panel", "--g-rim", "--g-shade", "--g-scrim"];
-    const changed = Object.keys(rule(DARK)).filter(
-      (k) => k.startsWith("--g-") && !behindGlass.includes(k)
+    const changed = Object.keys(rule(held("night"))).filter(
+      (k) =>
+        k.startsWith("--g-") &&
+        !k.startsWith("--g-art-") &&
+        !behindGlass.includes(k)
     );
     expect(changed.length).toBeGreaterThan(10);
     for (const token of changed) {
       if (token === "--g-main-rim" || token === "--g-line") continue;
-      expect(own[token], token).toBe(day[token]);
+      // a link's navy is too pale on a coloured paper: there it is the ink
+      const days = token === "--g-strong" ? "--g-ink" : token;
+      expect(own[token], token).toBe(day[days]);
     }
   });
 
   test("no piece that is a panel at the same time takes its colour from outside", () => {
     // `.g-row { color: inherit }` did: the panel's dark ink was thrown away for the
     // page's cream. These are the classes the components put on a `Panel`.
-    const alsoPanels = ["g-row", "g-rows", "g-pill", "g-bar", "g-sheet"];
+    const alsoPanels = [
+      "g-row",
+      "g-rows",
+      "g-pill",
+      "g-bar",
+      "g-sheet",
+      "g-tile",
+    ];
     for (const { selector, body } of pieces)
       for (const name of alsoPanels)
         if (new RegExp(`\\.${name}$`).test(selector))

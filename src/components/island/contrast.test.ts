@@ -49,5 +49,14 @@ test("the point is seen on the wood and on the light: a white disc in a dark rin
 });
 
 test("the chosen place in the list", () => {
-  expect(contrast("#17302c", token("--g-tone-sun"))).toBeGreaterThanOrEqual(7);
+  // on the "here" paper, in the ink that paper keeps in every moment of the day
+  const list = read("./island.module.css");
+  expect(list).toMatch(
+    /\.place\[aria-pressed="true"\] \{\s*background: var\(--g-tone-sun\);\s*color: var\(--g-paper-ink\);/
+  );
+  expect(glass).toMatch(/--g-tone-sun:\s*var\(--p-orange-light\);/);
+  expect(glass).toMatch(/--g-paper-ink:\s*var\(--p-ink\);/);
+  expect(
+    contrast(token("--p-ink"), token("--p-orange-light"))
+  ).toBeGreaterThanOrEqual(7);
 });

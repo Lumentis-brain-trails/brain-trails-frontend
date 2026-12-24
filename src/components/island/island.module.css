@@ -62,7 +62,7 @@
 }
 .place[aria-pressed="true"] {
   background: var(--g-tone-sun);
-  color: #17302c;
+  color: var(--g-paper-ink);
 }
 .new {
   align-self: flex-start;

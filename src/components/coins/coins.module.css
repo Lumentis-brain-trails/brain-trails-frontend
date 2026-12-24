@@ -71,7 +71,7 @@
   border-radius: 50%;
   box-shadow:
     0 0 0 3px var(--g-solid, #ffffff),
-    0 0 0 6.5px var(--g-ring, #17302c);
+    0 0 0 6.5px var(--g-ring, #1c2548);
 }
 .locked .face {
   opacity: 0.6;

@@ -9,7 +9,8 @@ import { BRAND } from "@/components/ui";
  * The way in stands on the same landscape as the app it leads to (rebuilt 2026-12-23,
  * board *Web-Accedi*): the sky and the hills, the name on the sky, the forms
  * on a pane of glass (`AuthPanel`). The glass skin carries the tokens of `globals.css`,
- * so every primitive inside reads as it does in the app, by day and by evening.
+ * so every primitive inside reads as it does in the app, in each moment of the day, in
+ * the app's one face.
  */
 export default async function PublicLayout({
   children,

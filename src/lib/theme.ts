@@ -48,6 +48,29 @@ export function setTheme(theme: ThemeName): void {
 
 let pinned: ThemeName | null = null;
 
+/**
+ * Forget the explicit choice: the page follows the system setting again, as it did
+ * before anybody chose.
+ */
+export function forgetTheme(): void {
+  try {
+    window.localStorage.removeItem(THEME_STORAGE_KEY);
+  } catch {
+    // nothing was kept
+  }
+  if (pinned === null)
+    document.documentElement.dataset.theme = preferredTheme();
+}
+
+/**
+ * Hold the whole document at one appearance, or let it go (`null`: back to what the
+ * person chose, else the system's). The stored choice is never touched.
+ */
+export function pinTheme(theme: ThemeName | null): void {
+  pinned = theme;
+  document.documentElement.dataset.theme = theme ?? preferredTheme();
+}
+
 /** What the person chose, else the system's. */
 function preferredTheme(): ThemeName {
   const system = window.matchMedia?.("(prefers-color-scheme: dark)").matches;
@@ -62,12 +85,8 @@ function preferredTheme(): ThemeName {
  */
 export function usePinnedTheme(theme: ThemeName): void {
   useLayoutEffect(() => {
-    pinned = theme;
-    document.documentElement.dataset.theme = theme;
-    return () => {
-      pinned = null;
-      document.documentElement.dataset.theme = preferredTheme();
-    };
+    pinTheme(theme);
+    return () => pinTheme(null);
   }, [theme]);
 }
 

@@ -1,0 +1,73 @@
+/**
+ * The day's session as one thing to press: its name, how long it takes, the coins of
+ * its games, and a round play mark that says the whole card starts it.
+ *
+ * It is the button. A second, larger one under it said the same thing twice and took
+ * the room of everything else, so there is none; the card carries the button's name for
+ * whoever listens instead of looking, and what it holds as its description. The same
+ * card stands on Today and at the head of the path: the session is one, wherever it is
+ * met. `compact` leaves the names under the coins out, where the page has more to show.
+ *
+ * `foot` is a second and quieter way in (the headband), under a line and outside the
+ * link: a link cannot hold another.
+ *
+ * The same piece as the phone app's `SessionCard`.
+ */
+import Link from "next/link";
+import { useId } from "react";
+import { GlassIcon, Panel } from "@/components/glass";
+import { cn } from "@/components/ui";
+import { GameRow, type RowGame } from "@/components/moments/GameRow";
+
+export function SessionCard({
+  title,
+  note,
+  games,
+  label,
+  href = "/today/session",
+  compact = false,
+  foot,
+}: {
+  title: string;
+  /** How long it takes, said under the title. */
+  note?: string;
+  games: readonly RowGame[];
+  /** What pressing does, as a button's name: "Start today's session". */
+  label: string;
+  href?: string;
+  compact?: boolean;
+  foot?: React.ReactNode;
+}) {
+  const id = useId();
+  const names = games.map((g) => g.title);
+  return (
+    <Panel as="section" tone="strong" pad={false} className="g-session">
+      <Link
+        href={href}
+        aria-label={label}
+        aria-describedby={id}
+        className={cn("g-session-go g-pad pressable", compact && "py-3.5")}
+      >
+        <span className="flex items-center gap-3">
+          <span className="min-w-0 flex-1">
+            <span className="g-heading block">{title}</span>
+            {note && <span className="g-small block">{note}</span>}
+          </span>
+          <span className="g-play" aria-hidden>
+            <GlassIcon name="play" size="1.1em" />
+          </span>
+        </span>
+        <GameRow games={games} size={compact ? 60 : 72} />
+        {!compact && (
+          <span className="g-small block text-center" aria-hidden>
+            {names.join(" · ")}
+          </span>
+        )}
+        <span id={id} className="sr-only">
+          {[title, note, ...names].filter(Boolean).join(", ")}
+        </span>
+      </Link>
+      {foot && <div className="g-session-foot">{foot}</div>}
+    </Panel>
+  );
+}

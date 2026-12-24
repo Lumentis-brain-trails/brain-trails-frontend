@@ -71,7 +71,7 @@ export function IslandScreen({ person, back, trail }: IslandScreenProps) {
       />
     );
   return (
-    <AppScreen sky="pine" horizon={420}>
+    <AppScreen horizon={420}>
       <BackPill href={back} />
       <SkyHeader title={t("title")} below={t("loading")} height={380} />
     </AppScreen>
@@ -111,7 +111,6 @@ function Shown({
       : t("pictureMist");
   return (
     <AppScreen
-      sky="pine"
       horizon={420}
       sun={{ x: 0.84, y: 0.2, r: 34 }}
       className={styles.main}
@@ -212,7 +211,7 @@ function NoIsland({
 }) {
   const t = useTranslations("island");
   return (
-    <AppScreen sky="pine" horizon={360}>
+    <AppScreen horizon={360}>
       <SkyHeader
         title={t("title")}
         height={320}

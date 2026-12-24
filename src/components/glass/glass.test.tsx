@@ -1,9 +1,16 @@
 /** What the pieces promise to a keyboard and to a screen reader. */
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { IntlEn } from "@/i18n/testing";
 import {
+  Bell,
   BigButton,
   BottomBar,
   GlassRoot,
@@ -13,6 +20,7 @@ import {
   Panel,
   RadioRows,
   Rows,
+  Saying,
   Screen,
   Segments,
   Sheet,
@@ -21,48 +29,79 @@ import {
   SwitchRow,
   TextField,
   WeekDots,
-  skyAt,
+  sceneAt,
 } from ".";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  delete document.documentElement.dataset.scene;
+  window.localStorage.clear();
+});
 const show = (ui: React.ReactNode) => render(<IntlEn>{ui}</IntlEn>);
 
 test("the scope carries the person's choices and leaves the rest to the system", () => {
   const { container, rerender } = show(<GlassRoot>x</GlassRoot>);
   const root = () => container.firstElementChild as HTMLElement;
   expect(root().dataset).toMatchObject({ skin: "glass", text: "normal" });
-  expect(root().dataset.light).toBeUndefined();
+  expect(root().dataset.scene).toBeUndefined();
   expect(root().dataset.transparency).toBeUndefined();
   rerender(
     <IntlEn>
-      <GlassRoot text="xlarge" light="evening" transparency="off" motion="off">
+      <GlassRoot text="xlarge" scene="night" transparency="off" motion="off">
         x
       </GlassRoot>
     </IntlEn>
   );
   expect(root().dataset).toMatchObject({
     text: "xlarge",
-    light: "evening",
+    scene: "night",
     transparency: "off",
     motion: "off",
   });
 });
 
-test("the landscape follows the hour", () => {
-  expect([2, 6, 11, 18, 20, 23].map(skyAt)).toEqual([
-    "pine",
-    "sun",
-    "water",
-    "coral",
-    "violet",
-    "pine",
+test("the landscape follows the hour: morning and day, a sunset, the night", () => {
+  expect([2, 6, 11, 16, 18, 20, 23].map(sceneAt)).toEqual([
+    "night",
+    "morning",
+    "morning",
+    "morning",
+    "sunset",
+    "sunset",
+    "night",
   ]);
+});
+
+test("a scope left alone is in the moment of the day, kept on the document", () => {
+  vi.useFakeTimers();
+  try {
+    vi.setSystemTime(new Date(2026, 11, 24, 18, 30));
+    const view = show(<GlassRoot>x</GlassRoot>);
+    // the scope itself carries nothing: the document's moment is the one it is in
+    const scope = view.container.firstElementChild as HTMLElement;
+    expect(scope.dataset.scene).toBeUndefined();
+    expect(document.documentElement.dataset.scene).toBe("sunset");
+    // the charts and the games read the document's appearance: it agrees
+    expect(document.documentElement.dataset.theme).toBe("light");
+    // a page left open follows the evening in
+    vi.setSystemTime(new Date(2026, 11, 24, 21, 30));
+    vi.advanceTimersByTime(5 * 60_000);
+    expect(document.documentElement.dataset.scene).toBe("night");
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    view.unmount();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("a scope given a moment holds it, and leaves the document alone", () => {
+  show(<GlassRoot scene="sunset">x</GlassRoot>);
+  expect(document.documentElement.dataset.scene).toBeUndefined();
 });
 
 test("a screen has one main region, its title and the bar beside it", () => {
   const { container } = show(
     <Screen
-      sky="leaf"
       bar={
         <BottomBar
           places={[
@@ -84,14 +123,14 @@ test("a screen has one main region, its title and the bar beside it", () => {
     screen.getByRole("link", { name: "Today" }).getAttribute("aria-current")
   ).toBe("page");
   expect(screen.getByRole("link", { name: /Me.*1 new message/ })).toBeTruthy();
-  expect(container.querySelector(".g-backdrop")?.getAttribute("data-sky")).toBe(
-    "leaf"
-  );
+  // one landscape for every screen: none carries a sky of its own
+  expect(container.querySelector(".g-backdrop")).toBeTruthy();
+  expect(container.querySelector("[data-sky]")).toBeNull();
 });
 
 test("nothing small is painted on the landscape: no dotted trail behind a page", () => {
   const { container } = show(
-    <Screen sky="water" bar={<BottomBar places={[]} />}>
+    <Screen bar={<BottomBar places={[]} />}>
       <SkyHeader title="Me" />
     </Screen>
   );
@@ -101,6 +140,80 @@ test("nothing small is painted on the landscape: no dotted trail behind a page",
     backdrop.querySelector("[stroke-dasharray], [class*=trail]")
   ).toBeNull();
   expect(backdrop.querySelector("[stroke]")).toBeNull();
+  expect(backdrop.querySelector("circle, text, image")).toBeNull();
+});
+
+test("the one thing drawn on the hills is the goal: a small flag on the highest", () => {
+  const { container } = show(
+    <Screen>
+      <SkyHeader title="Today" />
+    </Screen>
+  );
+  const flags = container.querySelectorAll(".g-backdrop-flag");
+  expect(flags).toHaveLength(1);
+  // a pole and its cloth, and nothing else
+  expect(flags[0].children).toHaveLength(2);
+  expect(flags[0].querySelector(".g-flag-pole")).toBeTruthy();
+  expect(flags[0].querySelector(".g-flag-cloth")).toBeTruthy();
+  // the hills and the flag are all there is: three drawings and the sun
+  expect(container.querySelector(".g-backdrop")!.children).toHaveLength(4);
+});
+
+test("what somebody says is in a balloon beside them, with their name for a listener", () => {
+  const { container } = show(
+    <Saying who="maria" pose="wave">
+      How lovely to see you.
+    </Saying>
+  );
+  const balloon = container.querySelector(".g-balloon")!;
+  // not a panel: a balloon with a tail towards whoever speaks
+  expect(balloon.classList.contains("g-panel")).toBe(false);
+  expect(container.querySelector(".g-panel")).toBeNull();
+  expect(balloon.querySelector(".g-balloon-tail")).toBeTruthy();
+  expect(balloon.textContent).toBe("Maria: How lovely to see you.");
+  // the whole figure stands beside it, not a face on a disc
+  const figure = container.querySelector(".g-saying-figure svg")!;
+  expect(Number(figure.getAttribute("height"))).toBe(180);
+  expect(container.querySelector(".g-speech-face")).toBeNull();
+  // a long sentence is said in the smaller size, a short one in the usual
+  expect(balloon.querySelector("p")!.className).toContain("g-body");
+  cleanup();
+  const long = show(
+    <Saying who="paolo" small side="left">
+      A longer sentence about the app.
+    </Saying>
+  );
+  expect(long.container.querySelector(".g-balloon p")!.className).toContain(
+    "g-small"
+  );
+  expect(
+    long.container.querySelector<HTMLElement>(".g-saying")!.dataset.side
+  ).toBe("left");
+});
+
+test("the bell leads to what is new, and says in words when there is something", () => {
+  show(
+    <>
+      <nav aria-label="quiet">
+        <Bell href="/notices" label="Notifications" />
+      </nav>
+      <nav aria-label="news">
+        <Bell href="/notices" label="Notifications" news="something new" />
+      </nav>
+    </>
+  );
+  const quiet = within(screen.getByRole("navigation", { name: "quiet" }));
+  const bell = quiet.getByRole("link", { name: "Notifications" });
+  expect(bell.getAttribute("href")).toBe("/notices");
+  expect(bell.querySelector(".g-dot")).toBeNull();
+  const news = within(screen.getByRole("navigation", { name: "news" }));
+  const ringing = news.getByRole("link", {
+    name: "Notifications, something new",
+  });
+  // the dot is for the eyes only: the words carry it for a screen reader
+  expect(ringing.querySelector(".g-dot")?.getAttribute("aria-hidden")).toBe(
+    "true"
+  );
 });
 
 test("a button is a button, a link is a link, and off is off", () => {
@@ -198,6 +311,10 @@ test("a wrong field says what to do, tied to the field", () => {
   expect(field.getAttribute("aria-invalid")).toBe("true");
   const note = document.getElementById(field.getAttribute("aria-describedby")!);
   expect(note?.textContent).toBe("Write your name.");
+  // told by its mark and its words: the mark beside them, the words in the page's ink
+  expect(note?.querySelector("svg[aria-hidden]")).toBeTruthy();
+  expect(note?.getAttribute("style")).toBeNull();
+  expect(note?.className).toContain("font-bold");
 });
 
 test("a problem is announced, the rest waits its turn", () => {
@@ -209,6 +326,11 @@ test("a problem is announced, the rest waits its turn", () => {
   );
   expect(screen.getByRole("alert").textContent).toBe("Not sent");
   expect(screen.getByRole("status").textContent).toBe("Saved");
+  // a problem's mark is the amber one, never a red; the rest wear the room's navy
+  const mark = (role: string) =>
+    screen.getByRole(role).querySelector<HTMLElement>("span")!.style.background;
+  expect(mark("alert")).toBe("var(--g-warm)");
+  expect(mark("status")).toBe("var(--g-active)");
 });
 
 test("a sheet has a name and closes by its button, Escape and the outside", () => {

@@ -1,22 +1,22 @@
-"use client";
-
 /**
- * The painted landscape behind everything: sky, sun, a far hill, near hills. Shapes, not
- * a picture: nothing to download, sharp at any size, and it stretches with the page while
- * the sun stays round.
+ * The painted landscape behind everything: sky, sun, a far hill, near hills, and a small
+ * flag on the highest hill: somewhere to get to. Shapes, not a picture: nothing to
+ * download, sharp at any size, and it stretches with the page while the sun stays round.
  *
- * Nothing small is painted on it: words stand on these hills, straight on them or on
- * glass that lets them through, and a dot beside a letter reads as part of the letter.
- * The trail is drawn where it means something: between the coins of a day.
+ * It is the same on every screen, so that moving between them changes nothing but the
+ * words; its colours are the moment's (morning, sunset, night: `--sky`, `--sky-far`,
+ * `--hill`, `--meadow`, `--sun` of the scope it is in). Nothing else is drawn on it:
+ * words stand on these hills, straight on them or on glass that lets them through, and a
+ * dot beside a letter reads as part of the letter. The dotted trail is drawn where it
+ * means something: between the coins of a day.
+ *
+ * The same drawing as the phone app's `Backdrop.tsx`.
  */
-import { type Sky, useSky } from "./sky";
-
 export interface BackdropProps {
-  sky?: Sky | "auto";
   /**
-   * Where the ground begins, in pixels from the top (it grows with the text size): put
-   * it about 55 px below the feet of whoever stands in the header. What is written
-   * straight on the landscape must stay above it.
+   * Where the ground begins, in pixels from the top (it grows with the text size). What
+   * is written straight on the landscape must stay above it; whoever stands on the land
+   * has their feet a little below it.
    */
   horizon?: number;
   /** The sun's centre as parts of the width and of the horizon, and its radius. */
@@ -26,17 +26,14 @@ export interface BackdropProps {
 }
 
 export function Backdrop({
-  sky = "auto",
   horizon = 300,
   sun = { x: 0.8, y: 0.43, r: 66 },
   fixed = false,
 }: BackdropProps) {
-  const palette = useSky(sky);
   return (
     <div
       aria-hidden
       className="g-backdrop"
-      data-sky={palette}
       data-fixed={fixed || undefined}
       style={{ "--horizon": `${horizon}px` } as React.CSSProperties}
     >
@@ -62,6 +59,18 @@ export function Backdrop({
           d="M-30 318 C40 206 190 212 420 312 V330 H-30 Z"
           fill="var(--hill)"
         />
+      </svg>
+      {/* filled shapes, not lines: nothing on the landscape has a stroke */}
+      <svg className="g-backdrop-flag" viewBox="0 0 26 42">
+        <rect
+          className="g-flag-pole"
+          x="1.5"
+          y="0.5"
+          width="3"
+          height="41"
+          rx="1.5"
+        />
+        <path className="g-flag-cloth" d="M4.5 3 L24 9.5 L4.5 16 Z" />
       </svg>
       <svg
         className="g-backdrop-low"

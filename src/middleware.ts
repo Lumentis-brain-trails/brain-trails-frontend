@@ -28,6 +28,7 @@ export const config = {
     // the app
     "/today",
     "/today/:path*",
+    "/notices",
     "/path",
     "/exercises",
     "/exercises/:path*",

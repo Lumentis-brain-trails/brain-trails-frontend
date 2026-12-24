@@ -1,17 +1,14 @@
-"use client";
-
 /**
  * One screen of the app: the landscape, a header on its sky, one column, the bar.
  *
  * The column is a stack with one gap; `Foot` keeps the buttons at its bottom. On a wide
- * window the bar becomes a column on the left (a container query: the same markup).
+ * window the bar becomes a column on the left (a container query: the same markup). The
+ * landscape is the same on every screen: none asks for a sky of its own.
  */
 import { cn } from "@/components/ui";
 import { Backdrop, type BackdropProps } from "./Backdrop";
-import { useSky } from "./sky";
 
 export function Screen({
-  sky = "auto",
   horizon,
   sun,
   bar,
@@ -26,10 +23,9 @@ export function Screen({
   className?: string;
   children: React.ReactNode;
 }) {
-  const palette = useSky(sky);
   return (
-    <div className="g-screen" data-sky={palette}>
-      <Backdrop sky={palette} horizon={horizon} sun={sun} />
+    <div className="g-screen">
+      <Backdrop horizon={horizon} sun={sun} />
       <div className="g-screen-in" data-bar={bar ? "" : undefined}>
         <main aria-label={label} className={cn("g-screen-main", className)}>
           {children}

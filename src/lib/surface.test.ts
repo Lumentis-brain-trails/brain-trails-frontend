@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { placesFor } from "@/components/shell/places";
+import { isPlace, placesFor } from "@/components/shell/places";
 import { detour, frameOf, surfaceOf } from "./surface";
 
 test("who trains has the glass; a clinic at work has the desk", () => {
@@ -16,7 +16,13 @@ test("nothing is decided while an answer is awaited", () => {
 });
 
 test("each page has its frame", () => {
-  for (const path of ["/today", "/path", "/exercises/cucina", "/island"])
+  for (const path of [
+    "/today",
+    "/notices",
+    "/path",
+    "/exercises/cucina",
+    "/island",
+  ])
     expect(frameOf(path, null), path).toBe("glass");
   expect(frameOf("/today/run/a1", "glass")).toBe("bare");
   for (const path of ["/clinic", "/patients/1", "/admin", "/pathology"])
@@ -39,6 +45,11 @@ test("an address of the other room leads to one's own first page", () => {
     expect(detour(path, "glass", true), path).toBe("/today");
   expect(detour("/account/clinic", "glass", true)).toBeNull();
   expect(detour("/island", "glass", true)).toBeNull();
+  // what is behind the bell is for the same people as Today: alone or as a patient,
+  // and never a page of a clinic at work
+  expect(detour("/notices", "glass", false)).toBeNull();
+  expect(detour("/notices", "glass", true)).toBeNull();
+  expect(detour("/notices", "clinic", false)).toBe("/clinic");
   // "Why trails" is a page of the person's room like how the app looks: theirs alone or
   // as a patient, in the glass frame, and not a page of a clinic at work
   for (const path of ["/account/look", "/account/trails"]) {
@@ -71,4 +82,15 @@ test("the places: what an account does not have is absent, and never more than f
   // a clinic's patient on Free: the same places as Pro
   expect(keys({ program: true })).toEqual(all);
   expect(keys({ tier: null, exercises: false })).toEqual(["today", "me"]);
+});
+
+test("the bell's page is still Today's place in the bar", () => {
+  const [today, , me] = placesFor({
+    tier: "free",
+    program: false,
+    exercises: true,
+  });
+  expect(today.key).toBe("today");
+  expect(isPlace(today, "/notices")).toBe(true);
+  expect(isPlace(me, "/notices")).toBe(false);
 });

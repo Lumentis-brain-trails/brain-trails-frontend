@@ -6,12 +6,17 @@
  *
  * The stages are the trail's own (`lib/path.ts`). With a carer's program the page also
  * says whose path it is, which week this is, and what the clinic asks for, in words. The
- * trail and today's session are never two goals: the week shown here is the program's.
+ * trail and today's session are never two goals: the week shown here is the program's,
+ * and today's session stands at the head of the path, as the same card as on Today: it
+ * is the next step on it, and starts from here too.
+ *
+ * The stages are rows in one panel, so the whole path is read without scrolling on a
+ * phone (the phone app's `PathScreen`, the same).
  */
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { GameCoin } from "@/components/coins/GameCoin";
 import {
   GlassIcon,
@@ -21,6 +26,7 @@ import {
   SkyHeader,
 } from "@/components/glass";
 import { AppScreen } from "@/components/shell/GlassShell";
+import { SessionCard } from "@/components/today/SessionCard";
 import { useFormatLocale } from "@/i18n/formatLocale";
 import { useErrorMessage } from "@/lib/errorMessage";
 import {
@@ -31,6 +37,7 @@ import {
 import { useExerciseRounds } from "@/lib/exercises/rounds";
 import { formatDate } from "@/lib/format";
 import { type Stage, stages } from "@/lib/path";
+import { programToday } from "@/lib/today";
 import {
   type MyProgram,
   useTrainingScreens,
@@ -55,24 +62,56 @@ export function Path() {
   const failed =
     view.kind === "error" ? view.error : (cards.error ?? rounds.error);
   return (
-    <AppScreen horizon={210}>
+    <AppScreen horizon={190}>
       <SkyHeader
         above={program?.organisation}
         title={t("title")}
         below={t("intro")}
-        height={110}
       />
       {failed != null && <Notice kind="problem">{errorMessage(failed)}</Notice>}
       {view.kind === "waiting" && <Notice>{t("waiting")}</Notice>}
+      {program && <TodayOnPath program={program} />}
       {program && <Where program={program} />}
       {cards.data && rounds.data && (
-        <ol className="m-0 flex list-none flex-col gap-3 p-0">
+        // one panel, a line per stage: the whole path is in sight
+        <Panel
+          as="ol"
+          tone="strong"
+          pad={false}
+          className="m-0 flex list-none flex-col gap-0.5 p-1.5"
+        >
           {stages(cards.data, rounds.data).map((stage) => (
-            <StagePanel key={stage.stage} {...stage} />
+            <StageRow key={stage.stage} {...stage} />
           ))}
-        </ol>
+        </Panel>
       )}
     </AppScreen>
+  );
+}
+
+/**
+ * Today's session, at the head of the path: it is the next step on it, so it is here as
+ * it is on Today, and starts from here too. Without the names under the coins: the
+ * stages below need the room.
+ */
+function TodayOnPath({ program }: { program: MyProgram }) {
+  const t = useTranslations("app.today");
+  const locale = useLocale();
+  const [now] = useState(() => new Date());
+  const today = programToday(program, now);
+  if (today.kind !== "session") return null;
+  return (
+    <SessionCard
+      compact
+      title={t("session")}
+      note={t("minutes", { minutes: today.minutes })}
+      label={t("start")}
+      games={today.slots.map((slot, i) => ({
+        slug: slot.exercise,
+        title: localized(slot.title, locale) || slot.exercise,
+        state: i === 0 ? "next" : "ready",
+      }))}
+    />
   );
 }
 
@@ -88,20 +127,22 @@ function Where({ program }: { program: MyProgram }) {
     );
   const { due, done } = program.rhythm;
   const asked = program.targets?.sessions_per_week ?? null;
+  const week =
+    program.week > program.weeks_total
+      ? t("after")
+      : t("week", { week: program.week, total: program.weeks_total });
   return (
-    <Panel as="section" className="flex flex-col gap-3">
-      <h2 className="g-heading m-0">
-        {program.week > program.weeks_total
-          ? t("after")
-          : t("week", { week: program.week, total: program.weeks_total })}
-      </h2>
-      {due > 0 && (
+    <Panel as="section" className="flex flex-col gap-2 py-3">
+      {due > 0 ? (
+        // the week and its rhythm on one line: the path below keeps its room
         <GoalDots
-          title={t("rhythm")}
+          title={week}
           done={Math.min(done, due)}
           total={due}
           note={t("sessions", { done, total: due })}
         />
+      ) : (
+        <h2 className="g-heading m-0">{week}</h2>
       )}
       {program.organisation && asked !== null && asked > 0 && (
         <p className="g-body m-0">
@@ -112,31 +153,21 @@ function Where({ program }: { program: MyProgram }) {
   );
 }
 
-function StagePanel({ stage, state, games, played }: Stage) {
+function StageRow({ stage, state, games, played }: Stage) {
   const t = useTranslations("app.path");
   const tCoin = useTranslations("glass.coin");
   const locale = useLocale();
   const here = state === "here";
   return (
-    <Panel
-      as="li"
-      tone={here ? "sun" : state === "done" ? "leaf" : "glass"}
-      aria-current={here ? "step" : undefined}
-      className="flex flex-wrap items-center gap-x-4 gap-y-2"
-    >
-      <div className="min-w-0 flex-1 basis-40">
-        <p className="g-small m-0 font-bold">{t("stage", { stage })}</p>
-        <h2 className="g-title m-0 text-[1.35em] hyphens-auto [hyphenate-limit-chars:12_4_4]">
-          {t(`name.${stage}` as "name.1")}
-        </h2>
-        <p className="g-small mt-1 mb-0 flex items-center gap-1.5">
-          {state === "done" && (
-            <GlassIcon name="tick" size="1.1em" stroke={3} />
-          )}
-          {t(`state.${state}`)}
+    <li className="g-stage" aria-current={here ? "step" : undefined}>
+      <div className="min-w-0 flex-1">
+        <p className="g-small m-0 flex items-center gap-1.5 font-bold">
+          {state === "done" && <GlassIcon name="tick" size="1em" stroke={3} />}
+          {`${t("stage", { stage })} · ${t(`state.${state}`)}`}
         </p>
+        <h2 className="g-heading m-0">{t(`name.${stage}` as "name.1")}</h2>
       </div>
-      <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
+      <ul className="m-0 flex list-none gap-1 p-0">
         {games.map((card) => {
           const title = localized(card.title, locale) || card.slug;
           const done = played.has(card.slug);
@@ -144,11 +175,11 @@ function StagePanel({ stage, state, games, played }: Stage) {
             <li key={card.slug}>
               <Link
                 href={exerciseHref(card.slug, { version: card.version })}
-                className="g-focus pressable block rounded-full leading-[0]"
+                className="g-focus pressable block rounded-full p-0.5 leading-[0]"
               >
                 <GameCoin
                   slug={card.slug}
-                  size={82}
+                  size={52}
                   state={done ? "done" : "ready"}
                   label={tCoin(done ? "done" : "ready", { title })}
                 />
@@ -157,6 +188,6 @@ function StagePanel({ stage, state, games, played }: Stage) {
           );
         })}
       </ul>
-    </Panel>
+    </li>
   );
 }

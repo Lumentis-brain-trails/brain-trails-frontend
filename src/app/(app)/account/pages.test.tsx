@@ -17,6 +17,7 @@ import {
   renderApp,
 } from "@/test/person";
 import { resetPinnedWorkspace } from "@/lib/workspace";
+import { GlassRoot } from "@/components/glass";
 import { Me } from "@/components/me/Me";
 import MessagesPage from "../messages/page";
 import ProgressPage from "../progress/page";
@@ -63,6 +64,8 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  delete document.documentElement.dataset.scene;
+  delete document.documentElement.dataset.theme;
 });
 
 const hrefs = () =>
@@ -118,6 +121,46 @@ test("the text size is kept in this browser", async () => {
   renderApp(<LookPage />);
   fireEvent.click(await screen.findByLabelText(en.glass.text.xlarge));
   expect(window.localStorage.getItem("bt-text-size")).toBe("xlarge");
+});
+
+test("the light is the moment of the day: by the hour, or one of the three held", async () => {
+  // inside the room's own scope, as the shell mounts it: the choice shows at once
+  renderApp(
+    <GlassRoot>
+      <LookPage />
+    </GlassRoot>
+  );
+  const light = within(
+    await screen.findByRole("group", { name: en.app.me.look.light })
+  );
+  const names = light
+    .getAllByRole("radio")
+    .map((r) => r.parentElement!.textContent);
+  expect(names).toEqual(["By the hour", "Day", "Sunset", "Night"]);
+  const chosen = (name: string) =>
+    (light.getByRole("radio", { name }) as HTMLInputElement).checked;
+  // nobody chose: the room follows the hour
+  expect(chosen("By the hour")).toBe(true);
+  fireEvent.click(light.getByRole("radio", { name: "Sunset" }));
+  expect(chosen("Sunset")).toBe(true);
+  expect(window.localStorage.getItem("bt-light")).toBe("sunset");
+  // applied at once to the room the page is in
+  expect(document.documentElement.dataset.scene).toBe("sunset");
+  fireEvent.click(light.getByRole("radio", { name: "Night" }));
+  expect(document.documentElement.dataset.scene).toBe("night");
+  expect(document.documentElement.dataset.theme).toBe("dark");
+  fireEvent.click(light.getByRole("radio", { name: "By the hour" }));
+  expect(window.localStorage.getItem("bt-light")).toBeNull();
+  expect(window.localStorage.getItem("bt-theme")).toBeNull();
+});
+
+test("whoever chose Evening before there were four choices finds Night chosen", async () => {
+  window.localStorage.setItem("bt-theme", "dark");
+  renderApp(<LookPage />);
+  const night = (await screen.findByRole("radio", {
+    name: "Night",
+  })) as HTMLInputElement;
+  expect(night.checked).toBe(true);
 });
 
 const c = en.app.clinic;
@@ -292,6 +335,19 @@ test("how it is going: three states in words, not one number, no direction", asy
     expect(await screen.findByText(state)).toBeTruthy();
   expect(document.body.textContent).not.toMatch(/\d/);
   expect(screen.queryByText(en.app.progress.check.title)).toBeNull();
+  // compact: the areas are rows of one list on one panel, each with its game's coin,
+  // so all of them are in sight; nobody stands in the header
+  const list = screen.getByRole("list");
+  expect(list.classList.contains("g-panel")).toBe(true);
+  const rows = within(list).getAllByRole("listitem");
+  expect(rows.map((row) => row.querySelector("b")?.textContent)).toEqual([
+    en.glass.area.attraversamento,
+    en.glass.area.cucina,
+    en.glass.area.pranzo,
+  ]);
+  for (const row of rows) expect(row.querySelector("svg")).toBeTruthy();
+  expect(document.querySelectorAll(".g-panel")).toHaveLength(1);
+  expect(document.querySelector(".g-header-figure")).toBeNull();
 });
 
 test("the monthly check is offered when it is due, and as easy to skip", async () => {
@@ -306,9 +362,14 @@ test("the monthly check is offered when it is due, and as easy to skip", async (
     name: en.app.progress.check.start,
   });
   expect(start.getAttribute("href")).toBe("/progress/check");
-  fireEvent.click(
-    screen.getByRole("button", { name: en.app.progress.check.skip })
-  );
+  // side by side in one row: leaving is not the smaller button under the other
+  const skipping = screen.getByRole("button", {
+    name: en.app.progress.check.skip,
+  });
+  expect(skipping.parentElement).toBe(start.parentElement);
+  expect(start.parentElement!.className).toContain("grid-cols-2");
+  expect(start.parentElement!.children).toHaveLength(2);
+  fireEvent.click(skipping);
   await waitFor(() =>
     expect(screen.queryByText(en.app.progress.check.title)).toBeNull()
   );

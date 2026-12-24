@@ -51,12 +51,12 @@ test("the switches at the top change the whole page", () => {
       })
     );
   choose("Text size", "Largest");
-  choose("Light", "Evening");
+  choose("Light", "Night");
   choose("Glass", "Solid");
   choose("Motion", "Still");
   expect(root.dataset).toMatchObject({
     text: "xlarge",
-    light: "evening",
+    scene: "night",
     transparency: "off",
     motion: "off",
   });

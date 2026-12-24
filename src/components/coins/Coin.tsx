@@ -119,7 +119,7 @@ export function Coin({
       {state === "done" && (
         <span
           className={styles.badge}
-          style={{ background: "#12695F", color: "#FFFFFF" }}
+          style={{ background: "#435191", color: "#FFFFFF" }}
         >
           <svg viewBox="0 0 24 24">
             <path
@@ -136,7 +136,7 @@ export function Coin({
       {state === "locked" && (
         <span
           className={styles.badge}
-          style={{ background: "#17302C", color: "#FFFFFF" }}
+          style={{ background: "#1C2548", color: "#FFFFFF" }}
         >
           <svg viewBox="0 0 24 24">
             <rect

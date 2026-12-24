@@ -46,6 +46,7 @@ const under = (pathname: string, root: string) =>
 /** The addresses of the person who trains. */
 const TRAINING = [
   "/today",
+  "/notices",
   "/path",
   "/exercises",
   "/progress",

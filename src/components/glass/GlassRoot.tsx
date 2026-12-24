@@ -3,25 +3,26 @@
  * changes. It goes on the app's shell, never on <html>.
  *
  * It carries the person's own choices as attributes read by `src/app/glass.css`. An
- * absent `light` follows the appearance chosen for the app (evening when it is dark); an
- * absent `transparency` or `motion` follows the system.
+ * absent `scene` is the moment the person is in: the hour's, or the light they chose
+ * (`SceneKeeper` keeps it on <html>); given one, the scope holds it, as the gallery
+ * does to show all three. An absent `transparency` or `motion` follows the system.
  */
 import "@/app/glass.css";
+import { SceneKeeper } from "./SceneKeeper";
+import type { Scene, TextSize } from "./tokens";
 
-export const TEXT_SIZES = ["normal", "large", "xlarge"] as const;
-export type TextSize = (typeof TEXT_SIZES)[number];
-export type Light = "day" | "evening";
+export { TEXT_SIZES, type TextSize } from "./tokens";
 
 export function GlassRoot({
   text = "normal",
-  light,
+  scene,
   transparency,
   motion,
   className,
   children,
 }: {
   text?: TextSize;
-  light?: Light;
+  scene?: Scene;
   transparency?: "off";
   motion?: "off";
   className?: string;
@@ -31,11 +32,12 @@ export function GlassRoot({
     <div
       data-skin="glass"
       data-text={text}
-      data-light={light}
+      data-scene={scene}
       data-transparency={transparency}
       data-motion={motion}
       className={className}
     >
+      {!scene && <SceneKeeper />}
       {children}
     </div>
   );

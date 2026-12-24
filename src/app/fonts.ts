@@ -3,10 +3,13 @@
  * third-party request, and a fallback with matched metrics, so nothing jumps when they
  * arrive. Loaded once, on <html>, so a sheet or a toast outside a shell wears them too.
  *
- * - Source Serif 4, semibold: titles and nothing else.
- * - Atkinson Hyperlegible Next: everything read or pressed. Drawn by the Braille
- *   Institute to keep look-alike letters apart (I l 1, O 0, rn m), which is what tires
- *   an older reader first. The variable file carries every weight we name.
+ * - Atkinson Hyperlegible Next: everything read or pressed, in both rooms, and every
+ *   title of the person's room: there a title is larger and bold, not another face.
+ *   Drawn by the Braille Institute to keep look-alike letters apart (I l 1, O 0, rn m),
+ *   which is what tires an older reader first. The variable file carries every weight
+ *   we name.
+ * - Source Serif 4, semibold: the titles of the desk (the clinic's pages, the admin's)
+ *   and nothing else. The person's room never names it (`fonts.test.ts`).
  * - Atkinson Hyperlegible Mono: codes that are copied by eye. Not preloaded: most
  *   pages never show one.
  */

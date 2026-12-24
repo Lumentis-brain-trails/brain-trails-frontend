@@ -30,7 +30,7 @@ export function CoinRow({
               <path
                 d="M7 6 H40"
                 fill="none"
-                stroke="var(--g-dots, #3a978c)"
+                stroke="var(--g-dots, #83a7e3)"
                 strokeWidth="7"
                 strokeLinecap="round"
                 strokeDasharray="0 15"

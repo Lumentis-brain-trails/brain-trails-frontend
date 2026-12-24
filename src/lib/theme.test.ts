@@ -4,6 +4,8 @@ import {
   CHART_THEMES,
   THEME_BOOT_SCRIPT,
   THEME_STORAGE_KEY,
+  forgetTheme,
+  pinTheme,
   readTheme,
   setTheme,
   trailColorscale,
@@ -84,6 +86,36 @@ describe("useTheme", () => {
 
     unmount();
     expect(media.listeners.size).toBe(0);
+  });
+});
+
+describe("holding and forgetting", () => {
+  test("forgetting the choice follows the system again", () => {
+    stubMatchMedia(true);
+    setTheme("light");
+    expect(readTheme()).toBe("light");
+    forgetTheme();
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
+    expect(readTheme()).toBe("dark");
+  });
+
+  test("a room holds the document at its appearance, and gives the choice back", async () => {
+    const media = stubMatchMedia(false);
+    const { result, unmount } = renderHook(() => useTheme());
+    setTheme("light");
+    act(() => pinTheme("dark"));
+    await settle();
+    expect(result.current).toBe("dark");
+    // held: neither the system nor forgetting the choice moves it
+    act(() => forgetTheme());
+    act(() => media.flip(false));
+    await settle();
+    expect(result.current).toBe("dark");
+    // the stored choice was never touched by the hold itself
+    act(() => pinTheme(null));
+    await settle();
+    expect(result.current).toBe("light");
+    unmount();
   });
 });
 

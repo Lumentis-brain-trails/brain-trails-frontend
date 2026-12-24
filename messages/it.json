@@ -3401,10 +3401,9 @@
       "intro": "Tutti i pezzi del nuovo aspetto, solo per noi. Le schermate dell'app si compongono con questi.",
       "controls": {
         "light": "Luce",
-        "day": "Giorno",
-        "evening": "Sera",
-        "sky": "Cielo",
-        "auto": "Secondo l'ora",
+        "morning": "Mattina e giorno",
+        "sunset": "Tramonto",
+        "night": "Notte",
         "glass": "Vetro",
         "transparent": "Trasparente",
         "solid": "Pieno",
@@ -3412,16 +3411,9 @@
         "moving": "In movimento",
         "still": "Fermo"
       },
-      "skies": {
-        "water": "Giorno chiaro",
-        "sun": "Primo sole",
-        "coral": "Tramonto",
-        "violet": "Imbrunire",
-        "leaf": "Verde chiaro",
-        "pine": "Notte"
-      },
       "sections": {
         "screens": "Sul paesaggio",
+        "moments": "I tre momenti del giorno",
         "pieces": "Pezzi",
         "cast": "Il gruppo",
         "moods": "Espressioni",
@@ -3469,9 +3461,8 @@
       "sample": {
         "date": "giovedì 10 dicembre",
         "hello": "Buongiorno, Anna",
-        "notices": "2 avvisi",
-        "start": "Si comincia da qui",
-        "along": "3 minuti, con Paolo",
+        "bell": "Notifiche",
+        "bellNews": "c'è qualcosa di nuovo",
         "play": "Inizia",
         "minutes": "{count} min",
         "week": "Questa settimana",
@@ -6394,7 +6385,6 @@
         "day": "Buon pomeriggio",
         "evening": "Buonasera"
       },
-      "messages": "Messaggi",
       "session": "La sessione di oggi",
       "games": "I giochi di oggi",
       "minutes": "{minutes, plural, one {# minuto} other {# minuti}}",
@@ -6435,6 +6425,13 @@
         "elsewhere": "La fascia si collega da Chrome, su un computer o un telefono Android."
       }
     },
+    "notices": {
+      "title": "Notifiche",
+      "none": "Per ora niente di nuovo.",
+      "check": "Il giro mensile è pronto",
+      "settings": "Quando l'app ti ricorda",
+      "news": "c'è qualcosa di nuovo"
+    },
     "assigned": {
       "from": "Da {name}",
       "minutes": "{minutes, plural, one {# minuto} other {# minuti}}",
@@ -6453,7 +6450,6 @@
       "upcoming": "Il tuo percorso inizia il {date}.",
       "after": "Il tuo percorso continua",
       "week": "Settimana {week} di {total}",
-      "rhythm": "Questa settimana",
       "sessions": "{done} di {total, plural, one {# sessione} other {# sessioni}}",
       "asked": "{name} ti propone {times, plural, =1 {una volta} =2 {due volte} =3 {tre volte} =4 {quattro volte} =5 {cinque volte} =6 {sei volte} other {# volte}} a settimana.",
       "stage": "Tappa {stage}",
@@ -6546,8 +6542,10 @@
         "title": "Testo e luce",
         "sample": "Leggerai tutto così.",
         "light": "Luce",
+        "follow": "Segui l'ora",
         "day": "Giorno",
-        "evening": "Sera",
+        "sunset": "Tramonto",
+        "night": "Notte",
         "language": "Lingua"
       },
       "reminders": {

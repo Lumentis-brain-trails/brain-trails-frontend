@@ -166,7 +166,7 @@ function GamePage({
   const { hue, host } = GAMES[slug];
   const line = lineOf("before", host, now);
   return (
-    <Screen sky="water" horizon={200}>
+    <Screen horizon={200}>
       <div className="g-game-scene relative -mx-4 -mt-5 overflow-hidden px-4 pt-5">
         <GameScene slug={slug} />
         <div className="relative">

@@ -3,7 +3,7 @@
 /**
  * The games (plan V5 C3; the glass look, plan V6): every published game, to play freely,
  * for every tier. Behind the flag `exercises` alone: playing freely needs neither tiers
- * nor programs.
+ * nor programs. Two across on a phone, so that the six are all in sight at once.
  */
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
@@ -36,8 +36,8 @@ export default function GamesPage() {
     ? null
     : config.data?.features?.exercises === true;
   return (
-    <AppScreen horizon={190}>
-      <SkyHeader title={t("title")} below={t("intro")} height={92} />
+    <AppScreen horizon={170}>
+      <SkyHeader title={t("title")} below={t("intro")} />
       {on === false && <Notice>{t("closed")}</Notice>}
       {on && <Tiles />}
     </AppScreen>
@@ -79,7 +79,7 @@ function Tiles() {
                 href={href}
                 arrow
                 art={
-                  <IconDisc hue="water">
+                  <IconDisc>
                     <GlassIcon name="games" size={28} />
                   </IconDisc>
                 }

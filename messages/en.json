@@ -3401,10 +3401,9 @@
       "intro": "Every piece of the glass look, for the team only. The screens of the app are built from these.",
       "controls": {
         "light": "Light",
-        "day": "Day",
-        "evening": "Evening",
-        "sky": "Sky",
-        "auto": "By the hour",
+        "morning": "Morning and day",
+        "sunset": "Sunset",
+        "night": "Night",
         "glass": "Glass",
         "transparent": "See-through",
         "solid": "Solid",
@@ -3412,16 +3411,9 @@
         "moving": "Moving",
         "still": "Still"
       },
-      "skies": {
-        "water": "Clear day",
-        "sun": "Early sun",
-        "coral": "Sunset",
-        "violet": "Dusk",
-        "leaf": "Pale green",
-        "pine": "Night"
-      },
       "sections": {
         "screens": "On the landscape",
+        "moments": "The three moments of the day",
         "pieces": "Pieces",
         "cast": "The cast",
         "moods": "Faces",
@@ -3469,9 +3461,8 @@
       "sample": {
         "date": "Thursday 10 December",
         "hello": "Good morning, Anna",
-        "notices": "2 notices",
-        "start": "We start here",
-        "along": "3 minutes, with Paolo",
+        "bell": "Notifications",
+        "bellNews": "something new",
         "play": "Start",
         "minutes": "{count} min",
         "week": "This week",
@@ -6394,7 +6385,6 @@
         "day": "Good afternoon",
         "evening": "Good evening"
       },
-      "messages": "Messages",
       "session": "Today's session",
       "games": "Today's games",
       "minutes": "{minutes, plural, one {# minute} other {# minutes}}",
@@ -6435,6 +6425,13 @@
         "elsewhere": "The headband connects from Chrome, on a computer or an Android phone."
       }
     },
+    "notices": {
+      "title": "Notifications",
+      "none": "Nothing new for now.",
+      "check": "The monthly round is ready",
+      "settings": "When the app reminds you",
+      "news": "something new"
+    },
     "assigned": {
       "from": "From {name}",
       "minutes": "{minutes, plural, one {# minute} other {# minutes}}",
@@ -6453,7 +6450,6 @@
       "upcoming": "Your path starts on {date}.",
       "after": "Your path goes on",
       "week": "Week {week} of {total}",
-      "rhythm": "This week",
       "sessions": "{done} of {total, plural, one {# session} other {# sessions}}",
       "asked": "{name} suggests {times, plural, =1 {once} =2 {twice} =3 {three times} =4 {four times} =5 {five times} =6 {six times} other {# times}} a week.",
       "stage": "Stage {stage}",
@@ -6546,8 +6542,10 @@
         "title": "Text and light",
         "sample": "This is how everything will read.",
         "light": "Light",
+        "follow": "By the hour",
         "day": "Day",
-        "evening": "Evening",
+        "sunset": "Sunset",
+        "night": "Night",
         "language": "Language"
       },
       "reminders": {

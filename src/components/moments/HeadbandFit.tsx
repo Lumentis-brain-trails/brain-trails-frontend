@@ -16,7 +16,9 @@ import { pointToFix } from "@/lib/restContact";
 
 type Quality = Record<EegChannel, { level: QualityLevel }>;
 
-const GROUND = "#DDD6F0";
+/** The picture's own paper and ink, the same in every moment of the day. */
+const GROUND = "var(--g-tone-leaf)";
+const INK = "var(--g-paper-ink)";
 /** Each point on the picture (504 x 425), and where the line to its name ends. */
 const POINT: Record<
   EegChannel,
@@ -61,7 +63,7 @@ export function HeadbandFit({ quality }: { quality: Quality }) {
         ).join(", "),
       })}
       className="relative mx-auto w-full max-w-[504px] overflow-hidden rounded-[26px]"
-      style={{ background: GROUND, color: "#17302C" }}
+      style={{ background: GROUND, color: INK }}
     >
       <svg viewBox="0 0 504 425" className="block h-auto w-full" aria-hidden>
         <g transform="translate(24 -6.2) scale(2.28) translate(100 100) scale(1.2) translate(0 155)">
@@ -77,7 +79,7 @@ export function HeadbandFit({ quality }: { quality: Quality }) {
             <g key={channel} data-point={channel} data-state={now}>
               <path
                 d={`M${x} ${y} L${to[0]} ${to[1]}`}
-                stroke="#17302C"
+                stroke={INK}
                 strokeWidth="2.5"
               />
               <circle
@@ -86,12 +88,12 @@ export function HeadbandFit({ quality }: { quality: Quality }) {
                 r="15"
                 fill={
                   now === "on"
-                    ? "#5BB8AC"
+                    ? "var(--p-blue)"
                     : now === "off"
-                      ? "#F9CB46"
-                      : "#FFFFFF"
+                      ? "var(--g-tone-sun)"
+                      : "var(--p-white)"
                 }
-                stroke="#17302C"
+                stroke={INK}
                 strokeWidth="3"
               />
               {now !== "waiting" && (
@@ -102,7 +104,7 @@ export function HeadbandFit({ quality }: { quality: Quality }) {
                       : `M${x} ${y - 7} v7 M${x} ${y + 6} v.5`
                   }
                   fill="none"
-                  stroke="#17302C"
+                  stroke={INK}
                   strokeWidth="3.6"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -118,7 +120,7 @@ export function HeadbandFit({ quality }: { quality: Quality }) {
           aria-hidden
           className={`g-small absolute rounded-full px-1.5 font-bold whitespace-nowrap ${NAME_AT[channel]}`}
           // on the picture's own ground: at the largest text a name reaches the shoulders
-          style={{ background: GROUND, color: "#17302C" }}
+          style={{ background: GROUND, color: INK }}
         >
           {t(`short.${channel}`)}
         </span>

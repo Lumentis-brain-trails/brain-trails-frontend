@@ -8,12 +8,13 @@ import { useTranslations } from "next-intl";
 import { Character } from "@/components/cast/Character";
 import { NAME } from "@/components/cast/shapes";
 import { type Companion, lineOf, pick } from "@/components/cast/voice";
-import { Coin, GameScene } from "@/components/coins/Coin";
+import { GameScene } from "@/components/coins/Coin";
 import { CoinRow, Medal } from "@/components/coins/CoinRow";
 import { GameTile } from "@/components/coins/GameTile";
 import { GAMES, GAME_SLUGS, type GameSlug } from "@/components/coins/games";
 import {
   BackPill,
+  Bell,
   BigButton,
   BottomBar,
   type DayState,
@@ -21,10 +22,9 @@ import {
   GoalDots,
   ListenPill,
   Panel,
-  Pill,
+  Saying,
   Screen,
   SectionTitle,
-  type Sky,
   SkyHeader,
   Speech,
   Steps,
@@ -32,9 +32,9 @@ import {
   Voice,
   WeekDots,
 } from "@/components/glass";
+import { SessionCard } from "@/components/today/SessionCard";
 
 interface Sample {
-  sky: Sky | "auto";
   date: Date;
   companion: Companion;
 }
@@ -74,9 +74,11 @@ export function SampleBar({ wide = false }: { wide?: boolean }) {
   );
 }
 
-/** Today, with one game to start from. */
+/**
+ * Today: the date and the greeting with the bell, whoever comes along on the land
+ * beside what they say, the day's session as one card, the week.
+ */
 export function TodayScreen({
-  sky,
   date,
   companion,
   wide,
@@ -87,36 +89,36 @@ export function TodayScreen({
   const line = pick("hello", date, companion);
   const week = useWeek();
   return (
-    <Screen sky={sky} horizon={300} bar={<SampleBar wide={wide} />}>
-      <SkyHeader
-        above={t("date")}
-        title={t("hello")}
-        action={
-          <Pill icon="bell" dot onClick={nothing}>
-            {t("notices")}
-          </Pill>
-        }
-        figure={<Character who={line.who} pose="wave" size={212} />}
-        height={226}
-      />
-      <Speech who={line.who}>{tCast(line.key)}</Speech>
-      <Panel className="flex flex-col gap-4">
-        <SectionTitle note={t("minutes", { count: 3 })}>
-          {t("start")}
-        </SectionTitle>
-        <div className="flex items-center gap-4">
-          <Coin slug="attraversamento" state="next" size={96} live />
-          <div className="min-w-0">
-            <b className="g-heading block">{tGame("attraversamento")}</b>
-            <span className="g-small">{t("along")}</span>
-          </div>
+    <Screen
+      horizon={300}
+      sun={{ x: 0.8, y: 0.55, r: 62 }}
+      bar={<SampleBar wide={wide} />}
+    >
+      <header className="g-today-head g-on-sky">
+        <div className="g-today-words">
+          <p className="g-small m-0 font-bold">{t("date")}</p>
+          <h1 className="g-title m-0">{t("hello")}</h1>
         </div>
-        <BigButton icon="play" onClick={nothing}>
-          {t("play")}
-        </BigButton>
-      </Panel>
-      <Panel>
-        <SectionTitle className="mb-3">{t("week")}</SectionTitle>
+        <Bell href="#notices" label={t("bell")} news={t("bellNews")} />
+      </header>
+      <Saying who={line.who}>{tCast(line.key)}</Saying>
+      <SessionCard
+        title={t("session")}
+        note={t("minutes", { count: 10 })}
+        label={t("startSession")}
+        href="#session"
+        games={[
+          {
+            slug: "attraversamento",
+            title: tGame("attraversamento"),
+            state: "next",
+          },
+          { slug: "cucina", title: tGame("cucina"), state: "ready" },
+          { slug: "pranzo", title: tGame("pranzo"), state: "ready" },
+        ]}
+      />
+      <Panel className="flex flex-col gap-2.5">
+        <SectionTitle>{t("week")}</SectionTitle>
         <WeekDots label={t("week")} days={week} />
       </Panel>
     </Screen>
@@ -124,12 +126,12 @@ export function TodayScreen({
 }
 
 /** Today for a program: the session's coins, joined. */
-export function SessionScreen({ sky, date, companion }: Sample) {
+export function SessionScreen({ date, companion }: Sample) {
   const t = useTranslations("admin.gallery.sample");
   const tCast = useTranslations("cast");
   const line = pick("hello", date, companion);
   return (
-    <Screen sky={sky} horizon={280} bar={<SampleBar />}>
+    <Screen horizon={280} bar={<SampleBar />}>
       <SkyHeader
         above={t("stage")}
         title={t("city")}
@@ -161,12 +163,12 @@ export function SessionScreen({ sky, date, companion }: Sample) {
 }
 
 /** Between two games. */
-export function MomentScreen({ sky, date, companion }: Sample) {
+export function MomentScreen({ date, companion }: Sample) {
   const t = useTranslations("admin.gallery.sample");
   const tCast = useTranslations("cast");
   const line = pick("between", date, companion);
   return (
-    <Screen sky={sky} horizon={470} sun={{ x: 0.78, y: 0.3, r: 60 }}>
+    <Screen horizon={470} sun={{ x: 0.78, y: 0.3, r: 60 }}>
       <CoinRow
         coins={[
           { slug: "attraversamento", state: "done" },
@@ -198,12 +200,12 @@ export function MomentScreen({ sky, date, companion }: Sample) {
 }
 
 /** The end of a day. */
-export function DoneScreen({ sky, date, companion }: Sample) {
+export function DoneScreen({ date, companion }: Sample) {
   const t = useTranslations("admin.gallery.sample");
   const tCast = useTranslations("cast");
   const line = pick("done", date, companion);
   return (
-    <Screen sky={sky} horizon={420}>
+    <Screen horizon={420}>
       <div className="flex items-end justify-center">
         <Character who={line.who} pose="celebrate" size={300} />
       </div>
@@ -233,7 +235,7 @@ export function GameScreen({ slug, date }: { slug: GameSlug; date: Date }) {
   const { hue, host } = GAMES[slug];
   const line = lineOf("before", host, date);
   return (
-    <Screen sky="water" horizon={200}>
+    <Screen horizon={200}>
       <div className="relative -mx-4 -mt-5 h-[340px] overflow-hidden px-4 pt-5">
         <GameScene slug={slug} />
         <div className="relative">
@@ -258,14 +260,14 @@ export function GameScreen({ slug, date }: { slug: GameSlug; date: Date }) {
 }
 
 /** The six games. */
-export function GamesScreen({ sky }: { sky: Sky | "auto" }) {
+export function GamesScreen() {
   const t = useTranslations("admin.gallery.sample");
   const tGame = useTranslations("admin.gallery.games");
   const tArea = useTranslations("glass.area");
   return (
-    <Screen sky={sky} horizon={190} bar={<SampleBar />}>
-      <SkyHeader title={t("games")} height={92} />
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
+    <Screen horizon={190} bar={<SampleBar />}>
+      <SkyHeader title={t("games")} />
+      <div className="g-tiles">
         {GAME_SLUGS.map((slug, i) => (
           <GameTile
             key={slug}

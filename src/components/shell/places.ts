@@ -4,7 +4,7 @@
  *
  * Today, the games and Me are everybody's; the path and how it is going come with a
  * program, a clinic's or Pro's. A clinic's patient has the same places as Pro: "nothing
- * else differs". The clinic's messages are reached from Today and from Me.
+ * else differs". The clinic's messages are reached from Today's bell and from Me.
  */
 import type { GlassIconName } from "@/components/glass";
 import { type Tier, atLeast } from "@/lib/entitlements";
@@ -20,7 +20,13 @@ export interface PlaceDef {
 }
 
 const PLACES: Record<PlaceKey, PlaceDef> = {
-  today: { key: "today", href: "/today", icon: "today", roots: ["/today"] },
+  today: {
+    key: "today",
+    href: "/today",
+    icon: "today",
+    // the bell on Today leads to the notices: still the same place
+    roots: ["/today", "/notices"],
+  },
   path: { key: "path", href: "/path", icon: "path", roots: ["/path"] },
   games: {
     key: "games",

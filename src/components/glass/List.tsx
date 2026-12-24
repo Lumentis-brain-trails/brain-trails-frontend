@@ -106,9 +106,12 @@ export function Card({
   );
 }
 
-/** An icon on a coloured disc, beside a `Card`'s words. */
+/**
+ * An icon on a disc, beside a `Card`'s words: in the navy of what is pressed, or in a
+ * game's own colour (`hue`) on that game's page.
+ */
 export function IconDisc({
-  hue = "pine",
+  hue,
   children,
 }: {
   hue?: HueName;
@@ -118,7 +121,11 @@ export function IconDisc({
     <span
       aria-hidden
       className="flex h-[60px] w-[60px] flex-none items-center justify-center rounded-full"
-      style={{ background: HUES[hue].main, color: HUES[hue].on }}
+      style={
+        hue
+          ? { background: HUES[hue].main, color: HUES[hue].on }
+          : { background: "var(--g-active)", color: "var(--g-on-active)" }
+      }
     >
       {children}
     </span>
@@ -159,11 +166,7 @@ export function Steps({
           <span
             aria-hidden
             className="flex h-10 w-10 flex-none items-center justify-center rounded-full font-bold"
-            style={{
-              background: HUES[hue].tint,
-              color: HUES[hue].ink,
-              fontFamily: "var(--g-serif)",
-            }}
+            style={{ background: HUES[hue].tint, color: HUES[hue].ink }}
           >
             {i + 1}
           </span>

@@ -24,10 +24,13 @@ function wantsStill(el: Element): boolean {
     (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false)
   );
 }
+/** The room is in the night: the scope's own moment, else the document's. */
 function isEvening(el: Element): boolean {
-  const light = el.closest<HTMLElement>("[data-light]")?.dataset.light;
-  return light
-    ? light === "evening"
+  const scene =
+    el.closest<HTMLElement>('[data-skin="glass"][data-scene]')?.dataset.scene ??
+    document.documentElement.dataset.scene;
+  return scene
+    ? scene === "night"
     : document.documentElement.dataset.theme === "dark";
 }
 
