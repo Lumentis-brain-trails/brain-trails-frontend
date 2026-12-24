@@ -44,7 +44,7 @@ export default async function Home() {
           </BigButton>
         </div>
       </main>
-      <footer className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-4 pt-4 pb-5 text-[14px] font-semibold text-(--g-ink)">
+      <footer className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-4 pt-4 pb-5 font-semibold text-(--g-ink) g-small">
         <span>{t("footer.nonClinical")}</span>
         <span aria-hidden>·</span>
         <Link href="/privacy" className="underline underline-offset-4">

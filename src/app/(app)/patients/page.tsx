@@ -215,7 +215,7 @@ function SubjectRow({ subject: s }: { subject: Subject }) {
       {badges.map((b) => (
         <span
           key={b}
-          className="rounded-full bg-surface-2 px-2.5 py-1 text-[12px] whitespace-nowrap text-ink-2"
+          className="rounded-full bg-surface-2 px-2.5 py-1 text-[13px] whitespace-nowrap text-ink-2"
         >
           {b}
         </span>

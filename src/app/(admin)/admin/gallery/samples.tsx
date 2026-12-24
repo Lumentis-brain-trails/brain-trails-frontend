@@ -233,7 +233,7 @@ export function GameScreen({ slug, date }: { slug: GameSlug; date: Date }) {
   const { hue, host } = GAMES[slug];
   const line = lineOf("before", host, date);
   return (
-    <Screen sky="water" horizon={200} trail={false}>
+    <Screen sky="water" horizon={200}>
       <div className="relative -mx-4 -mt-5 h-[340px] overflow-hidden px-4 pt-5">
         <GameScene slug={slug} />
         <div className="relative">

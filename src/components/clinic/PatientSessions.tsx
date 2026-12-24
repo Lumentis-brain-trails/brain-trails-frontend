@@ -166,7 +166,7 @@ function Values({
             <dd className="font-semibold whitespace-nowrap">
               {words.value(key, value, unitOf(key))}
               {words.unit(key, unitOf(key)) && (
-                <span className="ml-1 text-[12px] font-normal text-ink-3">
+                <span className="ml-1 text-[13px] font-normal text-ink-3">
                   {words.unit(key, unitOf(key))}
                 </span>
               )}

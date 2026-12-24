@@ -59,8 +59,12 @@
   --g-tone-cream: #feebae;
 
   /* type */
-  --g-serif: var(--font-g-serif, "Source Serif 4"), Georgia, serif;
-  --g-sans: var(--font-g-sans, "Atkinson Hyperlegible"), system-ui, sans-serif;
+  --g-serif: var(--font-display);
+  --g-sans: var(--font-sans);
+  /* two weights in this room, whatever a class asks for: one to read, one for what
+     names or starts something. A third would be a difference nobody can name. */
+  --font-weight-medium: 700;
+  --font-weight-semibold: 700;
   --g-scale: 1;
   --g-title: 34px;
   --g-heading: 22px;
@@ -177,7 +181,7 @@
 }
 
 /* ---- the landscape's palettes --------------------------------------------- */
-/* sky, the hill far away, the near hills in two greens, the sun, the dotted trail, and
+/* sky, the hill far away, the near hills in two greens, the sun, and
    what is written straight on the sky (titles; never on the hills) */
 [data-skin="glass"] [data-sky="water"] {
   --sky: #62bdb1;
@@ -185,7 +189,6 @@
   --hill: #7fae3f;
   --meadow: #a9d16b;
   --sun: #f9cb46;
-  --trail: #ffffff;
   --on-sky: #17302c;
 }
 [data-skin="glass"] [data-sky="sun"] {
@@ -194,7 +197,6 @@
   --hill: #7fae3f;
   --meadow: #a9d16b;
   --sun: #feebae;
-  --trail: #ffffff;
   --on-sky: #17302c;
 }
 [data-skin="glass"] [data-sky="coral"] {
@@ -203,7 +205,6 @@
   --hill: #7fae3f;
   --meadow: #a9d16b;
   --sun: #f9cb46;
-  --trail: #ffffff;
   --on-sky: #17302c;
 }
 [data-skin="glass"] [data-sky="violet"] {
@@ -212,7 +213,6 @@
   --hill: #7fae3f;
   --meadow: #a9d16b;
   --sun: #f9cb46;
-  --trail: #ffffff;
   --on-sky: #ffffff;
 }
 [data-skin="glass"] [data-sky="leaf"] {
@@ -221,7 +221,6 @@
   --hill: #7fae3f;
   --meadow: #a9d16b;
   --sun: #f9cb46;
-  --trail: #ffffff;
   --on-sky: #17302c;
 }
 [data-skin="glass"] [data-sky="pine"] {
@@ -230,7 +229,6 @@
   --hill: #0a5048;
   --meadow: #0d5b52;
   --sun: #8fcabf;
-  --trail: #5bb8ac;
   --on-sky: #ffffff;
 }
 
@@ -242,7 +240,6 @@
   --hill: #2a4a1c;
   --meadow: #36591f;
   --sun: #f3dfa0;
-  --trail: #cfe0c0;
   --on-sky: #fff8ea;
 }
 :is(
@@ -294,7 +291,6 @@
   --sky-far: #0a3e38;
   --hill: #08342f;
   --meadow: #0a3e38;
-  --trail: #5bb8ac;
 }
 
 /* ---- pieces --------------------------------------------------------------- */
@@ -711,14 +707,6 @@
       height: calc(100% - var(--hz) + 1px);
       overflow: visible;
     }
-    .g-backdrop-trail {
-      fill: none;
-      stroke: var(--trail);
-      stroke-width: 9px;
-      stroke-linecap: round;
-      stroke-dasharray: 0 19px;
-      vector-effect: non-scaling-stroke;
-    }
 
     /* week */
     .g-days {
@@ -1066,8 +1054,7 @@
     [data-skin="glass"][data-text="xlarge"] .g-header-words {
       max-width: 100%;
     }
-    [data-skin="glass"][data-text="xlarge"]
-      :is(.g-backdrop-sun, .g-backdrop-trail) {
+    [data-skin="glass"][data-text="xlarge"] .g-backdrop-sun {
       display: none;
     }
     /* and what starts the day comes before the drawings of what it holds */
@@ -1096,7 +1083,7 @@
 }
 [data-skin="glass"]
   .g-cards
-  :is(.text-\[13px\], .text-\[14px\], .text-\[15px\]) {
+  :is(.text-\[13px\], .text-\[14px\], .text-\[15px\], .text-\[16px\]) {
   font-size: calc(17px * var(--g-scale));
 }
 
@@ -1150,6 +1137,10 @@
   --c-row: 40px;
   --c-gap: 12px;
 
+  /* three weights at the desk: reading, a name in a row (medium), a label or a button
+     (semibold). Nothing heavier: at 13 to 15 px a bold closes its own counters. */
+  --font-weight-bold: 600;
+
   background: var(--canvas);
   color: var(--ink);
   font-size: 15px;
@@ -1157,7 +1148,7 @@
 }
 /* titles in the same serif as the patient's own app: one product, two rooms */
 [data-skin="clinic"] :is(.type-title, .type-display) {
-  font-family: var(--font-g-serif), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 26px;
   font-weight: 600;
   letter-spacing: 0;

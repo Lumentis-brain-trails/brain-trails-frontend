@@ -16,7 +16,6 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { GLASS_FONTS } from "@/components/glass/fonts";
 import { Logo } from "@/components/Logo";
 import { switchTo, useSeats } from "@/components/shell/OrgSwitch";
 import {
@@ -58,7 +57,7 @@ export function DeskShell({
   }, [open]);
 
   return (
-    <div data-skin="clinic" className={cn(GLASS_FONTS, "min-h-screen")}>
+    <div data-skin="clinic" className="min-h-screen">
       <header
         inert={focused}
         className="c-bar sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-hairline bg-canvas px-3 md:hidden"

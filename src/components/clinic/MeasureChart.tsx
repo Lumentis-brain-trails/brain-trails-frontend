@@ -158,7 +158,7 @@ export function MeasureChart({
           </svg>
         </>
       )}
-      <p className="text-[12px] leading-snug text-ink-3">
+      <p className="text-[13px] leading-snug text-ink-3">
         {[
           hi > lo && `${show(lo)} – ${show(hi)}`,
           points.length === 1 && t("chart.oneSession"),

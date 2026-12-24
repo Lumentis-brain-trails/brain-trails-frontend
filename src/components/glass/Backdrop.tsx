@@ -1,9 +1,13 @@
 "use client";
 
 /**
- * The painted landscape behind everything: sky, sun, a far hill, near hills, the dotted
- * trail. Shapes, not a picture: nothing to download, sharp at any size, and it stretches
- * with the page while the sun and the trail's dots stay round.
+ * The painted landscape behind everything: sky, sun, a far hill, near hills. Shapes, not
+ * a picture: nothing to download, sharp at any size, and it stretches with the page while
+ * the sun stays round.
+ *
+ * Nothing small is painted on it: words stand on these hills, straight on them or on
+ * glass that lets them through, and a dot beside a letter reads as part of the letter.
+ * The trail is drawn where it means something: between the coins of a day.
  */
 import { type Sky, useSky } from "./sky";
 
@@ -17,8 +21,6 @@ export interface BackdropProps {
   horizon?: number;
   /** The sun's centre as parts of the width and of the horizon, and its radius. */
   sun?: { x: number; y: number; r: number };
-  /** The dotted trail across the hills. */
-  trail?: boolean;
   /** Stays still while the page scrolls over it. */
   fixed?: boolean;
 }
@@ -27,7 +29,6 @@ export function Backdrop({
   sky = "auto",
   horizon = 300,
   sun = { x: 0.8, y: 0.43, r: 66 },
-  trail = true,
   fixed = false,
 }: BackdropProps) {
   const palette = useSky(sky);
@@ -61,12 +62,6 @@ export function Backdrop({
           d="M-30 318 C40 206 190 212 420 312 V330 H-30 Z"
           fill="var(--hill)"
         />
-        {trail && (
-          <path
-            className="g-backdrop-trail"
-            d="M294 268 C270 246 246 244 250 224"
-          />
-        )}
       </svg>
       <svg
         className="g-backdrop-low"
@@ -82,12 +77,6 @@ export function Backdrop({
           d="M-20 700 C120 590 270 650 420 560 V846 H-20 Z"
           fill="var(--hill)"
         />
-        {trail && (
-          <path
-            className="g-backdrop-trail"
-            d="M70 844 C40 760 330 740 320 640 S60 560 90 460 S330 380 303 286"
-          />
-        )}
       </svg>
     </div>
   );

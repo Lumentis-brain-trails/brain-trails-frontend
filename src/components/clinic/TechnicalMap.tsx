@@ -466,7 +466,7 @@ export function TechnicalMap({
                 )
               }
             </Plate>
-            <figcaption className="text-[13.5px] text-ink-2">
+            <figcaption className="text-[14px] text-ink-2">
               {data.period && (
                 <>
                   {t("caption.data", {
@@ -533,7 +533,7 @@ export function TechnicalMap({
           {t("few", { min: seconds(min) })}
         </span>
       </div>
-      {ranges && <p className="text-[13.5px] text-ink-2">{t("period.note")}</p>}
+      {ranges && <p className="text-[14px] text-ink-2">{t("period.note")}</p>}
 
       {!relief && recorded.length > 0 && (
         <div className="grid gap-3">
@@ -575,7 +575,7 @@ export function TechnicalMap({
           {trail && chosen && at !== null && (
             <>
               {ranges && !ranges.some(inRange) && <p>{t("trail.outside")}</p>}
-              <p className="text-[13.5px] text-ink-2">{t("trail.hint")}</p>
+              <p className="text-[14px] text-ink-2">{t("trail.hint")}</p>
               <Trace recordingId={chosen} at={trail.t[at]} />
             </>
           )}
@@ -600,7 +600,7 @@ function Group({
 }) {
   return (
     <div className={styles.group}>
-      <span className="text-[12.5px] text-ink-2">{label}</span>
+      <span className="text-[13px] text-ink-2">{label}</span>
       {children}
     </div>
   );

@@ -165,7 +165,7 @@ function Measures({ data }: { data: Timeline }) {
         )}
       </section>
       {data.measures.length > 0 && (
-        <p className="max-w-[90ch] print:max-w-none text-[12px] text-ink-3">
+        <p className="max-w-[90ch] print:max-w-none text-[13px] text-ink-3">
           {t("chart.legend")}
         </p>
       )}

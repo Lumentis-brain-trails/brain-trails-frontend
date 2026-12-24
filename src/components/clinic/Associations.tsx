@@ -220,7 +220,7 @@ function Scatter({ pair: a }: { pair: Association }) {
   const unit = words.unit(xKey, a.unit);
   return (
     <figure>
-      <p className="text-[12px] text-ink-3">{words.name(yKey)}</p>
+      <p className="text-[13px] text-ink-3">{words.name(yKey)}</p>
       <svg
         role="img"
         aria-label={t("chart", {
@@ -287,7 +287,7 @@ function Scatter({ pair: a }: { pair: Association }) {
         ))}
       </svg>
       {flipped && (
-        <figcaption className="text-[12px] text-ink-3">{t("axis")}</figcaption>
+        <figcaption className="text-[13px] text-ink-3">{t("axis")}</figcaption>
       )}
     </figure>
   );

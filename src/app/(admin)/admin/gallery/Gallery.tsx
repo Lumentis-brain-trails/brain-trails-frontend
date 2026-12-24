@@ -398,7 +398,7 @@ export function Gallery() {
 
         <Section title={t("sections.cast")}>
           <div className="relative isolate overflow-hidden rounded-[36px] p-5">
-            <Backdrop sky={sky} horizon={270} trail={false} />
+            <Backdrop sky={sky} horizon={270} />
             <Group people={WHO} />
           </div>
           {WHO.map((who) => (

@@ -1,21 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Manrope } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import "./globals.css";
+import { FONTS } from "./fonts";
 import { Providers } from "./providers";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
-
-/**
- * The brand face: the entry screen and every title (docs/DESIGN.md). Self-hosted by
- * next/font, so it costs no third-party request and cannot flash an unstyled name.
- */
-const manrope = Manrope({
-  subsets: ["latin"],
-  weight: ["300", "600", "700"],
-  variable: "--font-manrope",
-  display: "swap",
-});
 
 /** The description search engines and link previews show, in the reader's language. */
 export async function generateMetadata(): Promise<Metadata> {
@@ -34,9 +23,8 @@ export const viewport: Viewport = {
 };
 
 /**
- * Root layout. Body copy runs on the system font stack (globals.css): the platform
- * face already ships optical sizing and tracking tables. Manrope rides alongside as a
- * CSS variable, picked up by `font-display` and the title classes.
+ * Root layout. The app's faces (`./fonts`) ride on <html> as CSS variables; globals.css
+ * gives each its job: the serif to titles, the sans to everything else.
  *
  * The inline script sets `data-theme` before the body paints, so the stored
  * appearance never flashes the other one; `suppressHydrationWarning` covers exactly
@@ -49,11 +37,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getLocale();
   return (
-    <html
-      lang={locale}
-      className={`h-full ${manrope.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang={locale} className={`h-full ${FONTS}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
       </head>

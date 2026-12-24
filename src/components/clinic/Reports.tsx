@@ -259,7 +259,7 @@ function Files({
             >
               <Icon name="download" className="text-ink-3" />
               <span className="min-w-0 flex-1">{label(f.name)}</span>
-              <span className="font-mono text-[12px] text-ink-3 max-sm:hidden">
+              <span className="font-mono text-[13px] text-ink-3 max-sm:hidden">
                 {f.name}
               </span>
               <span className="w-16 text-right text-[13px] text-ink-3 tabular-nums">

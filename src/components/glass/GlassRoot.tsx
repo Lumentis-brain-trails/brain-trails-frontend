@@ -7,8 +7,6 @@
  * absent `transparency` or `motion` follows the system.
  */
 import "@/app/glass.css";
-import { cn } from "@/components/ui";
-import { GLASS_FONTS } from "./fonts";
 
 export const TEXT_SIZES = ["normal", "large", "xlarge"] as const;
 export type TextSize = (typeof TEXT_SIZES)[number];
@@ -36,7 +34,7 @@ export function GlassRoot({
       data-light={light}
       data-transparency={transparency}
       data-motion={motion}
-      className={cn(GLASS_FONTS, className)}
+      className={className}
     >
       {children}
     </div>

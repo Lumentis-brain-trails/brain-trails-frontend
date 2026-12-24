@@ -189,7 +189,7 @@ function Weeks({ path }: { path: Program["path"] }) {
                 />
               ))}
             </span>
-            <span aria-hidden className="text-[11px] text-ink-3 tabular-nums">
+            <span aria-hidden className="text-[13px] text-ink-3 tabular-nums">
               {w.week}
             </span>
           </li>
@@ -400,7 +400,7 @@ function Targets({
                 <label key={slug} className="flex items-center gap-3">
                   <span className="min-w-0 flex-1 text-[14px]">
                     {gameName(slug)}
-                    <span className="block text-[12px] text-ink-3">
+                    <span className="block text-[13px] text-ink-3">
                       {[
                         range && t("levelRange", range),
                         now !== undefined && t("levelNow", { level: now }),

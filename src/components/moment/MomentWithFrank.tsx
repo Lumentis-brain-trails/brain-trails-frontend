@@ -83,13 +83,7 @@ function Ask({ onAnswer }: { onAnswer: MomentOffer["onAnswer"] }) {
   const t = useTranslations("moment");
   const title = useFocusOnMount();
   return (
-    <Screen
-      sky="pine"
-      horizon={300}
-      trail={false}
-      label={t("label")}
-      className={COLUMN}
-    >
+    <Screen sky="pine" horizon={300} label={t("label")} className={COLUMN}>
       <SkyHeader
         title={
           <span
@@ -131,7 +125,6 @@ function InTheClearing({
     <Screen
       sky="pine"
       horizon={260}
-      trail={false}
       sun={NO_SUN}
       label={t("label")}
       className={COLUMN}

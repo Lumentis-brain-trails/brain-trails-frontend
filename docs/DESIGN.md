@@ -127,13 +127,37 @@ the whole screen.
 Charts (Plotly, uPlot, three.js) cannot read CSS variables, so `useChartTheme()`
 mirrors the palette for them and re-renders when the appearance flips.
 
-## Type ramp
+## Type
 
-Classes `type-display`, `type-title`, `type-heading`, `type-figure` (Manrope,
-self-hosted by next/font, weights 300/600/700) and `type-subhead`, `type-body-lg`,
-`type-caption`, `type-eyebrow` (system face). Tracking is size-specific (negative
-for display, zero for body, slightly positive for eyebrows); leading is tight on
-titles and loose on body.
+Two faces in the whole app, one job each, loaded once at the root (`src/app/fonts.ts`,
+self-hosted by next/font) and named only through `--font-display`, `--font-sans` and
+`--font-mono`:
+
+| Face                       | Job                                                         | Why this one                                                                                                                                                                             |
+| -------------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Source Serif 4, semibold   | Titles: of a page, of a panel, of a tile. Nothing else.     | A sturdy serif with open shapes and little contrast between thick and thin, so it holds at a title's size for tired eyes. It is the app's voice; one weight, so a title is never "more". |
+| Atkinson Hyperlegible Next | Everything read or pressed: text, labels, buttons, figures. | Drawn by the Braille Institute so that look-alike letters differ (I l 1, O 0 with its slash, rn and m, b d p q are not mirrors). That confusion is what slows an older reader first.     |
+| Atkinson Hyperlegible Mono | A code copied by eye: a one-time code, a link, a key.       | The same letters at one width; loaded only by the page that shows one.                                                                                                                   |
+
+No other face: no system stack as a design choice (it is only the fallback while a face
+loads, with matched metrics), no third family for a "brand" moment. A number is set in
+the sans, with `tabular-nums` where it changes or is compared.
+
+Weights are a rule of the room, set once on its skin, so a class cannot add another:
+
+- **the person's room** (`data-skin="glass"`): regular to read, bold for what names or
+  starts something. `font-medium` and `font-semibold` both read as bold there.
+- **the desk** (`data-skin="clinic"`): regular, medium for a name in a row, semibold for
+  a label or a button. Nothing heavier: at 13 to 15 px a bold fills its own counters.
+
+Sizes: the person's room has its tokens (`--g-title` .. `--g-nav`, all scaled by the
+text size the person chose, nothing under 17 px). The desk uses 26 (title), 17 (section),
+15 (text), 14 (second line), 13 (note, table head); nothing under 13 px. Tracking is 0
+everywhere but the small capitals of `type-eyebrow`: both faces are spaced by their
+makers for reading, and tightening them undoes it.
+
+Classes: `type-display`, `type-title`, `type-heading` (serif) and `type-figure`,
+`type-subhead`, `type-body-lg`, `type-caption`, `type-eyebrow` (sans).
 
 ## Primitives (`src/components/ui.tsx`)
 
@@ -183,7 +207,7 @@ A person's choices are attributes: `data-text` (`normal`, `large`, `xlarge`),
 
 | What         | Rule                                                                                                          |
 | ------------ | ------------------------------------------------------------------------------------------------------------- |
-| Words        | Body 20, 23 or 27 px; nothing under 17 px. Source Serif for titles, Atkinson Hyperlegible for the rest.       |
+| Words        | Body 20, 23 or 27 px; nothing under 17 px. Two faces and two weights (see Type).                              |
 | Targets      | 56 px at least, and larger with the text. One main button per screen.                                         |
 | Contrast     | 7:1 for text on any panel over any point of any landscape; 4.5:1 for a title on the sky (`contrast.test.ts`). |
 | On the sky   | Titles and one short line, above the horizon, beside the sun and never on it. Everything else is on a panel.  |
@@ -201,15 +225,18 @@ to measure and three games fit the same phone.
 
 The main button is on the first screen and above the bar, always: `Foot` keeps it there,
 and what it covers can be scrolled clear of it. Under 700 px of height the figures step
-back; with the largest text as well they leave, with the sun and the trail, and on Today
+back; with the largest text as well they leave, with the sun, and on Today
 the button comes before the coins (`g-today`). The last thing on a page rests clear of
 the bar (`--g-bar-room`). Cards made for the workspace and shown here go in `g-cards`,
 which brings their small print to 17 px.
 
 ### The landscape
 
-`Backdrop`: sky, sun, one far hill, near hills, the dotted trail. Six palettes
-(`data-sky`), chosen by the hour (`skyAt`) or by the screen. The ground begins at
+`Backdrop`: sky, sun, one far hill, near hills. Six palettes (`data-sky`), chosen by the
+hour (`skyAt`) or by the screen. Nothing small is painted on it: words stand on these
+hills, on them or on glass that lets them through, and a dot beside a letter reads as
+part of the letter. The dotted trail is drawn where it means something, between the
+coins of a day. The ground begins at
 `horizon`, which grows with the text; whoever stands in the header has their feet on the
 panel below, a little above it. `Screen` puts the landscape, the column and the bar
 together; in a wide window the same bar becomes a column on the left.

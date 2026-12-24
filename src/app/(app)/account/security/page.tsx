@@ -49,7 +49,7 @@ export default function SecurityPage() {
   if (surface === null) return null;
   if (surface === "glass")
     return (
-      <SubPage title={t("title")} trail={false}>
+      <SubPage title={t("title")}>
         <div className="g-cards">
           <SecondFactor />
         </div>

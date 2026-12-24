@@ -167,7 +167,7 @@ export function PatientPage({
                 >
                   {t(`tab.${key}`)}
                   {key === "messages" && s.waiting_since && (
-                    <span className="rounded-[6px] border border-accent bg-accent-soft px-1.5 text-[12px] font-semibold text-ink">
+                    <span className="rounded-[6px] border border-accent bg-accent-soft px-1.5 text-[13px] font-semibold text-ink">
                       {t("waits")}
                     </span>
                   )}

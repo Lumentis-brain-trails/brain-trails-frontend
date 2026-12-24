@@ -73,10 +73,10 @@ function LoginForm() {
 
   return (
     <div className="enter-up flex w-full max-w-[400px] flex-col items-center">
-      <h1 className="font-display text-center text-[clamp(2.4rem,7vw,3.5rem)] leading-[1.05] font-bold tracking-[-0.034em]">
+      <h1 className="type-display text-center text-[clamp(2.4rem,7vw,3.5rem)]">
         {asking ? t("code.title") : t("title")}
       </h1>
-      <p className="font-display mt-3 text-center text-[17px] font-light text-ink-2">
+      <p className="mt-3 text-center text-[17px] text-ink-2">
         {asking ? form.getValues("email") : t("subtitle")}
       </p>
       <AuthPanel className="mt-9 w-full">

@@ -53,7 +53,7 @@ export default function OpenClinicPage() {
   ).filter((w) => w.kind === "practice");
 
   return (
-    <SubPage title={t("askClinic")} trail={false}>
+    <SubPage title={t("askClinic")}>
       {!enabled ? (
         <Notice>{t("askClinicOff")}</Notice>
       ) : (

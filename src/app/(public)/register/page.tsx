@@ -71,7 +71,10 @@ function Steps({ current }: { current: Step }) {
   const t = useTranslations("public.register");
   const now = STEPS.indexOf(current) + 1;
   return (
-    <ol className="flex items-center gap-2" aria-label={t("progress")}>
+    <ol
+      className="flex flex-wrap items-center gap-x-2 gap-y-1.5"
+      aria-label={t("progress")}
+    >
       {STEPS.map((key, i) => {
         const n = i + 1;
         const state = n < now ? "done" : n === now ? "now" : "todo";
@@ -80,7 +83,7 @@ function Steps({ current }: { current: Step }) {
             <span
               aria-current={state === "now" ? "step" : undefined}
               className={cn(
-                "flex h-6 min-w-6 items-center justify-center rounded-full px-2 text-[12px] font-semibold transition-colors duration-(--m-fast)",
+                "flex h-6 min-w-6 items-center justify-center rounded-full px-2 text-[13px] font-semibold transition-colors duration-(--m-fast)",
                 state === "now" && "bg-ink text-canvas",
                 state === "done" && "bg-surface-3 text-ink",
                 state === "todo" && "bg-surface-2 text-ink-3"
@@ -97,7 +100,10 @@ function Steps({ current }: { current: Step }) {
               {t(`steps.${key}`)}
             </span>
             {i < STEPS.length - 1 && (
-              <span aria-hidden className="mx-1 h-px w-6 bg-hairline-strong" />
+              <span
+                aria-hidden
+                className="mx-1 h-px w-6 bg-hairline-strong max-[420px]:hidden"
+              />
             )}
           </li>
         );

@@ -14,7 +14,6 @@ export function Screen({
   sky = "auto",
   horizon,
   sun,
-  trail,
   bar,
   label,
   className,
@@ -30,7 +29,7 @@ export function Screen({
   const palette = useSky(sky);
   return (
     <div className="g-screen" data-sky={palette}>
-      <Backdrop sky={palette} horizon={horizon} sun={sun} trail={trail} />
+      <Backdrop sky={palette} horizon={horizon} sun={sun} />
       <div className="g-screen-in" data-bar={bar ? "" : undefined}>
         <main aria-label={label} className={cn("g-screen-main", className)}>
           {children}

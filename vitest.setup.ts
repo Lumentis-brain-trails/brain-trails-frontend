@@ -26,6 +26,8 @@ vi.mock("next/font/google", () => {
   });
   return {
     Atkinson_Hyperlegible: face,
+    Atkinson_Hyperlegible_Mono: face,
+    Atkinson_Hyperlegible_Next: face,
     Klee_One: face,
     Manrope: face,
     Source_Serif_4: face,

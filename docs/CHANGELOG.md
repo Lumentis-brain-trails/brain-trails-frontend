@@ -12,6 +12,13 @@
   sends each address to the first page and no screen links to them. A laboratory and a
   school can no longer be chosen or asked for. The entry screen, sign-in, registration and
   the privacy note stand on the app's landscape, and the admin's pages on the desk.
+- One set of type for the whole app (`docs/DESIGN.md`, "Type"): Source Serif 4 for
+  titles and Atkinson Hyperlegible Next for everything read or pressed, in the person's
+  room, at the clinic's desk, on the entry screens and on the admin's pages. Manrope and
+  the system face are gone; a code is set in Atkinson Hyperlegible Mono. Each room has
+  its weights (two for the person, three at the desk) and the desk has nothing under
+  13 px. The landscape no longer carries the dotted trail: it ran behind panels and
+  beside words, where a dot reads as part of a letter.
 
 - The app speaks Italian, all of it (backend ADR V3-0018). The language follows the
   browser on a first visit and can be switched between English and Italiano from the
