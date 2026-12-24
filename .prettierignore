@@ -21,6 +21,7 @@ schemas/navigation-golden.json
 src/story
 # pure modules copied from the phone app as they are there (npm run twins)
 src/lib/islandPicture.ts
+src/lib/roundOutbox.ts
 src/components/island/flat.ts
 src/components/hike/scene.ts
 src/lib/hike

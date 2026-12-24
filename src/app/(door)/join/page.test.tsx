@@ -38,6 +38,7 @@ let offer: Record<string, unknown>;
 let signedIn: string | null;
 let answers: Record<string, unknown>;
 const assign = vi.fn();
+const reload = vi.fn();
 
 beforeEach(() => {
   offer = OFFER;
@@ -45,6 +46,7 @@ beforeEach(() => {
   answers = {};
   window.sessionStorage.clear();
   assign.mockClear();
+  reload.mockClear();
   login.mockClear();
   post.mockReset().mockImplementation(async (path: string) => {
     if (path === "invitations/lookup") return offer;
@@ -56,7 +58,7 @@ beforeEach(() => {
       ? Response.json({ email: signedIn })
       : new Response(null, { status: 401 })
   );
-  vi.stubGlobal("location", { ...window.location, assign });
+  vi.stubGlobal("location", { ...window.location, assign, reload });
 });
 afterEach(() => {
   cleanup();
@@ -173,4 +175,5 @@ test("signed in as somebody else: what the clinic sees is there to read, and one
   await waitFor(() =>
     expect(window.sessionStorage.getItem("bt-join-token")).toBe(TOKEN)
   );
+  await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
 });

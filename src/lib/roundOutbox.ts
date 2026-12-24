@@ -36,8 +36,7 @@ export function roundsHeld(): number {
 
 export function holdRound(slug: string, round: RoundIn): void {
   const kept = read();
-  if (kept.rounds.some((r) => r.slug === slug && r.round.id === round.id))
-    return;
+  if (kept.rounds.some((r) => r.slug === slug && r.round.id === round.id)) return;
   kept.rounds.push({ slug, round, heldAt: Date.now() });
   storage.setJson(KEY, kept);
 }
@@ -93,11 +92,7 @@ export function deliverRounds(now = Date.now()): Promise<boolean> {
     for (const [slug, level] of Object.entries(read().levels)) {
       let done = false;
       try {
-        await api.put(
-          `me/exercise-levels/${slug}`,
-          { level },
-          { lostSignIn: "throw" }
-        );
+        await api.put(`me/exercise-levels/${slug}`, { level }, { lostSignIn: "throw" });
         done = sent = true;
       } catch (error) {
         done = isFinal(error);

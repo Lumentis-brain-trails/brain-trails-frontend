@@ -102,7 +102,7 @@ the unit tests, and in a browser with the picture of the app's own test island.
 ## Screen by screen
 
 Every screen of the person's room was read beside the app's on 2026-12-25 (the app at
-`10b2b9c`), and where they behaved differently this site was changed to do what the app
+`a914c2e`), and where they behaved differently this site was changed to do what the app
 does. **Made the same** is what changed here that day; **stays** is what still differs,
 and why.
 
@@ -155,6 +155,10 @@ app is the one to mend:
 - the last screen praises a session in which nothing was played;
 - Android's way back is not held during the walk to the flag;
 - the reminder on the device stays after signing out.
+
+On a small phone the app measures a page and draws its picture smaller, so that no word
+stands under the buttons (`Yield`); here the same comes from the window's height
+(`max-height: 700px` in `glass.css`), and a page that is still longer scrolls.
 
 ## What is owed today
 
