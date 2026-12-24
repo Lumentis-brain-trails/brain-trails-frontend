@@ -1552,6 +1552,24 @@
             "nature": "Nature Human Behaviour",
             "apa": "APA 7ª edizione"
           }
+        },
+        "experiments": {
+          "button": "Esperimenti",
+          "title": "I tuoi esperimenti",
+          "new": "Nuovo esperimento",
+          "close": "Chiudi",
+          "where": "Salvati in questo browser.",
+          "empty": "Ancora niente di salvato. Premi Salva (Ctrl+S) per tenere quello che stai costruendo.",
+          "untitled": "Esperimento senza nome",
+          "meta": "{when} · {steps, plural, one {# passo} other {# passi}}",
+          "delete": "Elimina",
+          "deletePrompt": "Eliminare questo esperimento salvato?",
+          "save": "Salva",
+          "saveShortcut": "Salva (Ctrl+S)",
+          "saved": "Salvato",
+          "unsaved": "Modifiche non salvate",
+          "nameLabel": "Nome dell'esperimento",
+          "unsavedPrompt": "Questo esperimento ha modifiche non salvate. Scartarle? Premi Annulla per tornare indietro e salvare."
         }
       },
       "studioTab": "Lumentis Studio"

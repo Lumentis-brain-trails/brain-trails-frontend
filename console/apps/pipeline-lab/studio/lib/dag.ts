@@ -1261,7 +1261,8 @@ export function layoutDag(steps: readonly Step[]): DagLayout {
 export function defaultExperiment(): LabGraphExperiment {
   return {
     version: 2,
-    title: "Spectral 1/f, Frontal Alpha Asymmetry & Hypothesis Testing",
+    // A starting graph with no name of its own: the person names their experiment.
+    title: "",
     project: "research-studio",
     unit: "recording_block",
     question: {
