@@ -6791,6 +6791,20 @@
         "g": "Nobody clears a whole mountain in a day. One stretch at a time.",
         "h": "Today you walked your trails. That is the upkeep."
       }
+    },
+    "about": {
+      "trailsWalked": "A trail is made by walking it. Your brain's connections work the same way: the ones you use often stay clear.",
+      "trailsBrambles": "Where nobody passes, the brambles come back. A little practice, often, keeps your trails open.",
+      "games": "Each game here walks trails of its own: paying attention, deciding quickly, holding a few things in mind.",
+      "often": "A short walk a few times a week keeps a trail open in a way one long march now and then does not.",
+      "why": "Curious why we talk about trails? It is all in your space, under Why trails.",
+      "bandWhat": "The headband does not read thoughts. It rests on the forehead and picks up the brain's faint electrical rhythm, as a hand feels a pulse.",
+      "proPath": "With Pro the games become a path: a few short sessions a week, one stage after another.",
+      "proWords": "Pro also tells you how it is going, in words, never in marks.",
+      "proTrial": "You can try Pro for a month, free of charge. Afterwards the plan goes back to Free by itself.",
+      "premiumBand": "With a headband the app can listen to your brain's rhythm while you play. That is what Premium adds.",
+      "premiumLandscape": "From what the headband hears, the app draws a landscape of your own: the trails you walk most are the ones that show.",
+      "landscapeGrows": "Every session with the headband adds a little to your landscape. Where you pass often, the trail grows clear."
     }
   },
   "mfa": {

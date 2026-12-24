@@ -6791,6 +6791,20 @@
         "g": "Nessuno pulisce una montagna in un giorno. Un tratto alla volta.",
         "h": "Oggi hai percorso i tuoi sentieri. È questa la manutenzione."
       }
+    },
+    "about": {
+      "trailsWalked": "Un sentiero nasce camminando. I collegamenti del cervello fanno lo stesso: quelli che usi spesso restano aperti.",
+      "trailsBrambles": "Dove non passa nessuno tornano le fratte. Un po' di esercizio, spesso, tiene aperti i tuoi sentieri.",
+      "games": "Ogni gioco qui percorre sentieri suoi: fare attenzione, decidere in fretta, tenere a mente qualche cosa.",
+      "often": "Una camminata breve, qualche volta a settimana, tiene aperto un sentiero come una lunga marcia ogni tanto non riesce a fare.",
+      "why": "Ti chiedi perché parliamo di sentieri? È tutto nel tuo spazio, alla voce Perché i sentieri.",
+      "bandWhat": "La fascia non legge i pensieri. Si appoggia sulla fronte e sente il debole ritmo elettrico del cervello, come una mano sente il polso.",
+      "proPath": "Con Pro i giochi diventano un percorso: qualche sessione breve a settimana, una tappa dopo l'altra.",
+      "proWords": "Pro ti dice anche come sta andando, a parole, mai a voti.",
+      "proTrial": "Puoi provare Pro per un mese, gratis. Poi il piano torna Free, senza che tu debba fare nulla.",
+      "premiumBand": "Con una fascia l'app può ascoltare il ritmo del tuo cervello mentre giochi. È quello che aggiunge Premium.",
+      "premiumLandscape": "Da quello che la fascia sente, l'app disegna un paesaggio tutto tuo: i sentieri che percorri spesso sono quelli che si vedono.",
+      "landscapeGrows": "Ogni sessione con la fascia aggiunge qualcosa al tuo paesaggio. Dove passi spesso, il sentiero si fa chiaro."
     }
   },
   "mfa": {
