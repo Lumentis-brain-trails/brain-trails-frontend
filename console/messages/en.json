@@ -1451,7 +1451,7 @@
           "ms": "Time (ms)",
           "uv": "Amplitude (µV)",
           "travelTitle": "How far the walk goes in a given time",
-          "travelCaption": "From each dynamic_states step: the median distance covered in 1 s, the lag (ringed: the travel start's ball radius), 16 s and 64 s, averaged over the groups fitted. The states and the graph between them are not returned by the lab yet, only their counts and bits.",
+          "travelCaption": "From each dynamic_states step: the median distance covered in 1 s, the lag (ringed: the travel start's ball radius), 16 s and 64 s, averaged over the groups fitted.",
           "travelLag": "lag: ball radius",
           "seconds": "Seconds (log)",
           "distance": "Distance in the reduced space (log)",
@@ -1462,7 +1462,12 @@
           "allLinks": "every link",
           "apartLinks": "without overlapping windows",
           "coverTitle": "Cover: {step}, {group}",
-          "coverCaption": "{balls} balls and {links} links, sized by their windows and coloured by the label most of them carry. Drawn for the groups that hold traced windows."
+          "coverCaption": "{balls} balls and {links} links, sized by their windows and coloured by the label most of them carry. Drawn for the groups that hold traced windows.",
+          "statesTitle": "States and where they lead: {step}, {group}",
+          "statesCaption": "{states} states and {edges} routes, read {lag} s apart. A circle's area is its share of the windows, its label the state and its mean stay; an arrow's width is the chance of going there when leaving. A yellow ring marks a state whose exits depend on the state before (dashed: on the two before).",
+          "statesCut": "{states} smaller states and {edges} routes are not shown.",
+          "stateDwell": "{id} · {s} s",
+          "stateNeverLeft": "{id} · never left"
         },
         "tables": {
           "copyLatex": "Copy LaTeX",

@@ -1451,7 +1451,7 @@
           "ms": "Tempo (ms)",
           "uv": "Ampiezza (µV)",
           "travelTitle": "Quanto si sposta il cammino in un dato tempo",
-          "travelCaption": "Da ogni passo dynamic_states: la distanza mediana percorsa in 1 s, nel lag (cerchiato: il raggio delle palle della partenza travel), in 16 s e in 64 s, in media sui gruppi stimati. Gli stati e il grafo tra di loro non sono ancora restituiti dal laboratorio, solo i loro conteggi e i bit.",
+          "travelCaption": "Da ogni passo dynamic_states: la distanza mediana percorsa in 1 s, nel lag (cerchiato: il raggio delle palle della partenza travel), in 16 s e in 64 s, in media sui gruppi stimati.",
           "travelLag": "lag: raggio delle palle",
           "seconds": "Secondi (log)",
           "distance": "Distanza nello spazio ridotto (log)",
@@ -1462,7 +1462,12 @@
           "allLinks": "tutti i collegamenti",
           "apartLinks": "senza le finestre sovrapposte",
           "coverTitle": "Copertura: {step}, {group}",
-          "coverCaption": "{balls} palle e {links} collegamenti, grandi quanto le loro finestre e colorate con l'etichetta che porta la maggior parte di esse. Disegnata per i gruppi che contengono finestre seguite."
+          "coverCaption": "{balls} palle e {links} collegamenti, grandi quanto le loro finestre e colorate con l'etichetta che porta la maggior parte di esse. Disegnata per i gruppi che contengono finestre seguite.",
+          "statesTitle": "Stati e dove portano: {step}, {group}",
+          "statesCaption": "{states} stati e {edges} percorsi, letti a {lag} s di distanza. L'area di un cerchio è la sua quota di finestre, l'etichetta lo stato e la sua permanenza media; lo spessore di una freccia è la probabilità di andare lì quando si esce. Un anello giallo segna uno stato le cui uscite dipendono dallo stato precedente (tratteggiato: dai due precedenti).",
+          "statesCut": "{states} stati più piccoli e {edges} percorsi non sono mostrati.",
+          "stateDwell": "{id} · {s} s",
+          "stateNeverLeft": "{id} · mai lasciato"
         },
         "tables": {
           "copyLatex": "Copia LaTeX",
