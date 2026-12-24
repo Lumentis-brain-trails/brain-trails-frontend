@@ -7292,5 +7292,84 @@
       "goOn": "Andiamo avanti",
       "already": "Hai già camminato fin qui: le tue pagine sono nel quaderno, a colori."
     }
+  },
+  "backpack": {
+    "days": "{days, plural, one {# giorno di cammino} other {# giorni di cammino}}",
+    "open": "{days, plural, one {# giorno di cammino} other {# giorni di cammino}}, prima di oggi",
+    "again": "Il tuo zaino ti aspetta a casa. Con un gioco oggi si prepara di nuovo la sacca.",
+    "away": {
+      "long": "Dopo qualche giorno senza giocare, {things}{count, plural, one { ti aspetta} other { ti aspettano}} a casa.",
+      "short": "Per ora {things}{count, plural, one { ti aspetta} other { ti aspettano}} a casa.",
+      "and": "{first} e {last}",
+      "others": "altre {count} cose",
+      "back": "Un gioco oggi comincia a rimettere le cose nello zaino."
+    },
+    "pack": {
+      "title": "Il tuo zaino",
+      "name": {
+        "sack": "Una sacca di tela",
+        "day": "Uno zainetto",
+        "hiking": "Uno zaino da escursione",
+        "trekking": "Uno zaino da trekking",
+        "expedition": "Lo zaino da spedizione"
+      },
+      "about": {
+        "sack": "Leggera, con il suo cordino: basta per i primi passi.",
+        "day": "Una patta e una tasca davanti: basta per una giornata fuori.",
+        "hiking": "Più alto, con due fibbie: per camminate più lunghe.",
+        "trekking": "Capiente, per più giorni sul sentiero.",
+        "expedition": "Tutto per molti giorni fuori, e una tenda per passare la notte."
+      },
+      "next": {
+        "2": "A {days} giorni diventa uno zainetto.",
+        "3": "A {days} giorni entra una borraccia d'acqua.",
+        "4": "A {days} giorni si appende una lanterna.",
+        "5": "A {days} giorni diventa uno zaino da escursione, con un bastoncino.",
+        "6": "A {days} giorni arrivano gli attrezzi che tengono pulito un sentiero.",
+        "7": "A {days} giorni diventa uno zaino da trekking, con un materassino e una corda.",
+        "8": "A {days} giorni diventa lo zaino da spedizione, con la sua tenda."
+      },
+      "inside": "Che cosa c'è dentro",
+      "gear": {
+        "bottle": "Una borraccia d'acqua per il cammino",
+        "lamp": "Una lanterna per partire presto",
+        "pole": "Un bastoncino per i tratti ripidi",
+        "shears": "Cesoie per tenere pulito il sentiero",
+        "saw": "Un seghetto per i rovi",
+        "mat": "Un materassino arrotolato per riposare",
+        "rope": "Una corda per i passaggi stretti",
+        "pennant": "Una bandierina per la cima",
+        "tent": "Una tenda, per dormire sotto le stelle"
+      },
+      "piece": {
+        "day": "lo zainetto",
+        "hiking": "lo zaino da escursione",
+        "trekking": "lo zaino da trekking",
+        "expedition": "lo zaino da spedizione",
+        "bottle": "la borraccia",
+        "lamp": "la lanterna",
+        "pole": "il bastoncino",
+        "shears": "le cesoie",
+        "saw": "il seghetto",
+        "mat": "il materassino",
+        "rope": "la corda",
+        "pennant": "la bandierina",
+        "tent": "la tenda"
+      },
+      "ladder": "Tutti gli zaini",
+      "from": "{days, plural, one {# giorno} other {# giorni}}",
+      "at": "a {days, plural, one {# giorno} other {# giorni}}",
+      "now": "adesso",
+      "bestSign": "il tuo più grande finora",
+      "said": {
+        "reached": "{name}, da {days, plural, one {# giorno} other {# giorni}}",
+        "now": "{name}, da {days, plural, one {# giorno} other {# giorni}}: ce l'hai adesso",
+        "coming": "{name}, a {days, plural, one {# giorno} other {# giorni}}",
+        "best": "{name}, a {days, plural, one {# giorno} other {# giorni}}: il tuo più grande finora"
+      },
+      "rule": "Ogni giorno in cui giochi aggiunge un giorno. Un giorno di riposo non cambia nulla. Ogni {step} giorni senza giocare lo zaino si fa un po' più leggero, e dopo {limit} riparte dalla sacca.",
+      "best": "Il tuo zaino più grande finora",
+      "first": "Con un gioco oggi si prepara il primo."
+    }
   }
 }

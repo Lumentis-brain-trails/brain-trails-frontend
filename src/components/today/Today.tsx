@@ -18,6 +18,8 @@
  * With a program the day is a page of the story (`StoryDay`): the companion says the
  * page's own line, and the card says where the walk goes. Where there is no story to
  * tell (an older backend) the day is the plain session.
+ * Beside the bell, where the backend sends it, a backpack says the days played and opens
+ * "Your backpack" (`components/pack`).
  * What is new (the clinic's message, the monthly round) is behind the bell
  * (`components/notices`), and the day tells the bell: a bell that watched the program
  * itself would ask for it again each time this page is redrawn.
@@ -48,6 +50,7 @@ import { Listen, useLine } from "@/components/moments/Moment";
 import { AppScreen } from "@/components/shell/GlassShell";
 import { OrgSwitch } from "@/components/shell/OrgSwitch";
 import { Acceptance, useAsksAcceptance } from "@/components/clinic/Acceptance";
+import { PackPill } from "@/components/pack/PackPill";
 import { PageDrawing } from "@/components/story/PageDrawing";
 import { AfterSession } from "@/components/therapy/AfterSession";
 import { useFormatLocale } from "@/i18n/formatLocale";
@@ -67,6 +70,7 @@ import {
   useTrainingScreens,
   useTrainingView,
 } from "@/lib/programs";
+import { type PackSent, packShown } from "@/lib/streak";
 import { type StoryView, useStory, useStoryOpening } from "@/lib/story";
 import {
   type BandOffer,
@@ -168,6 +172,7 @@ function Page({
   pose = "wave",
   news = false,
   plan,
+  backpack,
   says,
   figure,
   children,
@@ -178,6 +183,11 @@ function Page({
   news?: boolean;
   /** The person's plan, where plans are on: what they may be told about the app. */
   plan?: MyEntitlements;
+  /**
+   * The backpack as the backend sends it, handed down like `news`: drawn beside the
+   * bell. Absent, or with no pack, nothing is drawn.
+   */
+  backpack?: PackSent | null;
   /**
    * What is said today instead of one of the cast's lines, and by whom: the story's own
    * sentence for the day (the page's hint, the brambles, the pace).
@@ -215,6 +225,8 @@ function Page({
         )
       : null;
   const said = says?.text ?? (about ? tAbout(about) : tCast(line.key));
+  const pack = packShown(backpack);
+  const greeting = t(`hello.${PART(now.getHours())}`);
   return (
     // a wide sky with the greeting and the bell at its top, the land starting low, and
     // whoever comes along standing on it beside what they say
@@ -230,12 +242,19 @@ function Page({
         <OrgSwitch />
       </div>
       <header className="g-today-head g-on-sky">
-        <div className="g-today-words">
+        <div
+          className="g-today-words"
+          // The pack takes its width from the greeting, and Today may not grow taller
+          // for it: beside a pack the greeting is drawn as small as its one line asks.
+          data-pack={pack ? "" : undefined}
+          style={{ "--letters": greeting.length } as React.CSSProperties}
+        >
           <p className="g-small m-0 font-bold">
             <span className="inline-block first-letter:uppercase">{date}</span>
           </p>
-          <h1 className="g-title m-0">{t(`hello.${PART(now.getHours())}`)}</h1>
+          <h1 className="g-title m-0">{greeting}</h1>
         </div>
+        {pack && <PackPill shown={pack} />}
         <Bell
           href="/notices"
           label={tNotices("title")}
@@ -268,7 +287,9 @@ function ProgramDay({
   const [now] = useState(() => new Date());
   const today = programToday(program, now);
   // the monthly round does not decide what Today shows: asking for it here is safe
-  const round = useProgress().data?.check?.due === true;
+  const going = useProgress().data;
+  const round = going?.check?.due === true;
+  const backpack = going?.picture?.pack;
   const news = round || latestMessage(program.messages, now) !== null;
   // with something of the clinic's under it, the card leaves the names under its coins
   // out, as at the head of the path: the page has more to show
@@ -293,7 +314,14 @@ function ProgramDay({
 
   if (story.kind === "story" && today.kind === "session")
     return (
-      <StoryDay view={story} today={today} news={news} plan={plan} more={more}>
+      <StoryDay
+        view={story}
+        today={today}
+        news={news}
+        plan={plan}
+        backpack={backpack}
+        more={more}
+      >
         <Week goal={today.goal} />
         {after}
       </StoryDay>
@@ -301,7 +329,7 @@ function ProgramDay({
 
   if (today.kind === "session")
     return (
-      <Page news={news} plan={plan}>
+      <Page news={news} plan={plan} backpack={backpack}>
         <SessionCard
           compact={more}
           title={t("session")}
@@ -326,6 +354,7 @@ function ProgramDay({
         pose="celebrate"
         news={news}
         plan={plan}
+        backpack={backpack}
       >
         {story.kind === "story" ? (
           <StoryDone view={story} kind={today.kind} />
@@ -345,7 +374,13 @@ function ProgramDay({
     );
 
   return (
-    <Page moment="rest_day" pose="rest" news={news} plan={plan}>
+    <Page
+      moment="rest_day"
+      pose="rest"
+      news={news}
+      plan={plan}
+      backpack={backpack}
+    >
       <Panel>
         <h2 className="g-heading m-0">
           {t(today.kind === "not_ready" ? "notReady" : `${today.kind}.title`)}
@@ -381,6 +416,7 @@ function StoryDay({
   today,
   news,
   plan,
+  backpack,
   more,
   children,
 }: {
@@ -388,6 +424,7 @@ function StoryDay({
   today: Extract<ReturnType<typeof programToday>, { kind: "session" }>;
   news: boolean;
   plan: MyEntitlements;
+  backpack?: PackSent | null;
   /** Something of the clinic's stands under the card, which is then the short one. */
   more: boolean;
   children: React.ReactNode;
@@ -418,7 +455,13 @@ function StoryDay({
   const band = today.band !== null && <Band offer={today.band} />;
   return (
     // the page's card says more than a plain session's: the figure gives it the room
-    <Page news={news} plan={plan} says={{ who: teller, text }} figure={156}>
+    <Page
+      news={news}
+      plan={plan}
+      backpack={backpack}
+      says={{ who: teller, text }}
+      figure={156}
+    >
       <SessionCard
         compact={more}
         above={

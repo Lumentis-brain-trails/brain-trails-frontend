@@ -7,6 +7,9 @@
  * ladder, and, where the backend says so, that they are stronger at a game than the
  * average of people of their age.
  *
+ * Under the month, where the backend sends it, the backpack those days fill: its days
+ * and what comes next, or what waits at home after days away (`components/pack`).
+ *
  * What this page still never does: show the value of a game's measure, a level lower
  * than one already reached, a trend, or anything that is not good news. What is not
  * said has nothing in its place: no grey twin, no "not yet". `moving` says only that
@@ -36,6 +39,7 @@ import {
   MonthStamps,
   StrongerLine,
 } from "@/components/progress/Picture";
+import { PackLine } from "@/components/pack/PackLine";
 import { AppScreen } from "@/components/shell/GlassShell";
 import { ApiRequestError } from "@/lib/api";
 import { useErrorMessage } from "@/lib/errorMessage";
@@ -47,6 +51,7 @@ import {
   useProgress,
   useSkipCheck,
 } from "@/lib/progress";
+import { packLine } from "@/lib/streak";
 import { ladderSteps, monthStamps } from "@/lib/progressShapes";
 import { useTrainingScreens } from "@/lib/programs";
 
@@ -76,6 +81,8 @@ export default function ProgressPage() {
       ? picture.month
       : undefined;
   const areas = progress.data?.areas ?? [];
+  // the backpack those days fill: a line under them, when there is something to say
+  const line = packLine(picture?.pack);
   return (
     <AppScreen horizon={170} className="g-fit">
       {/* the title alone: the room under it is the picture's */}
@@ -92,7 +99,13 @@ export default function ProgressPage() {
         // sentence the width to stay on one line on a phone.
         <Panel tone="strong" pad={false} className="flex flex-col gap-2 p-3.5">
           {month && <MonthStamps month={month} />}
-          {month && areas.length > 0 && <hr className="g-rule" />}
+          {line && (month || areas.length > 0) && (
+            <>
+              {month && <hr className="g-rule" />}
+              <PackLine line={line} />
+            </>
+          )}
+          {(month || line) && areas.length > 0 && <hr className="g-rule" />}
           {areas.length > 0 && (
             <ul className="m-0 flex list-none flex-col gap-2 p-0">
               {areas.map((area) => (

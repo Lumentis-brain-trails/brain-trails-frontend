@@ -20,6 +20,7 @@ const CONSUMER = [
   "mfa",
   "support",
   "story",
+  "backpack",
 ] as const;
 
 /** Words of a report: not for these pages, whatever they would say. */

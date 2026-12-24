@@ -7,6 +7,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiRequestError, api } from "@/lib/api";
 import type { components } from "@/lib/api-types";
+import type { PackSent } from "@/lib/streak";
 
 export type Area = components["schemas"]["AreaOut"];
 
@@ -37,6 +38,8 @@ export interface GamePicture {
 export interface Picture {
   month: MonthPicture;
   games: GamePicture[];
+  /** The backpack the days played fill (`lib/streak.ts`); absent from an older backend. */
+  pack?: PackSent | null;
 }
 
 /**

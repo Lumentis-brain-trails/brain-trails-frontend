@@ -33,6 +33,11 @@ export const PALETTE = {
   hill: "#93d0a0",
   sunPale: "#f9dc7a",
   wood: "#2f5f47",
+  // on the land in our own drawings: a wood seen from afar, bare rock, trodden earth
+  grove: "#74b98c",
+  rock: "#e2cba6",
+  rockDeep: "#c6a577",
+  earth: "#9c7248",
   // sunset, kept soft: a peach sky, the land gone to lavender, a low sun
   peach: "#fde7c9",
   glow: "#f6c98f",

@@ -11,7 +11,8 @@
  */
 import { useTranslations } from "next-intl";
 import { use } from "react";
-import { BackPill, Panel } from "@/components/glass";
+import { Panel } from "@/components/glass";
+import { WayBack } from "@/components/me/WayBack";
 import { AppScreen } from "@/components/shell/GlassShell";
 import { PageDrawing } from "@/components/story/PageDrawing";
 import { Teller } from "@/components/story/Teller";
@@ -30,14 +31,14 @@ export default function NotebookPage({
   if (!view || !position?.content)
     return (
       <AppScreen horizon={200}>
-        <BackPill href="/path" />
+        <WayBack href="/path" />
       </AppScreen>
     );
   const { content } = position;
   const coloured = position.page <= view.progress.pagesTurned;
   return (
     <AppScreen horizon={210}>
-      <BackPill href="/path" />
+      <WayBack href="/path" />
       <div className="g-open-page">
         <PageDrawing
           drawing={content.drawing}

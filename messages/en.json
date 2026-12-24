@@ -7292,5 +7292,84 @@
       "goOn": "Let's go on",
       "already": "You have already walked this far: your pages are in the notebook, in colour."
     }
+  },
+  "backpack": {
+    "days": "{days, plural, one {# day on the trail} other {# days on the trail}}",
+    "open": "{days, plural, one {# day on the trail} other {# days on the trail}}, before today",
+    "again": "Your pack is waiting at home. A game today packs the sack again.",
+    "away": {
+      "long": "After some days away, {things}{count, plural, one { is} other { are}} waiting at home.",
+      "short": "For now {things}{count, plural, one { is} other { are}} waiting at home.",
+      "and": "{first} and {last}",
+      "others": "{count} other things",
+      "back": "A game today starts putting things back."
+    },
+    "pack": {
+      "title": "Your backpack",
+      "name": {
+        "sack": "A cloth sack",
+        "day": "A day pack",
+        "hiking": "A hiking pack",
+        "trekking": "A trekking pack",
+        "expedition": "The expedition pack"
+      },
+      "about": {
+        "sack": "Light, with its drawstring: enough for the first steps.",
+        "day": "A flap and a front pocket: enough for a day out.",
+        "hiking": "Taller, with two buckles: for longer walks.",
+        "trekking": "Roomy, for several days on the trail.",
+        "expedition": "Everything for many days out, and a tent to stay the night."
+      },
+      "next": {
+        "2": "At {days} days it becomes a day pack.",
+        "3": "At {days} days a bottle of water goes in.",
+        "4": "At {days} days a lamp is hung on it.",
+        "5": "At {days} days it becomes a hiking pack, with a walking pole.",
+        "6": "At {days} days come the tools that keep a trail clear.",
+        "7": "At {days} days it becomes a trekking pack, with a mat and a rope.",
+        "8": "At {days} days it becomes the expedition pack, with its tent."
+      },
+      "inside": "What is in it",
+      "gear": {
+        "bottle": "A bottle of water for the way",
+        "lamp": "A lamp for the early starts",
+        "pole": "A walking pole for the steep parts",
+        "shears": "Shears to keep the trail clear",
+        "saw": "A small saw for the brambles",
+        "mat": "A rolled mat to rest on",
+        "rope": "A rope for the narrow passages",
+        "pennant": "A pennant for the top",
+        "tent": "A tent, to sleep under the stars"
+      },
+      "piece": {
+        "day": "the day pack",
+        "hiking": "the hiking pack",
+        "trekking": "the trekking pack",
+        "expedition": "the expedition pack",
+        "bottle": "the bottle of water",
+        "lamp": "the lamp",
+        "pole": "the walking pole",
+        "shears": "the shears",
+        "saw": "the small saw",
+        "mat": "the rolled mat",
+        "rope": "the rope",
+        "pennant": "the pennant",
+        "tent": "the tent"
+      },
+      "ladder": "All the packs",
+      "from": "{days, plural, one {# day} other {# days}}",
+      "at": "at {days, plural, one {# day} other {# days}}",
+      "now": "now",
+      "bestSign": "your best so far",
+      "said": {
+        "reached": "{name}, from {days, plural, one {# day} other {# days}}",
+        "now": "{name}, from {days, plural, one {# day} other {# days}}: the one you have now",
+        "coming": "{name}, at {days, plural, one {# day} other {# days}}",
+        "best": "{name}, at {days, plural, one {# day} other {# days}}: your best so far"
+      },
+      "rule": "Every day you play adds a day. One day of rest changes nothing. Every {step} days away, the pack gets a little lighter, and after {limit} it starts again from the sack.",
+      "best": "Your best pack so far",
+      "first": "A game today packs the first one."
+    }
   }
 }
