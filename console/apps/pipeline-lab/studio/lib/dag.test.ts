@@ -1,5 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
+  CATEGORIES,
+  STEP_META,
   ALL_STEP_KINDS,
   canConnectKinds,
   compatibleSources,
@@ -103,5 +105,24 @@ describe("Research DAG engine", () => {
       validateDag([{ id: "j", kind: "join", input: ["only_one"] }], "ab")[0]
         .code
     ).toBe("join_needs_two");
+  });
+});
+
+describe("palette lanes", () => {
+  test("puts every step kind in one of the lanes, in reading order", () => {
+    expect(CATEGORIES).toEqual([
+      "clean",
+      "describe",
+      "map",
+      "dynamics",
+      "test",
+    ]);
+    for (const meta of Object.values(STEP_META)) {
+      expect(CATEGORIES).toContain(meta.category);
+    }
+    expect(STEP_META.preprocess.category).toBe("clean");
+    expect(STEP_META.encode.category).toBe("describe");
+    expect(STEP_META.dynamic_states.category).toBe("dynamics");
+    expect(STEP_META.stats.category).toBe("test");
   });
 });

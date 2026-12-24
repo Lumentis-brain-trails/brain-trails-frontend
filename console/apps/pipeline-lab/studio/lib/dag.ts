@@ -13,13 +13,20 @@ export type StepKind = Step["kind"];
 /** Data type carried along a wire between two pipeline steps. */
 export type PortType = "signal" | "features" | "reduced" | "graph" | "measures";
 
-export type StepCategory =
-  | "preprocessing"
-  | "encoding"
-  | "neuroscience"
-  | "topology"
-  | "dynamics"
-  | "statistics";
+/**
+ * The lane a step sits in: the question it answers about the data, read left to right
+ * (Studio redesign, Andrea 2026-12-24). Data and Cut join when their steps exist.
+ */
+export type StepCategory = "clean" | "describe" | "map" | "dynamics" | "test";
+
+/** The lanes in reading order, as the palette lists them. */
+export const CATEGORIES: readonly StepCategory[] = [
+  "clean",
+  "describe",
+  "map",
+  "dynamics",
+  "test",
+];
 
 export interface StepMeta {
   kind: StepKind;
@@ -35,7 +42,7 @@ export interface StepMeta {
 export const STEP_META: Record<StepKind, StepMeta> = {
   preprocess: {
     kind: "preprocess",
-    category: "preprocessing",
+    category: "clean",
     produces: "signal",
     accepts: [],
     multiInput: false,
@@ -52,7 +59,7 @@ export const STEP_META: Record<StepKind, StepMeta> = {
   },
   quality_gate: {
     kind: "quality_gate",
-    category: "preprocessing",
+    category: "clean",
     produces: "features",
     accepts: ["features"],
     multiInput: false,
@@ -62,7 +69,7 @@ export const STEP_META: Record<StepKind, StepMeta> = {
   },
   encode: {
     kind: "encode",
-    category: "encoding",
+    category: "describe",
     produces: "features",
     accepts: [],
     multiInput: false,
@@ -72,7 +79,7 @@ export const STEP_META: Record<StepKind, StepMeta> = {
   },
   join: {
     kind: "join",
-    category: "encoding",
+    category: "describe",
     produces: "features",
     accepts: ["features"],
     multiInput: true,
@@ -82,7 +89,7 @@ export const STEP_META: Record<StepKind, StepMeta> = {
   },
   spectral_neuro: {
     kind: "spectral_neuro",
-    category: "neuroscience",
+    category: "describe",
     produces: "features",
     accepts: ["signal", "features"],
     multiInput: false,
@@ -92,7 +99,7 @@ export const STEP_META: Record<StepKind, StepMeta> = {
   },
   connectivity: {
     kind: "connectivity",
-    category: "neuroscience",
+    category: "describe",
     produces: "features",
     accepts: ["signal"],
     multiInput: false,
@@ -102,7 +109,7 @@ export const STEP_META: Record<StepKind, StepMeta> = {
   },
   erp: {
     kind: "erp",
-    category: "neuroscience",
+    category: "describe",
     produces: "measures",
     accepts: ["signal"],
     multiInput: false,
@@ -112,7 +119,7 @@ export const STEP_META: Record<StepKind, StepMeta> = {
   },
   classical: {
     kind: "classical",
-    category: "neuroscience",
+    category: "describe",
     produces: "measures",
     accepts: ["features"],
     multiInput: false,
@@ -122,7 +129,7 @@ export const STEP_META: Record<StepKind, StepMeta> = {
   },
   reduce: {
     kind: "reduce",
-    category: "topology",
+    category: "map",
     produces: "reduced",
     accepts: ["features"],
     multiInput: false,
@@ -132,7 +139,7 @@ export const STEP_META: Record<StepKind, StepMeta> = {
   },
   graph: {
     kind: "graph",
-    category: "topology",
+    category: "map",
     produces: "graph",
     accepts: ["reduced"],
     multiInput: false,
@@ -152,7 +159,7 @@ export const STEP_META: Record<StepKind, StepMeta> = {
   },
   percolation: {
     kind: "percolation",
-    category: "topology",
+    category: "dynamics",
     produces: "measures",
     accepts: ["graph"],
     multiInput: false,
@@ -210,7 +217,7 @@ export const STEP_META: Record<StepKind, StepMeta> = {
   },
   neurometrics: {
     kind: "neurometrics",
-    category: "topology",
+    category: "dynamics",
     produces: "measures",
     accepts: ["graph"],
     multiInput: false,
@@ -220,7 +227,7 @@ export const STEP_META: Record<StepKind, StepMeta> = {
   },
   nf_target: {
     kind: "nf_target",
-    category: "topology",
+    category: "dynamics",
     produces: "measures",
     accepts: ["graph"],
     multiInput: false,
@@ -230,7 +237,7 @@ export const STEP_META: Record<StepKind, StepMeta> = {
   },
   navigation: {
     kind: "navigation",
-    category: "topology",
+    category: "dynamics",
     produces: "measures",
     accepts: ["graph"],
     multiInput: false,
@@ -240,7 +247,7 @@ export const STEP_META: Record<StepKind, StepMeta> = {
   },
   classify: {
     kind: "classify",
-    category: "statistics",
+    category: "test",
     produces: "measures",
     accepts: ["features"],
     multiInput: false,
@@ -250,7 +257,7 @@ export const STEP_META: Record<StepKind, StepMeta> = {
   },
   stats: {
     kind: "stats",
-    category: "statistics",
+    category: "test",
     produces: "measures",
     accepts: ["measures", "features"],
     multiInput: true,
@@ -260,7 +267,7 @@ export const STEP_META: Record<StepKind, StepMeta> = {
   },
   mixed_model: {
     kind: "mixed_model",
-    category: "statistics",
+    category: "test",
     produces: "measures",
     accepts: ["measures", "features"],
     multiInput: true,

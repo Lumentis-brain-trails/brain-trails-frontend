@@ -1339,12 +1339,11 @@
           "noSources": "No earlier step can feed this one.",
           "remove": "Remove step",
           "categories": {
-            "preprocessing": "Preprocessing",
-            "encoding": "Encoding",
-            "neuroscience": "Neuroscience",
-            "topology": "Topology",
-            "statistics": "Statistics",
-            "dynamics": "Dynamics"
+            "clean": "Clean",
+            "describe": "Describe",
+            "map": "Map",
+            "dynamics": "Dynamics",
+            "test": "Test"
           },
           "guide": {
             "none": "No guide for this step yet.",
