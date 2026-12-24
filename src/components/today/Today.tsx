@@ -50,6 +50,7 @@ import { Listen, useLine } from "@/components/moments/Moment";
 import { AppScreen } from "@/components/shell/GlassShell";
 import { OrgSwitch } from "@/components/shell/OrgSwitch";
 import { Acceptance, useAsksAcceptance } from "@/components/clinic/Acceptance";
+import { useIslandShortcut } from "@/components/island/useIslandDoor";
 import { PackPill } from "@/components/pack/PackPill";
 import { PageDrawing } from "@/components/story/PageDrawing";
 import { AfterSession } from "@/components/therapy/AfterSession";
@@ -158,9 +159,9 @@ export function Today() {
  */
 function StoryComes() {
   const t = useTranslations("story.today");
-  return (
   // the story is whoever comes along's: with everybody, it is Frank who tells it
   const companion = useCompanion();
+  return (
     <Panel className="py-3">
       <p className="g-small m-0 text-center">
         {t("withProgram", { name: NAME[companion] })}
@@ -682,6 +683,31 @@ function TrailDay({ compact = false }: { compact?: boolean }) {
 
 function Week({ goal }: { goal: Goal }) {
   const t = useTranslations("app.today");
+  const landscape = useIslandShortcut();
+  const note = t("sessions", { done: goal.done, total: goal.total });
+  // with the way to the landscape beside it, the week is its name over its dots, and
+  // its words are said to whoever listens (the phone app's Today is the same)
+  if (landscape)
+    return (
+      <div className="flex gap-3">
+        {goal.total > 0 && (
+          <Panel
+            className="flex min-w-0 flex-1 flex-col gap-1.5 py-3"
+            role="group"
+            aria-label={`${t("week")}, ${note}`}
+          >
+            <b className="g-body">{t("week")}</b>
+            <GoalDots
+              bare
+              title={t("week")}
+              done={Math.min(goal.done, goal.total)}
+              total={goal.total}
+            />
+          </Panel>
+        )}
+        <LandscapeShortcut />
+      </div>
+    );
   if (goal.total === 0) return null;
   return (
     // one line and its dots: no taller than it needs to be
@@ -690,8 +716,23 @@ function Week({ goal }: { goal: Goal }) {
         title={t("week")}
         done={Math.min(goal.done, goal.total)}
         total={goal.total}
-        note={t("sessions", { done: goal.done, total: goal.total })}
+        note={note}
       />
+    </Panel>
+  );
+}
+
+/** The way to one's own landscape, on the first page for whoever may have one (Premium). */
+function LandscapeShortcut() {
+  const t = useTranslations("island");
+  return (
+    <Panel
+      as={Link}
+      href="/island"
+      className="pressable flex min-w-0 flex-1 flex-col gap-1.5 py-3 no-underline"
+    >
+      <GlassIcon name="landscape" size={40} />
+      <b className="g-body">{t("title")}</b>
     </Panel>
   );
 }

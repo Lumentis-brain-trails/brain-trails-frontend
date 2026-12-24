@@ -541,3 +541,29 @@ test("a clinic still preparing the path: said, and the games are there", async (
   // under the notice the card is the short one, so the day stays on a phone's screen
   expect(card.querySelector("[aria-hidden].g-small")).toBeNull();
 });
+
+test("whoever may have a landscape finds the way to it beside the week, before it is drawn too", async () => {
+  world.tier = "premium";
+  world.features = { ...world.features, island: true };
+  world.answers["me/program"] = { ...PROGRAM, organisation: null };
+  // no map yet: the page itself says when the island comes up
+  world.answers["landscape/status"] = { epoch: null, island: true };
+  renderApp(<Today />);
+  const way = await screen.findByRole("link", { name: en.island.title });
+  expect(way.getAttribute("href")).toBe("/island");
+  // the week keeps its words for whoever listens, and its dots for whoever looks
+  expect(screen.getByRole("group", { name: new RegExp(`^${t.week}, `) })).toBe(
+    way.previousElementSibling
+  );
+});
+
+test("with no landscape to have, the week is alone on its line", async () => {
+  world.tier = "pro";
+  world.features = { ...world.features, island: true };
+  world.answers["me/program"] = { ...PROGRAM, organisation: null };
+  world.answers["landscape/status"] = { epoch: null, island: false };
+  renderApp(<Today />);
+  expect(await screen.findByText(t.week)).toBeTruthy();
+  await waitFor(() => expect(get).toHaveBeenCalledWith("landscape/status"));
+  expect(screen.queryByRole("link", { name: en.island.title })).toBeNull();
+});

@@ -16,6 +16,25 @@
   aspect-ratio: 1.4;
   min-width: 0;
 }
+/* the picture of the island's 3D model: whole, still, as wide as its column */
+.model {
+  position: relative;
+  min-width: 0;
+}
+.model img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+}
+/* the flag's foot is on the place: the pole starts 3 px in and is 38 px tall */
+.flag {
+  position: absolute;
+  margin-left: -3px;
+  margin-top: -38px;
+  pointer-events: none;
+}
 .canvas {
   position: absolute;
   inset: 0;

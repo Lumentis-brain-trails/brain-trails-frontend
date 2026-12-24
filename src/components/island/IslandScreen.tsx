@@ -4,13 +4,17 @@
  * The person's landscape (backend plan V6, guide 05 §3): their island, its places in
  * words, and what is new since last time.
  *
+ * The island is the picture of its 3D model where the backend rendered this drawing of
+ * the map (`IslandModel`, as in the phone app), and the island this browser draws by
+ * itself otherwise, or when the picture does not come (`Island3D`).
+ *
  * It stands in the shell's glass, with the person's places (`AppScreen`).
  * The words say where the person has been and what was not there before. They never say
  * that a place is good, or what it means; the mist is ground still to be seen, and never
  * something missing (`src/i18n/landscapeWords.test.ts`).
  */
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Character } from "@/components/cast/Character";
 import {
   BackPill,
@@ -32,8 +36,10 @@ import {
   seenOf,
   writeSeen,
 } from "@/lib/island";
+import { pictureOf } from "@/lib/islandPicture";
 import { AppScreen } from "@/components/shell/GlassShell";
 import { Island3D } from "./Island3D";
+import { IslandModel } from "./IslandModel";
 import { PlaceIcon } from "./PlaceIcon";
 import styles from "./island.module.css";
 import { type IslandProblem, islandProblem, useIsland } from "./useIsland";
@@ -50,9 +56,25 @@ export interface IslandScreenProps {
   trail?: { x: readonly number[]; y: readonly number[] } | null;
 }
 
-export function IslandScreen({ person, back, trail }: IslandScreenProps) {
+/** The island's screen, asking for the island itself. */
+export function IslandScreen(props: IslandScreenProps) {
+  return <IslandView island={useIsland()} {...props} />;
+}
+
+/**
+ * The island's screen for whoever has already asked (`IslandPage`). The island is asked
+ * for once on a page and nowhere below it: a refusal is an answer, and a question that
+ * ended in one is asked again by every new asker. The page waits on that question
+ * before it draws this screen, so a second asker here would take the screen away, bring
+ * it back and ask again, for ever, for somebody with no map yet.
+ */
+export function IslandView({
+  island,
+  person,
+  back,
+  trail,
+}: IslandScreenProps & { island: ReturnType<typeof useIsland> }) {
   const t = useTranslations("island");
-  const island = useIsland();
   if (island.data)
     return (
       <Shown
@@ -102,6 +124,10 @@ function Shown({
     writeSeen(person, deviceStore(), seenOf(island));
   }, [island, person]);
 
+  // the island's model as a picture; one that does not come leaves the drawn island
+  const model = useMemo(() => pictureOf(island), [island]);
+  const [lost, setLost] = useState(false);
+
   const kinds = placesByKind(island);
   const label =
     kinds.length > 0
@@ -121,12 +147,22 @@ function Shown({
         below={t("sessions", { count: island.sessions })}
       />
       <div className={styles.layout}>
-        <Island3D
-          island={island}
-          trail={trail}
-          selected={chosen}
-          label={label}
-        />
+        {model && !lost ? (
+          <IslandModel
+            island={island}
+            picture={model}
+            selected={chosen}
+            label={label}
+            onLost={() => setLost(true)}
+          />
+        ) : (
+          <Island3D
+            island={island}
+            trail={trail}
+            selected={chosen}
+            label={label}
+          />
+        )}
         <div className="flex min-w-0 flex-col gap-(--g-gap)">
           <Speech who="rosa" mood="happy">
             <News news={news} />

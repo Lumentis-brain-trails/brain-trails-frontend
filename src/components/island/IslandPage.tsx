@@ -11,7 +11,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useMe } from "@/lib/me";
-import { IslandScreen } from "./IslandScreen";
+import { IslandView } from "./IslandScreen";
 import { islandProblem, useIsland } from "./useIsland";
 import { useIslandDoor } from "./useIslandDoor";
 
@@ -25,5 +25,6 @@ export function IslandPage() {
     if (off) router.replace("/today");
   }, [off, router]);
   if (off || !me || (island.isPending && !door)) return null;
-  return <IslandScreen person={me.id} back="/account" />;
+  // the one asker of the island on this page hands its answer down
+  return <IslandView island={island} person={me.id} back="/account" />;
 }

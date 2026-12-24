@@ -1340,6 +1340,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/client-errors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Client Error
+         * @description Write the error to the log (204). The access line of this request names the app.
+         */
+        post: operations["post_client_error_client_errors_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/config": {
         parameters: {
             query?: never;
@@ -1774,6 +1794,12 @@ export interface paths {
          *
          *     404 where the island is off (a clinic's patient in production, gap L25); 403
          *     `not_shared` below `summary`; 409 `not_ready` while there is no map.
+         *
+         *     `picture` is the island rendered as the 3D model (V6-0009), under the same rules as
+         *     the rest of the answer, or null. Asking is also what renders the first one for a map
+         *     built before pictures existed: where there is a renderer and the picture is missing
+         *     or of an older build, one render is queued, unless a rebuild of the map is on its
+         *     way (that queues its own).
          */
         get: operations["my_island_landscape_island_get"];
         put?: never;
@@ -2066,7 +2092,10 @@ export interface paths {
         };
         /**
          * My Levels
-         * @description Every exercise the caller has a stored level on.
+         * @description Every exercise the caller has a stored level on, at the level they stand on.
+         *
+         *     The stored level, or their clinic's target for the game when that is higher (a
+         *     floor, V6-0008): the level the game starts at next.
          */
         get: operations["my_levels_me_exercise_levels_get"];
         put?: never;
@@ -2087,7 +2116,17 @@ export interface paths {
         get?: never;
         /**
          * Set My Level
-         * @description Keep the caller's level on `slug`, clamped to its latest version's range.
+         * @description Decide and keep the caller's level on `slug` when a game played on its own ends.
+         *
+         *     The answer is the level kept, inside the latest version's range, and the level the
+         *     next game starts at: read it rather than the number sent. The rule is the one a
+         *     session's finish applies (`levels.decide`, V6-0008): a higher level than the caller
+         *     stands on is taken (the game opened it); a lower or equal one changes nothing by
+         *     itself; and when the caller's last two training rounds of the game were both at
+         *     their level with one star, the level kept is one lower, never below the game's first
+         *     level nor their clinic's target. Send the game's rounds first
+         *     (`POST /me/exercise-rounds/{slug}`): they are what the rule reads. Sending the same
+         *     level again changes nothing.
          */
         put: operations["set_my_level_me_exercise_levels__slug__put"];
         post?: never;
@@ -2136,7 +2175,8 @@ export interface paths {
          *     The level must be one of the exercise's latest version (its `difficulty` range).
          *     A new round that no session of the caller's accounts for (`rounds.in_session`: a game
          *     played on its own) is one `exercise.played_alone` in the usage log; a session's rounds
-         *     are counted by the session.
+         *     are counted by the session. A prototype's round is answered with 200 and not kept: it
+         *     is no measurement, and an app that sends it needs no special case.
          */
         post: operations["add_my_round_me_exercise_rounds__slug__post"];
         delete?: never;
@@ -2235,10 +2275,11 @@ export interface paths {
          *
          *     Builds the session from the enrolment's slots (V5-0007): the exercises at their
          *     versions as blocks of the workspace's program-session protocol (a version per
-         *     distinct session, reused), the plan with each exercise's starting level (the carer's
-         *     target, else the staircase), capture `none`, for the subject the person trains as.
-         *     Finishing it counts for the program like any finished session and keeps the levels
-         *     the exercises ended on.
+         *     distinct session, reused), the plan with each exercise's starting level (the
+         *     person's own, or the carer's target when higher), capture `none`, for the subject the
+         *     person trains as. Finishing it counts for the program like any finished session and
+         *     decides each game's level from what the run showed (V6-0008). `today.slots[].moved`
+         *     says which games start higher or lower than in the last session that played them.
          *
          *     Once the week's rhythm is done the next session of the rotation plays as an `extra`.
          *     403 `tier_required` (Free without a carer's program); 404 `no_program`; 409
@@ -2269,9 +2310,12 @@ export interface paths {
         };
         /**
          * My Progress
-         * @description How the caller is going: a state per area and whether the monthly check is due.
+         * @description How the caller is going: a state per area, the monthly check, and the picture.
          *
-         *     403 `tier_required` for Free without a carer's program; 404 `no_program`.
+         *     The picture (`app.picture`) is the days played this calendar month in the caller's
+         *     time zone, each published game's highest level and rounds, and `stronger_for_age`
+         *     where it may be said. 403 `tier_required` for Free without a carer's program; 404
+         *     `no_program`.
          */
         get: operations["my_progress_me_progress_get"];
         put?: never;
@@ -2408,6 +2452,53 @@ export interface paths {
          *     licence is what gives its patients the tier.
          */
         get: operations["my_sessions_me_sessions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Session
+         * @description One of the caller's own sessions: what each game gave, against their earlier rounds.
+         *
+         *     403 `tier_required` below Pro; 404 `not_found` for a session that is not the
+         *     caller's own, or is still running.
+         */
+        get: operations["my_session_me_sessions__session_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/statistics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Statistics
+         * @description The caller's games over the last week, month (the default) or year.
+         *
+         *     Sessions done, sessions left before their end with a game finished, and rounds
+         *     played alone. 403 `tier_required` below Pro; 422 for an unknown `window`; 409
+         *     `no_workspace` for an account that trains nowhere yet.
+         */
+        get: operations["my_statistics_me_statistics_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3740,7 +3831,8 @@ export interface paths {
          *
          *     A session without EEG (`capture: none`, V5-0007) uploads nothing and queues nothing:
          *     its blocks are scored here from the timeline (`block_scores`, `app.scores`), and a
-         *     program session keeps the level each exercise ended on for the person.
+         *     program session decides each exercise's level for the person from what the run
+         *     showed (`app.scores.keep_levels`, V6-0008): up, one step down, or as it was.
          *
          *     One closed session still takes its finish: a session without EEG that the server
          *     closed for being left running (`close_abandoned_sessions`), whose own finish never
@@ -4164,7 +4256,8 @@ export interface paths {
          * Set Subject Targets
          * @description Set or change the patient's targets (sessions a week, levels, check-in domain).
          *
-         *     The carer's targets override the program's. Audited with the values. 404
+         *     The weekly target overrides the program's rhythm; a level target is a floor and a
+         *     first start for that game, not a pin (`TargetsIn`). Audited with the values. 404
          *     `not_enrolled`; 422 `unknown_exercise`, `level_out_of_range`, `unknown_domain`.
          */
         patch: operations["set_subject_targets_subjects__subject_id__program_targets_patch"];
@@ -5763,7 +5856,9 @@ export interface components {
          * BrainLandscapeTargetsOut
          * @description A neurofeedback preset on the map (V4-0010): points, their radius, why them.
          *
-         *     It carries no `epoch`: the points belong to the map that holds them, so a block's
+         *     `rule` says in words which windows were marked, `windows` how many, and
+         *     `enrichment` how many times more often than chance each point held one. It carries
+         *     no `epoch`: the points belong to the map that holds them, so a block's
          *     `targets.epoch` is copied from that map's own `epoch`.
          */
         BrainLandscapeTargetsOut: {
@@ -5966,6 +6061,28 @@ export interface components {
             };
         };
         /**
+         * ClientErrorIn
+         * @description One error: its name, where it happened, and the words the runtime gave it.
+         */
+        ClientErrorIn: {
+            /** Kind */
+            kind: string;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Page */
+            page: string;
+            /**
+             * Stack
+             * @default
+             */
+            stack: string;
+            /** Where */
+            where: string;
+        };
+        /**
          * ClientInvitationIn
          * @description The person's own address.
          */
@@ -6130,6 +6247,8 @@ export interface components {
             env: string;
             /** Features */
             features: {
+                /** @description Stronger than people of one's age at a game, said only if true (V6-0007). */
+                age_comparison: boolean;
                 /** @description Assignments, reminders and the client shell (V4 T3). */
                 assignments: boolean;
                 /** @description Registration is a beta application; admin board with cohorts (S15). */
@@ -6699,7 +6818,8 @@ export interface components {
          *
          *     `base_url` is None where this environment serves no exercise files yet
          *     (`EXERCISES_PUBLIC_URL` empty); `entry` is the page under it the host mounts, and
-         *     `cover` the exercise's own picture under it, None for a package without one.
+         *     `cover` the exercise's own picture under it, None for a package without one. A
+         *     `prototype` stands in for a game still to be made: a host offers it and keeps nothing.
          */
         ExerciseCard: {
             /** Base Url */
@@ -6714,6 +6834,11 @@ export interface components {
             entry: string;
             /** Paradigm */
             paradigm: string;
+            /**
+             * Prototype
+             * @default false
+             */
+            prototype: boolean;
             /** Sensory */
             sensory: {
                 [key: string]: unknown;
@@ -6734,6 +6859,9 @@ export interface components {
         /**
          * ExerciseDetail
          * @description One version with its whole manifest and the level the caller starts it at.
+         *
+         *     `level` is the caller's own level on the exercise, or their clinic's target for it
+         *     when that is higher (a floor, V6-0008); the manifest's `start` before the first round.
          */
         ExerciseDetail: {
             /** Base Url */
@@ -6754,6 +6882,11 @@ export interface components {
             };
             /** Paradigm */
             paradigm: string;
+            /**
+             * Prototype
+             * @default false
+             */
+            prototype: boolean;
             /** Sensory */
             sensory: {
                 [key: string]: unknown;
@@ -6959,6 +7092,29 @@ export interface components {
         GameOpenIn: {
             /** Plan */
             plan?: string | null;
+        };
+        /**
+         * GamePictureOut
+         * @description One game in the picture: the person's ladder, and what may be said of it.
+         *
+         *     `best_level` is the highest step reached out of `levels`, counted from 1, and null
+         *     before the person met the game; it is never lower than it was. `rounds` counts the
+         *     finished rounds, in sessions and alone.
+         */
+        GamePictureOut: {
+            /** Best Level */
+            best_level: number | null;
+            /** Exercise */
+            exercise: string;
+            /** Levels */
+            levels: number;
+            /** Rounds */
+            rounds: number;
+            /**
+             * Stronger For Age
+             * @description True when the person is stronger at this game than the average of people of their decade of age; null when that is not said, for whatever reason (age unknown, too few rounds, too few people, or simply not so). Never false: null says nothing about the person and nothing may be shown in its place.
+             */
+            stronger_for_age?: true | null;
         };
         /**
          * GameStateOut
@@ -7180,12 +7336,36 @@ export interface components {
             workspace_name: string;
         };
         /**
+         * IslandCameraOut
+         * @description The camera a picture of the island was rendered with (V6-0009).
+         *
+         *     Orthographic: `ortho_scale` model units across the frame's width, looking north from
+         *     `elevation_deg` above the horizon at a point `target_z` above the model's origin.
+         *     `across` scales the terrain's `x` and `z` to the model's ground, `up` its `y` to the
+         *     model's height.
+         */
+        IslandCameraOut: {
+            /** Across */
+            across: number;
+            /** Elevation Deg */
+            elevation_deg: number;
+            /** Ortho Scale */
+            ortho_scale: number;
+            /** Target Z */
+            target_z: number;
+            /** Up */
+            up: number;
+        };
+        /**
          * IslandOut
          * @description The person's landscape as an island (guide V6/05 §3).
          *
          *     `heights` is the stored map's own ground `[y][x]`, 0 to 1. Cells in no place and not in
          *     `mixed` are under mist: `mist` is their share of the map. `stale` says the map was built
-         *     before places could be told; a rebuild has been queued.
+         *     before places could be told; a rebuild has been queued. `picture` is the island as the
+         *     rendered 3D model (V6-0009), null where none was rendered for this epoch (no renderer
+         *     in this environment, a render still on its way, or one that failed): a client then
+         *     draws the island itself from the rest of this answer.
          */
         IslandOut: {
             /** Bounds */
@@ -7204,6 +7384,7 @@ export interface components {
             ny: number;
             /** Pending */
             pending: boolean;
+            picture?: components["schemas"]["IslandPictureOut"] | null;
             /** Places */
             places: components["schemas"]["IslandPlaceOut"][];
             /** Sessions */
@@ -7212,6 +7393,42 @@ export interface components {
             stale: boolean;
             /** Version */
             version: number;
+        };
+        /**
+         * IslandPictureOut
+         * @description The island rendered as the 3D model, and how to find a place on the picture.
+         *
+         *     `url` is a presigned GET of a WebP with a transparent ground, valid a few minutes: ask
+         *     again rather than keep it. `width` and `height` are the render's frame in pixels;
+         *     `crop` is the part of that frame the picture keeps, `[x0, y0, x1, y1]`, so the picture
+         *     itself is `x1 - x0` by `y1 - y0`. A point of the terrain a client computes from this
+         *     same answer (`x` east, `z` south, `y` up, the island ten wide) falls at::
+         *
+         *         mx = x * across;  my = -z * across;  mz = y * up - target_z
+         *         scale = width / ortho_scale
+         *         px = width / 2 + mx * scale
+         *         py = height / 2 - (my * sin(elevation) + mz * cos(elevation)) * scale
+         *         left = (px - x0) / (x1 - x0);  top = (py - y0) / (y1 - y0)
+         *
+         *     as fractions of the picture's width and height. `epoch` is always the island's own;
+         *     `version` is the build of the map the picture shows, which is the island's `version`
+         *     except while a newer build is still being rendered. The picture carries no trail,
+         *     pin or flag: those are the client's to draw.
+         */
+        IslandPictureOut: {
+            camera: components["schemas"]["IslandCameraOut"];
+            /** Crop */
+            crop: number[];
+            /** Epoch */
+            epoch: number;
+            /** Height */
+            height: number;
+            /** Url */
+            url: string;
+            /** Version */
+            version: number;
+            /** Width */
+            width: number;
         };
         /**
          * IslandPlaceOut
@@ -7465,7 +7682,11 @@ export interface components {
         };
         /**
          * LevelIn
-         * @description The level the exercise ended a round on, as the host reports it.
+         * @description The level the exercise ended on, as the host reports it (the game's `end` message).
+         *
+         *     Evidence, not an order: a game only ever says the level it was started at or a higher
+         *     one it opened, so the server takes a higher level and never reads a lower one as a
+         *     step down.
          */
         LevelIn: {
             /** Level */
@@ -7885,6 +8106,23 @@ export interface components {
             id: string;
         };
         /**
+         * MonthOut
+         * @description The current calendar month where the person lives, as a calendar of stamps.
+         *
+         *     `today` is their local day (it names the month); `days` are the days of that month on
+         *     which they played, a session or a single game, in order. An empty list is a month that
+         *     has not started yet, never something missed.
+         */
+        MonthOut: {
+            /** Days */
+            days: string[];
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+        };
+        /**
          * MyAssignment
          * @description One card of the client shell: what to run, for whom, by when.
          *
@@ -8178,6 +8416,111 @@ export interface components {
             title: string;
             /** Visibility */
             visibility?: string | null;
+        };
+        /**
+         * MySessionDetail
+         * @description One of the caller's finished sessions, with the games played in it, in order.
+         *
+         *     `minutes` is how long it lasted (None when it has no end), `headband` whether EEG
+         *     was captured. `games` is empty for a session left before any game was finished.
+         */
+        MySessionDetail: {
+            /** Ended At */
+            ended_at: string | null;
+            /** Games */
+            games: components["schemas"]["MySessionGame"][];
+            /** Headband */
+            headband: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Minutes */
+            minutes: number | null;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "done" | "aborted";
+        };
+        /**
+         * MySessionGame
+         * @description A game of the session that reached a result: its first finished round.
+         *
+         *     `previous` is the caller's last value of this game at this level before the session;
+         *     `best` is True when `value` beat every earlier round at this level and none has
+         *     beaten it since. `value`, `key`, `unit` and `direction` are None for a game that
+         *     declares no measure.
+         */
+        MySessionGame: {
+            /** Area */
+            area: string | null;
+            /** Best */
+            best: boolean;
+            /** Direction */
+            direction: ("lower" | "higher") | null;
+            /** Exercise */
+            exercise: string;
+            /** Key */
+            key: string | null;
+            /** Level */
+            level: number | null;
+            /** Previous */
+            previous: number | null;
+            /** Right */
+            right: number | null;
+            /** Stars */
+            stars: number | null;
+            /** Total */
+            total: number | null;
+            /** Unit */
+            unit: string | null;
+            /** Value */
+            value: number | null;
+            /** Version */
+            version: string;
+        };
+        /**
+         * MyStatistics
+         * @description The caller's training from `since` to `until`, game by game.
+         *
+         *     `since` is midnight in the caller's time zone, 7, 30 or 365 days before today.
+         *     `days_played` counts the local days with a finished round, `sessions` the sessions
+         *     with a finished game, `minutes` how long those sessions lasted (rounds played alone
+         *     add none), `rounds` the points of every game together.
+         */
+        MyStatistics: {
+            /** Days Played */
+            days_played: number;
+            /** Games */
+            games: components["schemas"]["StatisticsGame"][];
+            /** Minutes */
+            minutes: number;
+            /** Rounds */
+            rounds: number;
+            /** Sessions */
+            sessions: number;
+            /**
+             * Since
+             * Format: date-time
+             */
+            since: string;
+            /**
+             * Until
+             * Format: date-time
+             */
+            until: string;
+            /**
+             * Window
+             * @enum {string}
+             */
+            window: "week" | "month" | "year";
         };
         /**
          * MyThreadOut
@@ -8484,6 +8827,42 @@ export interface components {
             consent: boolean;
         };
         /**
+         * PackOut
+         * @description The caller's backpack (`app.picture.Pack`): filled by days played, emptied by days away.
+         */
+        PackOut: {
+            /**
+             * Best
+             * @description The highest level there ever was
+             */
+            best: number;
+            /**
+             * Days
+             * @description One more for each day played; taken back by days away
+             */
+            days: number;
+            /**
+             * Level
+             * @description 0 (empty) to 8, by the days
+             */
+            level: number;
+            /**
+             * Lost
+             * @description Levels gone since the last day played; 0 on a day played
+             */
+            lost: number;
+            /**
+             * Next
+             * @description The days at which the next level comes; null at the top
+             */
+            next: number | null;
+            /**
+             * Today
+             * @description Whether something was played today
+             */
+            today: boolean;
+        };
+        /**
          * PackageFileIn
          * @description One file of the build, as the CI hashed it.
          */
@@ -8506,6 +8885,17 @@ export interface components {
             export_to: components["schemas"]["Target"][];
             /** Import From */
             import_from: string[];
+        };
+        /**
+         * PictureOut
+         * @description The positive picture of the caller's practice (V6-0007).
+         */
+        PictureOut: {
+            /** Games */
+            games: components["schemas"]["GamePictureOut"][];
+            month: components["schemas"]["MonthOut"];
+            pack: components["schemas"]["PackOut"];
+            streak: components["schemas"]["StreakOut"];
         };
         /**
          * PlanIn
@@ -8996,12 +9386,15 @@ export interface components {
         };
         /**
          * ProgressOut
-         * @description The caller's areas and their monthly check. Never a score.
+         * @description The caller's areas, their monthly check and the picture of their practice.
+         *
+         *     Never the value of a game's measure, never a trend, never a rank.
          */
         ProgressOut: {
             /** Areas */
             areas: components["schemas"]["AreaOut"][];
             check: components["schemas"]["CheckOut"];
+            picture: components["schemas"]["PictureOut"];
         };
         /**
          * ProtocolCard
@@ -10179,9 +10572,17 @@ export interface components {
          * @description One exercise of today's session, resolved for the player.
          *
          *     `version` is the pinned one or the latest published; `available` false while the
-         *     exercise has no published version (the session plays the rest). `level` is the
-         *     carer's target when set (`level_source = target`), else the person's staircase; `fixed`
-         *     marks a headband session's measurement round.
+         *     exercise has no published version (the session plays the rest). `level` is the level
+         *     the game starts at, decided by the server (V6-0008): the person's own
+         *     (`level_source = staircase`), or their carer's target while that is at or above it
+         *     (`target`: the target is a floor, so a person who went past it is on `staircase`);
+         *     `fixed` marks a headband session's measurement round.
+         *
+         *     `moved` says how `level` stands against the level this game started at in the
+         *     person's last program session that played it: `up` (a level opened, or the carer
+         *     raised the floor), `down` (a step back after two rounds far from the bar), null when
+         *     it is the same, the first time the game is played in a session, and for a measurement
+         *     round. For the words a host says before the game; nothing to compute.
          */
         SlotOut: {
             /** Available */
@@ -10194,6 +10595,8 @@ export interface components {
             level_source: ("target" | "staircase" | "fixed") | null;
             /** Minutes */
             minutes: number;
+            /** Moved */
+            moved?: ("up" | "down") | null;
             /** Role */
             role: string;
             /** Title */
@@ -10202,6 +10605,91 @@ export interface components {
             } | null;
             /** Version */
             version: string | null;
+        };
+        /**
+         * StatisticsGame
+         * @description One game the caller played in the stretch, and its rounds over time.
+         *
+         *     `key`, `unit` and `direction` describe the game's measure (`direction` says which
+         *     way is better); `unit` is None for a count, and all three for a game that declares
+         *     no measure. `level` is where the game starts for the caller now. `rounds` counts the
+         *     finished rounds, `points` holds those with a value. `first` and `last` are the first
+         *     and last point's value, `best` the best one by `direction`, whatever their levels;
+         *     None without points.
+         */
+        StatisticsGame: {
+            /** Area */
+            area: string | null;
+            /** Best */
+            best: number | null;
+            /** Direction */
+            direction: ("lower" | "higher") | null;
+            /** Exercise */
+            exercise: string;
+            /** First */
+            first: number | null;
+            /** Key */
+            key: string | null;
+            /** Last */
+            last: number | null;
+            /** Level */
+            level: number;
+            /** Points */
+            points: components["schemas"]["StatisticsPoint"][];
+            /** Rounds */
+            rounds: number;
+            /** Unit */
+            unit: string | null;
+        };
+        /**
+         * StatisticsPoint
+         * @description One finished round with a value: a point of its game's trend.
+         *
+         *     `level` is the level it was played at: two levels are two different tasks, never to
+         *     be joined by a line. `solo` is a round played on its own, with no `session_id`.
+         *     `stars`, `right` and `total` are None where the game gives none.
+         */
+        StatisticsPoint: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Level */
+            level: number | null;
+            /** Right */
+            right: number | null;
+            /** Session Id */
+            session_id: string | null;
+            /** Solo */
+            solo: boolean;
+            /** Stars */
+            stars: number | null;
+            /** Total */
+            total: number | null;
+            /** Value */
+            value: number;
+        };
+        /**
+         * StreakOut
+         * @description The caller's days played in a row (`app.picture.Streak`).
+         */
+        StreakOut: {
+            /**
+             * Current
+             * @description Days in a row up to today, or yesterday; 0 after a day without
+             */
+            current: number;
+            /**
+             * Longest
+             * @description The longest row there ever was
+             */
+            longest: number;
+            /**
+             * Today
+             * @description Whether something was played today
+             */
+            today: boolean;
         };
         /**
          * StreamStartIn
@@ -10523,10 +11011,11 @@ export interface components {
          * SubjectProgramOut
          * @description A patient's program as their carers read it, with the levels the person is at.
          *
-         *     `levels` is the person's stored staircase level on every exercise they have one on
-         *     (slug -> level): the level a session ended a game on, or the one a game played on its
-         *     own reported. Every game, not only those a level target names: the carer sees where
-         *     the person is, beside where the program would start them.
+         *     `levels` is the person's stored level on every exercise they have one on (slug ->
+         *     level), as the server decided it from their rounds (V6-0008): up when a game opened a
+         *     level, one down after two rounds far from the bar. Every game, not only those a level
+         *     target names: the carer sees where the person is, beside the floor they set
+         *     (`targets.levels`). A game starts at the higher of the two.
          */
         SubjectProgramOut: {
             /** Adherence */
@@ -10653,8 +11142,12 @@ export interface components {
          * TargetsIn
          * @description Targets to set; fields left out stay as they are, null clears one.
          *
-         *     `levels` replaces the whole map (exercise slug -> the level it starts at in the
-         *     program's sessions).
+         *     `levels` replaces the whole map (exercise slug -> a level). A level target is **a
+         *     floor and a first start, not a pin** (V6-0008): the game starts at the target, or at
+         *     the person's own level once that is higher; the person goes on up from it as anyone
+         *     does; and after two rounds far from the bar they step back one level, but never
+         *     below the target. Lowering a target lowers nobody: it only lets the level step back
+         *     further. A game left out of the map has no floor but its own first level.
          */
         TargetsIn: {
             /** Checkin Domain */
@@ -10940,12 +11433,16 @@ export interface components {
         /**
          * TodayOut
          * @description Today's session: which of the week's sessions it is, and its slots in order.
+         *
+         *     `page` is the page of the story it plays, from 1, when the program is one (V6-0010).
          */
         TodayOut: {
             /** Index */
             index: number;
             /** Minutes */
             minutes: number;
+            /** Page */
+            page?: number | null;
             /** Slots */
             slots: components["schemas"]["SlotOut"][];
         };
@@ -13576,6 +14073,37 @@ export interface operations {
             };
         };
     };
+    post_client_error_client_errors_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientErrorIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     config_config_get: {
         parameters: {
             query?: {
@@ -14946,6 +15474,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MySession"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_session_me_sessions__session_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MySessionDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_statistics_me_statistics_get: {
+        parameters: {
+            query?: {
+                window?: "week" | "month" | "year";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyStatistics"];
                 };
             };
             /** @description Validation Error */

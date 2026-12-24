@@ -34,12 +34,29 @@ export function islandIsThere({
   flag: boolean | undefined;
   tier: Tier | null;
 }): boolean {
-  if (!status || status.epoch === null) return false;
+  return (
+    status?.epoch != null && islandIsTheirs({ status, patient, flag, tier })
+  );
+}
+
+/**
+ * Whether the landscape is this person's to have, drawn yet or not: what Today's shortcut
+ * asks (whoever is Premium finds it on the first page, as in the phone app). Before the
+ * first map its page says when the island comes up.
+ */
+export function islandIsTheirs({
+  status,
+  patient,
+  flag,
+  tier,
+}: Parameters<typeof islandIsThere>[0]): boolean {
+  if (!status) return false;
   if (status.island !== undefined) return status.island;
   return patient === false && flag === true && tier === "premium";
 }
 
-export function useIslandDoor(): boolean {
+/** The door to the island: `there` once it is drawn, `theirs` for whoever may have one. */
+function useIslandAsked(ask: typeof islandIsThere): boolean {
   // off in the whole environment: nothing is asked
   const somewhere = useFeature("island");
   const me = useMe();
@@ -56,7 +73,7 @@ export function useIslandDoor(): boolean {
   const tier = useOwnTier();
   return (
     somewhere &&
-    islandIsThere({
+    ask({
       status: status.data,
       patient: me.data && me.data.is_client === true,
       flag,
@@ -64,3 +81,9 @@ export function useIslandDoor(): boolean {
     })
   );
 }
+
+/** Whether the way to a drawn island is shown (`islandIsThere`). */
+export const useIslandDoor = (): boolean => useIslandAsked(islandIsThere);
+
+/** Whether Today shows the shortcut to the landscape (`islandIsTheirs`). */
+export const useIslandShortcut = (): boolean => useIslandAsked(islandIsTheirs);

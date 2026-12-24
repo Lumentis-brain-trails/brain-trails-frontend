@@ -149,6 +149,24 @@ test("the page: the island, remembered for this account", async () => {
   );
 });
 
+test("before the first map the page says when the island comes up, and asks once", async () => {
+  alone();
+  // Premium, the flag on, no session with the headband yet: Today's shortcut leads here
+  world.answers["landscape/status"] = { epoch: null, island: true };
+  world.answers["landscape/island"] = refusal(409, "no_landscape");
+  renderApp(<IslandPage />);
+  expect(
+    await screen.findByText(
+      "Your island comes up after the first sessions with the headband. Come back after the next one."
+    )
+  ).toBeInTheDocument();
+  // a refusal is an answer: nobody below the page asks it again
+  await new Promise((done) => setTimeout(done, 50));
+  expect(
+    get.mock.calls.filter(([path]) => path === "landscape/island")
+  ).toHaveLength(1);
+});
+
 test("where it is off the address leads to Today and says nothing", async () => {
   patient();
   world.answers["landscape/island"] = refusal(404, "not_found");

@@ -469,14 +469,23 @@ fits a phone without scrolling at the usual text size, so the page has no bar of
 
 ### The island
 
-The only thing in 3D. It is one landscape, not pieces put together: the ground is one
+The person's landscape is one landscape, not pieces put together: the ground is one
 surface, and a lake, a wood, a mountain and a meadow are what that surface becomes where
 the data says so. Everything on it is a flat colour in soft light, in the tones of the
 painted landscapes. White mist lies where the person has hardly been; it is never grey,
 and never called missing. It keeps its own colours (it is a picture), and stands on the
-moment's landscape like every other page. It turns by a finger and by two buttons, moves
-slowly, and stands still when motion is off. The list beside it says the same in words, and a place
-chosen there comes to the front with a flag on it.
+moment's landscape like every other page.
+
+- **Where the backend rendered it, the island is the picture of its 3D model**: whole,
+  still, as wide as its column, the same picture the phone app shows. A place chosen in
+  the list gets a small flag (an ink pole, an orange pennant), stood on its ground by
+  the camera's own numbers. Nothing else is drawn on the picture.
+- **Otherwise it is the island this browser draws** (the only thing in 3D drawn here):
+  it turns by a finger and by two buttons, moves slowly, and stands still when motion is
+  off; a browser without WebGL gets it flat, from above.
+
+The list beside it says the same in words, and a place chosen there comes to the front
+with a flag on it.
 
 ### The headband's points
 

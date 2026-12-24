@@ -176,3 +176,70 @@ test("out of reach: it can be tried again", async () => {
   fireEvent.click(again);
   expect(await screen.findByText("Your places")).toBeInTheDocument();
 });
+
+/** The island with the backend's render of this drawing: a 1400 x 1050 frame, cut. */
+const rendered = (over: Record<string, unknown> = {}): Island => ({
+  ...island,
+  picture: {
+    url: "https://files.example/island.webp?signature=1",
+    width: 1400,
+    height: 1050,
+    crop: [67, 168, 1306, 961],
+    camera: {
+      ortho_scale: 8.9,
+      elevation_deg: 40,
+      target_z: 0.35,
+      across: 0.6,
+      up: 0.6,
+    },
+    epoch: island.epoch,
+    version: island.version,
+    ...over,
+  },
+});
+
+test("with a picture of its 3D model the island is that picture, and the flag stands on it", async () => {
+  answer = () => Promise.resolve(rendered());
+  show();
+  const picture = await screen.findByTestId("island-model");
+  expect(picture.getAttribute("src")).toBe(
+    "https://files.example/island.webp?signature=1"
+  );
+  // the picture says its places aloud, and nothing turns
+  expect(
+    screen.getByRole("img", { name: /seen from the air, with the meadow/ })
+  ).toContainElement(picture);
+  expect(screen.queryByRole("button", { name: "Turn left" })).toBeNull();
+  expect(scene.make).not.toHaveBeenCalled();
+  const lake = await screen.findByRole("button", { name: /The lake/ });
+  fireEvent.click(lake);
+  const flag = await screen.findByTestId("flag");
+  // somewhere on the picture, by the camera's numbers
+  for (const side of ["left", "top"] as const) {
+    const share = parseFloat(flag.style[side]);
+    expect(share).toBeGreaterThan(0);
+    expect(share).toBeLessThan(100);
+  }
+  fireEvent.click(lake);
+  expect(screen.queryByTestId("flag")).toBeNull();
+});
+
+test("a picture of another drawing of the map, or one that does not come, leaves the drawn island", async () => {
+  answer = () => Promise.resolve(rendered({ epoch: island.epoch + 1 }));
+  show();
+  await screen.findByRole("button", { name: /The lake/ });
+  expect(screen.queryByTestId("island-model")).toBeNull();
+  cleanup();
+  answer = () => Promise.resolve(rendered());
+  show();
+  fireEvent.error(await screen.findByTestId("island-model"));
+  await vi.waitFor(() =>
+    expect(screen.queryByTestId("island-model")).toBeNull()
+  );
+  // here, with no WebGL, that is the flat one
+  await vi.waitFor(() =>
+    expect(screen.getByRole("img", { name: /seen from the air/ }).tagName).toBe(
+      "svg"
+    )
+  );
+});

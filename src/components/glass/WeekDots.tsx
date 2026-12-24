@@ -60,24 +60,31 @@ export function GoalDots({
   done,
   total,
   note,
+  bare = false,
 }: {
   title: string;
   done: number;
   total: number;
   note?: string;
+  /** The dots alone, where the words are said beside them. */
+  bare?: boolean;
 }) {
   const t = useTranslations("glass");
+  const dots = (
+    <span className="flex gap-2.5" aria-hidden>
+      {Array.from({ length: total }, (_, i) => (
+        <Dot key={i} state={i < done ? "done" : "todo"} />
+      ))}
+    </span>
+  );
+  if (bare) return dots;
   return (
     <div className="flex flex-wrap items-center gap-3">
       <div className="min-w-0 flex-1">
         <b className="g-body block">{title}</b>
         <span className="g-small">{note ?? t("goal", { done, total })}</span>
       </div>
-      <span className="flex gap-2.5" aria-hidden>
-        {Array.from({ length: total }, (_, i) => (
-          <Dot key={i} state={i < done ? "done" : "todo"} />
-        ))}
-      </span>
+      {dots}
     </div>
   );
 }
