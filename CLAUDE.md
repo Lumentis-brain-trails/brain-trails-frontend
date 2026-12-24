@@ -58,6 +58,7 @@ API_URL=http://localhost:8000 COOKIE_SECURE=false npm run dev
 npm run lint && npm run format          # eslint, prettier --check
 npm run build && npm run typecheck      # build first: typecheck needs generated route types
 npm test                                # vitest with coverage thresholds (85% on lib/api/middleware)
+npm run story -- ../brain-trails-app    # copy the story's words, rules and drawings from the phone app
 npm run api:types                       # regenerate src/lib/api-types.ts from the backend's OpenAPI
 npm run e2e                              # Playwright; needs the local backend (docs/E2E.md)
 ```
@@ -243,6 +244,29 @@ to, is met the first time they enter their own room and never on the way to the 
   The pictures' shapes are data in `components/trails/art.ts`, the same file as the phone
   app's (`brain-trails-app/src/components/trails/art.ts`): change it in both. The words
   are `app.trails.*` and promise nothing about health (`consumerWords.test.ts`).
+- **The story** (`src/story/`, `src/lib/story.ts`, `components/story/`): the path of whoever
+  has a program. The phone app is the source (its `docs/STORY.md`): `src/story/*.ts` and
+  `frank.*.json` are its files, and `public/art/story/` its drawings, brought by
+  `npm run story -- ../brain-trails-app` and never edited here (the tests beside them are
+  this repo's copies). `useStory()` is the one place that feeds the rules: every finished
+  program session, read to the list's last page (`api.page`); nothing is stored but "the
+  opening was read" (`bt-story-opened`). Free, and sessions that cannot be read, keep the
+  screens from before it. `StoryPath` shows the map and the notebook (a switch on a phone,
+  side by side on a wide window); the pages under `/path/` are the notebooks, a page read
+  again, a game still being built, the opening. `TodaySession` takes the walk once
+  (`walkOf`) and tells it: the reason of each game, the page's colour a part a game, the
+  closing screens (`StoryEnd`). A drawing is always an `<img>` of its own; what changes in
+  one is a style sheet added to its text (`components/story/art.ts`).
+- **The backpack** (`src/lib/streak.ts`, `components/pack/`, `/progress/backpack`): from
+  `picture.pack` of `GET /me/progress`, beside Today's bell, on "How it is going" and on
+  its page; nothing without it. `streak.ts` and `pack/shapes.ts` are the app's files.
+- **Your statistics** (`src/lib/statistics.ts`, `components/statistics/`,
+  `/account/statistics`, `/account/sessions/[id]`): the one place with numbers about the
+  person, Pro and above. The ways in follow the backend's answer (`useStatisticsDoor`):
+  Free is told it comes with Pro, a 404 shows nothing. A comparison is said only when it
+  is good news or no news.
+- **A level that moved** (`today.slots[].moved`, `components/today/useMoved.ts`): one kind
+  line under the day's games; nothing when none did.
 - **Your sessions** (`/account/sessions`): one entry per calendar day played, from the
   sessions (finished, or left early after a game) and the rounds kept for the person
   (`sessionDays` in `src/lib/sessionHistory.ts`); dates and names of games, nothing else.
