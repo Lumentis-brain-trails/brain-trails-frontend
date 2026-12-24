@@ -22,12 +22,11 @@ import {
 export const STEP_DRAG_TYPE = "application/x-lumentis-step";
 
 export const CATEGORY_TINT: Record<StepCategory, string> = {
-  preprocessing: "#38bdf8",
-  encoding: "#a78bfa",
-  neuroscience: "#34d399",
-  topology: "#fbbf24",
+  clean: "#38bdf8",
+  describe: "#34d399",
+  map: "#fbbf24",
   dynamics: "#fb923c",
-  statistics: "#f472b6",
+  test: "#f472b6",
 };
 
 interface Wire {

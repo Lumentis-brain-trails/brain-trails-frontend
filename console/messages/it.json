@@ -1339,12 +1339,11 @@
           "noSources": "Nessun passo precedente può alimentare questo.",
           "remove": "Rimuovi il passo",
           "categories": {
-            "preprocessing": "Preelaborazione",
-            "encoding": "Codifica",
-            "neuroscience": "Neuroscienze",
-            "topology": "Topologia",
-            "statistics": "Statistica",
-            "dynamics": "Dinamica"
+            "clean": "Pulizia",
+            "describe": "Descrizione",
+            "map": "Mappa",
+            "dynamics": "Dinamica",
+            "test": "Verifica"
           },
           "guide": {
             "none": "Ancora nessuna guida per questo passo.",

@@ -27,6 +27,7 @@ import {
   disconnectStepsInDag,
   dropSource,
   inputsOf,
+  CATEGORIES,
   layoutDag,
   paramSpec,
   parseSweepInput,
@@ -48,14 +49,17 @@ import { parseTags } from "./lib/studio";
 import { Modal, Panel } from "./shared";
 import { useStudio } from "./StudioContext";
 
-const CATEGORIES: StepCategory[] = [
-  "preprocessing",
-  "encoding",
-  "neuroscience",
-  "topology",
-  "dynamics",
-  "statistics",
-];
+/**
+ * Whether a palette lane starts open: the lanes holding a recommended next step, or
+ * Clean on an empty pipeline. The rest stay closed so the palette isn't a wall of steps.
+ */
+export function laneOpenByDefault(
+  lane: StepCategory,
+  hasRecommended: boolean,
+  stepCount: number
+): boolean {
+  return hasRecommended || (stepCount === 0 && lane === "clean");
+}
 
 interface MethodGuide {
   id: string;
@@ -188,6 +192,10 @@ export function DagCanvasTab() {
     steps[0]?.id ?? null
   );
   const [guideOpen, setGuideOpen] = useState(false);
+  // Lanes the person opened or closed; the others follow `laneOpenByDefault`.
+  const [laneToggles, setLaneToggles] = useState<
+    Partial<Record<StepCategory, boolean>>
+  >({});
   const [saveOpen, setSaveOpen] = useState(false);
   const [sweepParam, setSweepParam] = useState("");
   const [sweepRaw, setSweepRaw] = useState("");
@@ -235,56 +243,93 @@ export function DagCanvasTab() {
     <div className="grid gap-6 2xl:grid-cols-[14rem_minmax(0,1fr)_22rem] xl:grid-cols-[14rem_minmax(0,1fr)]">
       <Panel title={t("palette")}>
         <p className="mb-3 text-[12px] text-slate-400">{t("paletteHint")}</p>
-        {CATEGORIES.map((cat) => (
-          <div key={cat} className="mb-3">
-            <div
-              className="mb-1 text-[11px] font-semibold tracking-wider uppercase"
-              style={{ color: CATEGORY_TINT[cat] }}
-            >
-              {t(`categories.${cat}`)}
-            </div>
-            <div className="space-y-1">
-              {ALL_STEP_KINDS.filter((k) => STEP_META[k].category === cat).map(
-                (k) => (
-                  <button
-                    key={k}
-                    type="button"
-                    draggable
-                    data-testid={`palette-${k}`}
-                    onDragStart={(e) => {
-                      e.dataTransfer.setData(STEP_DRAG_TYPE, k);
-                      e.dataTransfer.effectAllowed = "copy";
-                      setDraggingKind(k);
-                    }}
-                    onDragEnd={() => setDraggingKind(null)}
-                    onClick={() => add(k)}
-                    className={cn(
-                      "flex w-full cursor-grab items-start gap-2 rounded-lg border px-2 py-1.5 text-left active:cursor-grabbing",
-                      recommended.has(k)
-                        ? "border-sky-400 bg-sky-400/15 text-sky-100"
-                        : "border-white/10 text-slate-300 hover:bg-white/5"
-                    )}
-                    title={recommended.has(k) ? t("recommended") : undefined}
-                  >
-                    <span
-                      aria-hidden
-                      className="mt-1 h-2 w-2 shrink-0 rounded-full"
-                      style={{
-                        background: PORT_COLORS[STEP_META[k].produces],
+        {CATEGORIES.map((cat) => {
+          const kinds = ALL_STEP_KINDS.filter(
+            (k) => STEP_META[k].category === cat
+          );
+          const hasRecommended = kinds.some((k) => recommended.has(k));
+          const open =
+            laneToggles[cat] ??
+            laneOpenByDefault(cat, hasRecommended, steps.length);
+          return (
+            <section key={cat} className="mb-1 border-b border-white/5 pb-1">
+              <button
+                type="button"
+                aria-expanded={open}
+                data-testid={`lane-${cat}`}
+                onClick={() =>
+                  setLaneToggles((prev) => ({ ...prev, [cat]: !open }))
+                }
+                className="flex w-full items-center gap-2 rounded-md px-1 py-1.5 text-left hover:bg-white/5"
+              >
+                <span
+                  aria-hidden
+                  className={cn(
+                    "text-[10px] text-slate-500 transition-transform",
+                    open && "rotate-90"
+                  )}
+                >
+                  ▶
+                </span>
+                <span
+                  className="flex-1 text-[11px] font-semibold tracking-wider uppercase"
+                  style={{ color: CATEGORY_TINT[cat] }}
+                >
+                  {t(`categories.${cat}`)}
+                </span>
+                {hasRecommended && !open && (
+                  <span
+                    className="h-1.5 w-1.5 rounded-full bg-sky-400"
+                    title={t("recommended")}
+                  />
+                )}
+                <span className="text-[11px] text-slate-500">
+                  {kinds.length}
+                </span>
+              </button>
+              {open && (
+                <div className="space-y-1 pt-1 pb-2">
+                  {kinds.map((k) => (
+                    <button
+                      key={k}
+                      type="button"
+                      draggable
+                      data-testid={`palette-${k}`}
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData(STEP_DRAG_TYPE, k);
+                        e.dataTransfer.effectAllowed = "copy";
+                        setDraggingKind(k);
                       }}
-                    />
-                    <span className="min-w-0">
-                      <span className="block font-mono text-[12px]">{k}</span>
-                      <span className="block text-[11px] leading-snug text-slate-400">
-                        {t(`kinds.${k}`)}
+                      onDragEnd={() => setDraggingKind(null)}
+                      onClick={() => add(k)}
+                      className={cn(
+                        "flex w-full cursor-grab items-start gap-2 rounded-lg border px-2 py-1.5 text-left active:cursor-grabbing",
+                        recommended.has(k)
+                          ? "border-sky-400 bg-sky-400/15 text-sky-100"
+                          : "border-white/10 text-slate-300 hover:bg-white/5"
+                      )}
+                      title={recommended.has(k) ? t("recommended") : undefined}
+                    >
+                      <span
+                        aria-hidden
+                        className="mt-1 h-2 w-2 shrink-0 rounded-full"
+                        style={{
+                          background: PORT_COLORS[STEP_META[k].produces],
+                        }}
+                      />
+                      <span className="min-w-0">
+                        <span className="block font-mono text-[12px]">{k}</span>
+                        <span className="block text-[11px] leading-snug text-slate-400">
+                          {t(`kinds.${k}`)}
+                        </span>
                       </span>
-                    </span>
-                  </button>
-                )
+                    </button>
+                  ))}
+                </div>
               )}
-            </div>
-          </div>
-        ))}
+            </section>
+          );
+        })}
       </Panel>
 
       <Panel
