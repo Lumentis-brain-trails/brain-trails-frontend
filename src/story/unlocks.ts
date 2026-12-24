@@ -45,6 +45,8 @@ export const GAME_UNLOCKS: readonly { slug: string; atPage: number }[] = [
  * here, and an unknown slug is open.
  */
 export const FUTURE_GAMES: readonly {
+  /** The name its package will have, and its prototype has (`src/prototypes`). */
+  slug: string;
   title: Localized;
   /** What it exercises, in the design's own words for the page (`p54`). */
   area: Localized;
@@ -56,6 +58,7 @@ export const FUTURE_GAMES: readonly {
   state: "trial" | "to-build";
 }[] = [
   {
+    slug: "orologio",
     title: { it: "L'orologio della stazione", en: "The station clock" },
     area: { it: "Orientamento nel tempo", en: "Finding your way in time" },
     what: {
@@ -66,6 +69,7 @@ export const FUTURE_GAMES: readonly {
     state: "trial",
   },
   {
+    slug: "parola-giusta",
     title: { it: "La parola giusta", en: "The right word" },
     area: { it: "Parole", en: "Words" },
     what: {
@@ -76,6 +80,7 @@ export const FUTURE_GAMES: readonly {
     state: "trial",
   },
   {
+    slug: "ricordati",
     title: { it: "Ricordati di…", en: "Remember to…" },
     area: { it: "Ricordarsi una cosa da fare", en: "Remembering something to do" },
     what: {
@@ -86,6 +91,7 @@ export const FUTURE_GAMES: readonly {
     state: "to-build",
   },
   {
+    slug: "binario",
     title: { it: "Il binario", en: "The platform" },
     area: { it: "Ascoltare e guardare insieme", en: "Listening and looking together" },
     what: {
@@ -96,6 +102,7 @@ export const FUTURE_GAMES: readonly {
     state: "to-build",
   },
   {
+    slug: "festa-in-piazza",
     title: { it: "La festa in piazza", en: "The feast in the square" },
     area: { it: "Memoria del ritmo", en: "Memory for rhythm" },
     what: {
@@ -106,6 +113,7 @@ export const FUTURE_GAMES: readonly {
     state: "to-build",
   },
   {
+    slug: "altra-porta",
     title: { it: "L'altra porta", en: "The other door" },
     area: { it: "Memoria dei luoghi", en: "Memory for places" },
     what: {

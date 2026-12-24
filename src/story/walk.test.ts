@@ -1,3 +1,5 @@
+// Copied from brain-trails-app/src/features/story/walk.test.ts by `npm run story`: the app is the source.
+// Never edited here.
 import { describe, expect, test } from "vitest";
 import type { StoryView } from "@/lib/story";
 import { progressOf, storyFor } from "@/story";
@@ -161,11 +163,11 @@ describe("the thanks, by name", () => {
 });
 
 describe("the opening's three sentences", () => {
-  test("where they live, what became of the paths, the invitation", () => {
+  test("where he lives, what the storm took, the invitation", () => {
     expect(openingLines(storyFor("frank", "en").words.opening)).toEqual([
-      "I live high up, in the house where I was born.",
-      "The paths that joined us no longer show: the grass has taken them back.",
-      "A path is made by walking it: will you come with me?",
+      "I live high up because I like it here, in the house I came to when I was five.",
+      "One winter night a storm took the footbridge, the marks on the stones and the telephone line, and grass has grown over the trails.",
+      "I would love to see my friends again, and a trail is made by walking it: shall we open it together?",
     ]);
     const italian = openingLines(storyFor("frank", "it").words.opening);
     expect(italian).toHaveLength(3);

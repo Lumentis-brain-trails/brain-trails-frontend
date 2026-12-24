@@ -274,7 +274,9 @@ describe("Today", () => {
     window.localStorage.removeItem("bt-story-opened");
     world = newWorld();
     renderApp(<Today />);
-    expect(await screen.findByText(t.today.withProgram)).toBeTruthy();
+    expect(
+      await screen.findByText(t.today.withProgram.replace("{name}", "Frank"))
+    ).toBeTruthy();
     expect(replace).not.toHaveBeenCalled();
     expect(page).not.toHaveBeenCalled();
   });

@@ -4,16 +4,16 @@
   "home": "frank",
   "writesTo": "marta",
   "words": {
-    "opening": "I live high up, in the house where I was born. From my window I see the whole valley, and in the evening four lights: Paolo, Rosa, Laura, Maria. The paths that joined us no longer show: the grass has taken them back. I am writing my life for my granddaughter Marta, and some pages they know better than I do. So I am going to see them. A path is made by walking it: will you come with me?",
+    "opening": "I live high up because I like it here, in the house I came to when I was five. From my window I see the whole valley, and in the evening four lights: {paolo}, {rosa}, {laura}, {maria}. One winter night a storm took the footbridge, the marks on the stones and the telephone line, and grass has grown over the trails. I stayed with my notebooks: I am writing my life for my granddaughter Marta, and some pages they know better than I do. I would love to see my friends again, and a trail is made by walking it: shall we open it together?",
     "brambles": "How good to see you again. The trail waited for us. A few brambles have grown over the first stretch: I move them aside with my stick and we walk through. It happens to every trail, and it is soon done.",
     "tomorrow": "The notebook is done for today: one page a day, like one walk a day. Let’s gladly play some more, and tomorrow’s page is waiting for us.",
     "nextWeek": "We have walked a lot this week. I am letting the pencil rest until Monday: rest is part of the walk too. The games stay open, whenever you like.",
     "continues": "I am still writing the next pages. Meanwhile we walk the trails we have opened: that is how they stay trails.",
-    "allWalked": "We have walked every trail in the valley. Now they belong to everybody: we keep them open together, one stretch at a time."
+    "allWalked": "We opened every trail in the valley again, you and I, one session at a time. The footbridge is there, the light is there, the telephone rings. And on the map the trail goes on, past the edge: let’s keep walking it, so that it stays open."
   },
   "tasks": {
-    "attraversamento": "Crossing takes one good look: I look once and see it all, the way ahead and whatever moves at the side.",
-    "banco-del-mercato": "At a stall you take the goods in at a glance: among many fruits alike, I find the one that is different.",
+    "attraversamento": "Crossing takes one good look, on the stones of the ford as on the cows’ road: I look once and see it all, the way ahead and whatever moves at the side.",
+    "banco-del-mercato": "At the stall in the square you take the goods in at a glance: among many fruits alike, I find the one that is different.",
     "cucina": "In the kitchen I put my things down, somebody calls me, I come back: and I notice what is new on the counter.",
     "rotonda-amici": "Among many going round, I keep my eyes on my friends and do not lose them.",
     "pranzo": "At table everybody has their tastes: I look at the note, I look at the dish, and I say whether it will do.",
@@ -23,16 +23,16 @@
     {
       "id": "frank-1",
       "number": 1,
-      "title": "In the city",
+      "title": "In the valley",
       "years": "1955–1962",
       "trail": "trail-frank-paolo",
       "reversed": false,
       "to": "paolo",
       "reaches": "paolo",
       "outline": [
-        "The walk: from home down the meadow, into the wood, over the brook at the ford and along its bank to the sawmill. It is the nearest trail, and the first.",
-        "The life: a childhood in the city, from five to twelve. The station, the market, school, the bicycle, the workshop, uncle Pietro leaving, the river.",
-        "Why Paolo: he is the son of the workshop’s mechanic, the only one in the valley who knew Franco as a boy. He cheered then and he cheers now."
+        "The walk: from home down the meadow, into the wood, over the brook at the ford and along its bank to the sawmill. It is the nearest trail, and the first: {hero:his|her} father took it to work every morning.",
+        "The life: a childhood in the mountains, from five to twelve. The evening train, the market in the square, school, the bicycle, the cows coming down from the summer pastures, the workshop, uncle Pietro leaving, the river.",
+        "Why {paolo}: he is the son of the village mechanic, and the first friend {child} had in the valley. He cheered then and he cheers now."
       ],
       "pages": [
         {
@@ -47,11 +47,11 @@
             "to": "The trough",
             "description": "From the door to the trough at the end of the meadow. The grass is tall: there is no trail yet."
           },
-          "bridge": "Before I go out I wind my pocket watch, as I do every morning. Its hands take me back to a much bigger clock.",
+          "bridge": "Before I go out I look at the time on my pocket watch, as I do every morning. Its hands take me back to a much bigger clock.",
           "tasks": [
             {
               "slug": "cucina",
-              "reason": "I pack my backpack on the kitchen table. The telephone rings: it is Marta. When I come back, I look for what is new on the table."
+              "reason": "I pack my backpack on the kitchen table. I go past the telephone, silent since that night, and dust it all the same: you never know. When I come back, I look for what is new on the table."
             },
             {
               "slug": "banco-del-mercato",
@@ -59,10 +59,10 @@
             },
             {
               "slug": "attraversamento",
-              "reason": "Outside the gate I stop as I would in the city: one look, to see that the way is clear and what moves at the side."
+              "reason": "Outside the gate the grass is tall and I stop for a moment: one look, to see that the way is clear and what moves at the side."
             }
           ],
-          "memory": "I was five. We came to the city on the evening train: me, my mother and a suitcase tied with string. Dad was waiting for us under the big clock. He picked me up and said: “From today we live here.” Even now, when I pass the station, I look up at the clock.",
+          "memory": "I was five. We came up to the valley on the evening train: me, my mother and a suitcase tied with string. Dad was waiting for us at the station, under the big clock. He picked me up and said: “From today we live up here.” The mountains were already blue, and the clock shone like a moon. When I think of home, I still see that light.",
           "question": "Do you remember your first day in a new home?",
           "walkers": ["frank"],
           "drawing": {
@@ -76,29 +76,29 @@
           "number": 2,
           "place": "The market",
           "year": 1956,
-          "hint": "Today we reach the big larch. A van stops there that looks like a market.",
+          "hint": "Today we reach the big larch. Once a week a crate arrives there that looks like a market.",
           "stretch": {
             "id": "trail-frank-paolo-2",
             "from": "The trough",
             "to": "The big larch",
-            "description": "Down the meadow to the big larch, where the forest track ends and the grocery van stops."
+            "description": "Down the meadow to the big larch, where the goods cable ends: a steel wire that brings up the bread, the fruit and the post."
           },
-          "bridge": "The van opens its side and it is a market stall: crates of fruit in a row. I look at the pears, as I did then.",
+          "bridge": "The crate comes up swaying on the wire. I open it and it is a market stall: the fruit in a row. I look at the pears, as I did then.",
           "tasks": [
             {
               "slug": "banco-del-mercato",
-              "reason": "The van soon leaves: I look at the crates just once and find the fruit that differs from the others."
+              "reason": "The crate soon goes down again: I look at the fruit just once and find the one that differs from the others."
             },
             {
               "slug": "attraversamento",
-              "reason": "To reach the van I cross the forest track: one look, and I see whether I can go and what is coming from the side."
+              "reason": "To reach the crate I cross the old forest track: one look, and I see whether I can go and what is coming from the side."
             },
             {
               "slug": "cucina",
-              "reason": "I put my shopping on the low wall. The driver calls me over to hand me the post. When I come back, I look for what is new."
+              "reason": "I put my shopping on the low wall. In the crate there is a letter from Marta too, and I read it straight away. When I turn back, I look for what is new."
             }
           ],
-          "memory": "At signora Rosa’s stall the fruit was lined up like a painting. I always looked at the pears, and she had noticed. One day she gave me one, the slightly crooked one. “The crooked ones are the sweetest,” she told me. She was right. To this day, at the market, I pick the most crooked pear.",
+          "memory": "On Saturdays there was the market in the square. At {who:rosa=the stall of signora Rosa, whose name was the same as mine,|*=signora Rosa’s stall} the fruit was lined up like a painting. I always looked at the pears, and she had noticed. One day she gave me one, the slightly crooked one. “The crooked ones are the sweetest,” she told me. She was right. To this day, if I can choose, I take the most crooked pear.",
           "question": "At the market, whose stall did you go to?",
           "walkers": ["frank"],
           "drawing": {
@@ -123,7 +123,7 @@
           "tasks": [
             {
               "slug": "cucina",
-              "reason": "I warm my coffee on the stove and put my things on the table. The telephone rings. When I come back, I find the thing that was not there."
+              "reason": "I warm my coffee on the stove and put my things on the table. A goat knocks on the door with her horns, and I go to open. When I come back, I find the thing that was not there."
             },
             {
               "slug": "banco-del-mercato",
@@ -131,10 +131,10 @@
             },
             {
               "slug": "attraversamento",
-              "reason": "Goats pass across the steep meadow: I look once, and see where to go and what moves at the side."
+              "reason": "My goats pass across the steep meadow: I look once, and see where to go and what moves at the side."
             }
           ],
-          "memory": "Grandma would stand me on the stool and hand me the long ladle. “Stir slowly, always the same way,” she said, and meanwhile she counted the plates. The sauce went on all morning and the kitchen smelled of Sunday. She never told me the recipe: she had me stir it until my hands had learned it.",
+          "memory": "On Sundays, with snow at the window, Grandma would stand me on the stool and hand me the long ladle. “Stir slowly, always the same way,” she said, and meanwhile she counted the plates. The sauce went on all morning and warmed the house as much as the stove did. She never told me the recipe: she had me stir it until my hands had learned it.",
           "question": "What did the kitchen smell of in your home, on a Sunday?",
           "walkers": ["frank"],
           "drawing": {
@@ -153,13 +153,13 @@
             "id": "trail-frank-paolo-4",
             "from": "The hay barn",
             "to": "The gate of the wood",
-            "description": "From the barn to the wooden gate where the wood begins. Here I plant the trail’s first signpost."
+            "description": "From the barn to the wooden gate where the wood begins. The old marks are gone: here I plant the first new signpost."
           },
           "bridge": "On the sign I paint SEGHERIA, the sawmill, with a brush. At the R I stop for a moment: as a child I wrote it the wrong way round.",
           "tasks": [
             {
               "slug": "attraversamento",
-              "reason": "In front of the gate the cows’ tracks cross each other: I choose where to go at a glance, and notice what moves at the side."
+              "reason": "In front of the gate the roe deer’s tracks cross each other: I choose where to go at a glance, and notice what moves at the side."
             },
             {
               "slug": "cucina",
@@ -170,7 +170,7 @@
               "reason": "In the tin the nails are all alike but one: I spot it straight away, before I plant the signpost."
             }
           ],
-          "memory": "On the first day the teacher called me to the blackboard to write a word. I wrote TRENO, train, with the R facing the other way. My classmates laughed. She did not: she took the chalk and drew a train beside it. “The R is looking back,” she said, “because it is waving to those who stay.” Since then I write it straight, but I am a little sorry.",
+          "memory": "The valley’s school had a single class, little ones and big ones together. On the first day the teacher called me to the blackboard, and I wrote TRENO, train, with the R facing the other way. My classmates laughed. She did not: she took the chalk and drew a train beside it. “The R is looking back,” she said, “because it is waving to those who stay.” Since then I write it straight, but I am a little sorry.",
           "question": "Do you remember the name of your first teacher?",
           "walkers": ["frank"],
           "drawing": {
@@ -191,11 +191,11 @@
             "to": "The round clearing",
             "description": "Into the wood as far as the round clearing, with the spring in the middle."
           },
-          "bridge": "Around the spring the youngsters from the village ride their bicycles. They go round and round, as I did around a fountain.",
+          "bridge": "Around the spring the squirrels chase each other. They go round and round, as I did around a fountain.",
           "tasks": [
             {
               "slug": "rotonda-amici",
-              "reason": "Two of those youngsters I know. I keep my eyes on them while they mix with the others, and at the end I greet them by name."
+              "reason": "Two of those squirrels I know: they come as far as my window. I keep my eyes on them while they mix with the others, until they stop."
             },
             {
               "slug": "banco-del-mercato",
@@ -203,10 +203,10 @@
             },
             {
               "slug": "cucina",
-              "reason": "I have a bite to eat and put everything on the tree stump. A boy asks me the way. When I come back, I look for what is new."
+              "reason": "I have a bite to eat and put everything on the tree stump. A pine cone falls, and I turn to see who threw it. When I come back, I look for what is new."
             }
           ],
-          "memory": "I was eight. Dad held the saddle and ran with me around the fountain at the roundabout. “I’ve got you, I’ve got you,” he kept saying. At some point I turned round: he was standing far behind, hands in his pockets, laughing. I was riding on my own. That is how I taught my daughter too, and then Marta.",
+          "memory": "I was eight. The village square is round, and everybody calls it the roundabout. Dad put his jacket on the bench and ran with me around the fountain, holding the saddle. “I’ve got you, I’ve got you,” he kept saying. At some point I turned round: he was standing far behind, hands in his pockets, laughing. I was riding on my own. That is how I taught my daughter too, and then Marta.",
           "question": "Who taught you to ride a bicycle?",
           "walkers": ["frank"],
           "drawing": {
@@ -218,16 +218,16 @@
         {
           "id": "frank-1-06",
           "number": 6,
-          "place": "The crossroads",
+          "place": "The cows’ road",
           "year": 1958,
-          "hint": "Today I take you to the ford. Once, a whole street used to stop to let me cross.",
+          "hint": "Today I take you to the ford. Once, a whole herd stopped to let me cross.",
           "stretch": {
             "id": "trail-frank-paolo-6",
             "from": "The round clearing",
             "to": "The ford",
             "description": "From the clearing down to the brook, which is crossed on the stones."
           },
-          "bridge": "At the ford nobody raises a hand to let me through. Once, at a crossroads, somebody did.",
+          "bridge": "At the ford nobody raises a hand to let me through. Once, on the village road, somebody did.",
           "tasks": [
             {
               "slug": "attraversamento",
@@ -239,10 +239,10 @@
             },
             {
               "slug": "banco-del-mercato",
-              "reason": "On the bank the stones are all grey but one: I find it at a glance and pocket it for Paolo."
+              "reason": "On the bank the stones are all grey but one: I find it at a glance and pocket it for {paolo}."
             }
           ],
-          "memory": "My mother used to send me for the milk on the other side of the crossroads. In the middle stood the traffic policeman, on his stand, in his white helmet. When he saw me coming with the bottle he raised his hand, and everybody stopped: the cars, the van, the bicycles. I crossed slowly, like a gentleman. I have never stopped so much traffic again in my life.",
+          "memory": "In the village my mother used to send me for the milk on the other side of the road. One September day the cows were coming down from the summer pastures, with flowers on their heads and their big bells. Berto, the herdsman, saw me with the bottle in my hand and raised his arm: they all stopped, one behind the other. I crossed slowly, like a {hero:gentleman|lady}. I have never stopped so much traffic again in my life.",
           "question": "What was the first errand that was all yours?",
           "walkers": ["frank"],
           "drawing": {
@@ -263,7 +263,7 @@
             "to": "The hamlet’s oven",
             "description": "On the other side of the brook, along the bank, to the houses of the old hamlet and its oven."
           },
-          "bridge": "The hamlet’s oven has been cold for a long time, but its mouth is still black with smoke. I only have to look at it to smell the bread.",
+          "bridge": "The hamlet’s oven has been cold for a long time, but its mouth is still black with smoke. It was ours: I only have to look at it to smell the bread.",
           "tasks": [
             {
               "slug": "cucina",
@@ -278,7 +278,7 @@
               "reason": "Above the roofs the swallows wheel: I pick two and follow them with my eyes while they mix with the others."
             }
           ],
-          "memory": "On Sundays it was my turn to go to the bakery. The baker handed me the long loaf, still warm and nearly as tall as I was, and I carried it on my shoulder like an oar. It always reached home with one end missing. My mother would look at the bread, then at me, and say: “In this house we have a very polite mouse.”",
+          "memory": "On Sundays it was my turn to go to the bakery, before dawn, with the snow creaking underfoot. The baker handed me the long loaf, still warm and nearly as tall as I was, and I carried it home in my arms, like a woodcutter with his log. It always arrived with one end missing. My mother would look at the bread, then at me, and say: “In this house we have a very polite mouse.”",
           "question": "What did you always taste before you got home?",
           "walkers": ["frank"],
           "drawing": {
@@ -311,10 +311,10 @@
             },
             {
               "slug": "rotonda-amici",
-              "reason": "Paolo’s hens come as far as this. Two of them I know: I follow them with my eyes while they mix with the others."
+              "reason": "{paolo}’s hens come as far as this. Two of them I know: I follow them with my eyes while they mix with the others."
             }
           ],
-          "memory": "At Christmas there were twelve of us around a table for six. Grandpa had added the cellar door on two trestles, and Grandma had covered it with the good sheet. My place was at the far end, where the table was higher: all I could see were the glasses. But I could hear everybody laughing, and that was enough for me.",
+          "memory": "At Christmas, when the noon bell rose from the village, there were twelve of us around a table for six. Grandpa had added the cellar door on two trestles, and Grandma had covered it with the good sheet. My place was at the far end, where the table was higher: all I could see were the glasses. But I could hear everybody laughing, and that was enough for me.",
           "question": "How many of you sat at the table, in your home, on feast days?",
           "walkers": ["frank"],
           "drawing": {
@@ -328,12 +328,12 @@
           "number": 9,
           "place": "The workshop",
           "year": 1960,
-          "hint": "Today we reach the woodpile. Paolo has left a bench to put together, with its drawing.",
+          "hint": "Today we reach the woodpile. {paolo} has left a bench to put together, with its drawing.",
           "stretch": {
             "id": "trail-frank-paolo-9",
             "from": "The stone table",
             "to": "The woodpile",
-            "description": "From the stone table to the first pile of logs: Paolo’s wood begins here."
+            "description": "From the stone table to the first pile of logs: {paolo}’s wood begins here."
           },
           "bridge": "Beside the woodpile lie the pieces of a bench, and a drawing nailed to a trunk. Before you tighten anything you look at the drawing: I was taught that in a workshop.",
           "tasks": [
@@ -350,7 +350,7 @@
               "reason": "Between the woodpiles the ways cross each other: I look once, and see that the way is clear and what moves at the side."
             }
           ],
-          "memory": "On Saturdays I went to the workshop of signor Aldo, Paolo’s father. To reach the bench I climbed onto three tyres. He taught me that every bolt has its place, and that before you tighten anything you look at the drawing. Paolo, the youngest of us, held the wheel steady and cheered. He still does: it is his best trade.",
+          "memory": "On Saturdays I went to the village, to the workshop of signor Aldo, {paolo}’s father. Everything was mended there: the tractors, the bus, even the clocks. To reach the bench I climbed onto three tyres. He taught me that every bolt has its place, and that before you tighten anything you look at the drawing. {paolo}, the youngest of us, held the wheel steady and cheered. He still does: it is his best trade.",
           "question": "Who taught you to mend something with your own hands?",
           "walkers": ["frank"],
           "drawing": {
@@ -371,7 +371,7 @@
             "to": "The trolley rails",
             "description": "Along the old rails of the trolley that carried the logs to the sawmill."
           },
-          "bridge": "I walk between two narrow rails. I take out my watch to see the time, and I remember which platform it came from.",
+          "bridge": "I walk between two narrow rails. I take out my watch to see the time, and I remember on which platform it was given to me.",
           "tasks": [
             {
               "slug": "attraversamento",
@@ -383,10 +383,10 @@
             },
             {
               "slug": "pranzo",
-              "reason": "I think about what to bring to Paolo’s table: each has their tastes, and for every dish I ask myself whether it will do or not."
+              "reason": "I think about what to bring to {paolo}’s table: each has their tastes, and for every dish I ask myself whether it will do or not."
             }
           ],
-          "memory": "Uncle Pietro left from platform four, in his good hat and with a new suitcase. He was going to Canada. Before he got on he put his watch in my hand: “You keep it wound. That way, when I come back, it will be right.” My mother waved her handkerchief. I watched the hands. I have wound it every evening, and it still runs.",
+          "memory": "Our station had a single platform, and it was called number four: the other three, the stationmaster said, had yet to arrive. From there uncle Pietro left for Canada, in his good hat. Before he got on he put his watch in my hand: “You keep it wound. That way, when I come back, it will be right.” My mother waved her handkerchief. I watched the hands. I have wound it every evening, and it still runs.",
           "question": "Is there something that somebody entrusted to you, and that you still have?",
           "walkers": ["frank"],
           "drawing": {
@@ -400,29 +400,29 @@
           "number": 11,
           "place": "The feast in the square",
           "year": 1961,
-          "hint": "Today you can already hear Paolo’s radio. It is playing a waltz, and I know who danced it in his own way.",
+          "hint": "Today you can already hear {paolo}’s radio. It is playing a waltz, and I know who danced it in his own way.",
           "stretch": {
             "id": "trail-frank-paolo-11",
             "from": "The trolley rails",
             "to": "The sawmill’s yard",
-            "description": "From the rails to the sawmill’s yard, where Paolo has hung a string of light bulbs between two larches."
+            "description": "From the rails to the sawmill’s yard, where {paolo} has hung a string of light bulbs between two larches."
           },
-          "bridge": "From the yard comes a waltz, from Paolo’s radio, and between two larches hangs a string of light bulbs. It looks like a square I know.",
+          "bridge": "From the yard comes a waltz, from {paolo}’s radio, and between two larches hangs a string of light bulbs. It looks like a square I know.",
           "tasks": [
             {
               "slug": "rotonda-amici",
-              "reason": "In the yard Paolo’s dogs run about with the woodcutters’ dogs: I keep my eyes on his two while they mix with the others."
+              "reason": "My goats have followed me, and in the yard they wander about with {paolo}’s. I keep my eyes on two of them while they mix with the others, so that I go home with my own."
             },
             {
               "slug": "pranzo",
-              "reason": "Tomorrow we all eat together: I go over who does not eat what, and for every dish I say whether it will do or not."
+              "reason": "Tomorrow we eat at {paolo}’s, and one day we shall all be there: I go over who does not eat what, and for every dish I say whether it will do or not."
             },
             {
               "slug": "banco-del-mercato",
-              "reason": "The light bulbs are all alike but one: I find it at a glance, before Paolo switches them on."
+              "reason": "The light bulbs are all alike but one: I find it at a glance, before {paolo} switches them on."
             }
           ],
-          "memory": "On the evening of the feast they lit the bulbs from one building to the next, and the square seemed to have a ceiling. The band struck up a waltz. Dad, who never danced, took my mother by the hand and led her to the middle. He danced in his own way, and he laughed. I kept time with my foot, to help him. I believe I did help.",
+          "memory": "On the evening of the feast they lit the bulbs from one roof to the next, and the village square seemed to have a ceiling. The band struck up a waltz. Dad, who never danced, took my mother by the hand and led her to the middle. He danced in his own way, and he laughed. I kept time with my foot, to help him. I believe I did help.",
           "question": "Which song makes you want to dance?",
           "walkers": ["frank"],
           "drawing": {
@@ -436,29 +436,29 @@
           "number": 12,
           "place": "The river",
           "year": 1962,
-          "hint": "Today we arrive at Paolo’s. He has laid the table for twelve: he says you never know.",
+          "hint": "Today we arrive at {paolo}’s. He has laid the table for twelve: he says you never know.",
           "stretch": {
             "id": "trail-frank-paolo-12",
             "from": "The sawmill’s yard",
-            "to": "Paolo’s door",
-            "description": "From the yard, over the footbridge above the brook, to Paolo’s door. The trail of the wood is made."
+            "to": "{paolo}’s door",
+            "description": "From the yard, over the footbridge above the brook, to {paolo}’s door. The trail of the wood is made."
           },
           "bridge": "Under the footbridge the brook sounds like a small river. On the bank lies a stone as wide as a table, and I know what gets written on stones like that.",
           "tasks": [
             {
               "slug": "pranzo",
-              "reason": "Paolo has laid the table for twelve, because you never know who will turn up. I help him serve: I look at what each one does not eat, and say whether the dish will do."
+              "reason": "{paolo} has laid the table for twelve, because you never know who will turn up. I help him get ready: I look at what each one does not eat, and say whether the dish will do."
             },
             {
               "slug": "montaggio",
-              "reason": "The footbridge lacks its last plank. I look at Paolo’s drawing, turn the plank in my mind and set it the right way."
+              "reason": "The storm took a plank from {paolo}’s footbridge. I look at the drawing, turn the new plank in my mind and set it the right way. It is the first one we put back."
             },
             {
               "slug": "cucina",
-              "reason": "In Paolo’s kitchen I put down my backpack and the notebook. He calls me to see the sawmill. When I come back, I look for what is new on the table."
+              "reason": "In {paolo}’s kitchen I put down my backpack and the notebook. He calls me to see the sawmill. When I come back, I look for what is new on the table."
             }
           ],
-          "memory": "The summer I was twelve there were always four of us: Gino, Sandro, Teresa and me. Under the bridge lay a stone as big as a table. We wrote our names on it with a nail, taking turns, holding each other steady. “That way the river knows who we are,” said Teresa. I went back as a grown man: the river still knows.",
+          "memory": "The summer I was twelve there were always four of us: Gino, Sandro, Teresa and me. Under the old bridge, where the river leaves the valley, lay a stone as big as a table. We wrote our names on it with a nail, taking turns, holding each other steady. “That way the river knows who we are,” said Teresa. I went back as a grown {hero:man|woman}: the river still knows.",
           "question": "Who was with you, in the summers when you were twelve?",
           "walkers": ["frank"],
           "meets": "paolo",
@@ -470,10 +470,10 @@
         }
       ],
       "ending": {
-        "thanks": "Thank you, {name}. Without you these pages would have stayed in pencil. Tomorrow I am posting it to Marta, in Canada.",
+        "thanks": "Thank you, {name}. Without you these pages would have stayed in pencil, and the trail of the wood would still be grass. Tomorrow the notebook goes down on the goods cable, and then on to Marta, in Canada.",
         "letter": {
           "from": "marta",
-          "text": "Nonno, I have read the whole notebook. On Saturday I went looking for the street where uncle Pietro lived, here in Toronto. The house is still there, with a maple tree in front. I am sending you the photo. This summer it is my turn to come, and you will take me to the roundabout.",
+          "text": "{hero:Nonno|Nonna}, I have read the whole notebook. On Saturday I went looking for the street where uncle Pietro lived, here in Toronto. The house is still there, with a maple tree in front. I am sending you the photo. Your telephone is silent, so I am writing by hand: I like it. Thank whoever is walking with you. You two open the trails as far as the bus, and I will come: you are taking me to the roundabout.",
           "signature": "Marta"
         }
       }
@@ -481,22 +481,22 @@
     {
       "id": "frank-2",
       "number": 2,
-      "title": "By the sea",
+      "title": "Summer pastures",
       "years": "1963–1968",
       "trail": "trail-paolo-maria",
       "reversed": false,
       "to": "maria",
       "reaches": "maria",
       "outline": [
-        "The walk: from the sawmill down along the brook, out of the wood and across the lower meadows to the lake. Paolo walks the first stretches with Frank.",
-        "The life: the summers by the sea from thirteen to eighteen. The beach, the first swim beyond the buoy, the jukebox, the first job as the lifeguard’s helper.",
-        "Why Maria: the two families took the same boarding house every August, and she is the one who taught him to float. Today she keeps the coffee ready in front of the lake, for whoever arrives."
+        "The walk: from the sawmill down along the brook, out of the wood and across the lower meadows to the lake. {paolo} walks the first stretches with {hero}.",
+        "The life: the summers from thirteen to eighteen, as Berto’s helper on the high pastures. The cows to count in the evening, the hay, the butter, the first cheese all {hero:his|her} own, the dives into the lake on Sundays.",
+        "Why {maria}: {child} carried the butter from the pastures to {maria:his|her} mother’s inn on the lake, and {maria:he|she} is the one who taught {hero:him|her} to float. Today {maria:he|she} keeps the coffee ready on the jetty, for whoever arrives."
       ]
     },
     {
       "id": "frank-3",
       "number": 3,
-      "title": "Lucia",
+      "title": "{hero:Lucia|Lucio}",
       "years": "1969–1974",
       "trail": "trail-frank-rosa",
       "reversed": false,
@@ -504,8 +504,8 @@
       "reaches": "rosa",
       "outline": [
         "The walk: from home eastwards across the high meadows, over the young brook on a plank, to the schoolhouse in the middle of the valley.",
-        "The life: Lucia, who came in 1969 to teach the little ones. The summer evenings on this trail, the wedding, the first home.",
-        "Why Rosa: she taught the older children in the next classroom and was Lucia’s friend. She keeps the school’s diary and knows the date of everything: with her the notebook becomes exact."
+        "The life: {hero:Lucia|Lucio}, who came up on the bus in 1969 to teach the little ones. The summer evenings on this trail, the wedding in the snow, the first home: two rooms above the school.",
+        "Why {rosa}: {rosa:he|she} taught the older children in the next classroom and was {hero:Lucia|Lucio}’s friend. {rosa:He|She} keeps the school’s diary and knows the date of everything: with {rosa:him|her} the notebook becomes exact."
       ]
     },
     {
@@ -518,9 +518,9 @@
       "to": "laura",
       "reaches": "laura",
       "outline": [
-        "The walk: from the schoolhouse eastwards, over the long footbridge above the stream, and up the sunny terraces. Rosa walks with Frank as far as the bridge.",
-        "The life: fifteen years as a mechanic in the city, then as head of the workshop. Saturdays up in the valley, hands that know the trade, the letters home.",
-        "Why Laura: she was the valley’s postwoman and walked these trails with her bag across her shoulder, in every season. She carried every one of Frank’s letters, and she knows where each trail used to run."
+        "The walk: from the schoolhouse eastwards, over the long footbridge above the stream, and up the sunny terraces. {rosa} walks with {hero} as far as the stream.",
+        "The life: fifteen years as the valley’s mechanic, in the workshop on the square. The bus to get going again, the snowplough, the goods cable, the winter of the avalanche, the Sundays at the bar’s telephone with uncle Pietro.",
+        "Why {laura}: {laura:he was the valley’s postman|she was the valley’s postwoman} and walked these trails with {laura:his|her} bag across {laura:his|her} shoulder, in every season. In the winter of the avalanche {laura:he|she} carried the post and the spare parts, and {laura:he|she} knows where every trail and every telephone pole used to stand."
       ]
     },
     {
@@ -533,24 +533,24 @@
       "to": "village",
       "reaches": null,
       "outline": [
-        "The walk: from Maria’s jetty along the shore and the river meadows, to the village square. Maria and Paolo come part of the way.",
-        "The life: Elena, his daughter. Her first strokes in the lake, the bicycle learned the way he had learned it, the bus to school, the day she left to study.",
-        "Why the village: it is where Elena went down every morning and where the news arrives. With this trail the square is once again a step away from the houses."
+        "The walk: from {maria}’s jetty along the shore and the river meadows, to the village square. {maria} and {paolo} come part of the way.",
+        "The life: Elena, {hero:his|her} daughter. Her first strokes in the lake, the bicycle learned at the roundabout the way {hero:he|her mother} had learned it, the bus to school, the morning she took the train to see uncle Pietro’s world.",
+        "Why the village: it is where Elena went down every morning and where the news arrives. In the square the bus has been standing for a good while, shining like new: all it needs is somebody to travel. With this trail the square is once again a step away from the houses."
       ]
     },
     {
       "id": "frank-6",
       "number": 6,
-      "title": "Toronto",
+      "title": "Pietro’s summer",
       "years": "1985",
       "trail": "trail-laura-pass",
       "reversed": false,
       "to": "pass",
       "reaches": null,
       "outline": [
-        "The walk: from Laura’s terraces up the slope, above the last trees, to the pass. Laura leads the way: she knows it.",
-        "The life: the season of 1985 in Toronto, in uncle Pietro’s garage, where his overalls said Frank. The snow, the maple, the Sundays on the telephone with home.",
-        "Why the pass: uncle Pietro had left that way on foot, before the road. From up there you see the whole valley, with the trails opened so far."
+        "The walk: from {laura}’s terraces up the slope, above the last trees, to the pass. {laura} leads the way: {laura:he|she} knows it.",
+        "The life: the summer of 1985, when uncle Pietro came back from Toronto and found the watch telling the right time. In his suitcase he had overalls from his garage, with {who:frank=Frank written on them|maria=Mary written on them: nobody else called her that|paolo=Paul written on them: nobody else called him that|rosa=Rose written on them: nobody else called her that|laura=Laura written on them, spelled the same over there}. Together they put a new roof on the refuge at the pass.",
+        "Why the pass: people left that way on foot, before the railway, and from there you see what comes next. From up there you also see the whole valley, with the trails opened so far."
       ]
     },
     {
@@ -564,23 +564,97 @@
       "reaches": null,
       "outline": [
         "The walk: the children’s way, from the square up to the school, over the brook, past the chapel and the trees planted one for each name. Each of the four friends walks a stretch.",
-        "The life: the people who are missed, told through what they taught and the way they laughed. Lucia, uncle Pietro, his mother, his father, his grandmother.",
-        "Why this trail: it joins the village to the school, where all the trails used to meet. It is the notebook Frank writes in company."
+        "The life: the people who are missed, told through what they taught and the way they laughed. {hero:Lucia and her|Lucio and his} roses, uncle Pietro, {hero:his|her} mother, {hero:his|her} father, {hero:his|her} grandmother, and those who moved down to the plain and left the key with a neighbour.",
+        "Why this trail: it joins the village to the school, where all the trails used to meet. It is the notebook {hero} writes in company, and at its end five of them stand looking at the mule track: it is the only one left."
       ]
     },
     {
       "id": "frank-8",
       "number": 8,
-      "title": "Today",
+      "title": "Back in the world",
       "years": "2026",
       "trail": "trail-village-frank",
       "reversed": false,
       "to": "frank",
       "reaches": null,
       "outline": [
-        "The walk: the mule track, from the square up the western side to his own front door. It is the way the family came down in 1955, with the suitcase tied with string.",
-        "The life: today. Marta gets off the bus in the square and climbs with her grandfather. The last pages are written by the two of them, and at Frank’s house the table is laid for everybody.",
-        "Why Marta: the notebooks are for her, and now she reads them where they were born. In her suitcase there is a box: uncle Pietro’s letters."
+        "The walk: the mule track, from the square up the western side to {hero:his|her} own front door. It is the way {child} came in 1955, with {hero:his|her} mother and the suitcase tied with string.",
+        "The life: today. We opened the trails again, you and I, one session at a time, and now the friends can come all the way up. Together they put back what joins a house to the world: the marks, the footbridge, the line, the light.",
+        "Why Marta: the notebooks are for her. When the telephone finds its voice again {hero} calls her, and she is already on her way. In her suitcase there is a box: uncle Pietro’s letters."
+      ],
+      "plan": [
+        {
+          "number": 1,
+          "place": "The clock",
+          "line": "In the square, in what was signor Aldo’s workshop, the station’s great clock goes again, stopped since the night of the storm: uncle Pietro’s watch gives it the right time.",
+          "bringsBack": [1, 9, 10]
+        },
+        {
+          "number": 2,
+          "place": "The bus",
+          "line": "It is market day and the bus, standing in the square for a good while, sets off again: with the trails open there are travellers once more. The first passenger is the clock, going home to the station.",
+          "bringsBack": [2]
+        },
+        {
+          "number": 3,
+          "place": "The marks",
+          "line": "{rosa} paints the marks on the stones again, and {hero} a signpost {who:paolo=saying “Paolo’s door is open”, with|frank=with his name and|*=with her name and} the R the wrong way round: this time it is waving to whoever arrives.",
+          "bringsBack": [4]
+        },
+        {
+          "number": 4,
+          "place": "The bench",
+          "line": "At the first bend {paolo} sets a bench that looks down on the square: that way people climb to {hero}’s at their ease, at any age.",
+          "bringsBack": [5]
+        },
+        {
+          "number": 5,
+          "place": "The herd",
+          "line": "All together they move the stones of the landslide, and the herd climbs to the summer pastures again. Berto’s grandson raises his arm to let {hero} through, and {hero} lets the cows go first.",
+          "bringsBack": [6]
+        },
+        {
+          "number": 6,
+          "place": "The footbridge",
+          "line": "Over the gully the storm had cut, the footbridge is back. {paolo} prepares the planks, {hero} lays the last one, and each of them writes their name on it with a nail.",
+          "bringsBack": [12]
+        },
+        {
+          "number": 7,
+          "place": "The bell",
+          "line": "{maria} pulls the rope in the village, and at noon the bell is heard all the way up here. From the high houses somebody answers: from today they call each other to table again.",
+          "bringsBack": [8]
+        },
+        {
+          "number": 8,
+          "place": "The line",
+          "line": "The telephone engineers come up on the bus and then on foot, because now there is a trail. {laura} shows them where the poles stood, and in {hero}’s house the telephone gives one trial ring.",
+          "bringsBack": [1]
+        },
+        {
+          "number": 9,
+          "place": "The light",
+          "line": "A string of light bulbs climbs with the mule track, from pole to pole. From {hero:his|her} window {hero} used to see four lights: tonight the other houses can clearly see the fifth, {hero:his|her} own.",
+          "bringsBack": [11]
+        },
+        {
+          "number": 10,
+          "place": "The signal",
+          "line": "At the low wall where the meadow begins, the mobile phone Marta had given {hero:him|her} wakes up: there is a signal, and all the greetings she had kept on sending arrive together.",
+          "bringsBack": [2]
+        },
+        {
+          "number": 11,
+          "place": "The call",
+          "line": "{hero} calls Marta, and she answers at the first ring: “{hero:Nonno|Nonna}, guess what time it is. I am under the big clock.” She is at the station, and the bus is about to leave.",
+          "bringsBack": [1]
+        },
+        {
+          "number": 12,
+          "place": "The front door",
+          "line": "Marta climbs the trail they opened again, with a suitcase tied with string and a loaf with one end missing. The sauce is ready and they are twelve at table. On the map the trail goes on, past the edge: now {hero} can go anywhere.",
+          "bringsBack": [1, 3, 7, 8]
+        }
       ]
     },
     {
@@ -593,9 +667,9 @@
       "to": null,
       "reaches": null,
       "outline": [
-        "The walk: no new trail. They walk the ones that are open, to keep them open.",
-        "The life: uncle Pietro’s, in the letters Marta found in Toronto. They are read together, one at a time.",
-        "Why afterwards: Frank’s eight notebooks are written. This one was begun by somebody else, and the story goes on."
+        "The walk: no new trail. They walk the ones that are open, to keep them open, and now and then past the edge of the map.",
+        "The life: uncle Pietro’s, in the letters Marta found in Toronto: a man of the mountains describing a city to his family. They are read together, one at a time.",
+        "Why afterwards: {hero}’s eight notebooks are written. This one was begun by somebody else, and the story goes on."
       ]
     }
   ]

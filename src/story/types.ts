@@ -30,13 +30,18 @@ export type Localized = Record<StoryLocale, string>;
 /** A point on the valley's square: x from west to east, y from north to south, 0 to 1. */
 export type Point = readonly [x: number, y: number];
 
-/** Where a trail can begin or end: the five houses, the village and the pass. */
+/**
+ * Where a trail can begin or end: the five houses, the village and the pass.
+ * A house's id is its spot on the map, named after who lives there in Frank's
+ * telling: `frank` is the terrace where every story starts, whoever tells it
+ * (`placesFor` in `tell.ts` says who lives where).
+ */
 export type PlaceId = CompanionId | "village" | "pass";
 
 export interface Place {
   id: PlaceId;
   kind: "house" | "village" | "pass";
-  /** Who lives there; nobody's house for the village and the pass. */
+  /** Who lives there, as Frank tells it; nobody's house for the village and the pass. */
   who: CompanionId | null;
   at: Point;
   /** The place's name on the map. */
@@ -45,7 +50,7 @@ export interface Place {
   where: Localized;
 }
 
-/** A trail's id: its two ends in the direction Frank first walks it. */
+/** A trail's id: its two ends in the direction it is first walked. */
 export type TrailId = `trail-${PlaceId}-${PlaceId}`;
 
 /**
@@ -63,15 +68,14 @@ export type StretchState = "hidden" | "unmarked" | "today" | "trodden";
 export interface Stretch {
   id: StretchId;
   trail: TrailId;
-  /** Its place along the trail in Frank's direction, 1 to 12. */
+  /** Its place along the trail as it is first walked, 1 to 12. */
   n: number;
   /**
-   * The page at which it is trodden in Frank's story, counted from the start.
-   * Another companion walks the same stretch at another page:
-   * `stretchPages` in `progress.ts` is the rule for any story.
+   * The page at which it is trodden, counted from the start: the same whoever
+   * is followed (`stretchPages` in `progress.ts` works it out from a story).
    */
   page: number;
-  /** The stretch as a polyline, from its start to its end in Frank's direction. */
+  /** The stretch as a polyline, from its start to its end as it is first walked. */
   points: readonly Point[];
 }
 
@@ -79,7 +83,7 @@ export interface Trail {
   id: TrailId;
   from: PlaceId;
   to: PlaceId;
-  /** Its notebook in Frank's story, 1 to 8. */
+  /** Its notebook, 1 to 8. */
   notebook: number;
   name: Localized;
   /** The whole trail as a polyline, `from` first. */
@@ -141,7 +145,7 @@ export interface PageStretch {
 
 /** One session of the story: a stretch, three tasks, a memory, a question. */
 export interface Page {
-  /** Stable across languages, e.g. `frank-1-05`. */
+  /** Stable across languages and tellers, e.g. `frank-1-05`. */
   id: string;
   /** Its number in the notebook, 1 to 12. */
   number: number;
@@ -174,8 +178,22 @@ export interface NotebookEnding {
   letter: { from: CharacterId; text: string; signature: string };
 }
 
+/**
+ * A page that is planned and not written yet: its place and the one line it
+ * will tell. No screen shows it; it is kept with the story, in both languages,
+ * so that whoever writes the page starts from the same promise.
+ */
+export interface PlannedPage {
+  /** Its number in the notebook, 1 to 12. */
+  number: number;
+  place: string;
+  line: string;
+  /** The pages of the first notebook that planted what comes back here. */
+  bringsBack: readonly number[];
+}
+
 export interface Notebook {
-  /** Stable across languages, e.g. `frank-1`. */
+  /** Stable across languages and tellers, e.g. `frank-1`. */
   id: string;
   /** 1 to 8, and the one that comes after. */
   number: number;
@@ -193,6 +211,8 @@ export interface Notebook {
   outline: readonly [string, string, string];
   /** Its twelve pages when they are written; absent for an outline. */
   pages?: readonly Page[];
+  /** Its twelve pages as they are planned, while they are not written. */
+  plan?: readonly PlannedPage[];
   ending?: NotebookEnding;
 }
 
@@ -214,12 +234,13 @@ export interface StoryWords {
 
 /**
  * A companion's whole story in one language. `frank.it.json` and
- * `frank.en.json` are two of these with the same structure.
+ * `frank.en.json` are two of these with the same structure, written with the
+ * marks `tell.ts` reads for each of the five.
  */
 export interface Story {
   companion: CompanionId;
   locale: StoryLocale;
-  /** The companion's house: where every walk starts. */
+  /** The companion's house, as a place on the map: where every walk starts. */
   home: PlaceId;
   /** Who the notebooks are written for. */
   writesTo: CharacterId;

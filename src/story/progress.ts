@@ -251,9 +251,8 @@ export function positionAt(story: Story, page: number): Position {
 }
 
 /**
- * The page at which a story treads each stretch of the valley. Frank's are the
- * ones `valley.ts` writes; another companion walks the same stretches in
- * another order, and some of them backwards.
+ * The page at which a story treads each stretch of the valley, worked out from
+ * its notebooks: the pages `valley.ts` writes, whoever tells it.
  */
 export function stretchPages(story: Story): Map<StretchId, number> {
   const pages = new Map<StretchId, number>();

@@ -1,3 +1,5 @@
+// Copied from brain-trails-app/src/story/unlocks.test.ts by `npm run story`: the app is the source.
+// Never edited here.
 import { describe, expect, it } from "vitest";
 import { TRAIL } from "@/lib/exercises/trail";
 
@@ -65,12 +67,13 @@ describe("the games and the page each opens at", () => {
     expect(openGames([], 50)).toEqual([]);
   });
 
-  it("names the design's other games as pages to come, with no slug to unlock", () => {
+  it("names the design's other games as pages to come, which open no game of the catalogue", () => {
     expect(FUTURE_GAMES.map((game) => game.page)).toEqual([1, 4, 7, 10, 11, 12]);
     for (const game of FUTURE_GAMES) {
       expect(game.title.it).not.toBe("");
       expect(game.title.en).not.toBe("");
-      expect(game).not.toHaveProperty("slug");
+      // the name its package will have: the table of games does not know it yet
+      expect(GAME_UNLOCKS.map((unlock) => unlock.slug)).not.toContain(game.slug);
       // the area and the line of what it will be are read by people, like the story
       for (const text of [game.area, game.what])
         for (const said of [text.it, text.en]) {

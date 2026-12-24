@@ -2,17 +2,18 @@
 // Never edited here.
 /**
  * What a story's data must hold to be shown, as checks that return what is
- * wrong in words. The tests run them on Frank's; whoever writes Maria's,
- * Paolo's, Rosa's or Laura's runs the same ones.
+ * wrong in words. The tests run them on the story as each of the five tells
+ * it; `markProblems` reads the text as it is written, with its marks.
  *
  * They hold the structure, not the prose: twelve pages where a notebook is
  * written, each on its own stretch of the notebook's trail, three tasks that
  * are games open at that page, both languages with the same bones, no emoji,
  * and none of the words the story must never use.
  */
-import type { Notebook, Page, Story } from "./types";
+import { TELLERS, placesFor, tellText } from "./tell";
+import type { CompanionId, Notebook, Page, Story, StoryLocale } from "./types";
 import { PAGES_PER_NOTEBOOK, firstPageOf, gameOpensAt, GAME_UNLOCKS } from "./unlocks";
-import { PLACES, stretchId, trailOf } from "./valley";
+import { stretchId, trailOf } from "./valley";
 
 /**
  * Words the story never says, in either language: it is company and a walk,
@@ -46,10 +47,65 @@ export function sentences(story: Story): { where: string; text: string }[] {
       add(`${page.id}.memory`, page.memory);
       add(`${page.id}.question`, page.question);
     }
+    for (const page of book.plan ?? []) {
+      add(`${book.id}.plan.${page.number}.place`, page.place);
+      add(`${book.id}.plan.${page.number}.line`, page.line);
+    }
     add(`${book.id}.ending.thanks`, book.ending?.thanks);
     add(`${book.id}.ending.letter`, book.ending?.letter.text);
   }
   return out;
+}
+
+/** The marks of a text (`tell.ts`), taken out of it. */
+const MARKS = /\{[^{}]*\}/g;
+
+/** The five by name, wherever no mark says who stands there. */
+const NAMED = /(?<!signora )\b(?:Frank|Franco|Paolo|Maria|Rosa|Laura)\b/;
+
+/**
+ * Words the hero says of themselves, which belong inside a mark. It is what a
+ * pattern can tell: "mi ha detto" agrees with nobody and passes, and what
+ * somebody else says of the hero ("gli ha insegnato") is for whoever writes to
+ * notice.
+ */
+const OF_ONESELF: Record<StoryLocale, readonly RegExp[]> = {
+  it: [
+    /\b(?:sono|ero|sarò|resto|rimango|mi sento) (?:\w+[aiu]t[oa]|rimast[oa]|sol[oa]|stanc[oa]|content[oa]|pront[oa])\b/i,
+    /\bmi (?:ha|hanno|aveva|avevano) (?:pres|vist|chiamat|portat|accompagnat|aiutat|guardat|abbracciat|salutat|trovat|aspettat|lasciat|seguit)[oa]\b/i,
+    /\bda (?:sol[oa]|bambin[oa]|ragazz[oa]|piccol[oa]|meccanic[oa])\b/i,
+    /\bcome un(?:a signora| signore)\b/i,
+  ],
+  en: [/\b(?:gentleman|lady|grown (?:man|woman)|as a (?:boy|girl)|post(?:man|woman))\b/i],
+};
+
+/** What the hero is called by Marta, and whoever they married. */
+const OF_THE_HERO = [/\bNonn[oa],/, /\bLuci[oa]\b/];
+
+/**
+ * What is wrong with the marks of a story as it is written: a mark that means
+ * nothing, one of the five named outside a mark, a word that agrees with the
+ * hero left bare. Empty when any of the five can tell it.
+ */
+export function markProblems(source: Story): string[] {
+  const problems: string[] = [];
+  for (const { where, text } of sentences(source)) {
+    for (const hero of Object.keys(TELLERS) as CompanionId[])
+      try {
+        tellText(text, hero);
+      } catch (error) {
+        problems.push(`${where}: ${(error as Error).message}`);
+        break;
+      }
+    const bare = text.replace(MARKS, "·");
+    // the letter is Marta's: what she says of herself is hers
+    const oneself = where.endsWith(".letter") ? [] : OF_ONESELF[source.locale];
+    for (const pattern of [NAMED, ...OF_THE_HERO, ...oneself]) {
+      const found = bare.match(pattern);
+      if (found) problems.push(`${where}: "${found[0]}" is not marked`);
+    }
+  }
+  return problems;
 }
 
 function pageProblems(story: Story, book: Notebook, page: Page, index: number): string[] {
@@ -93,9 +149,11 @@ function pageProblems(story: Story, book: Notebook, page: Page, index: number): 
 /** What is wrong with a story's data; empty when it can be shown. */
 export function storyProblems(story: Story): string[] {
   const problems: string[] = [];
-  const places = new Set<string>(PLACES.map((place) => place.id));
-  if (!places.has(story.home)) problems.push(`home ${story.home} is not a place`);
-  if (story.home !== story.companion)
+  const lives = new Map(
+    placesFor(story.companion).map((place) => [place.id, place.who] as const)
+  );
+  if (!lives.has(story.home)) problems.push(`home ${story.home} is not a place`);
+  else if (lives.get(story.home) !== story.companion)
     problems.push("the story does not start at the companion's house");
 
   const reached = new Set<string>([story.home]);
@@ -104,8 +162,9 @@ export function storyProblems(story: Story): string[] {
     const at = `${book.id}:`;
     if (book.number !== index + 1)
       problems.push(`${at} is notebook ${book.number}, in place ${index + 1}`);
-    if (book.id !== `${story.companion}-${book.number}`)
-      problems.push(`${at} its id is not the companion's`);
+    // the ids are the places': the same whoever tells the story
+    if (book.id !== `${story.home}-${book.number}`)
+      problems.push(`${at} its id is not the story's`);
     if (book.outline.length !== 3) problems.push(`${at} its outline is not three lines`);
     if (book.trail) {
       const trail = trailOf(book.trail);
@@ -123,7 +182,7 @@ export function storyProblems(story: Story): string[] {
       if (trails.has(book.trail)) problems.push(`${at} ${book.trail} is walked twice`);
       trails.add(book.trail);
     }
-    if (book.reaches && book.reaches !== book.to)
+    if (book.reaches && (!book.to || book.reaches !== lives.get(book.to)))
       problems.push(`${at} reaches ${book.reaches} at ${String(book.to)}`);
     if (book.pages) {
       if (book.pages.length !== PAGES_PER_NOTEBOOK)
@@ -133,11 +192,21 @@ export function storyProblems(story: Story): string[] {
         problems.push(...pageProblems(story, book, page, i))
       );
     }
+    if (book.plan) {
+      const numbers = book.plan.map((page) => page.number).join();
+      const all = Array.from({ length: PAGES_PER_NOTEBOOK }, (_, i) => i + 1);
+      if (numbers !== all.join()) problems.push(`${at} its plan is not twelve pages`);
+      for (const page of book.plan)
+        if (page.bringsBack.some((n) => !all.includes(n)))
+          problems.push(`${at} planned page ${page.number} brings back no page`);
+    }
     if (book.ending && !book.ending.thanks.includes("{name}"))
       problems.push(`${at} the thanks does not name the person`);
   });
 
   for (const { where, text } of sentences(story)) {
+    if (/[{}]/.test(text.replaceAll("{name}", "")))
+      problems.push(`${where}: a mark is left in it`);
     if (EMOJI.test(text)) problems.push(`${where}: has a pictograph`);
     const said = text.match(NEVER_SAID);
     if (said) problems.push(`${where}: says "${said[0]}"`);
@@ -166,6 +235,7 @@ function bones(story: Story): unknown {
       ending: book.ending
         ? { from: book.ending.letter.from, signature: book.ending.letter.signature }
         : null,
+      plan: (book.plan ?? []).map((page) => [page.number, page.bringsBack]),
       pages: (book.pages ?? []).map((page) => ({
         id: page.id,
         number: page.number,

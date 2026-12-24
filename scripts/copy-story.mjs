@@ -1,14 +1,18 @@
 /**
- * Copies the story from the phone app: its words, its rules and its drawings
- * (`npm run story -- ../brain-trails-app`).
+ * Copies the story from the phone app: its words, its rules, their tests and its
+ * drawings (`npm run story -- ../brain-trails-app`).
  *
  * The app is the source (`brain-trails-app/docs/STORY.md`). What lands here is never
  * edited by hand: a change is made there and copied again. The rules and the words go to
- * `src/story/` byte for byte, under a line that says where they come from; the drawings
- * go to `public/art/story/` as they are, and are asked for one at a time by the page
- * that shows them. Only the illustrators' drawings are taken: the design's originals
- * are the app's reference.
+ * `src/story/` byte for byte, under a line that says where they come from; the tests go
+ * with them, changed only in what vitest needs; the drawings go to `public/art/story/`
+ * as they are, and are asked for one at a time by the page that shows them. Only the
+ * illustrators' drawings are taken: the design's originals are the app's reference.
+ *
+ * The app's commit the copies were made from is written to `scripts/app-parity.json`
+ * (`app.commit`), which `npm run parity` reads.
  */
+import { execFileSync } from "node:child_process";
 import {
   cpSync,
   existsSync,
@@ -20,6 +24,7 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { STORY, rendered } from "./app-copies.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const app = process.argv[2];
@@ -28,29 +33,13 @@ if (!app || !existsSync(join(app, "src/story/index.ts"))) {
   process.exit(1);
 }
 
-/** The rules, each with where it lives in the app. */
-const RULES = {
-  "types.ts": "src/story/types.ts",
-  "valley.ts": "src/story/valley.ts",
-  "unlocks.ts": "src/story/unlocks.ts",
-  "progress.ts": "src/story/progress.ts",
-  "check.ts": "src/story/check.ts",
-  "index.ts": "src/story/index.ts",
-  "walk.ts": "src/features/story/walk.ts",
-};
 const story = join(root, "src/story");
 mkdirSync(story, { recursive: true });
-for (const [name, from] of Object.entries(RULES))
+// the rules, the words and their tests: the table is `STORY` in `app-copies.mjs`
+for (const entry of STORY)
   writeFileSync(
-    join(story, name),
-    `// Copied from brain-trails-app/${from} by \`npm run story\`: the app is the source.\n` +
-      `// Never edited here.\n${readFileSync(join(app, from), "utf8")}`
-  );
-// plain JSON has no room for a line of its own: this file is where it is said
-for (const locale of ["en", "it"])
-  cpSync(
-    join(app, `src/story/frank.${locale}.json`),
-    join(story, `frank.${locale}.json`)
+    join(root, entry.web),
+    rendered(entry, readFileSync(join(app, entry.app), "utf8"))
   );
 
 const from = join(app, "assets/story");
@@ -63,6 +52,7 @@ const take = (folder, keep) => {
     cpSync(join(from, folder, file), join(to, folder, file));
   }
 };
+// each of the five has the notebook's pages, drawn with the two people exchanged
 for (const who of readdirSync(from).filter((one) => one !== "valley"))
   for (const book of readdirSync(join(from, who)))
     if (existsSync(join(from, who, book, "rich")))
@@ -89,3 +79,21 @@ writeFileSync(
     scenes,
   })}\n`
 );
+
+// which commit of the app this was: `npm run parity` says when the app has moved on
+const record = join(root, "scripts/app-parity.json");
+if (existsSync(record)) {
+  let commit = null;
+  try {
+    commit = execFileSync("git", ["-C", app, "rev-parse", "HEAD"], {
+      encoding: "utf8",
+    }).trim();
+  } catch {
+    console.warn("not a git clone: the app's commit is not recorded");
+  }
+  if (commit) {
+    const kept = JSON.parse(readFileSync(record, "utf8"));
+    kept.app = { ...kept.app, commit };
+    writeFileSync(record, `${JSON.stringify(kept, null, 2)}\n`);
+  }
+}

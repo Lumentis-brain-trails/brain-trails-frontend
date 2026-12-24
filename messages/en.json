@@ -7263,7 +7263,7 @@
       "whyTitle": "On the way: {from} → {to}",
       "close": "Close",
       "oneMore": "The next page is ready, if you feel like another walk.",
-      "withProgram": "Frank's story, a page a day, comes with a program.",
+      "withProgram": "{name}'s story, a page a day, comes with a program.",
       "ownGame": "This page's own game, {title}, is under construction. Today's tasks are these."
     },
     "session": {

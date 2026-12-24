@@ -14,7 +14,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { Character } from "@/components/cast/Character";
 import { WHO, type Who } from "@/components/cast/shapes";
 import { useScene } from "@/lib/look";
-import { PLACES, type Place, type Point, type StoryProgress } from "@/story";
+import { type Place, type Point, type StoryProgress, placesFor } from "@/story";
 import {
   VALLEY_RATIO,
   VALLEY_URL,
@@ -67,8 +67,9 @@ export function ValleyMap({
     window.addEventListener("resize", open);
     return () => window.removeEventListener("resize", open);
   }, [focus]);
-  // the friends who have joined stand at their own doors; the one followed walks
-  const friends = PLACES.filter(
+  // the friends who have joined stand at their own doors; the one followed walks. Whoever
+  // is followed lives on the terrace, and Frank in the house that was theirs
+  const friends = placesFor(teller).filter(
     (place): place is Place & { who: Who } =>
       isWho(place.who) &&
       place.who !== teller &&

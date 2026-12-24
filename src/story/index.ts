@@ -1,8 +1,8 @@
 // Copied from brain-trails-app/src/story/index.ts by `npm run story`: the app is the source.
 // Never edited here.
 /**
- * The story layer's door: the stories written so far and the one a person
- * follows (docs/STORY.md).
+ * The story layer's door: the story as the companion a person follows tells it
+ * (docs/STORY.md).
  *
  * Content and pure rules only. Nothing here draws, stores or asks the
  * backend: a screen gives `progressOf` the person's finished sessions and
@@ -10,23 +10,26 @@
  */
 import en from "./frank.en.json";
 import it from "./frank.it.json";
-import type { CompanionId, Story, StoryLocale } from "./types";
+import { isTeller, tell } from "./tell";
+import type { Story, StoryLocale } from "./types";
 
 export * from "./types";
+export { exchanged, placesFor } from "./tell";
 export * from "./valley";
 export * from "./unlocks";
 export * from "./progress";
 
-/** The stories that are written, in both languages. */
-export const STORIES: Partial<Record<CompanionId, Record<StoryLocale, Story>>> = {
+/**
+ * The story as it is written, once in each language, with the marks `tell.ts`
+ * reads. Only a check has a use for it: a screen asks `storyFor`.
+ */
+export const WRITTEN: Readonly<Record<StoryLocale, Story>> = {
   // the files hold plain JSON: `check.ts` and the tests hold them to the shape
-  frank: { it: it as unknown as Story, en: en as unknown as Story },
+  it: it as unknown as Story,
+  en: en as unknown as Story,
 };
 
-/** Whether a companion's own life is written yet. */
-export function hasOwnStory(companion: string): companion is CompanionId {
-  return companion in STORIES;
-}
+const told = new Map<string, Story>();
 
 /** Italian for any Italian locale, English for everything else. */
 export function storyLocale(locale: string): StoryLocale {
@@ -34,12 +37,16 @@ export function storyLocale(locale: string): StoryLocale {
 }
 
 /**
- * The story a person follows, in their language. Until the other four are
- * written, and for whoever chose to be accompanied by everyone, it is Frank's:
- * the valley's first story.
+ * The story a person follows, in their language, told by the companion they
+ * chose: the same notebooks, with that friend and Frank in each other's place.
+ * For whoever chose to be accompanied by everyone it is Frank who tells it.
+ * The same two arguments give the same object, so a screen can depend on it.
  */
 export function storyFor(companion: string, locale: string): Story {
-  const stories = (hasOwnStory(companion) && STORIES[companion]) || STORIES.frank;
-  if (!stories) throw new Error("no story is written");
-  return stories[storyLocale(locale)];
+  const hero = isTeller(companion) ? companion : "frank";
+  const language = storyLocale(locale);
+  const key = `${hero}.${language}`;
+  let story = told.get(key);
+  if (!story) told.set(key, (story = tell(WRITTEN[language], hero)));
+  return story;
 }

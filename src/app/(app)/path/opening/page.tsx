@@ -24,7 +24,8 @@ export default function OpeningPage() {
   const view = useStoryPage();
   if (!view) return <Screen>{null}</Screen>;
   const { story, progress, teller } = view;
-  const home = homeUrl(teller);
+  // the house on the terrace, whoever lives in it: where every story starts
+  const home = homeUrl(story.home);
   const walked = progress.pagesTurned > 0;
   return (
     <Screen horizon={300} className="max-w-[560px]">

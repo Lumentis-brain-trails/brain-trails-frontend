@@ -29,7 +29,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import type { Pose } from "@/components/cast/figure";
-import type { Who } from "@/components/cast/shapes";
+import { NAME, type Who } from "@/components/cast/shapes";
 import type { Moment as MomentName } from "@/components/cast/voice";
 import { Medal } from "@/components/coins/CoinRow";
 import { GameCoin } from "@/components/coins/GameCoin";
@@ -63,7 +63,7 @@ import { useExerciseRounds } from "@/lib/exercises/rounds";
 import { useFeature } from "@/lib/features";
 import { formatDate } from "@/lib/format";
 import { useHeadbandHere } from "@/lib/headband";
-import { useMe } from "@/lib/me";
+import { useCompanion, useMe } from "@/lib/me";
 import { useProgress } from "@/lib/progress";
 import {
   type MyProgram,
@@ -159,8 +159,12 @@ export function Today() {
 function StoryComes() {
   const t = useTranslations("story.today");
   return (
+  // the story is whoever comes along's: with everybody, it is Frank who tells it
+  const companion = useCompanion();
     <Panel className="py-3">
-      <p className="g-small m-0 text-center">{t("withProgram")}</p>
+      <p className="g-small m-0 text-center">
+        {t("withProgram", { name: NAME[companion] })}
+      </p>
     </Panel>
   );
 }

@@ -6,10 +6,9 @@
  * (docs/STORY.md, "The valley").
  *
  * No trail is marked when the story starts: a stretch becomes a trail by
- * being walked, one a session. The map is the same whoever the person
- * follows; only the order in which the trails are trodden changes with the
- * companion (`stretchPages` in `progress.ts`). The pages written here are
- * Frank's.
+ * being walked, one a session. The map and the order of the trails are the
+ * same whoever the person follows; only who lives in two of the houses changes
+ * (`placesFor` in `tell.ts`). The names written here are Frank's telling.
  *
  * North is up: x grows to the east, y to the south. Whoever draws the valley
  * (`assets/story/valley/valley.svg`) gives each stretch the id it has here,
@@ -113,7 +112,7 @@ export const PLACES: readonly Place[] = [
 ];
 
 /**
- * The eight trails in the order Frank treads them, one a notebook. Each starts
+ * The eight trails in the order they are trodden, one a notebook. Each starts
  * from a place already reached, so the trodden trails are always one network.
  */
 const ROUTES: readonly {
@@ -396,5 +395,5 @@ export function trailOf(id: string): Trail | undefined {
   return TRAILS.find((trail) => trail.id === id);
 }
 
-/** Every stretch of the valley, in the order Frank treads them. */
+/** Every stretch of the valley, in the order they are trodden. */
 export const STRETCHES: readonly Stretch[] = TRAILS.flatMap((trail) => trail.stretches);

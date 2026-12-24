@@ -1,8 +1,10 @@
+// Copied from brain-trails-app/src/story/story.test.ts by `npm run story`: the app is the source.
+// Never edited here.
 import { describe, expect, it } from "vitest";
 import { WHO } from "@/components/cast/shapes";
 
 import { NEVER_SAID, pairProblems, sentences, storyProblems } from "./check";
-import { STORIES, hasOwnStory, storyFor, storyLocale } from "./index";
+import { storyFor, storyLocale } from "./index";
 import type { Page } from "./types";
 
 const it_ = storyFor("frank", "it");
@@ -32,14 +34,14 @@ describe("Frank's story", () => {
 
   it("has the first notebook written, twelve pages, and the others outlined", () => {
     expect(it_.notebooks.map((book) => book.title)).toEqual([
-      "In città",
-      "Al mare",
+      "In valle",
+      "All’alpeggio",
       "Lucia",
       "Il lavoro",
       "Elena",
-      "Toronto",
+      "L’estate di Pietro",
       "Chi ci manca",
-      "Oggi",
+      "Di nuovo nel mondo",
       "Le lettere di Pietro",
     ]);
     expect(it_.notebooks.map((book) => book.years)).toEqual([
@@ -68,14 +70,14 @@ describe("Frank's story", () => {
     ]);
   });
 
-  it("tells the twelve places of the design, in its order", () => {
+  it("tells the twelve places of the design, in its order, the sixth moved to the mountains", () => {
     expect(pages(it_).map((page) => `${page.place}, ${page.year}`)).toEqual([
       "La stazione, 1955",
       "Il mercato, 1956",
       "La cucina della nonna, 1956",
       "La scuola, 1957",
       "La rotonda, 1958",
-      "L’incrocio, 1958",
+      "La strada delle mucche, 1958",
       "Il forno, 1959",
       "Il pranzo di Natale, 1959",
       "L’officina, 1960",
@@ -97,29 +99,61 @@ describe("Frank's story", () => {
     expect(lead[11]).toBe("pranzo");
   });
 
-  it("keeps the words the design wrote", () => {
+  it("keeps what the design wrote, told in the valley", () => {
     const [station, market, , , roundabout] = pages(it_);
-    expect(station.memory).toBe(
-      "Avevo cinque anni. Siamo arrivati in città con il treno della sera: io, la mamma e una valigia legata con lo spago. Papà ci aspettava sotto il grande orologio. Mi ha preso in braccio e ha detto: “Da oggi abitiamo qui.” Ancora adesso, quando passo dalla stazione, alzo gli occhi all’orologio."
+    expect(station.memory).toContain(
+      "con il treno della sera: io, la mamma e una valigia legata con lo spago."
     );
-    expect(market.memory).toBe(
-      "Al banco della signora Rosa la frutta era messa in fila come in un quadro. Io guardavo sempre le pere, e lei se n’era accorta. Un giorno me ne ha data una, quella un po’ storta. “Le storte sono le più dolci”, mi ha detto. Aveva ragione. Ancora oggi, al mercato, scelgo la pera più storta."
+    expect(station.memory).toContain("sotto il grande orologio. Mi ha preso in braccio");
+    expect(market.memory).toContain(
+      "Al banco della signora Rosa la frutta era messa in fila come in un quadro."
     );
-    expect(roundabout.memory).toBe(
-      "Avevo otto anni. Papà teneva il sellino e correva con me intorno alla fontana della rotonda. “Ti tengo, ti tengo”, diceva. A un certo punto mi sono girato: lui era fermo in fondo, con le mani in tasca, e rideva. Andavo da solo. Ho insegnato così anche a mia figlia, e poi a Marta."
+    expect(market.memory).toContain("“Le storte sono le più dolci”, mi ha detto.");
+    expect(roundabout.memory).toContain(
+      "“Ti tengo, ti tengo”, diceva. A un certo punto mi sono girato: lui era fermo in fondo, con le mani in tasca, e rideva. Andavo da solo. Ho insegnato così anche a mia figlia, e poi a Marta."
     );
     expect(market.question).toBe("Al mercato, da chi andavi tu?");
     expect(roundabout.question).toBe("Chi ti ha insegnato ad andare in bicicletta?");
     expect(roundabout.hint).toBe("Oggi coloriamo la rotonda. C’entra una bicicletta.");
     const ending = it_.notebooks[0].ending;
-    expect(ending?.thanks).toBe(
-      "Grazie, {name}. Senza di te queste pagine sarebbero rimaste a matita. Domani lo spedisco a Marta, in Canada."
+    expect(ending?.thanks).toMatch(
+      /^Grazie, \{name\}\. Senza di te queste pagine sarebbero rimaste a matita/
     );
-    expect(ending?.letter).toEqual({
-      from: "marta",
-      text: "Nonno, ho letto tutto il quaderno. Sabato sono andata a cercare la via dove abitava lo zio Pietro, qui a Toronto. La casa c’è ancora, con un acero davanti. Ti mando la foto. Quest’estate vengo io, e tu mi porti alla rotonda.",
-      signature: "Marta",
-    });
+    expect(ending?.letter.text).toMatch(/^Nonno, ho letto tutto il quaderno\./);
+    expect(ending?.letter.text).toMatch(/tu mi porti alla rotonda\.$/);
+    expect(ending?.letter.signature).toBe("Marta");
+  });
+
+  it("happens in the mountains: a city and the sea are nowhere he has lived", () => {
+    // Toronto is far away: a letter, somebody leaving, somebody coming back
+    const elsewhere = /\b(città|mare|spiaggia|city|sea|seaside|beach)\b/i;
+    for (const story of [it_, en])
+      for (const { where, text } of sentences(story)) {
+        // the ninth notebook is uncle Pietro's own, written from Toronto
+        if (where.startsWith("frank-9.")) continue;
+        expect([where, elsewhere.test(text)]).toEqual([where, false]);
+      }
+  });
+
+  it("has no telephone before the last notebook brings the line back", () => {
+    const calls = /\b(squilla|telefonata|rings|phone call)\b/i;
+    for (const story of [it_, en])
+      for (const page of pages(story))
+        for (const task of page.tasks)
+          expect([page.id, calls.test(task.reason)]).toEqual([page.id, false]);
+  });
+
+  it("plans the last notebook: twelve pages that bring the whole first one back", () => {
+    for (const story of [it_, en]) {
+      const plans = story.notebooks.filter((book) => book.plan);
+      expect(plans.map((book) => book.id)).toEqual(["frank-8"]);
+      const plan = plans[0].plan ?? [];
+      expect(plan).toHaveLength(12);
+      const back = new Set(plan.flatMap((page) => page.bringsBack));
+      expect([...back].sort((a, b) => a - b)).toEqual(
+        pages(story).map((page) => page.number)
+      );
+    }
   });
 
   it("tells each memory in about sixty words, in the first person", () => {
@@ -176,14 +210,14 @@ describe("Frank's story", () => {
   });
 });
 
-describe("the stories written so far", () => {
-  it("has Frank's, and gives it to whoever has none of their own yet", () => {
-    expect(Object.keys(STORIES)).toEqual(["frank"]);
-    expect(hasOwnStory("frank")).toBe(true);
+describe("the story for whoever is followed", () => {
+  it("is everybody's own, and Frank's for whoever chose all five", () => {
     for (const who of WHO) {
       const story = storyFor(who, "it-IT");
-      expect(story.companion).toBe(hasOwnStory(who) ? who : "frank");
+      expect(story.companion).toBe(who);
       expect(story.locale).toBe("it");
+      // the same object every time: a screen can depend on it
+      expect(storyFor(who, "it")).toBe(story);
     }
     expect(storyFor("everyone", "en-GB")).toBe(en);
   });

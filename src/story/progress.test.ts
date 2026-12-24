@@ -1,3 +1,5 @@
+// Copied from brain-trails-app/src/story/progress.test.ts by `npm run story`: the app is the source.
+// Never edited here.
 import { describe, expect, it } from "vitest";
 import { storyFor } from "./index";
 import {
@@ -576,7 +578,7 @@ describe("where the person is", () => {
       stretch: { from: "The front door", to: "The trough" },
       walkers: ["frank"],
     });
-    expect(progress.here.book?.title).toBe("In the city");
+    expect(progress.here.book?.title).toBe("In the valley");
     expect(progress.walkers).toEqual(["frank"]);
     expect(progress.trail.walkerAt).toEqual(placeOf("frank").at);
     expect(progress.trail.reached).toEqual(["frank"]);
@@ -714,7 +716,7 @@ describe("what the Path page and Today's card are drawn from", () => {
     });
     expect(progress.today.done).toBe(true);
     expect(progress.today.position.content?.place).toBe("The roundabout");
-    expect(progress.here.content?.place).toBe("The crossroads");
+    expect(progress.here.content?.place).toBe("The cows’ road");
     expect(states(progress.pages)).toBe("cccccppppppp");
     expect(progress.trail.today).toBeNull();
     expect(progress.pace.waitsFor).toBe("tomorrow");
@@ -793,7 +795,7 @@ describe("the reasons of a session's games", () => {
 
   it("gives the page's reason, then the story's, then none", () => {
     const tasks = tasksFor(frank, page, ["cucina", "montaggio", "a-new-game"]);
-    expect(tasks[0].reason).toMatch(/Marta/);
+    expect(tasks[0].reason).toMatch(/telephone/);
     expect(tasks[1].reason).toBe(frank.tasks.montaggio);
     expect(tasks[2]).toEqual({ slug: "a-new-game", reason: null });
   });

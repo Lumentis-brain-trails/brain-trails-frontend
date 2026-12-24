@@ -19,3 +19,9 @@ schemas/navigation-golden.json
 
 # the story, copied from the phone app as it is there (npm run story)
 src/story
+# pure modules copied from the phone app as they are there (npm run twins)
+src/lib/islandPicture.ts
+# written by `npm run story` and read by `npm run parity`: kept as the scripts write it
+scripts/app-parity.json
+# the prototype games, pages copied from the phone app (npm run prototypes)
+public/prototypes

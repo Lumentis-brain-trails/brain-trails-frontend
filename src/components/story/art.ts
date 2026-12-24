@@ -17,10 +17,14 @@ const ROOT = "/art/story";
 export const artUrl = (path: string): string => `${ROOT}/${path}`;
 
 export const VALLEY_URL = artUrl("valley/valley.svg");
-/** The companions whose house at first light is drawn, for the story's opening. */
+/**
+ * The houses drawn at first light, for the story's opening. A house is a place of the
+ * valley, whoever lives in it: every story starts from the one on the terrace
+ * (`Story.home`), which is the followed companion's in their own telling.
+ */
 const HOMES: readonly string[] = ["frank"];
-export const homeUrl = (who: string): string | null =>
-  HOMES.includes(who) ? artUrl(`valley/${who}-home.svg`) : null;
+export const homeUrl = (house: string): string | null =>
+  HOMES.includes(house) ? artUrl(`valley/${house}-home.svg`) : null;
 /** A friend's house; null for a place that is nobody's (the village, the pass). */
 export const houseUrl = (place: string | null): string | null =>
   PLACES.some((one) => one.id === place && one.kind === "house")

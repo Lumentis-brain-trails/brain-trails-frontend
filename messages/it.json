@@ -7263,7 +7263,7 @@
       "whyTitle": "Lungo il cammino: {from} → {to}",
       "close": "Chiudi",
       "oneMore": "La prossima pagina è pronta, se hai voglia di un'altra camminata.",
-      "withProgram": "La storia di Frank, una pagina al giorno, arriva con un programma.",
+      "withProgram": "La storia di {name}, una pagina al giorno, arriva con un programma.",
       "ownGame": "Il gioco di questa pagina, {title}, è in costruzione. I compiti di oggi sono questi."
     },
     "session": {

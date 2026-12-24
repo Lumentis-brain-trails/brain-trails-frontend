@@ -1,3 +1,5 @@
+// Copied from brain-trails-app/src/story/valley.test.ts by `npm run story`: the app is the source.
+// Never edited here.
 import { describe, expect, it } from "vitest";
 import { WHO } from "@/components/cast/shapes";
 
@@ -109,93 +111,19 @@ describe("the valley", () => {
   });
 });
 
-describe("the order of trails the bible proposes for each companion", () => {
-  /** docs/STORY.md, "Another companion": notebooks 1 to 8 as from → to. */
-  const ORDERS: Record<string, [string, string][]> = {
-    frank: [
-      ["frank", "paolo"],
-      ["paolo", "maria"],
-      ["frank", "rosa"],
-      ["rosa", "laura"],
-      ["maria", "village"],
-      ["laura", "pass"],
-      ["village", "rosa"],
-      ["village", "frank"],
-    ],
-    maria: [
-      ["maria", "paolo"],
-      ["paolo", "frank"],
-      ["frank", "rosa"],
-      ["rosa", "laura"],
-      ["maria", "village"],
-      ["laura", "pass"],
-      ["village", "rosa"],
-      ["village", "frank"],
-    ],
-    paolo: [
-      ["paolo", "frank"],
-      ["paolo", "maria"],
-      ["frank", "rosa"],
-      ["rosa", "laura"],
-      ["maria", "village"],
-      ["laura", "pass"],
-      ["village", "rosa"],
-      ["village", "frank"],
-    ],
-    rosa: [
-      ["rosa", "laura"],
-      ["rosa", "frank"],
-      ["frank", "paolo"],
-      ["paolo", "maria"],
-      ["maria", "village"],
-      ["laura", "pass"],
-      ["village", "rosa"],
-      ["village", "frank"],
-    ],
-    laura: [
-      ["laura", "rosa"],
-      ["rosa", "frank"],
-      ["frank", "paolo"],
-      ["paolo", "maria"],
-      ["maria", "village"],
-      ["laura", "pass"],
-      ["village", "rosa"],
-      ["village", "frank"],
-    ],
-  };
-
-  it.each([...WHO])(
-    "%s walks every trail once, each from a place already reached",
-    (who) => {
-      const order = ORDERS[who];
-      const reached = new Set<string>([who]);
-      const walked = new Set<string>();
-      const friends: string[] = [];
-      for (const [from, to] of order) {
-        const trail = TRAILS.find(
-          (one) =>
-            (one.from === from && one.to === to) || (one.from === to && one.to === from)
-        );
-        expect([from, to, trail !== undefined]).toEqual([from, to, true]);
-        expect([from, reached.has(from)]).toEqual([from, true]);
-        if (trail) walked.add(trail.id);
-        if (!reached.has(to) && (WHO as readonly string[]).includes(to)) friends.push(to);
-        reached.add(to);
-      }
-      expect(walked.size).toBe(8);
-      // the four friends are reached by the first four notebooks
-      expect(friends).toHaveLength(4);
-      expect(
-        order
-          .slice(0, 4)
-          .map(([, to]) => to)
-          .sort()
-      ).toEqual([...friends].sort());
+describe("the order of the trails", () => {
+  it("walks every trail once, each from a place already reached, a friend in each of the first four", () => {
+    // the same for all five (docs/STORY.md, "Whoever is followed")
+    const reached = new Set<string>(["frank"]);
+    const friends: string[] = [];
+    for (const { from, to } of TRAILS) {
+      expect([from, reached.has(from)]).toEqual([from, true]);
+      if (!reached.has(to) && (WHO as readonly string[]).includes(to)) friends.push(to);
+      reached.add(to);
     }
-  );
-
-  it("is Frank's order in the valley's own data", () => {
-    expect(TRAILS.map((trail) => [trail.from, trail.to])).toEqual(ORDERS.frank);
+    expect(friends).toEqual(TRAILS.slice(0, 4).map((trail) => trail.to));
+    // the mule track is last: it is where Marta arrives
+    expect(TRAILS[7].id).toBe("trail-village-frank");
   });
 });
 

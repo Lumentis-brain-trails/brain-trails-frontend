@@ -20,6 +20,9 @@
     "api:types": "node scripts/api-types.mjs",
     "e2e": "playwright test",
     "story": "node scripts/copy-story.mjs",
+    "twins": "node scripts/copy-twins.mjs",
+    "prototypes": "node scripts/copy-prototypes.mjs",
+    "parity": "node scripts/app-parity.mjs",
     "schemas": "SCHEMAS_WRITE=1 vitest run src/lib/protocol/jsonSchema.test.ts src/lib/neurofeedback/engine.test.ts src/lib/neurofeedback/navigation.test.ts"
   },
   "dependencies": {
