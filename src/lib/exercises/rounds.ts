@@ -30,6 +30,13 @@ export interface ExerciseRound {
   trials?: number[] | null;
   /** One `0`/`1` per trial. */
   oks?: string | null;
+  /**
+   * The round's result in the game's own unit as its manifest names it (the
+   * `round_result` marker's `threshold`). `ms` is each game's lower-is-better record and
+   * is not that unit for every game, so this is what the clinic's charts draw; a round
+   * without it has a date, a level and stars, but no value.
+   */
+  threshold?: number | null;
 }
 
 /** What `POST /me/exercise-rounds/{slug}` takes. */
@@ -65,7 +72,9 @@ function num(value: unknown): number | null {
 /**
  * The round a `round_result` marker's payload records, or null when it is not one the
  * game could have written (the backend would refuse it anyway). `trials` arrives as the
- * games keep it, a comma-separated string, and leaves as numbers.
+ * games keep it, a comma-separated string, and leaves as numbers. The marker's own
+ * `threshold` goes with it: it is the value a clinic reads for a game played on its own.
+ * The phone app's `roundFromMarker` is the same.
  */
 export function roundFromMarker(
   payload: Record<string, unknown>
@@ -116,6 +125,10 @@ export function roundFromMarker(
     round.trials = trials;
     round.oks = oks;
   }
+  const threshold = num(payload.threshold);
+  // the backend takes it above 0 and below 100000; anything else is left out
+  if (threshold !== null && threshold > 0 && threshold < 100000)
+    round.threshold = threshold;
   return round;
 }
 

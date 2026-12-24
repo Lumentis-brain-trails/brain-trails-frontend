@@ -594,10 +594,13 @@ test("a threshold game gets the person's rounds at init and each new round is ke
         at: "2026-12-15T09:00:00.000Z",
         trials: "800,560,392",
         oks: "111",
+        threshold: 466.5,
       },
     },
   });
+  // with the marker's own threshold: the value the clinic reads for this round
   expect(post).toHaveBeenCalledWith("me/exercise-rounds/garden-gate", {
+    threshold: 466.5,
     id: "r-2",
     level: 2,
     stars: 4,

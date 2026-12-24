@@ -207,6 +207,41 @@ describe("rounds", () => {
     expect(roundFromMarker({ ...payload, oks: "11" })?.trials).toBeUndefined();
   });
 
+  it("a round carries its threshold, the value a clinic reads for a game played on its own", () => {
+    const payload = {
+      id: "r-abc",
+      cond: "larga",
+      at: "2026-12-15T09:30:00.000Z",
+      level: 2,
+      stars: 3,
+      ms: 512,
+      right: 18,
+      total: 24,
+      threshold: 4.25,
+    };
+    expect(roundFromMarker(payload)?.threshold).toBe(4.25);
+    // as the games write numbers in a payload, a string is read too
+    expect(roundFromMarker({ ...payload, threshold: "338.1" })?.threshold).toBe(
+      338.1
+    );
+    // what the backend would refuse is left out, and the round stays
+    for (const threshold of [0, -3, 100000, Number.NaN, "soon", null]) {
+      const r = roundFromMarker({ ...payload, threshold });
+      expect(r).not.toBeNull();
+      expect(r).not.toHaveProperty("threshold");
+    }
+    // a game that never wrote one sends none
+    const old: Record<string, unknown> = { ...payload };
+    delete old.threshold;
+    expect(roundFromMarker(old)).not.toHaveProperty("threshold");
+    // and it is the game's own history that goes back to it, without this
+    expect(
+      historyOf([
+        { slug: "cucina", ...roundFromMarker(payload)! } as ExerciseRound,
+      ])[0]
+    ).not.toHaveProperty("threshold");
+  });
+
   it("hands the rounds back as the game keeps them", () => {
     const r = round("cucina", daysAgo(1), { trials: [3, 4], oks: "10" });
     const [entry] = historyOf([r, round("cucina", daysAgo(0))]);
