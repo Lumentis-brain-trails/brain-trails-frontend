@@ -16,3 +16,6 @@ lumentis-privacy-implementation-protocols.md
 # written by a test and compared byte for byte by the backend (make schemas-check)
 schemas/neurofeedback-golden.json
 schemas/navigation-golden.json
+
+# the story, copied from the phone app as it is there (npm run story)
+src/story

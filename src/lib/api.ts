@@ -111,11 +111,12 @@ export interface CallOptions {
   keepalive?: boolean;
 }
 
-async function request<T>(
+/** One call, answered or thrown: what every method below is made of. */
+async function send(
   path: string,
   init?: RequestInit,
   options: CallOptions = {}
-): Promise<T> {
+): Promise<Response> {
   const response = await fetch(path, {
     ...init,
     ...(options.signal ? { signal: options.signal } : {}),
@@ -139,6 +140,15 @@ async function request<T>(
     if (stays === 0 && error.code === "mfa_setup_required") redirectToSetup();
     throw new ApiRequestError(response.status, error);
   }
+  return response;
+}
+
+async function request<T>(
+  path: string,
+  init?: RequestInit,
+  options: CallOptions = {}
+): Promise<T> {
+  const response = await send(path, init, options);
   // 204 No Content (e.g. storing a session's plan) has no body to parse.
   if (response.status === 204) return undefined as T;
   return response.json() as Promise<T>;
@@ -174,8 +184,22 @@ function write<T>(
   );
 }
 
+/** A page of a list, as the backend pages every list (`X-Next-Cursor`). */
+export interface Page<T> {
+  items: T[];
+  next: string | null;
+}
+
 export const api = {
   get: <T>(path: string) => request<T>(`/api/backend/${path}`),
+  /** One page of a paged list, with the cursor of the next one: null at the end. */
+  page: async <T>(path: string): Promise<Page<T>> => {
+    const response = await send(`/api/backend/${path}`);
+    return {
+      items: (await response.json()) as T[],
+      next: response.headers.get("x-next-cursor"),
+    };
+  },
   post: <T>(path: string, body?: unknown, options?: WriteOptions) =>
     write<T>("POST", path, body, options),
   put: <T>(path: string, body?: unknown, options?: WriteOptions) =>

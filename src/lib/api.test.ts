@@ -26,6 +26,27 @@ describe("api client", () => {
     expect(spy.mock.calls[0][0]).toBe("/api/backend/recordings");
   });
 
+  test("page gives the items and the cursor of the next page, null at the end", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (path: string) => {
+        const last = path.includes("cursor=");
+        return new Response(JSON.stringify([last ? 2 : 1]), {
+          status: 200,
+          headers: last ? {} : { "x-next-cursor": "c1" },
+        });
+      })
+    );
+    expect(await api.page("sessions?limit=1")).toEqual({
+      items: [1],
+      next: "c1",
+    });
+    expect(await api.page("sessions?limit=1&cursor=c1")).toEqual({
+      items: [2],
+      next: null,
+    });
+  });
+
   test("post serialises the body and omits it when undefined", async () => {
     const spy = mockFetch(200, { ok: true });
     await api.post("recordings/complete", { key: "k" });

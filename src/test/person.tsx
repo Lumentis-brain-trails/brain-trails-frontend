@@ -120,6 +120,36 @@ export function patientWorld(): World {
   return world;
 }
 
+const STORY_SESSIONS = "sessions?mine=true&limit=100&workspace=p";
+
+/**
+ * Somebody with Pro who follows the story, `pages` pages into it: a session every other
+ * day, the last one `daysAgo` days before `now` (none on the same day unless 0).
+ */
+export function storyWorld(pages: number, now: Date, daysAgo = 2): World {
+  const world = newWorld();
+  world.tier = "pro";
+  world.me = { ...world.me, id: "u1", companion: "frank" };
+  world.answers["me/program"] = { ...PROGRAM, organisation: null };
+  world.answers[STORY_SESSIONS] = Array.from({ length: pages }, (_, i) => {
+    const at = new Date(+now - (daysAgo + 2 * i) * 86_400_000).toISOString();
+    return {
+      id: `s${i}`,
+      status: "done",
+      title: "Program session",
+      started_at: at,
+      ended_at: at,
+      block_scores: [{ exercise: "cucina@0.4.0" }],
+    };
+  });
+  return world;
+}
+
+/** `api.page` in `world`: the whole list on one page. */
+export async function answerPage(world: World, path: string) {
+  return { items: (await answer(world, path)) as unknown[], next: null };
+}
+
 /** What `GET path` answers in `world`. */
 export async function answer(world: World, path: string): Promise<unknown> {
   if (path in world.answers) {
