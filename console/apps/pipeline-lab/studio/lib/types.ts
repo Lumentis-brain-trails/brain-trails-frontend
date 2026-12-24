@@ -23,3 +23,4 @@ export type TemplateOut = Schemas["TemplateOut"];
 export type TemplateCreateIn = Schemas["TemplateCreateIn"];
 export type DatasetOut = Schemas["DatasetOut"];
 export type DatasetCreateIn = Schemas["DatasetCreateIn"];
+export type LabStateGraph = Schemas["LabStateGraphOut"];

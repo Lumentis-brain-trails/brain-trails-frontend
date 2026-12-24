@@ -11,6 +11,7 @@ import {
   extent,
   kernelDensity,
   linearScale,
+  bowedArrow,
   linePath,
   logScale,
   MUSE_POSITIONS,
@@ -26,6 +27,7 @@ import {
   type TravelCurve,
 } from "./lib/charts";
 import type { LabGroupGraph } from "@console/lib/client";
+import type { LabStateGraph } from "./lib/types";
 
 type SvgRef = React.RefObject<SVGSVGElement | null>;
 
@@ -1038,6 +1040,102 @@ export function CoverGraphChart({
         />
       ))}
       <Legend items={labels.slice(0, 5)} x={pad} y={H + 6} />
+    </svg>
+  );
+}
+
+/**
+ * The graph between `dynamic_states`'s states: a circle per state (area by its share of
+ * the windows, labelled with its id and mean stay), an arrow per departure route (width
+ * by `P(target | leaving source)`), a second ring on the states whose exits keep memory
+ * of the states before (order 2 or 3).
+ */
+export function StateGraphChart({
+  svgRef,
+  graph,
+  label,
+  dwellLabel,
+}: {
+  svgRef: SvgRef;
+  graph: LabStateGraph;
+  label: string;
+  /** Formats a state's label from its id and mean stay in seconds (null: never left). */
+  dwellLabel: (id: number, dwell: number | null) => string;
+}) {
+  const W = 640;
+  const H = 480;
+  const pad = 48;
+  const sx = linearScale([-1, 1], [pad, W - pad]);
+  const sy = linearScale([-1, 1], [H - pad, pad]);
+  const maxShare = Math.max(1e-9, ...graph.states.map((s) => s.share));
+  const radius = (share: number) => 6 + 22 * Math.sqrt(share / maxShare);
+  const at = new Map(
+    graph.states.map((s) => [
+      s.id,
+      { x: sx(s.xy[0]), y: sy(s.xy[1]), r: radius(s.share), s },
+    ])
+  );
+  return (
+    <svg
+      ref={svgRef}
+      width={W}
+      height={H}
+      viewBox={`0 0 ${W} ${H}`}
+      role="img"
+      aria-label={label}
+    >
+      {graph.edges.map((e) => {
+        const a = at.get(e.source);
+        const b = at.get(e.target);
+        if (!a || !b) return null;
+        const arrow = bowedArrow(a, b, a.r + 2, b.r + 4);
+        const w = 0.8 + 5 * e.p;
+        return (
+          <g key={`${e.source}-${e.target}`}>
+            <path
+              d={arrow.d}
+              fill="none"
+              stroke={INK}
+              strokeOpacity={0.25 + 0.6 * e.p}
+              strokeWidth={w}
+            />
+            <path
+              d="M 0 0 L -9 -4.5 L -9 4.5 Z"
+              fill={INK}
+              fillOpacity={0.25 + 0.6 * e.p}
+              transform={`translate(${arrow.hx},${arrow.hy}) rotate(${arrow.angle})`}
+            />
+          </g>
+        );
+      })}
+      {[...at.values()].map(({ x, y, r, s }) => (
+        <g key={s.id}>
+          {s.order > 1 && (
+            <circle
+              cx={x}
+              cy={y}
+              r={r + 4}
+              fill="none"
+              stroke={PALETTE[3]}
+              strokeWidth={1.5}
+              strokeDasharray={s.order > 2 ? "3 2" : undefined}
+            />
+          )}
+          <circle cx={x} cy={y} r={r} fill={PALETTE[0]} fillOpacity={0.8} />
+          <text
+            x={x}
+            y={y + r + 13}
+            fill={INK}
+            fontSize={11}
+            textAnchor="middle"
+            stroke="#0b1020"
+            strokeWidth={3}
+            paintOrder="stroke"
+          >
+            {dwellLabel(s.id, s.dwell_s)}
+          </text>
+        </g>
+      ))}
     </svg>
   );
 }
