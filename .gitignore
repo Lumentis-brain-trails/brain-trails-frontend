@@ -43,3 +43,6 @@ next-env.d.ts
 # playwright
 /playwright-report/
 /test-results/
+
+# the password of /download (scripts/protect-download.mjs)
+.env-download-apk

@@ -317,6 +317,7 @@
     "invitation": "A clinic's invitation for somebody already signed in: here /join is the one page, signed in or not."
   },
   "webOnlyScreens": {
+    "/download": "The Android app's own file, for the people we gave the password to. Whoever has the app is told of a newer one behind the bell.",
     "/account/security": "Turning the second factor on and off. The app asks for its code at sign-in and has no page to set it up.",
     "/account/open-clinic": "Asking for a clinic: the working side is this site's alone.",
     "/today/results/[recording]": "A patient's own trail of a session, when the clinic shares results in full. The app has no such page yet.",

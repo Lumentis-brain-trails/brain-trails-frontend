@@ -23,6 +23,7 @@ function LoginForm() {
   const queryClient = useQueryClient();
   const params = useSearchParams();
   const t = useTranslations("public.login");
+  const tLanding = useTranslations("public.landing");
   const tStatus = useTranslations("auth.status");
   const errorMessage = useErrorMessage();
   const fieldError = useValidationMessage();
@@ -187,6 +188,14 @@ function LoginForm() {
             ),
           })}
         </p>
+      )}
+      {!asking && (
+        <Link
+          href="/download"
+          className="mt-3 flex min-h-11 items-center justify-center text-center text-[16px] font-semibold text-ink underline underline-offset-4"
+        >
+          {tLanding("app")}
+        </Link>
       )}
       <SupportContacts className="mt-7 flex flex-col items-center text-center" />
     </div>

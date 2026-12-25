@@ -32,6 +32,9 @@ test("entry screen shows the name and both ways in", async () => {
   expect(
     screen.getByRole("link", { name: "Create an account" })
   ).toHaveAttribute("href", "/register");
+  expect(
+    screen.getByRole("link", { name: "Get the Android app" })
+  ).toHaveAttribute("href", "/download");
   expect(screen.getByRole("link", { name: "privacy" })).toHaveAttribute(
     "href",
     "/privacy"

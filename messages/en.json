@@ -2937,7 +2937,8 @@
       "tagline": "A few minutes of games for the mind each day, with someone walking beside you.",
       "signIn": "Sign in",
       "createAccount": "Create an account",
-      "title": "The group is waiting for you on the trail."
+      "title": "The group is waiting for you on the trail.",
+      "app": "Get the Android app"
     },
     "footer": {
       "nonClinical": "Non-clinical prototype",
@@ -3074,6 +3075,35 @@
       },
       "create": "Create account",
       "creating": "Creating…"
+    },
+    "download": {
+      "title": "Brain Trails for Android",
+      "text": "Version {version}, for phones and tablets. Enter the password you were given.",
+      "textPlain": "For phones and tablets. Enter the password you were given.",
+      "password": "Download password",
+      "submit": "Download the app",
+      "checking": "Checking the password…",
+      "downloading": "Downloading… {percent}%",
+      "done": "The app has been downloaded. Open the file to install it.",
+      "again": "Save the file again",
+      "nothing": "There is nothing to download at the moment.",
+      "back": "Back to the sign-in",
+      "problem": {
+        "empty": "Write the password first.",
+        "wrong": "This password does not open the download. Check it and try again.",
+        "interrupted": "The download stopped. Check your connection and press the button again: it goes on from there.",
+        "unreachable": "We cannot reach the download now. Try again in a while."
+      },
+      "install": {
+        "title": "To install it",
+        "open": "When the download is finished, open the file.",
+        "allow": "Android asks whether this browser may install apps: allow it, then press Install.",
+        "unknown": "The app is not in the Play Store yet, so Android may say it does not know it. That is expected."
+      },
+      "update": {
+        "title": "To update it",
+        "text": "Come back here, download it again and open the new file. It takes the place of the one you have, and your account stays as it is."
+      }
     }
   },
   "shell": {

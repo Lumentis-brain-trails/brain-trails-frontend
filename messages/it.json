@@ -2937,7 +2937,8 @@
       "tagline": "Pochi minuti al giorno di giochi per la mente, con qualcuno che ti accompagna.",
       "signIn": "Accedi",
       "createAccount": "Crea un account",
-      "title": "Il gruppo ti aspetta sul sentiero."
+      "title": "Il gruppo ti aspetta sul sentiero.",
+      "app": "Scarica l'app Android"
     },
     "footer": {
       "nonClinical": "Prototipo non clinico",
@@ -3074,6 +3075,35 @@
       },
       "create": "Crea account",
       "creating": "Creazione…"
+    },
+    "download": {
+      "title": "Brain Trails per Android",
+      "text": "Versione {version}, per telefoni e tablet. Scrivi la password che hai ricevuto.",
+      "textPlain": "Per telefoni e tablet. Scrivi la password che hai ricevuto.",
+      "password": "Password per scaricare",
+      "submit": "Scarica l'app",
+      "checking": "Controllo la password…",
+      "downloading": "Sto scaricando… {percent}%",
+      "done": "L'app è stata scaricata. Apri il file per installarla.",
+      "again": "Salva di nuovo il file",
+      "nothing": "Al momento non c'è niente da scaricare.",
+      "back": "Torna all'accesso",
+      "problem": {
+        "empty": "Prima scrivi la password.",
+        "wrong": "Questa password non apre il download. Controllala e riprova.",
+        "interrupted": "Il download si è fermato. Controlla la connessione e premi di nuovo il pulsante: riprende da lì.",
+        "unreachable": "Adesso non riusciamo a raggiungere il download. Riprova tra poco."
+      },
+      "install": {
+        "title": "Per installarla",
+        "open": "Quando il download è finito, apri il file.",
+        "allow": "Android chiede se questo browser può installare app: consentilo, poi premi Installa.",
+        "unknown": "L'app non è ancora nel Play Store, quindi Android può dire che non la conosce. È normale."
+      },
+      "update": {
+        "title": "Per aggiornarla",
+        "text": "Torna qui, scaricala di nuovo e apri il file nuovo. Prende il posto di quella che hai, e il tuo account resta com'è."
+      }
     }
   },
   "shell": {

@@ -42,6 +42,12 @@ export default async function Home() {
           <BigButton kind="quiet" href="/register">
             {t("landing.createAccount")}
           </BigButton>
+          <Link
+            href="/download"
+            className="g-body flex min-h-11 items-center justify-center text-center font-semibold underline underline-offset-4"
+          >
+            {t("landing.app")}
+          </Link>
         </div>
       </main>
       <footer className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-4 pt-4 pb-5 font-semibold text-(--g-ink) g-small">
