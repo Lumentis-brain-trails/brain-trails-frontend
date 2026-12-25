@@ -38,6 +38,9 @@ export const OPS_ALLOWED = [
   "archive",
 ] as const;
 
+/** Of those, the ones the browser may only read (the EEG archive, OPS-0001). */
+export const OPS_READ_ONLY = ["archive"] as const;
+
 /** Where an access token, instead of a session, may reach (OPS-0005). */
 export const ACCESS_TOKEN_PATHS = ["documents"] as const;
 
@@ -59,6 +62,7 @@ async function handle(request: NextRequest, ctx: Ctx): Promise<NextResponse> {
     base: env.opsUrl,
     prefix: "/ops/v1",
     allowed: OPS_ALLOWED,
+    readOnly: OPS_READ_ONLY,
     token,
     forwardEnv: true,
     accessTokenPaths: ACCESS_TOKEN_PATHS,
