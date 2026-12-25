@@ -100,7 +100,8 @@
     "no_subscription": "There is no subscription to change.",
     "subscription_not_cancelled": "Your subscription could not be ended just now, so nothing was deleted. Try again in a moment.",
     "trial_closed": "Here Pro is asked for: open your plan.",
-    "not_asked_here": "Your plan comes from your clinic: ask them."
+    "not_asked_here": "Your plan comes from your clinic: ask them.",
+    "kept_by_clinic": "This person joined through an organisation: their results can be read there."
   },
   "application": {
     "step": "Application",
@@ -3119,7 +3120,8 @@
       "adminApplications": "Applications",
       "adminOrganisations": "Clinics",
       "adminExercises": "Games",
-      "adminPlans": "Plans"
+      "adminPlans": "Plans",
+      "adminPeople": "Signed up"
     },
     "sections": "Sections",
     "you": "You",
@@ -3414,7 +3416,8 @@
         "organisations": "Organisations",
         "exercises": "Exercises",
         "gallery": "Gallery",
-        "plans": "Pro and Premium"
+        "plans": "Pro and Premium",
+        "people": "Everybody signed up"
       },
       "loadFailed": "Could not load statistics.",
       "stats": {
@@ -3789,6 +3792,90 @@
         "undo": "Take it back",
         "undone": "Taken back from {email}."
       }
+    },
+    "people": {
+      "title": "Everybody who signed up",
+      "intro": "How far each person is and how they use the app, a line each. Here you can only read.",
+      "unavailable": "This page is not open here yet.",
+      "search": "Search by name or email",
+      "searching": "Searching…",
+      "nobody": "Nobody at the moment.",
+      "first": "These are the {n} most recently active of {total} people: search to find the others.",
+      "sum": {
+        "people": "People signed up",
+        "week": "Active in the last 7 days",
+        "month": "Active in the last 28 days",
+        "landscape": "With a brain landscape",
+        "of": "of {n}",
+        "among": "among the {n} most recently active"
+      },
+      "order": {
+        "label": "Order",
+        "active": "Last activity first",
+        "sessions": "Most sessions first",
+        "joined": "Latest sign-up first"
+      },
+      "filter": {
+        "all": "Everybody",
+        "week": "Active this week",
+        "quiet": "Quiet for two weeks or more",
+        "notStarted": "Not started yet",
+        "landscape": "With a landscape"
+      },
+      "head": {
+        "person": "Person",
+        "plan": "Plan",
+        "days": "Last 28 days",
+        "sessions": "Sessions",
+        "games": "Games",
+        "point": "Where they are",
+        "band": "Headband"
+      },
+      "days": {
+        "said": "Active on {n, plural, one {# day} other {# days}} of the last 28, the latest {date}",
+        "none": "Not active in the last 28 days",
+        "count": "{n} of the last 28 days"
+      },
+      "ofClinic": "followed by {name}",
+      "since": "since {date}",
+      "onPlan": "{tier} plan",
+      "inMonth": "{n} in the last 28 days",
+      "rounds": "{n, plural, =0 {none yet} one {# round} other {# rounds}}",
+      "games": "{n, plural, =0 {no game played} one {in # game} other {in # games}}",
+      "minutes": "{n} min",
+      "hasMap": "with a landscape",
+      "noMap": "no landscape yet",
+      "noProgram": "no program",
+      "week": "week {week} of {total}",
+      "mapWaiting": "The landscape is not ready yet: it appears once the recordings with the headband are analysed.",
+      "far": {
+        "title": "How far they are",
+        "story": "In the story",
+        "noStory": "not started",
+        "turned": "{n, plural, =0 {no page turned yet} one {# page turned} other {# pages turned}}",
+        "program": "In the program",
+        "sessions": "Sessions finished",
+        "days": "Days active",
+        "last": "latest:",
+        "games": "Games",
+        "band": "With the headband",
+        "recordings": "{n, plural, =0 {no recording} one {# recording} other {# recordings}}",
+        "map": "landscape of {date}",
+        "share": "{share} of the sessions due so far"
+      },
+      "kept": {
+        "title": "Their results are not ours to read",
+        "text": "This person is followed by {clinic}. Their results and their landscape can be read by the clinic, not by us: here you see only how much they use the app.",
+        "textNoName": "This person joined through an organisation. Their results and their landscape can be read there, not by us."
+      },
+      "weeks": {
+        "title": "Sessions, week by week",
+        "legend": "One block a session. A hollow one was left before its end.",
+        "none": "No session in this period.",
+        "said": "Week from {date}: {done, plural, =0 {none finished} one {# finished} other {# finished}}{left, plural, =0 {} other {, # left before the end}}"
+      },
+      "ofMonth": "{n} in 28 days",
+      "nothingYet": "They have not started yet: their sessions, their games and their landscape will appear here."
     }
   },
   "official": {

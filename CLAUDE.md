@@ -177,7 +177,8 @@ and its edition (`useEdition`: kind -> personal / therapy / research), which pic
 rail in `AppShell.sectionsFor`. `src/components/WorkspaceSwitcher.tsx` is the switcher;
 the pages are `/organisations/new` (request), `/people` (seats, invitations), `/join`
 (an invitation link, public) and `/admin/organisations` (the approval queue;
-`/admin/plans` is the same for whoever asks for Pro or Premium, flag `tier_requests`). The
+`/admin/plans` is the same for whoever asks for Pro or Premium, flag `tier_requests`; `/admin/people`
+is everybody who signed up, below). The
 code map's `workspace.ts` row predates them; fold this section into it when the table is next
 reformatted.
 
@@ -347,6 +348,17 @@ is ever put beside other people here (gap L23): `CompareView` drops the average 
 - `Reports`: asked for, waited for gently, each file fetched on the tap (its link lasts
   five minutes), corrected by a newer one or withdrawn with a reason. In Italian it is
   "rapporto statistico", never "referto".
+
+### Everybody who signed up (backend V6-0013)
+
+Behind `people_overview`, admins only: `/admin/people` (`src/components/people/PeopleList`)
+and `/admin/people/[id]` (`PersonPage`), rules in `src/lib/people.ts`. The person's page is
+made of the clinic's components: they take an id and ask `useResultsSource()`
+(`src/lib/resultsSource.tsx`) where to read it, `subjects/{id}` for a carer and
+`admin/people/{id}` inside `ADMIN_SOURCE`. What opens a recording (its signal, its notes)
+is not there for an admin: guard it with `recordings` in a component both use. Reading
+only, and nothing for `open: false` (a clinic's patient). An `/admin` address sends whoever
+is not an admin to their own first page (`detour` in `src/lib/surface.ts`).
 
 ## Neurofeedback (backend V4-0009, sprint T5b)
 

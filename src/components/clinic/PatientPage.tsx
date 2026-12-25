@@ -21,14 +21,7 @@ import {
   Notice,
 } from "@/components/subjects/SubjectFile";
 import { PatientMessages } from "@/components/therapy/PatientMessages";
-import {
-  Button,
-  Card,
-  cn,
-  Icon,
-  SectionTitle,
-  Segmented,
-} from "@/components/ui";
+import { Button, Card, cn, Icon, SectionTitle } from "@/components/ui";
 import { useFormatLocale } from "@/i18n/formatLocale";
 import { SEES } from "@/lib/clinic";
 import { useFeature } from "@/lib/features";
@@ -36,6 +29,7 @@ import { formatDate } from "@/lib/format";
 import { type Subject, subjectLabel } from "@/lib/subjects";
 import { type Workspace, managesMembers } from "@/lib/workspace";
 import { Associations } from "./Associations";
+import { PageTabs, type Span } from "./PageTabs";
 import { PatientLandscape } from "./PatientLandscape";
 import { PatientMap } from "./PatientMap";
 import { PatientOverview } from "./PatientOverview";
@@ -54,9 +48,6 @@ const TABS = [
 ] as const;
 type Tab = (typeof TABS)[number];
 
-/** The periods a timeline can be read over, in weeks (the backend caps at a year). */
-const SPANS = ["8", "26", "52"] as const;
-
 export function PatientPage({
   subject: s,
   workspace,
@@ -71,7 +62,7 @@ export function PatientPage({
   const therapy = useFeature("therapy");
   const programs = useFeature("programs");
   const statistics = useFeature("statistical_report");
-  const [weeks, setWeeks] = useState<(typeof SPANS)[number]>("8");
+  const [weeks, setWeeks] = useState<Span>("8");
   const manager = managesMembers(workspace);
 
   const has: Record<Tab, boolean> = {
@@ -149,46 +140,21 @@ export function PatientPage({
         </div>
       ) : (
         <>
-          <div className="c-noprint mt-3 mb-5 flex flex-wrap items-end gap-x-4 gap-y-2 border-b border-hairline-strong">
-            <nav aria-label={t("tabs")} className="flex flex-wrap gap-1">
-              {tabs.map((key) => (
-                <Link
-                  key={key}
-                  href={`?tab=${key}`}
-                  replace
-                  scroll={false}
-                  aria-current={tab === key ? "page" : undefined}
-                  className={cn(
-                    "pressable -mb-px flex min-h-11 items-center gap-2 border-b-[3px] px-3 text-[15px]",
-                    tab === key
-                      ? "border-accent font-semibold text-ink"
-                      : "border-transparent text-ink-2 hover:text-ink"
-                  )}
-                >
-                  {t(`tab.${key}`)}
-                  {key === "messages" && s.waiting_since && (
-                    <span className="rounded-[6px] border border-accent bg-accent-soft px-1.5 text-[13px] font-semibold text-ink">
-                      {t("waits")}
-                    </span>
-                  )}
-                </Link>
-              ))}
-            </nav>
-            {(tab === "overview" || tab === "sessions") && therapy && (
-              <div className="ml-auto pb-1.5">
-                <Segmented
-                  label={t("span")}
-                  value={weeks}
-                  onChange={setWeeks}
-                  options={SPANS.map((w) => ({
-                    value: w,
-                    label:
-                      w === "52" ? t("year") : t("weeks", { weeks: Number(w) }),
-                  }))}
-                />
-              </div>
-            )}
-          </div>
+          <PageTabs
+            tabs={tabs.map((key) => ({
+              key,
+              label: t(`tab.${key}`),
+              badge:
+                key === "messages" && s.waiting_since ? t("waits") : undefined,
+            }))}
+            current={tab}
+            span={weeks}
+            onSpan={
+              (tab === "overview" || tab === "sessions") && therapy
+                ? setWeeks
+                : undefined
+            }
+          />
           {tab === "overview" && (
             <>
               <PatientOverview subject={s} weeks={Number(weeks)} />

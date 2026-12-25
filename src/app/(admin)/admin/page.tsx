@@ -88,6 +88,7 @@ export default function AdminDashboardPage() {
   const organisations = useFeature("workspaces_multi");
   const exercises = useFeature("exercises");
   const asked = useFeature("tier_requests");
+  const people = useFeature("people_overview");
   const requests = useQuery({
     queryKey: ["admin-tier-requests", "pending"],
     queryFn: () =>
@@ -104,6 +105,11 @@ export default function AdminDashboardPage() {
           <p className="mt-1 text-ink-2">{t("intro")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          {people && (
+            <Link href="/admin/people" className={buttonClass("secondary")}>
+              {t("links.people")}
+            </Link>
+          )}
           <Link href="/admin/gallery" className={buttonClass("secondary")}>
             {t("links.gallery")}
           </Link>

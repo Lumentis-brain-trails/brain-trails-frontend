@@ -7,6 +7,7 @@
  * section. Nothing of the first product is here (`lib/retired.ts`).
  */
 import type { IconName } from "@/components/ui";
+import type { FeatureName } from "@/lib/features";
 
 /** A section's name, as a key of `shell.nav` in the message catalogue. */
 export type SectionKey =
@@ -18,10 +19,17 @@ export type SectionKey =
   | "adminApplications"
   | "adminOrganisations"
   | "adminPlans"
+  | "adminPeople"
   | "adminExercises";
 
 /** The words are not here: a module has no locale, so the column resolves `key`. */
-export type Section = { href: string; key: SectionKey; icon: IconName };
+export type Section = {
+  href: string;
+  key: SectionKey;
+  icon: IconName;
+  /** The backend's flag the page is behind: without it the column does not list it. */
+  feature?: FeatureName;
+};
 
 /** A clinic at work, in the order of a carer's morning: who first, then everybody. */
 export const CLINIC_SECTIONS: Section[] = [
@@ -30,9 +38,15 @@ export const CLINIC_SECTIONS: Section[] = [
   { href: "/people", key: "people", icon: "people" },
 ];
 
-/** The admin's pages: who asks to come in, the clinics, the games' catalogue. */
+/** The admin's pages: who is here, who asks to come in, the clinics, the games. */
 export const ADMIN_SECTIONS: Section[] = [
   { href: "/admin", key: "admin", icon: "shield" },
+  {
+    href: "/admin/people",
+    key: "adminPeople",
+    icon: "graph",
+    feature: "people_overview",
+  },
   { href: "/admin/applications", key: "adminApplications", icon: "people" },
   { href: "/admin/organisations", key: "adminOrganisations", icon: "home" },
   { href: "/admin/plans", key: "adminPlans", icon: "person" },

@@ -100,7 +100,8 @@
     "no_subscription": "Non c'è un abbonamento da cambiare.",
     "subscription_not_cancelled": "In questo momento non è stato possibile chiudere il tuo abbonamento, quindi non è stato cancellato niente. Riprova tra un momento.",
     "trial_closed": "Qui Pro si chiede: apri il tuo piano.",
-    "not_asked_here": "Il tuo piano viene dalla tua clinica: chiedi a loro."
+    "not_asked_here": "Il tuo piano viene dalla tua clinica: chiedi a loro.",
+    "kept_by_clinic": "Questa persona è entrata con un'organizzazione: i suoi risultati si leggono lì."
   },
   "application": {
     "step": "Candidatura",
@@ -3119,7 +3120,8 @@
       "adminApplications": "Richieste",
       "adminOrganisations": "Cliniche",
       "adminExercises": "Giochi",
-      "adminPlans": "Piani"
+      "adminPlans": "Piani",
+      "adminPeople": "Iscritti"
     },
     "sections": "Sezioni",
     "you": "Tu",
@@ -3414,7 +3416,8 @@
         "organisations": "Organizzazioni",
         "exercises": "Esercizi",
         "gallery": "Galleria",
-        "plans": "Pro e Premium"
+        "plans": "Pro e Premium",
+        "people": "Chi si è iscritto"
       },
       "loadFailed": "Non è stato possibile caricare le statistiche.",
       "stats": {
@@ -3789,6 +3792,90 @@
         "undo": "Annulla",
         "undone": "Annullato per {email}."
       }
+    },
+    "people": {
+      "title": "Chi si è iscritto",
+      "intro": "A che punto è ogni persona e come usa l'app, una riga ciascuna. Qui si può solo leggere.",
+      "unavailable": "Questa pagina qui non è ancora aperta.",
+      "search": "Cerca per nome o email",
+      "searching": "Cerco…",
+      "nobody": "Al momento nessuno.",
+      "first": "Queste sono le {n} persone attive più di recente, su {total}: cerca per trovare le altre.",
+      "sum": {
+        "people": "Persone iscritte",
+        "week": "Attive negli ultimi 7 giorni",
+        "month": "Attive negli ultimi 28 giorni",
+        "landscape": "Con un paesaggio cerebrale",
+        "of": "su {n}",
+        "among": "tra le {n} attive più di recente"
+      },
+      "order": {
+        "label": "Ordine",
+        "active": "Prima l'ultima attività",
+        "sessions": "Prima chi ha più sessioni",
+        "joined": "Prima le ultime iscrizioni"
+      },
+      "filter": {
+        "all": "Tutti",
+        "week": "Attivi questa settimana",
+        "quiet": "In pausa da due settimane o più",
+        "notStarted": "Non hanno ancora iniziato",
+        "landscape": "Con un paesaggio"
+      },
+      "head": {
+        "person": "Persona",
+        "plan": "Piano",
+        "days": "Ultimi 28 giorni",
+        "sessions": "Sessioni",
+        "games": "Giochi",
+        "point": "A che punto è",
+        "band": "Fascia"
+      },
+      "days": {
+        "said": "{n, plural, one {Un giorno di attività} other {# giorni di attività}} negli ultimi 28, l'ultimo il {date}",
+        "none": "Nessuna attività negli ultimi 28 giorni",
+        "count": "{n} degli ultimi 28 giorni"
+      },
+      "ofClinic": "in carico a {name}",
+      "since": "dal {date}",
+      "onPlan": "piano {tier}",
+      "inMonth": "{n} negli ultimi 28 giorni",
+      "rounds": "{n, plural, =0 {nessuna partita} one {# partita} other {# partite}}",
+      "games": "{n, plural, =0 {nessun gioco provato} one {in # gioco} other {in # giochi}}",
+      "minutes": "{n} min",
+      "hasMap": "con un paesaggio",
+      "noMap": "senza paesaggio",
+      "noProgram": "nessun percorso",
+      "week": "settimana {week} di {total}",
+      "mapWaiting": "Il paesaggio non è ancora pronto: compare quando le registrazioni con la fascia sono state analizzate.",
+      "far": {
+        "title": "A che punto è",
+        "story": "Nella storia",
+        "noStory": "non iniziata",
+        "turned": "{n, plural, =0 {ancora nessuna pagina girata} one {# pagina girata} other {# pagine girate}}",
+        "program": "Nel percorso",
+        "sessions": "Sessioni finite",
+        "days": "Giorni di attività",
+        "last": "l'ultimo:",
+        "games": "Giochi",
+        "band": "Con la fascia",
+        "recordings": "{n, plural, =0 {nessuna registrazione} one {# registrazione} other {# registrazioni}}",
+        "map": "paesaggio del {date}",
+        "share": "{share} delle sessioni previste finora"
+      },
+      "kept": {
+        "title": "I suoi risultati non li leggiamo noi",
+        "text": "Questa persona è in carico a {clinic}. I risultati e il paesaggio li può leggere la clinica, non noi: qui si vede solo quanto usa l'app.",
+        "textNoName": "Questa persona è entrata con un'organizzazione. I risultati e il paesaggio si leggono lì, non da noi."
+      },
+      "weeks": {
+        "title": "Le sessioni, settimana per settimana",
+        "legend": "Un blocco per sessione. Quello vuoto è una sessione lasciata prima della fine.",
+        "none": "Nessuna sessione in questo periodo.",
+        "said": "Settimana dal {date}: {done, plural, =0 {nessuna finita} one {# finita} other {# finite}}{left, plural, =0 {} one {, # lasciata prima della fine} other {, # lasciate prima della fine}}"
+      },
+      "ofMonth": "{n} in 28 giorni",
+      "nothingYet": "Non ha ancora iniziato: qui compariranno le sessioni, i giochi e il paesaggio."
     }
   },
   "official": {

@@ -34,6 +34,7 @@ import {
   taskMetrics,
 } from "@/lib/landscapeLayers";
 import { gameFill, tint } from "@/lib/mapInk";
+import { useResultsSource } from "@/lib/resultsSource";
 import {
   type DayRange,
   LAYERS,
@@ -107,6 +108,7 @@ export function TechnicalMap({
   const locale = useFormatLocale();
   const errorMessage = useErrorMessage();
   const formatValue = useValueFormat();
+  const { recordings } = useResultsSource();
   const hatchId = `legend${useId().replace(/\W/g, "")}`;
 
   const [layer, setLayer] = useState<LayerName>("time");
@@ -219,7 +221,9 @@ export function TechnicalMap({
       year: "numeric",
     });
   const rangeText = (range: DayRange) => {
-    const first = range.from ?? days.at(-1);
+    // a trail older than the sessions known here: no first day is made up for it
+    const every = Object.keys(map.trails ?? {}).length <= recorded.length;
+    const first = range.from ?? (every || recordings ? days.at(-1) : undefined);
     const last = range.to ?? days[0];
     if (!first || !last) return t("period.whole");
     return t("period.range", {
@@ -575,8 +579,12 @@ export function TechnicalMap({
           {trail && chosen && at !== null && (
             <>
               {ranges && !ranges.some(inRange) && <p>{t("trail.outside")}</p>}
-              <p className="text-[14px] text-ink-2">{t("trail.hint")}</p>
-              <Trace recordingId={chosen} at={trail.t[at]} />
+              {recordings && (
+                <>
+                  <p className="text-[14px] text-ink-2">{t("trail.hint")}</p>
+                  <Trace recordingId={chosen} at={trail.t[at]} />
+                </>
+              )}
             </>
           )}
         </div>

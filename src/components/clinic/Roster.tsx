@@ -287,15 +287,16 @@ function None() {
 }
 
 /** One of the numbers above the list: what it counts, the count, and of how many. */
-function Tile({
+export function Tile({
   label,
   value,
   below,
   warn = false,
 }: {
   label: string;
-  value: number;
-  below?: string;
+  /** A count, or a few words where the figure is a place ("week 3 of 52"). */
+  value: number | string;
+  below?: React.ReactNode;
   /** Somebody needs a look: the number takes the colour of a notice, the words say why. */
   warn?: boolean;
 }) {
@@ -304,7 +305,8 @@ function Tile({
       <dt className="text-[14px] font-medium text-ink-2">{label}</dt>
       <dd
         className={cn(
-          "mt-1 text-[28px] leading-8 font-bold tabular-nums",
+          "mt-1 leading-8 font-bold tabular-nums",
+          typeof value === "number" ? "text-[28px]" : "text-[19px]",
           warn ? "text-(--c-warn)" : "text-ink"
         )}
       >

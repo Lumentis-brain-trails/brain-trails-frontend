@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Everybody who signed up, for an admin** (flag `people_overview`): `/admin/people` lists
+  who is playing and who has a brain landscape, with a search, filters and an order;
+  `/admin/people/[id]` is one person as a clinic sees its patient - story, program, sessions,
+  games with their levels, the landscape with its trails. Reading only. A clinic's patient
+  is counted, and their results stay their clinic's.
+- **Fixed**: whoever is not an admin and opens an `/admin` address is taken to their own
+  first page, instead of an empty frame.
 - **An admin gives Pro or Premium by email** on `/admin/plans`, with no request and no end
   date; also to whoever is on the 30-day trial. The one just given can be taken back.
 - **Pro and Premium are asked for** where the backend says so (flag `tier_requests`, beta): a

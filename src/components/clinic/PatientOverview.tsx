@@ -33,9 +33,7 @@ export function PatientOverview({
   subject: Subject;
   weeks: number;
 }) {
-  const errorMessage = useErrorMessage();
   const programs = useFeature("programs");
-  const timeline = useTimeline(s.id, true, weeks);
   return (
     <div className="space-y-5 print:space-y-3">
       <Attention subject={s} />
@@ -46,13 +44,25 @@ export function PatientOverview({
           canEdit={s.archived_at == null && s.left_at == null}
         />
       )}
-      {timeline.isPending && <Skeleton className="h-64" />}
-      {timeline.isError && (
-        <ErrorBanner message={errorMessage(timeline.error)} />
-      )}
-      {timeline.data && <Measures data={timeline.data} />}
+      <PatientMeasures subjectId={s.id} weeks={weeks} />
     </div>
   );
+}
+
+/** The numbers of the period and nothing to do: what anybody who may read them sees. */
+export function PatientMeasures({
+  subjectId,
+  weeks,
+}: {
+  subjectId: string;
+  weeks: number;
+}) {
+  const errorMessage = useErrorMessage();
+  const timeline = useTimeline(subjectId, true, weeks);
+  if (timeline.isPending) return <Skeleton className="h-64" />;
+  if (timeline.isError)
+    return <ErrorBanner message={errorMessage(timeline.error)} />;
+  return <Measures data={timeline.data} />;
 }
 
 /** What asks for somebody, one line each, with the way to deal with it. */
