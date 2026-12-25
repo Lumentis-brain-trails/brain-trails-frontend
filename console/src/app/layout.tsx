@@ -4,7 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import "./globals.css";
 import { Providers } from "./providers";
-import { themeBootScript } from "@/lib/theme";
+import { themeBootScript } from "@/lib/themeBoot";
 
 /** The console opens dark, as lumentis.ca, until someone picks light. */
 const CONSOLE_THEME_SCRIPT = themeBootScript("dark");
