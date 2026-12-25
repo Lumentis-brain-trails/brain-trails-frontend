@@ -98,7 +98,9 @@
     "already_subscribed": "Hai già un abbonamento. Puoi cambiarlo dalla pagina qui sotto.",
     "billing_provider_error": "Il servizio di pagamento non ha risposto. Riprova tra un momento.",
     "no_subscription": "Non c'è un abbonamento da cambiare.",
-    "subscription_not_cancelled": "In questo momento non è stato possibile chiudere il tuo abbonamento, quindi non è stato cancellato niente. Riprova tra un momento."
+    "subscription_not_cancelled": "In questo momento non è stato possibile chiudere il tuo abbonamento, quindi non è stato cancellato niente. Riprova tra un momento.",
+    "trial_closed": "Qui Pro si chiede: apri il tuo piano.",
+    "not_asked_here": "Il tuo piano viene dalla tua clinica: chiedi a loro."
   },
   "application": {
     "step": "Candidatura",
@@ -2009,7 +2011,8 @@
       "kept": "Tutto quello che giochi è già conservato.",
       "trial": "Prova Pro per 30 giorni",
       "trialHint": "Una volta per account, niente da pagare.",
-      "progress": "Come sta andando, a parole."
+      "progress": "Come sta andando, a parole.",
+      "ask": "Vedi come averlo"
     },
     "play": {
       "back": "Indietro",
@@ -3115,7 +3118,8 @@
       "clinicDay": "Oggi",
       "adminApplications": "Richieste",
       "adminOrganisations": "Cliniche",
-      "adminExercises": "Giochi"
+      "adminExercises": "Giochi",
+      "adminPlans": "Piani"
     },
     "sections": "Sezioni",
     "you": "Tu",
@@ -3409,7 +3413,8 @@
         "applications": "Esamina le candidature",
         "organisations": "Organizzazioni",
         "exercises": "Esercizi",
-        "gallery": "Galleria"
+        "gallery": "Galleria",
+        "plans": "Pro e Premium"
       },
       "loadFailed": "Non è stato possibile caricare le statistiche.",
       "stats": {
@@ -3755,6 +3760,24 @@
         "stamp": "Timbro dorato",
         "stampText": "Hai fatto i giochi di oggi."
       }
+    },
+    "plans": {
+      "title": "Pro e Premium",
+      "intro": "Le persone che chiedono un piano superiore. Se accetti, si attiva subito e senza scadenza.",
+      "unavailable": "In questo ambiente i piani non si chiedono.",
+      "tabs": {
+        "pending": "In attesa",
+        "approved": "Accettate",
+        "rejected": "Rifiutate"
+      },
+      "empty": {
+        "pending": "Nessuna richiesta in attesa.",
+        "approved": "Ancora nessuna richiesta accettata.",
+        "rejected": "Nessuna richiesta rifiutata."
+      },
+      "line": "Chiede {asked}, ha {current} · {date}",
+      "approve": "Accetta",
+      "reject": "Rifiuta"
     }
   },
   "official": {
@@ -6884,6 +6907,12 @@
           "subscription": "{tier}, il tuo abbonamento",
           "monthly": "Ogni mese",
           "yearly": "Ogni anno"
+        },
+        "ask": {
+          "button": "Chiedi {tier}",
+          "hint": "Per ora è gratis. Leggiamo ogni richiesta e rispondiamo per email.",
+          "waiting": "Hai chiesto {tier}. Ti rispondiamo presto.",
+          "rejected": "Questa volta non abbiamo potuto darti {tier}. Puoi chiederlo di nuovo quando vuoi."
         }
       },
       "data": {

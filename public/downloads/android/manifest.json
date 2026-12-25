@@ -1,18 +1,18 @@
 {
   "version": 1,
-  "name": "BrainTrails-0.5.0.apk",
-  "label": "Brain Trails for Android 0.5.0",
-  "bytes": 39844832,
-  "sha256": "320ced7be79b371419817c97caecfc3d7c18b1947c573e7ed71f8796e3e923d3",
+  "name": "BrainTrails-0.5.1.apk",
+  "label": "Brain Trails for Android 0.5.1",
+  "bytes": 39846512,
+  "sha256": "821b4e65974bb5970998f1526514078240611ff485d417e6628c443cbff25a5f",
   "type": "application/vnd.android.package-archive",
   "kdf": {
     "name": "PBKDF2",
     "hash": "SHA-256",
     "iterations": 600000,
-    "salt": "BGVAb5ceH9657aYsJKYq63OKbTOswlkyZKh5I1aqEBk="
+    "salt": "Rh2QPydnUl2xMQcNGrpKKIiriDj2XqlTl+/oSWcmQrw="
   },
-  "nonce": "OqKevsRumGw=",
-  "check": "ym+L1syqw8fWPwyX3sPK0mSEQjwyp2T9HVqJxrSt3lyc",
+  "nonce": "/sx/3muZMhU=",
+  "check": "4kEHtDJoOBRh7y+1L+NtTETzVaj6AOPwvDaTY3ei2+kf",
   "parts": [
     {
       "file": "part-000.bin",
@@ -52,7 +52,7 @@
     },
     {
       "file": "part-009.bin",
-      "bytes": 2096112
+      "bytes": 2097792
     }
   ]
 }

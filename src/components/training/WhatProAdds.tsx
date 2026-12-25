@@ -41,6 +41,11 @@ export function WhatProAdds({
           <p className="g-small m-0 text-center">{t("trialHint")}</p>
         </div>
       )}
+      {entitlements.can_ask && (
+        <BigButton kind="quiet" href="/account/plan">
+          {t("ask")}
+        </BigButton>
+      )}
       {trial.error && (
         <Notice kind="problem">{errorMessage(trial.error)}</Notice>
       )}

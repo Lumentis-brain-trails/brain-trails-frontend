@@ -12,6 +12,7 @@ import { ApiRequestError, api } from "@/lib/api";
 import { useAppConfig } from "@/lib/features";
 
 export type Tier = "free" | "pro" | "premium";
+type PaidTier = Exclude<Tier, "free">;
 
 export interface Grant {
   id: string;
@@ -26,6 +27,10 @@ export interface MyEntitlements {
   tier: Tier;
   grants: Grant[];
   trial_available: boolean;
+  /** Pro and Premium are asked for here, and an admin decides (backend V6-0012). */
+  can_ask?: boolean;
+  /** What was asked last, while it waits or after it was declined. */
+  request?: { tier: PaidTier; status: "pending" | "rejected" } | null;
 }
 
 export const ENTITLEMENTS_QUERY_KEY = ["me", "entitlements"] as const;
@@ -56,6 +61,16 @@ export function useStartTrial() {
       queryClient.setQueryData(ENTITLEMENTS_QUERY_KEY, data);
       void queryClient.invalidateQueries();
     },
+  });
+}
+
+/** Ask for Pro or Premium: the answer comes later, from an admin. */
+export function useAskForTier() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (tier: PaidTier) =>
+      api.post<MyEntitlements>("me/entitlements/request", { tier }),
+    onSuccess: (data) => queryClient.setQueryData(ENTITLEMENTS_QUERY_KEY, data),
   });
 }
 

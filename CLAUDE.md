@@ -176,8 +176,9 @@ whoever holds a seat, else the personal one: `pickCurrent`)
 and its edition (`useEdition`: kind -> personal / therapy / research), which picks the
 rail in `AppShell.sectionsFor`. `src/components/WorkspaceSwitcher.tsx` is the switcher;
 the pages are `/organisations/new` (request), `/people` (seats, invitations), `/join`
-(an invitation link, public) and `/admin/organisations` (the approval queue). The code
-map's `workspace.ts` row predates them; fold this section into it when the table is next
+(an invitation link, public) and `/admin/organisations` (the approval queue;
+`/admin/plans` is the same for whoever asks for Pro or Premium, flag `tier_requests`). The
+code map's `workspace.ts` row predates them; fold this section into it when the table is next
 reformatted.
 
 ## Patients, assignments and the client shell (backend V4 sprint T3)

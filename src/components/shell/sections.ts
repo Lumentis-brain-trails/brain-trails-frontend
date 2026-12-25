@@ -17,6 +17,7 @@ export type SectionKey =
   | "admin"
   | "adminApplications"
   | "adminOrganisations"
+  | "adminPlans"
   | "adminExercises";
 
 /** The words are not here: a module has no locale, so the column resolves `key`. */
@@ -34,6 +35,7 @@ export const ADMIN_SECTIONS: Section[] = [
   { href: "/admin", key: "admin", icon: "shield" },
   { href: "/admin/applications", key: "adminApplications", icon: "people" },
   { href: "/admin/organisations", key: "adminOrganisations", icon: "home" },
+  { href: "/admin/plans", key: "adminPlans", icon: "person" },
   { href: "/admin/exercises", key: "adminExercises", icon: "flag" },
 ];
 

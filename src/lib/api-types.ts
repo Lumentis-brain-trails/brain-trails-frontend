@@ -593,6 +593,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/tier-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Tier Requests
+         * @description Requests for Pro or Premium, oldest first; keyset-paged on `(created_at, id)`.
+         */
+        get: operations["list_tier_requests_admin_tier_requests_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/tier-requests/{request_id}/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide Tier Request
+         * @description Accept (a staff grant, open-ended unless `ends_at`) or decline a waiting request.
+         *
+         *     404 for an unknown one, 409 `invalid_state` when it was already answered.
+         */
+        post: operations["decide_tier_request_admin_tier_requests__request_id__decide_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/users": {
         parameters: {
             query?: never;
@@ -2154,6 +2196,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/entitlements/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask For A Tier
+         * @description Ask for Pro or Premium; a platform admin decides (V6-0012).
+         *
+         *     Asking again while one waits changes what is asked. 409 `already_entitled` when the
+         *     caller has it or more; 403 `not_asked_here` for a clinic's patient-only account; 404
+         *     where tiers are not asked for.
+         */
+        post: operations["ask_for_a_tier_me_entitlements_request_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/entitlements/trial": {
         parameters: {
             query?: never;
@@ -2167,7 +2233,8 @@ export interface paths {
          * Start My Trial
          * @description Start the 30-day Pro trial, once per account, no card asked (QC2).
          *
-         *     409 `trial_used` after a first one, 409 `already_entitled` when Pro is already there.
+         *     409 `trial_used` after a first one, 409 `already_entitled` when Pro is already there,
+         *     409 `trial_closed` where Pro is asked for instead (V6-0012).
          */
         post: operations["start_my_trial_me_entitlements_trial_post"];
         delete?: never;
@@ -6407,6 +6474,8 @@ export interface components {
                 technical_map: boolean;
                 /** @description Therapy edition: patient timeline, review queue, clinic home, sharing (V4 T6). */
                 therapy: boolean;
+                /** @description Pro and Premium asked for, an admin decides; no self-serve trial (V6-0012). */
+                tier_requests: boolean;
                 /** @description Clinics and laboratories: requests, seats, invitations (V4 T2). */
                 workspaces_multi: boolean;
             };
@@ -8343,12 +8412,19 @@ export interface components {
         /**
          * MyEntitlements
          * @description The caller's tier, and why; `enabled` false means tiers do not apply here.
+         *
+         *     `can_ask` says that Pro and Premium are asked for here (`POST
+         *     /me/entitlements/request`). `request` is the caller's last request while it waits or
+         *     after it was declined; null once it was accepted, or when the tier came another way.
          */
         MyEntitlements: {
+            /** Can Ask */
+            can_ask: boolean;
             /** Enabled */
             enabled: boolean;
             /** Grants */
             grants: components["schemas"]["GrantOut"][];
+            request: components["schemas"]["MyTierRequest"] | null;
             /**
              * Tier
              * @enum {string}
@@ -8657,6 +8733,27 @@ export interface components {
             reply_days: number;
             /** Waiting */
             waiting: boolean;
+        };
+        /**
+         * MyTierRequest
+         * @description What the caller asked for last, while it still says something to them.
+         */
+        MyTierRequest: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "rejected";
+            /**
+             * Tier
+             * @enum {string}
+             */
+            tier: "pro" | "premium";
         };
         /**
          * NeuroMetricsOut
@@ -11393,6 +11490,72 @@ export interface components {
             ws_path: string;
         };
         /**
+         * TierDecisionIn
+         * @description The admin's answer. `tier` is what is given, when it is not what was asked.
+         */
+        TierDecisionIn: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "approve" | "reject";
+            /** Ends At */
+            ends_at?: string | null;
+            /** Tier */
+            tier?: ("pro" | "premium") | null;
+        };
+        /**
+         * TierRequestIn
+         * @description The tier the caller asks for.
+         */
+        TierRequestIn: {
+            /**
+             * Tier
+             * @enum {string}
+             */
+            tier: "pro" | "premium";
+        };
+        /**
+         * TierRequestRow
+         * @description A request as the queue shows it: who asks, what they have now, what was decided.
+         */
+        TierRequestRow: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Current Tier
+             * @enum {string}
+             */
+            current_tier: "free" | "pro" | "premium";
+            /** Decided At */
+            decided_at: string | null;
+            /** Email */
+            email: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "approved" | "rejected";
+            /**
+             * Tier
+             * @enum {string}
+             */
+            tier: "pro" | "premium";
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
+        /**
          * TimelineAssignmentOut
          * @description An assignment in the window, with how far it got.
          */
@@ -13066,6 +13229,74 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    list_tier_requests_admin_tier_requests_get: {
+        parameters: {
+            query?: {
+                status?: "pending" | "approved" | "rejected";
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TierRequestRow"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_tier_request_admin_tier_requests__request_id__decide_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TierDecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TierRequestRow"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -15280,6 +15511,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MyEntitlements"];
+                };
+            };
+        };
+    };
+    ask_for_a_tier_me_entitlements_request_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TierRequestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyEntitlements"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
