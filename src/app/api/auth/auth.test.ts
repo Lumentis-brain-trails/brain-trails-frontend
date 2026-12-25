@@ -11,10 +11,14 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-const loginRequest = () =>
+const loginRequest = (more: Record<string, unknown> = {}) =>
   new NextRequest("http://localhost/api/auth/login", {
     method: "POST",
-    body: JSON.stringify({ email: "a@b.it", password: "pw-long-enough" }),
+    body: JSON.stringify({
+      email: "a@b.it",
+      password: "pw-long-enough",
+      ...more,
+    }),
     headers: { "Content-Type": "application/json" },
   });
 
@@ -60,12 +64,87 @@ describe("auth routes", () => {
     expect((await res.json()).error.code).toBe("cross_origin");
   });
 
-  test("logout clears the cookie", async () => {
-    const res = await logout(
-      new Request("http://localhost/api/auth/logout", { method: "POST" })
+  test("a sign-in asked to last keeps the refresh token in a cookie of its own", async () => {
+    fetchSpy.mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          access_token: "jwt-abc",
+          token_type: "bearer",
+          expires_in: 3600,
+          refresh_token: "refresh-abc",
+          refresh_expires_at: new Date(
+            Date.now() + 60 * 86_400_000
+          ).toISOString(),
+        }),
+        { status: 200 }
+      )
     );
-    const cookie = res.cookies.get("bt_token");
-    expect(cookie?.value).toBe("");
-    expect(cookie?.maxAge).toBe(0);
+    const res = await login(loginRequest({ keep_signed_in: true }));
+    expect(JSON.parse(fetchSpy.mock.calls[0][1].body).keep_signed_in).toBe(
+      true
+    );
+    // neither token is in what the browser's script can read
+    expect(await res.json()).toEqual({ status: "ok" });
+    const refresh = res.cookies.get("bt_refresh");
+    expect(refresh).toMatchObject({
+      value: "refresh-abc",
+      httpOnly: true,
+      secure: true,
+      sameSite: "lax",
+      path: "/",
+    });
+    expect(Math.round(refresh!.maxAge! / 86_400)).toBe(60);
+    expect(res.cookies.get("bt_token")?.maxAge).toBe(3300);
+  });
+
+  test("an older backend: the sign-in ends with its token, and nobody else's is left", async () => {
+    fetchSpy.mockResolvedValue(
+      new Response(
+        JSON.stringify({ access_token: "jwt-abc", token_type: "bearer" }),
+        { status: 200 }
+      )
+    );
+    const res = await login(loginRequest({ keep_signed_in: true }));
+    expect(res.cookies.get("bt_token")?.maxAge).toBe(60 * 115);
+    expect(res.cookies.get("bt_refresh")).toMatchObject({
+      value: "",
+      maxAge: 0,
+    });
+  });
+
+  const leave = (headers: Record<string, string> = {}) =>
+    new NextRequest("http://localhost/api/auth/logout", {
+      method: "POST",
+      headers,
+    });
+
+  test("logout clears both cookies, and has nothing to tell when nothing was kept", async () => {
+    const res = await logout(leave());
+    for (const name of ["bt_token", "bt_refresh"]) {
+      expect(res.cookies.get(name)).toMatchObject({ value: "", maxAge: 0 });
+    }
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  test("logout tells the backend, and clears the cookies whatever it answers", async () => {
+    fetchSpy.mockRejectedValue(new TypeError("offline"));
+    const res = await logout(leave({ cookie: "bt_token=a; bt_refresh=r1" }));
+    expect(String(fetchSpy.mock.calls[0][0])).toBe(
+      "http://localhost:8000/auth/logout"
+    );
+    expect(JSON.parse(fetchSpy.mock.calls[0][1].body)).toEqual({
+      refresh_token: "r1",
+    });
+    expect(res.status).toBe(200);
+    expect(res.cookies.get("bt_refresh")?.maxAge).toBe(0);
+  });
+
+  test("another site cannot sign anybody out", async () => {
+    const res = await logout(
+      leave({ cookie: "bt_refresh=r1", "sec-fetch-site": "same-site" })
+    );
+    expect(res.status).toBe(403);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(res.cookies.getAll()).toEqual([]);
   });
 });

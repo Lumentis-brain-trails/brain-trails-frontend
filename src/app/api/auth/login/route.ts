@@ -1,9 +1,13 @@
-/** Login: exchanges credentials for a JWT and stores it in an httpOnly cookie. */
+/**
+ * Login: exchanges credentials for tokens and stores them in httpOnly cookies
+ * (`src/lib/session.ts`); the browser is told only that it went well. With
+ * `keep_signed_in` in the credentials the backend gives a refresh token too.
+ */
 import { NextRequest, NextResponse } from "next/server";
 import { isCrossOriginWrite } from "@/lib/proxyGuard";
+import { type TokenAnswer, dropRefresh, keepSignIn } from "@/lib/session";
 
 const API_URL = process.env.API_URL ?? "http://localhost:8000";
-const SECURE = process.env.COOKIE_SECURE !== "false";
 
 export async function POST(request: NextRequest) {
   if (isCrossOriginWrite(request)) {
@@ -43,12 +47,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(body, { status: upstream.status });
   }
   const response = NextResponse.json({ status: "ok" });
-  response.cookies.set("bt_token", body.access_token, {
-    httpOnly: true,
-    secure: SECURE,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 115, // slightly under the backend's 120 min JWT expiry
-  });
+  const answer = body as TokenAnswer;
+  keepSignIn(response, answer);
+  // whoever was kept signed in here before is not, once somebody else has signed in
+  if (!answer.refresh_token) dropRefresh(response);
   return response;
 }

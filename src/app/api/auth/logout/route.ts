@@ -1,7 +1,12 @@
-import { NextResponse } from "next/server";
+/**
+ * Logout: the backend forgets this device's refresh token, best effort, and both cookies
+ * go whatever it answers.
+ */
+import { NextRequest, NextResponse } from "next/server";
 import { isCrossOriginWrite } from "@/lib/proxyGuard";
+import { REFRESH_COOKIE, dropSignIn, revoke } from "@/lib/session";
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   if (isCrossOriginWrite(request)) {
     return NextResponse.json(
       {
@@ -13,11 +18,9 @@ export async function POST(request: Request) {
       { status: 403 }
     );
   }
+  const refreshToken = request.cookies.get(REFRESH_COOKIE)?.value;
+  if (refreshToken) await revoke(refreshToken);
   const response = NextResponse.json({ status: "ok" });
-  response.cookies.set("bt_token", "", {
-    httpOnly: true,
-    path: "/",
-    maxAge: 0,
-  });
+  dropSignIn(response);
   return response;
 }
