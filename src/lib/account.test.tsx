@@ -10,7 +10,7 @@ import { leaveForPayment, takeBuying } from "./billing";
 import { isPutOff, putOff } from "./clinic";
 import { keepRound, reportsSettled } from "./exercises/keep";
 import type { RoundIn } from "./exercises/rounds";
-import { useRoundsDelivery } from "./exercises/useRoundsDelivery";
+import { useDeliveries } from "@/lib/useDeliveries";
 import { JOIN_TOKEN_KEY, rememberJoinToken } from "./joinToken";
 import { readMe } from "./me";
 import { deliverRounds, holdLevel, holdRound, roundsHeld } from "./roundOutbox";
@@ -220,7 +220,7 @@ describe("what was kept before accounts were", () => {
     get.mockResolvedValue({ id: "A" });
     await act(() => readMe());
     await waitFor(() => expect(sent()).toEqual(["sessions/s-old/finish"]));
-    renderHook(() => useRoundsDelivery(true), { wrapper });
+    renderHook(() => useDeliveries(true), { wrapper });
     await waitFor(() => expect(sent()).toHaveLength(3));
   });
 
@@ -253,7 +253,7 @@ test("rounds go again once it is known who is here", async () => {
   await enter("A");
   holdRound("cucina", ROUND);
   await enter("B");
-  renderHook(() => useRoundsDelivery(true), { wrapper });
+  renderHook(() => useDeliveries(true), { wrapper });
   await act(() => enter("A"));
   await waitFor(() => expect(sent()).toEqual(["me/exercise-rounds/cucina"]));
 });

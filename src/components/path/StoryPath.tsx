@@ -7,13 +7,16 @@
  * and where the companion stands. The notebook: the twelve pages of the notebook the
  * person is in, in colour once walked and in pencil until then, today's marked, and the
  * way to all the notebooks. On a phone there is a switch between them, as in the app; a
- * wide window has room for both, side by side, and shows no switch.
+ * wide window has room for both, side by side, and shows no switch. The notebook is the
+ * diary's own place: a page of paper, and on a phone the desk it lies on in place of the
+ * landscape.
  *
  * Nothing here is closed and nothing is counted against the person: a page that does not
  * turn today says when the next one opens.
  */
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { NAME } from "@/components/cast/shapes";
 import {
   ListRow,
   Notice,
@@ -23,7 +26,9 @@ import {
   SkyHeader,
 } from "@/components/glass";
 import { AppScreen } from "@/components/shell/GlassShell";
+import { MapHelp } from "@/components/story/MapHelp";
 import { NotebookGrid } from "@/components/story/NotebookGrid";
+import { PaperSheet } from "@/components/story/Paper";
 import { ValleyMap } from "@/components/story/ValleyMap";
 import { useFormatLocale } from "@/i18n/formatLocale";
 import { formatDay } from "@/lib/format";
@@ -85,6 +90,9 @@ export function StoryPath({
         : null;
   return (
     <AppScreen horizon={190} className="g-fit g-story-path">
+      {/* on a phone the notebook's view is on the desk; side by side with the map the
+          two share the landscape */}
+      {shown === "book" && <div className="g-desk-under" aria-hidden />}
       <SkyHeader
         above={program.organisation ?? undefined}
         title={tPath("title")}
@@ -118,14 +126,14 @@ export function StoryPath({
             teller={teller}
             caption={line}
             label={tMap("label", { caption: line })}
-            shown={shown === "map"}
           />
+          <MapHelp teller={teller} shown={shown === "map"} />
         </section>
         <section className="g-story-book" aria-label={t("book")}>
           {progress.here.telling !== "told" && (
             <Notice>{story.words.continues}</Notice>
           )}
-          <Panel tone="strong" className="flex flex-col gap-2.5">
+          <PaperSheet>
             <p className="g-small m-0 font-bold">
               {`${t("pageOf", {
                 page: progress.today.position.pageInNotebook,
@@ -133,9 +141,12 @@ export function StoryPath({
               })} · ${line}`}
             </p>
             <NotebookGrid pages={progress.pages} />
-          </Panel>
+          </PaperSheet>
           <Rows>
-            <ListRow title={t("allNotebooks")} href="/path/notebooks" />
+            <ListRow
+              title={t("allNotebooks", { name: NAME[teller] })}
+              href="/path/notebooks"
+            />
           </Rows>
           {note && (
             <Panel className="py-3">

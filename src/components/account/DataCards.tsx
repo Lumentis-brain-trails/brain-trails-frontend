@@ -11,7 +11,7 @@
  */
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { type ApplicationData, BetaCard } from "@/components/account/BetaCard";
 import { ContextSettingsCard } from "@/components/account/ContextSettingsCard";
 import {
@@ -25,13 +25,13 @@ import {
 import { TransferCard } from "@/components/account/TransferCard";
 import { Sheet } from "@/components/Sheet";
 import { useToast } from "@/components/Toast";
+import { PasswordInput } from "@/components/PasswordInput";
 import {
   Button,
   Card,
   ErrorBanner,
   Field,
   Icon,
-  Input,
   SectionTitle,
   Skeleton,
 } from "@/components/ui";
@@ -96,6 +96,7 @@ export function DataCards({ client = false }: { client?: boolean }) {
 }
 
 function CopyAndErase({ client }: { client: boolean }) {
+  const id = useId();
   const t = useTranslations("account");
   const signOut = useSignOut();
   const toast = useToast();
@@ -167,9 +168,9 @@ function CopyAndErase({ client }: { client: boolean }) {
                 }
               />
             )}
-            <Field label={t("delete.password")}>
-              <Input
-                type="password"
+            <Field htmlFor={`${id}-password`} label={t("delete.password")}>
+              <PasswordInput
+                id={`${id}-password`}
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

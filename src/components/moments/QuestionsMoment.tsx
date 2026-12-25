@@ -8,7 +8,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { ContextFields } from "@/components/context/ContextFields";
 import { Character } from "@/components/cast/Character";
-import { BigButton, Foot, Panel, Screen } from "@/components/glass";
+import { BackPill, BigButton, Foot, Panel, Screen } from "@/components/glass";
 import { useCompanion } from "@/lib/me";
 import {
   type ContextAnswers,
@@ -19,9 +19,12 @@ import { FocusTitle } from "./Moment";
 
 export function QuestionsMoment({
   onDone,
+  onBack,
 }: {
   /** The answers; null when the person skipped, or when there is nothing to ask. */
   onDone: (answers: ContextAnswers | null) => void;
+  /** To the session's first screen: nothing has started yet. */
+  onBack: () => void;
 }) {
   const t = useTranslations("app.questions");
   const who = useCompanion();
@@ -33,9 +36,15 @@ export function QuestionsMoment({
   useEffect(() => {
     if (nothing) onDone(null);
   }, [nothing, onDone]);
-  if (nothing || !items) return <Screen>{null}</Screen>;
+  if (nothing || !items)
+    return (
+      <Screen>
+        <BackPill onClick={onBack} />
+      </Screen>
+    );
   return (
     <Screen horizon={250}>
+      <BackPill onClick={onBack} />
       <div className="g-moment-figure flex justify-center">
         <Character who={who} pose="explain" size={170} />
       </div>

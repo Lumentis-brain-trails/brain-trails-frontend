@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import en from "../../../messages/en.json";
 import BuildingPage from "@/app/(app)/path/building/[page]/page";
 import NotebooksPage from "@/app/(app)/path/notebooks/page";
+import OpenNotebookPage from "@/app/(app)/path/notebook/[number]/page";
 import OpeningPage from "@/app/(app)/path/opening/page";
 import NotebookPage from "@/app/(app)/path/page/[page]/page";
 import GamesPage from "@/app/(app)/exercises/page";
@@ -71,6 +72,7 @@ beforeEach(() => {
   window.localStorage.clear();
   window.localStorage.setItem("bt-welcomed", "1");
   window.localStorage.setItem("bt-story-opened", "1");
+  window.localStorage.setItem("bt-map-explained", "1");
   // the drawings are files of the site: none is served here
   vi.stubGlobal(
     "fetch",
@@ -206,16 +208,42 @@ describe("the notebook's pages", () => {
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/path"));
   });
 
-  test("all the notebooks: the one I am in is open, one to come tells only its title", async () => {
+  test("one page is leafed to the next, as far as there is colour", async () => {
+    await open(<NotebookPage params={params(1)} />);
+    const on = await screen.findByRole("link", { name: "Go to page 2" });
+    expect(on.getAttribute("href")).toBe("/path/page/2");
+    expect(screen.queryByRole("link", { name: "Go to page 0" })).toBeNull();
+    cleanup();
+    await open(<NotebookPage params={params(4)} />);
+    await screen.findByRole("link", { name: "Go to page 3" });
+    // the fifth is today's, still in pencil
+    expect(screen.queryByRole("link", { name: "Go to page 5" })).toBeNull();
+  });
+
+  test("the diary: a cover for each notebook, and only the one reached opens", async () => {
     renderApp(<NotebooksPage />);
-    const mine = await screen.findByRole("button", { name: /You are here/ });
-    expect(mine.getAttribute("aria-expanded")).toBe("true");
-    expect(screen.getByText(story.notebooks[0].outline[0])).toBeTruthy();
-    const later = screen.getAllByRole("button", { name: /Still closed/ });
-    expect(later).toHaveLength(7);
-    fireEvent.click(later[0]);
+    expect(
+      await screen.findByRole("heading", { name: "The diary of Frank's life" })
+    ).toBeTruthy();
+    const mine = screen.getByRole("link", { name: /You are here/ });
+    expect(mine.getAttribute("href")).toBe("/path/notebook/1");
+    expect(screen.getAllByText("Still closed")).toHaveLength(7);
+    expect(screen.queryByRole("link", { name: /Still closed/ })).toBeNull();
     expect(screen.getByText(t.notebooks.laterText)).toBeTruthy();
     expect(screen.queryByText(story.notebooks[1].outline[0])).toBeNull();
+  });
+
+  test("a notebook opens on what it is about and its pages; one to come tells nothing", async () => {
+    const number = (n: number) => Promise.resolve({ number: String(n) });
+    await open(<OpenNotebookPage params={number(1)} />);
+    expect(await screen.findByText(story.notebooks[0].outline[0])).toBeTruthy();
+    expect(document.querySelectorAll(".g-notebook-page")).toHaveLength(12);
+    leadsTo(push, "Back", "/path/notebooks");
+    cleanup();
+    await open(<OpenNotebookPage params={number(2)} />);
+    expect(await screen.findByText(t.notebooks.laterText)).toBeTruthy();
+    expect(screen.queryByText(story.notebooks[1].outline[0])).toBeNull();
+    expect(document.querySelector(".g-notebook")).toBeNull();
   });
 
   test("whoever has no program is led to Today", async () => {

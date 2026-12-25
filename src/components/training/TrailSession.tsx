@@ -63,7 +63,11 @@ export function TrailSession({ backHref }: { backHref: string }) {
     );
   if (cards.data && kept.data)
     setDay(trailToday(cards.data, kept.data, new Date()));
-  return <Screen>{null}</Screen>;
+  return (
+    <Screen>
+      <WayBack href={backHref} />
+    </Screen>
+  );
 }
 
 type Phase =

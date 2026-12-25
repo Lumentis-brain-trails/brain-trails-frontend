@@ -2023,7 +2023,8 @@
       "doneTitle": "Ben fatto.",
       "doneText": "La prossima volta riparte da dove hai lasciato.",
       "done": "Fatto",
-      "again": "Gioca ancora"
+      "again": "Gioca ancora",
+      "instructions": "Istruzioni"
     },
     "session": {
       "closed": "Le sessioni non sono ancora aperte qui.",
@@ -2115,7 +2116,9 @@
           "text": "La sessione di oggi c'è anche senza."
         }
       },
-      "aboutBand": "Con la fascia: prima due momenti di riposo, poi i giochi. Circa cinque minuti in più."
+      "aboutBand": "Con la fascia: prima due momenti di riposo, poi i giochi. Circa cinque minuti in più.",
+      "restStop": "Fermati",
+      "restCarryOn": "Continua la pausa"
     }
   },
   "frank": {
@@ -6514,6 +6517,10 @@
       "normal": "Grande",
       "large": "Più grande",
       "xlarge": "Grandissimo"
+    },
+    "nav": {
+      "home": "Vai a Oggi",
+      "today": "Oggi"
     }
   },
   "cast": {
@@ -7118,7 +7125,8 @@
       "tryPro": "Prova Pro",
       "free": "Inizia con Free",
       "skip": "Salta",
-      "go": "Avanti"
+      "go": "Avanti",
+      "skipAll": "Vai all'app"
     },
     "questions": {
       "title": "Come va oggi?",
@@ -7641,9 +7649,9 @@
   },
   "story": {
     "path": {
-      "views": "Mappa o quaderno",
       "notebook": "Quaderno {number}: {title}",
       "notebookYears": "Quaderno {number}: {title}, {years}",
+      "views": "Mappa o quaderno",
       "map": "Mappa",
       "book": "Quaderno",
       "todayStretch": "Oggi: {from} → {to}",
@@ -7651,13 +7659,25 @@
       "waitTomorrow": "La pagina di oggi è girata. La prossima si apre domani.",
       "waitMonday": "Le pagine di questa settimana sono girate. La prossima si apre lunedì.",
       "pageOf": "Pagina {page} di {total}",
-      "allNotebooks": "Tutti i quaderni"
+      "allNotebooks": "Il diario di vita di {name}"
     },
     "map": {
       "label": "La mappa della valle. {caption}",
       "trodden": "Percorso",
       "today": "Oggi",
-      "unmarked": "Ancora erba"
+      "unmarked": "Ancora erba",
+      "larger": "Ingrandisci la mappa",
+      "smaller": "Rimpicciolisci la mappa",
+      "here": "Torna dove sei",
+      "what": "Che cos'è questa mappa?",
+      "understood": "Ho capito",
+      "help": {
+        "valley": "È la valle di {name}. Ogni volta che finisci l'allenamento del giorno, {name} fa un pezzo di strada: qui vedi fin dove siete arrivati.",
+        "roads": "Il sentiero chiaro è la strada già fatta. Quello arancione è il pezzo di oggi. Quello tratteggiato è ancora da camminare.",
+        "page": "A ogni pezzo di strada si colora una pagina del diario, con un ricordo di {name}. Le case sono degli amici che incontri più avanti.",
+        "hands": "Per vedere da vicino tocca + oppure allarga con due dita. Con un dito sposti la mappa.",
+        "mouse": "Per vedere da vicino premi + oppure tieni premuto Ctrl (su un Mac, Cmd) e gira la rotella. Per spostare la mappa trascinala."
+      }
     },
     "page": {
       "coloured": "Pagina {page}: {place}, a colori. Aprila per rileggerla.",
@@ -7673,15 +7693,22 @@
       "title": "{place}, {year}",
       "question": "E tu?",
       "thought": "Non c'è niente da scrivere: è un pensiero da tenere.",
-      "stillPencil": "Questa pagina è ancora a matita. Il colore arriva con la sua camminata."
+      "stillPencil": "Questa pagina è ancora a matita. Il colore arriva con la sua camminata.",
+      "leaf": "Pagina {page}",
+      "leafSay": "Vai a pagina {page}"
     },
     "notebooks": {
-      "title": "Tutti i quaderni",
+      "title": "Il diario di vita di {name}",
       "name": "{title}, {years}",
       "done": "Finito",
       "here": "Sei qui",
       "later": "Ancora chiuso",
-      "laterText": "Si apre quando il quaderno prima è finito."
+      "laterText": "Un quaderno si apre quando quello prima è finito.",
+      "about": "{name} scrive la sua vita in quaderni. Ogni allenamento colora una pagina.",
+      "number": "Quaderno {number}",
+      "pages": "Le pagine",
+      "openOne": "Tocca una pagina a colori per rileggerla. Sei a pagina {page}.",
+      "allRead": "Tocca una pagina per rileggerla."
     },
     "today": {
       "page": "Pagina {page} · {place}, {year}",
@@ -7725,6 +7752,14 @@
       "setOut": "Mettiamoci in cammino",
       "goOn": "Andiamo avanti",
       "already": "Hai già camminato fin qui: le tue pagine sono nel quaderno, a colori."
+    },
+    "note": {
+      "label": "La tua nota",
+      "yours": "Solo tu la leggi.",
+      "save": "Salva la nota",
+      "change": "Modifica",
+      "waits": "È salvata qui. Parte quando torna la connessione.",
+      "hint": "Solo tu la leggi. Se non ti va, vai avanti."
     }
   },
   "backpack": {

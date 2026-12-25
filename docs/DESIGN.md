@@ -268,6 +268,11 @@ sage version read as a hospital): these values, not others.
 | `meadow`       | `#c4e8b0` | the meadow by day                                    |
 | `hill`         | `#93d0a0` | the hills by day                                     |
 | `sunPale`      | `#f9dc7a` | the sun by day                                       |
+| `grove`        | `#74b98c` | a wood seen from afar; a notebook's cover            |
+| `pine`         | `#3f7a5c` | a notebook's cover                                   |
+| `rock`         | `#e2cba6` | the desk the diary lies on                           |
+| `rockDeep`     | `#c6a577` | the edge of a page of the diary                      |
+| `earth`        | `#9c7248` | trodden earth; a notebook's cover                    |
 | `wood`         | `#2f5f47` | brambles in the pictures of "Why trails"             |
 | `peach`        | `#fde7c9` | the sky at sunset                                    |
 | `glow`         | `#f6c98f` | the distance at sunset                               |
@@ -312,12 +317,24 @@ device kept dark is in the night. Whoever chose "Day" or "Evening" before there 
 four (kept then as the app's appearance, `bt-theme`) still holds the day or the night.
 No screen has a sky of its own: moving between places changes nothing but the words.
 
+### The diary, another place
+
+The companion's diary (`/path/notebooks`, `/path/notebook/[number]`, `/path/page/[page]`,
+and on a phone the notebook's view of the path) is not glass on a landscape: it is paper
+on a desk, so that it is told apart at a glance. `Screen` takes `ground="desk"` in place
+of the landscape, and `components/story/Paper.tsx` has the pieces: `Cover` (a notebook
+from outside: its colour, its spine, a paper label), `OpenBook` (two pages held by rings,
+side by side from 640 px of room, one over the other on a phone), `PaperSheet` (the
+margin's blue line; `cream` for the person's own page), `Written` (words on the paper's
+lines, which keep to them at every size of text) and `Taped`. The words stay in the
+room's one face, in the day's ink on pale paper also by night. Nothing else uses them.
+
 ### Rules
 
 | What         | Rule                                                                                                                                        |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Words        | Body 20, 23 or 27 px; nothing under 17 px. One face, two weights, four sizes on a screen (see Type).                                        |
-| Targets      | 56 px at least, and larger with the text. One main button per screen.                                                                       |
+| Targets      | 56 px at least, and larger with the text (the three round buttons over the map: 52). One main button per screen.                            |
 | Contrast     | 7:1 for text on any panel over any point of the landscape, in each of the three moments; 4.5:1 for a title on the sky (`contrast.test.ts`). |
 | On the sky   | Titles and one short line, above the horizon, beside the sun and never on it. Everything else is on a panel.                                |
 | Blur         | `Panel` is the only place with it. Glass inside glass does not blur again.                                                                  |

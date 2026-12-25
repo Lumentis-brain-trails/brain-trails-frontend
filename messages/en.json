@@ -2023,7 +2023,8 @@
       "doneTitle": "Well done.",
       "doneText": "Next time it starts where you left off.",
       "done": "Done",
-      "again": "Play again"
+      "again": "Play again",
+      "instructions": "Instructions"
     },
     "session": {
       "closed": "Sessions are not open here yet.",
@@ -2115,7 +2116,9 @@
           "text": "Today's session is there without it."
         }
       },
-      "aboutBand": "With the headband: two short rests first, then the games. About five minutes longer."
+      "aboutBand": "With the headband: two short rests first, then the games. About five minutes longer.",
+      "restStop": "Stop",
+      "restCarryOn": "Carry on resting"
     }
   },
   "frank": {
@@ -6514,6 +6517,10 @@
       "normal": "Large",
       "large": "Larger",
       "xlarge": "Largest"
+    },
+    "nav": {
+      "home": "Go to Today",
+      "today": "Today"
     }
   },
   "cast": {
@@ -7118,7 +7125,8 @@
       "tryPro": "Try Pro",
       "free": "Start with Free",
       "skip": "Skip",
-      "go": "Go on"
+      "go": "Go on",
+      "skipAll": "Go to the app"
     },
     "questions": {
       "title": "How are you today?",
@@ -7641,9 +7649,9 @@
   },
   "story": {
     "path": {
-      "views": "Map or notebook",
       "notebook": "Notebook {number}: {title}",
       "notebookYears": "Notebook {number}: {title}, {years}",
+      "views": "Map or notebook",
       "map": "Map",
       "book": "Notebook",
       "todayStretch": "Today: {from} → {to}",
@@ -7651,13 +7659,25 @@
       "waitTomorrow": "Today's page is turned. The next one opens tomorrow.",
       "waitMonday": "This week's pages are turned. The next one opens on Monday.",
       "pageOf": "Page {page} of {total}",
-      "allNotebooks": "All the notebooks"
+      "allNotebooks": "The diary of {name}'s life"
     },
     "map": {
       "label": "The map of the valley. {caption}",
       "trodden": "Walked",
       "today": "Today",
-      "unmarked": "Still grass"
+      "unmarked": "Still grass",
+      "larger": "Make the map larger",
+      "smaller": "Make the map smaller",
+      "here": "Back to where you are",
+      "what": "What is this map?",
+      "understood": "I see",
+      "help": {
+        "valley": "It is {name}'s valley. Each time you finish the day's training, {name} walks a stretch of road: here you see how far you have come together.",
+        "roads": "The light trail is the road already walked. The orange one is today's stretch. The dotted one is still to walk.",
+        "page": "With each stretch a page of the diary takes its colour, with a memory of {name}'s. The houses are the friends' you will meet later on.",
+        "hands": "To look closely press +, or spread two fingers. One finger moves the map.",
+        "mouse": "To look closely press +, or hold Ctrl (on a Mac, Cmd) and turn the wheel. Drag the map to move it."
+      }
     },
     "page": {
       "coloured": "Page {page}: {place}, in colour. Open it to read it again.",
@@ -7673,15 +7693,22 @@
       "title": "{place}, {year}",
       "question": "And you?",
       "thought": "Nothing to write down: it is a thought to keep.",
-      "stillPencil": "This page is still in pencil. Its colour comes with its walk."
+      "stillPencil": "This page is still in pencil. Its colour comes with its walk.",
+      "leaf": "Page {page}",
+      "leafSay": "Go to page {page}"
     },
     "notebooks": {
-      "title": "All the notebooks",
+      "title": "The diary of {name}'s life",
       "name": "{title}, {years}",
       "done": "Finished",
       "here": "You are here",
       "later": "Still closed",
-      "laterText": "It opens when the notebook before it is finished."
+      "laterText": "A notebook opens when the one before it is finished.",
+      "about": "{name} writes a life in notebooks. Each training gives one page its colour.",
+      "number": "Notebook {number}",
+      "pages": "The pages",
+      "openOne": "Touch a page in colour to read it again. You are at page {page}.",
+      "allRead": "Touch a page to read it again."
     },
     "today": {
       "page": "Page {page} · {place}, {year}",
@@ -7725,6 +7752,14 @@
       "setOut": "Let's set out",
       "goOn": "Let's go on",
       "already": "You have already walked this far: your pages are in the notebook, in colour."
+    },
+    "note": {
+      "label": "Your note",
+      "yours": "Only you read it.",
+      "save": "Save the note",
+      "change": "Change it",
+      "waits": "It is saved here. It leaves when the connection is back.",
+      "hint": "Only you read it. If you do not feel like it, just go on."
     }
   },
   "backpack": {

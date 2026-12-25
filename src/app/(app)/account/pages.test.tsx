@@ -547,6 +547,16 @@ test("the first opening: the group, why trails, how to start, who comes along; t
   expect(post).not.toHaveBeenCalled();
 });
 
+test("all of the welcome can be skipped at once, and each step has a way back", async () => {
+  renderApp(<WelcomePage />);
+  await waitFor(() => expect(get).toHaveBeenCalledWith("me/entitlements"));
+  fireEvent.click(await screen.findByRole("button", { name: w.begin }));
+  fireEvent.click(await screen.findByRole("button", { name: en.glass.back }));
+  fireEvent.click(await screen.findByRole("button", { name: w.skipAll }));
+  expect(replace).toHaveBeenCalledWith("/today");
+  expect(window.localStorage.getItem("bt-welcomed")).toBe("1");
+});
+
 test("with no trial to take, the welcome offers none; the cards can be skipped", async () => {
   world.trial = false;
   renderApp(<WelcomePage />);

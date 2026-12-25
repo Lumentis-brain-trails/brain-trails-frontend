@@ -79,13 +79,18 @@ function VerifyContent() {
         </>
       )}
       {state === "error" && (
-        <ErrorBanner
-          message={
-            failure === MISSING_TOKEN
-              ? t("missingToken")
-              : errorMessage(failure)
-          }
-        />
+        <>
+          <ErrorBanner
+            message={
+              failure === MISSING_TOKEN
+                ? t("missingToken")
+                : errorMessage(failure)
+            }
+          />
+          <Link href="/login" className="g-link mt-4">
+            {t("signIn")}
+          </Link>
+        </>
       )}
     </div>
   );

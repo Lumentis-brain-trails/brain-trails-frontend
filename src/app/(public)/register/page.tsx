@@ -21,7 +21,7 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { type Resolver, useForm, useWatch } from "react-hook-form";
 import { api } from "@/lib/api";
 import { useErrorMessage } from "@/lib/errorMessage";
@@ -52,6 +52,7 @@ import {
   basicsSchema,
   toRegisterPayload,
 } from "@/lib/schemas";
+import { PasswordInput } from "@/components/PasswordInput";
 import { Button, ErrorBanner, Field, Input, Select, cn } from "@/components/ui";
 
 /**
@@ -115,6 +116,7 @@ function Steps({ current }: { current: Step }) {
 }
 
 export default function RegisterPage() {
+  const id = useId();
   const locale = useLocale();
   const router = useRouter();
   const t = useTranslations("public.register");
@@ -255,12 +257,13 @@ export default function RegisterPage() {
               />
             </Field>
             <Field
+              htmlFor={`${id}-password`}
               label={t("password")}
               hint={t("passwordHint", { min: PASSWORD_MIN_LENGTH })}
               error={fieldError(accountForm.formState.errors.password?.message)}
             >
-              <Input
-                type="password"
+              <PasswordInput
+                id={`${id}-password`}
                 autoComplete="new-password"
                 {...accountForm.register("password")}
               />

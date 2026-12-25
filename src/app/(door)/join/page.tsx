@@ -22,6 +22,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
+import { WayBack } from "@/components/me/WayBack";
 import { Suspense, useState } from "react";
 import { SeesList } from "@/components/clinic/SeesList";
 import {
@@ -59,6 +60,28 @@ import { type Workspace, selectWorkspace } from "@/lib/workspace";
 
 type Preview = components["schemas"]["InvitationPreview"];
 
+/**
+ * Whether someone is signed in, and as whom. Not through `api`: a 401 there sends the
+ * visitor to sign in, and here it only means "nobody yet" - the page offers both doors.
+ */
+function useWhoIsHere() {
+  return useQuery({
+    queryKey: ["join-me"],
+    queryFn: () =>
+      learnAccount(async () => {
+        const response = await fetch("/api/backend/auth/me");
+        return response.ok ? ((await response.json()) as UserInfo) : null;
+      }),
+    retry: false,
+  });
+}
+
+/** Back, in every state of the page; and Today, for whoever is signed in already. */
+function JoinWays() {
+  const signedIn = useWhoIsHere().data != null;
+  return <WayBack href={signedIn ? "/today" : "/"} home={signedIn} />;
+}
+
 function JoinContent() {
   const { token, ready } = useJoinToken();
   const t = useTranslations("join");
@@ -73,17 +96,7 @@ function JoinContent() {
     enabled: token.length >= 16,
     retry: false,
   });
-  // Whether someone is signed in, and as whom. Not through `api`: a 401 there sends the
-  // visitor to sign in, and here it only means "nobody yet" - the page offers both doors.
-  const me = useQuery({
-    queryKey: ["join-me"],
-    queryFn: () =>
-      learnAccount(async () => {
-        const response = await fetch("/api/backend/auth/me");
-        return response.ok ? ((await response.json()) as UserInfo) : null;
-      }),
-    retry: false,
-  });
+  const me = useWhoIsHere();
   const accept = useMutation({
     mutationFn: () =>
       api.post<Workspace>("invitations/accept", {
@@ -437,6 +450,7 @@ export default function JoinPage() {
   return (
     <GlassRoot text={text}>
       <Screen horizon={170}>
+        <JoinWays />
         <Suspense>
           <JoinContent />
         </Suspense>

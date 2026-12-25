@@ -42,14 +42,34 @@ function band(over: {
 }
 const onStart = vi.fn();
 const onWithout = vi.fn();
+const onBack = vi.fn();
 const tree = (b: Headband) => (
   <NextIntlClientProvider locale="en" messages={en}>
     <QueryClientProvider client={new QueryClient()}>
-      <BandMoment band={b} onStart={onStart} onWithout={onWithout} />
+      <BandMoment
+        band={b}
+        onStart={onStart}
+        onWithout={onWithout}
+        onBack={onBack}
+      />
     </QueryClientProvider>
   </NextIntlClientProvider>
 );
 const button = (name: string) => screen.queryByRole("button", { name });
+
+test("the way back is there while it connects, touches or cannot be reached", () => {
+  const view = render(tree(band({ status: "idle" })));
+  for (const state of [
+    band({ status: "idle" }),
+    band({ status: "connecting" }),
+    band({}),
+  ]) {
+    onBack.mockClear();
+    view.rerender(tree(state));
+    fireEvent.click(button(en.glass.back)!);
+    expect(onBack).toHaveBeenCalledOnce();
+  }
+});
 
 test("one thing to do at a time, and every point named in words", () => {
   const view = render(tree(band({ levels: { TP10: "flat", AF8: "flat" } })));

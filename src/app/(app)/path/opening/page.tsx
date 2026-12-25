@@ -12,7 +12,7 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Character } from "@/components/cast/Character";
-import { BigButton, Foot, Panel, Screen } from "@/components/glass";
+import { BigButton, Foot, HomePill, Panel, Screen } from "@/components/glass";
 import { homeUrl } from "@/components/story/art";
 import { useStoryPage } from "@/components/story/useStoryPage";
 import { setStoryOpened } from "@/lib/story";
@@ -22,7 +22,12 @@ export default function OpeningPage() {
   const t = useTranslations("story.opening");
   const router = useRouter();
   const view = useStoryPage();
-  if (!view) return <Screen>{null}</Screen>;
+  if (!view)
+    return (
+      <Screen>
+        <HomePill />
+      </Screen>
+    );
   const { story, progress, teller } = view;
   // the house on the terrace, whoever lives in it: where every story starts
   const home = homeUrl(story.home);

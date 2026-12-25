@@ -277,11 +277,17 @@ to, is met the first time they enter their own room and never on the way to the 
   page (`api.page`); nothing is stored but "the opening was read" (`bt-story-opened`).
   Free, and sessions that cannot be read, keep the screens from before it. `StoryPath`
   shows the map and the notebook (a switch on a phone, side by side on a wide window);
-  the pages under `/path/` are the notebooks, a page read again, a game still being
-  built, the opening. `TodaySession` takes the walk once (`walkOf`) and tells it: the
+  the pages under `/path/` are the diary (its notebooks, one open, a page read again; all
+  paper on a desk, `components/story/Paper.tsx`), a game still being built, the opening. `TodaySession` takes the walk once (`walkOf`) and tells it: the
   reason of each game, the page's colour a part a game, the closing screens (`StoryEnd`).
-  A drawing is always an `<img>` of its own; what changes in one is a style sheet added
-  to its text (`components/story/art.ts`).
+  A drawing is an `<img>` of its own; what changes in one is a style sheet added to its
+  text (`components/story/art.ts`). The valley's map alone is written into the page:
+  `useMapView` moves the SVG's `viewBox`, so it is sharp at every size, and never keeps a
+  plain wheel from the page.
+- **The person's notes** beside the story's pages (`src/lib/storyNotes.ts`, a copy of the
+  app's; `components/story/NoteBox.tsx`; backend V6-0014, flag `story_notes`): kept on the
+  device under the account's id until sent (`useDeliveries`), forgotten at sign-out, shown
+  to nobody else. Nothing of them on a carer's or an admin's page.
 - **Prototype games** (`src/prototypes/`, `public/prototypes/`, `npm run prototypes`): a
   game of the first notebook still to be made may have a stand-in. Its card
   (`components/story/Building.tsx`, in a session and behind its tile) then says "First

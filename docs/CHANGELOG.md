@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- **The diary of the companion's life is a place of its own**, as in the phone app 0.5.2:
+  notebooks with their covers on a desk, ruled pages held by rings, the drawing taped on,
+  and the page before and after. On a wide window the companion's page and the person's
+  stand side by side. Each notebook has its address (`/path/notebook/[number]`).
+- **A note of one's own** (flag `story_notes`) under "And you?", at the end of a session
+  and in the diary. Only the person reads it. It is kept on the device until it can be
+  sent, saved when the field is left, and taken away by emptying it.
+- **The valley's map can be looked at closely**: buttons, drag, pinch, Ctrl or Cmd with the
+  wheel, the arrows and + and -. It is drawn as shapes at every size, so it stays sharp,
+  and it never holds the page. The first time it says what it is; after that, from the
+  line under it.
+- **A way back and a way to Today everywhere**, also while a page loads, when it cannot be
+  read, and before a session has begun. A rest can be stopped. The welcome can be skipped
+  as a whole.
+- **The page before a game says it is the instructions**, with the game's name and area
+  under it, and its start button is outlined.
+- **Every password can be shown while it is typed**: registration, invitation, the way in
+  for who waits, the second factor and the account's deletion, as at the sign-in.
 - **Everybody who signed up, for an admin** (flag `people_overview`): `/admin/people` lists
   who is playing and who has a brain landscape, with a search, filters and an order;
   `/admin/people/[id]` is one person as a clinic sees its patient - story, program, sessions,

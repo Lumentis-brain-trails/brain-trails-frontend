@@ -49,7 +49,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Medal } from "@/components/coins/CoinRow";
-import { BigButton, Notice, Panel, Screen } from "@/components/glass";
+import { BackPill, BigButton, Notice, Panel, Screen } from "@/components/glass";
 import { HikeMoment } from "@/components/hike/HikeMoment";
 import { useHikeOffer } from "@/components/hike/useHikeOffer";
 import { MomentWithFrank } from "@/components/moment/MomentWithFrank";
@@ -67,7 +67,6 @@ import { partsAfter } from "@/components/story/art";
 import type { Who } from "@/components/cast/shapes";
 import { useMoved } from "@/components/today/useMoved";
 import { TrailNote } from "@/components/trails/TrailNote";
-import { baselineTaskKind } from "@/components/protocol/kinds/BaselineTask";
 import { exerciseTaskKind } from "@/components/protocol/kinds/ExerciseTask";
 import { api, isSignInLost, stayOnLostSignIn } from "@/lib/api";
 import {
@@ -163,10 +162,10 @@ import {
   reasonFor,
   walkOf,
 } from "@/story/walk";
+import { RestStage } from "./RestStage";
 import { WhatProAdds } from "./WhatProAdds";
 
 const Game = exerciseTaskKind.Renderer;
-const Rest = baselineTaskKind.Renderer;
 
 /**
  * Markers buffered before a batch goes: few, so that what a page still holds when it
@@ -188,7 +187,8 @@ type Phase =
   | { at: "refused"; error: unknown }
   | { at: "playing"; index: number }
   // `again`: `next` is a rest just recorded in vain, to be done once more
-  | { at: "between"; next: number; again?: boolean }
+  // `first`: nothing was done yet, so the way back leaves nothing unfinished
+  | { at: "between"; next: number; again?: boolean; first?: boolean }
   /** After the last game of a session with the headband: the trail to the flag. */
   | { at: "hike" }
   // `band`: a headband's recording is still to go up with it
@@ -361,7 +361,6 @@ export function TodaySession({
   // once the session itself is counted. The monthly round is no walk; where there is no
   // story there is none either.
   const tStory = useTranslations("story.session");
-  const tBuilding = useTranslations("story.games");
   const story = useStory();
   const [walk, setWalk] = useState<PageWalk | null>(null);
   if (
@@ -761,7 +760,7 @@ export function TodaySession({
         reasonFor(walk, first) !== null;
       if (from > 0 || isRest(plan.steps[0]) || untold) {
         where.current = { stepIndex: from, between: true };
-        setPhase({ at: "between", next: from });
+        setPhase({ at: "between", next: from, first: true });
       } else {
         begin(plan, 0);
       }
@@ -816,6 +815,8 @@ export function TodaySession({
       if (eyes(step) === "open") frank.restEnded();
       const { duration_s } = step.config as { duration_s: number };
       if (
+        // one the person stopped is not asked of them again
+        result.summary.left !== true &&
         !latest.current.lost &&
         repeated.current !== index &&
         restIsPoor(uncovered.current, duration_s)
@@ -916,12 +917,17 @@ export function TodaySession({
         />
       );
 
-    if (phase.at === "questions") return <QuestionsMoment onDone={answered} />;
-    if (phase.at === "asked") return <Wait>{t("starting")}</Wait>;
+    // before the session is opened, back is the screen before and nothing is left behind
+    const toReady = () => setPhase({ at: "ready" });
+    if (phase.at === "questions")
+      return <QuestionsMoment onDone={answered} onBack={toReady} />;
+    if (phase.at === "asked")
+      return <Wait back={backHref}>{t("starting")}</Wait>;
     if (phase.at === "band")
       return (
         <BandMoment
           band={band}
+          onBack={toReady}
           onStart={() => void start()}
           onWithout={() => {
             setWearing(false);
@@ -955,7 +961,7 @@ export function TodaySession({
             onRetry={() => void program.refetch()}
           />
         );
-      if (!program.data) return <Wait>{t("starting")}</Wait>;
+      if (!program.data) return <Wait back={backHref}>{t("starting")}</Wait>;
       const offer = sessionOffer(program.data);
       if (offer.kind === "none" || offer.kind === "not_ready")
         return (
@@ -988,8 +994,8 @@ export function TodaySession({
               place: page.place,
               year: page.year,
             }}
-            button={tBuilding("skip")}
-            action={{ onClick: () => setSkipped(true) }}
+            above={<WayBack href={backHref} />}
+            onSkip={() => setSkipped(true)}
             onPlay={
               isPrototype(building.slug) ? () => setTrying(true) : undefined
             }
@@ -1020,7 +1026,7 @@ export function TodaySession({
       const rest = isRest(step);
       const ground =
         rest || appearance === "dark" ? "bg-black" : "bg-[#F4EEE3]";
-      const Task = rest ? Rest : Game;
+      const Task = rest ? RestStage : Game;
       return (
         <div
           className={`fixed inset-0 z-50 ${ground}`}
@@ -1113,6 +1119,11 @@ export function TodaySession({
             who="frank"
             headband
             pose="breathe"
+            above={
+              phase.first && (
+                <BackPill onClick={() => stopForToday(next)} home={false} />
+              )
+            }
             title={t(`rest.${eyes(step)}.title`)}
             text={t(`rest.${eyes(step)}.text`)}
           >
@@ -1131,7 +1142,14 @@ export function TodaySession({
             slugs.filter(Boolean).length
           )}
           speech={speech}
-          above={<GameRow games={row(next)} />}
+          above={
+            <>
+              {phase.first && (
+                <BackPill onClick={() => stopForToday(next)} home={false} />
+              )}
+              <GameRow games={row(next)} />
+            </>
+          }
           title={t("pauseTitle")}
           text={t("pauseText", { title: names[next] })}
           extra={
@@ -1223,6 +1241,8 @@ export function TodaySession({
           walk={walk}
           step={closing[told]}
           onNext={() => setTold(told + 1)}
+          onBack={told > 0 ? () => setTold(told - 1) : undefined}
+          onHome={() => router.replace("/today")}
         />
       );
 
@@ -1437,6 +1457,7 @@ function Refused({
   ) => (
     <Moment
       key={refusal}
+      above={<WayBack href={backHref} />}
       moment="between"
       who="frank"
       pose="explain"
@@ -1544,10 +1565,18 @@ function FreePlay({ backHref }: { backHref: string }) {
 }
 
 /** The app is at work: one line on the landscape. `Announcer` says it to a reader. */
-function Wait({ children }: { children: React.ReactNode }) {
+function Wait({
+  back,
+  children,
+}: {
+  /** Where the way back leads; none while a session is kept: leaving then would hurry it. */
+  back?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <Screen className="justify-center">
-      <Panel tone="strong" className="text-center">
+    <Screen>
+      {back && <WayBack href={back} />}
+      <Panel tone="strong" className="my-auto text-center">
         <p className="g-body m-0" aria-hidden>
           {children}
         </p>

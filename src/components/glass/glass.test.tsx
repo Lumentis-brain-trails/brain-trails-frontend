@@ -410,3 +410,13 @@ test("somebody speaks with their name; a panel can be any element", () => {
   });
   expect(container.querySelectorAll("svg[aria-hidden]")).toHaveLength(1);
 });
+
+test("a password can be shown while it is typed, and hidden again", () => {
+  show(<TextField label="Password" type="password" />);
+  const field = screen.getByLabelText<HTMLInputElement>("Password");
+  expect(field.type).toBe("password");
+  fireEvent.click(screen.getByRole("button", { name: "Show" }));
+  expect(field.type).toBe("text");
+  fireEvent.click(screen.getByRole("button", { name: "Hide" }));
+  expect(field.type).toBe("password");
+});

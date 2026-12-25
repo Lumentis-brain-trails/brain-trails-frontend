@@ -22,6 +22,7 @@ import { lineOf } from "@/components/cast/voice";
 import { GameScene } from "@/components/coins/Coin";
 import { GAMES, isGameSlug } from "@/components/coins/games";
 import {
+  BackPill,
   BigButton,
   Foot,
   Notice,
@@ -77,7 +78,12 @@ export function ExercisePlay({
     retry: false,
   });
 
-  if (detail.isPending) return <Screen>{null}</Screen>;
+  if (detail.isPending)
+    return (
+      <Screen>
+        <WayBack href={backHref} />
+      </Screen>
+    );
   // a failed refresh of a game already read is not worth a notice
   if (!detail.data)
     return (
@@ -126,6 +132,7 @@ export function ExercisePlay({
       <Moment
         key="context"
         moment="before"
+        above={<BackPill onClick={() => setPhase("ready")} />}
         speech={{ who: story.teller, text: context.reason }}
         title={title}
         extra={
@@ -136,7 +143,7 @@ export function ExercisePlay({
           )
         }
       >
-        <BigButton icon="play" onClick={() => setPhase("playing")}>
+        <BigButton kind="sun" icon="play" onClick={() => setPhase("playing")}>
           {tStory("begin")}
         </BigButton>
       </Moment>
@@ -151,6 +158,7 @@ export function ExercisePlay({
     >
       {exercise.base_url ? (
         <BigButton
+          kind="sun"
           icon="play"
           onClick={() => setPhase(context ? "context" : "playing")}
         >
@@ -186,7 +194,7 @@ function GamePage({
     return (
       <Screen>
         <WayBack href={backHref} />
-        <SkyHeader title={title} />
+        <SkyHeader above={title} title={t("instructions")} />
         <Panel tone="strong">
           {summary && <p className="g-body m-0">{summary}</p>}
           <p className="g-small mt-3 mb-0">{t("calm")}</p>
@@ -205,8 +213,12 @@ function GamePage({
         </div>
       </div>
       <Panel tone="strong" className="-mt-12">
-        <h1 className="g-title m-0">{title}</h1>
-        <p className="g-small mt-1 mb-4">{tArea(slug)}</p>
+        {/* what this page is comes first: under the game's name alone nobody could tell
+            that it was the one to read before playing */}
+        <h1 className="g-title m-0">{t("instructions")}</h1>
+        <p className="g-small mt-1 mb-4 font-bold">
+          {`${title} · ${tArea(slug)}`}
+        </p>
         <Steps
           hue={hue}
           items={[

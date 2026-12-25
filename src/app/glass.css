@@ -46,6 +46,7 @@
   --p-wood: #2f5f47;
   /* on the land in our own drawings */
   --p-grove: #74b98c;
+  --p-pine: #3f7a5c;
   --p-rock: #e2cba6;
   --p-rock-deep: #c6a577;
   --p-earth: #9c7248;
@@ -132,6 +133,8 @@
   --meadow: var(--p-meadow);
   --sun: var(--p-sun-pale);
   --on-sky: var(--p-ink);
+  /* the desk the diary lies on, in place of the landscape */
+  --desk: var(--p-rock);
 
   /* type: one face in this room, in two weights, whatever a class asks for: one to
      read, one for what names or starts something. A title is larger and bold. */
@@ -258,6 +261,7 @@
   --meadow: var(--p-dusk-meadow);
   --sun: var(--p-moon);
   --on-sky: var(--p-star);
+  --desk: var(--p-dusk-far);
   --surface-2: rgba(255, 248, 234, 0.1);
   --surface-3: rgba(255, 248, 234, 0.18);
   --accent-soft: rgba(131, 167, 227, 0.16);
@@ -382,7 +386,9 @@
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
-    .g-panel:is([data-tone="sun"], [data-tone="leaf"], [data-tone="cream"]) {
+    .g-panel:is([data-tone="sun"], [data-tone="leaf"], [data-tone="cream"]),
+    .g-paper,
+    .g-cover {
       color-scheme: light;
       --g-ink: var(--p-ink);
       --g-ink-2: var(--p-ink-soft);
@@ -461,6 +467,8 @@
       box-shadow:
         inset 0 1.5px 0 rgba(255, 255, 255, 0.8),
         0 8px 18px var(--g-shade);
+      /* outlined in ink: on a pale page the fill alone does not read as a button */
+      border: 2.5px solid var(--g-paper-ink);
     }
     .g-button[data-kind="quiet"] {
       min-height: var(--g-target);
@@ -588,6 +596,17 @@
       overflow: clip;
       container: g-screen / inline-size;
       background: var(--meadow);
+    }
+    .g-screen[data-ground="desk"] {
+      background: var(--desk);
+    }
+    /* the way back at one end, Today at the other */
+    .g-ways {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
     .g-screen-in {
       --g-bar-room: 0px;
@@ -993,24 +1012,55 @@
       background: var(--meadow);
     }
     .g-map-window {
-      height: clamp(280px, calc(100dvh - 340px), 640px);
-      overflow: hidden auto;
-      overscroll-behavior: contain;
+      position: relative;
+      height: clamp(280px, calc(100dvh - 410px), 640px);
     }
-    .g-map-window:focus-visible {
+    /* what the hands move: a finger is read here, and scrolls the page past the edge */
+    .g-map-hands {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .g-map-hands:active {
+      cursor: grabbing;
+    }
+    .g-map-hands:focus-visible {
       outline: 3px solid var(--g-ink);
       outline-offset: -3px;
     }
     .g-map-land {
-      position: relative;
-      width: 100%;
-      container-type: inline-size;
-    }
-    .g-map-land > img {
       position: absolute;
       inset: 0;
+      display: block;
       width: 100%;
       height: 100%;
+    }
+    .g-map-buttons {
+      position: absolute;
+      right: 10px;
+      bottom: calc(var(--foot, 40px) + 10px);
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .g-map-button {
+      display: flex;
+      width: 52px;
+      height: 52px;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--g-ink);
+      border-radius: 50%;
+      background: var(--g-solid);
+      color: var(--g-ink);
+    }
+    .g-map-button[aria-disabled] > svg {
+      opacity: 0.35;
     }
     .g-map-line {
       position: absolute;
@@ -1034,15 +1084,13 @@
     .g-map-person {
       position: absolute;
       line-height: 0;
+      pointer-events: none;
       transform: translate(-50%, -98%);
     }
     .g-map-person > svg {
       position: relative;
       width: auto;
-      height: max(42px, 11cqw);
-    }
-    .g-map-person[data-walks] > svg {
-      height: max(50px, 13cqw);
+      height: var(--tall);
     }
     .g-map-person[data-walks]::before {
       position: absolute;
@@ -1062,10 +1110,197 @@
       display: none;
     }
     .g-story-book,
-    .g-open-page {
+    .g-story-map {
       display: flex;
       flex-direction: column;
       gap: var(--g-gap);
+    }
+    /* ---- the diary: paper on a desk, where the rest of the app is glass on a land ---- */
+    /* behind the path's notebook view, over the landscape that its map stands on */
+    .g-desk-under {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: var(--desk);
+    }
+    .g-paper {
+      position: relative;
+      display: flex;
+      min-width: 0;
+      box-sizing: border-box;
+      flex-direction: column;
+      gap: 12px;
+      padding: 18px 16px 18px 30px;
+      border: 1.5px solid var(--p-rock-deep);
+      border-radius: 8px;
+      background: var(--p-paper);
+      box-shadow: 0 5px 12px var(--g-shade);
+      color: var(--g-ink);
+    }
+    .g-paper[data-tint="cream"] {
+      background: var(--p-cream);
+    }
+    /* the margin's blue line */
+    .g-paper::before {
+      position: absolute;
+      inset-block: 0;
+      left: 18px;
+      width: 1.5px;
+      background: var(--p-blue);
+      content: "";
+    }
+    /* a line of the paper under each line of words, at any size of text */
+    .g-written {
+      background-image: linear-gradient(
+        transparent calc(100% - 1px),
+        var(--p-haze) 0
+      );
+      background-position-y: -3px;
+      background-size: 100% 1.5em;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+      white-space: pre-line;
+    }
+    .g-field-note {
+      min-height: 0;
+      line-height: 1.5;
+      resize: vertical;
+    }
+    .g-taped {
+      position: relative;
+      width: calc(100% - 16px);
+      max-width: 400px;
+      margin: 6px auto 0;
+    }
+    .g-taped::before,
+    .g-taped::after {
+      position: absolute;
+      top: -8px;
+      z-index: 1;
+      width: 52px;
+      height: 18px;
+      background: var(--p-orange-light);
+      content: "";
+      opacity: 0.85;
+    }
+    .g-taped::before {
+      left: -10px;
+      transform: rotate(-24deg);
+    }
+    .g-taped::after {
+      right: -10px;
+      transform: rotate(24deg);
+    }
+    /* its own measure: how the pages lie depends on the room they have, not on the window */
+    .g-open-room {
+      container: g-book / inline-size;
+    }
+    .g-open-book {
+      display: flex;
+      flex-direction: column;
+    }
+    .g-open-book > .g-paper {
+      flex: 1 1 0;
+      padding-block: 26px;
+    }
+    .g-rings {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: round(down, calc(100% - 24px), 30px);
+      height: 28px;
+      flex: none;
+      margin: -10px auto;
+    }
+    .g-rings[data-upright] {
+      display: none;
+      width: 28px;
+      height: auto;
+      margin: 12px -10px;
+    }
+    @container g-book (min-width: 640px) {
+      .g-open-book {
+        flex-direction: row;
+      }
+      .g-rings {
+        display: none;
+      }
+      .g-rings[data-upright] {
+        display: block;
+      }
+    }
+    /* the notebooks on the desk */
+    .g-shelf {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @container g-book (min-width: 520px) {
+      .g-shelf {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    @container g-book (min-width: 800px) {
+      .g-shelf {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    .g-cover {
+      position: relative;
+      display: flex;
+      height: 100%;
+      min-height: 190px;
+      box-sizing: border-box;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      overflow: hidden;
+      padding: 14px 10px 14px 26px;
+      border: 2px solid var(--p-ink);
+      border-radius: 4px 10px 10px 4px;
+      background: var(--p-mist);
+      color: var(--g-ink);
+    }
+    .g-cover[data-here] {
+      border: 4px solid var(--p-orange);
+    }
+    /* the spine */
+    .g-cover::before {
+      position: absolute;
+      inset-block: 0;
+      left: 0;
+      width: 16px;
+      box-sizing: border-box;
+      border-right: 2px solid var(--p-ink);
+      background: rgba(28, 37, 72, 0.35);
+      content: "";
+    }
+    .g-cover[data-closed]::before {
+      background: var(--p-haze);
+    }
+    .g-cover-label {
+      display: flex;
+      width: 100%;
+      box-sizing: border-box;
+      flex-direction: column;
+      padding: 8px 10px;
+      border: 1.5px solid var(--p-ink);
+      border-radius: 6px;
+      background: var(--p-paper);
+      overflow-wrap: anywhere;
+    }
+    .g-cover-state {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--p-paper);
+      font-weight: 700;
+    }
+    .g-cover[data-here] .g-cover-state {
+      background: var(--p-orange-light);
     }
     .g-teller {
       display: flex;
@@ -1075,27 +1310,6 @@
     .g-teller > svg {
       flex: none;
       margin-inline: -14px -10px;
-    }
-    /* a notebook in the list: its number, or a tick once it is finished */
-    .g-book-mark {
-      display: flex;
-      flex: none;
-      width: 44px;
-      height: 44px;
-      align-items: center;
-      justify-content: center;
-      border-radius: 50%;
-      background: var(--g-tone-leaf);
-      color: var(--g-paper-ink);
-      font-size: var(--g-body);
-      font-weight: 700;
-    }
-    .g-book-mark[data-state="here"] {
-      background: var(--g-tone-sun);
-    }
-    .g-book-mark[data-state="done"] {
-      background: var(--g-active);
-      color: var(--g-on-active);
     }
     /* a word on a small paper of its own: "under construction" */
     .g-tag {
@@ -1590,7 +1804,8 @@
       .g-story-path {
         max-width: 1160px;
       }
-      .g-story-switch {
+      .g-story-switch,
+      .g-desk-under {
         display: none;
       }
       .g-story-views {
@@ -1605,12 +1820,11 @@
         flex-direction: column;
       }
       .g-story-path .g-map-window {
-        height: max(480px, calc(100dvh - 190px));
+        height: max(480px, calc(100dvh - 260px));
       }
       .g-charts {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-      .g-open-page,
       .g-backpack {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

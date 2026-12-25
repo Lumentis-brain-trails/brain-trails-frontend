@@ -11,7 +11,7 @@
  * says so and offers it, and what is played there is counted nowhere.
  *
  * The same calm page stands in a session (the button skips it and the games follow) and
- * behind its tile among the games (the button goes back). Twin of the phone app's.
+ * behind its tile among the games (nothing to skip: the way back is at the top). Twin of the phone app's.
  */
 import { useLocale, useTranslations } from "next-intl";
 import { Character } from "@/components/cast/Character";
@@ -29,8 +29,8 @@ export function BuildingMoment({
   game,
   teller,
   place,
-  button,
-  action,
+  above,
+  onSkip,
   onPlay,
 }: {
   game: (typeof FUTURE_GAMES)[number];
@@ -38,9 +38,10 @@ export function BuildingMoment({
   teller: Who;
   /** The page it belongs to: its place and year. */
   place: { page: number; place: string; year: number } | null;
-  /** What the one button says: "Skip" in a session, "Back" from the games. */
-  button: string;
-  action: { href: string } | { onClick: () => void };
+  /** The way out, at the top. */
+  above?: React.ReactNode;
+  /** Passes it by, in a session. */
+  onSkip?: () => void;
   /** Plays the game's prototype, where there is one. */
   onPlay?: () => void;
 }) {
@@ -48,6 +49,7 @@ export function BuildingMoment({
   const locale = storyLocale(useLocale());
   return (
     <Screen horizon={250}>
+      {above}
       <div className="g-moment-figure flex justify-center">
         <Character who={teller} pose="explain" size={200} />
       </div>
@@ -71,9 +73,11 @@ export function BuildingMoment({
             {t("try")}
           </BigButton>
         )}
-        <BigButton kind={onPlay ? "quiet" : undefined} {...action}>
-          {button}
-        </BigButton>
+        {onSkip && (
+          <BigButton kind={onPlay ? "quiet" : undefined} onClick={onSkip}>
+            {t("skip")}
+          </BigButton>
+        )}
       </Foot>
     </Screen>
   );

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import en from "../../../messages/en.json";
 import { answer, newWorld, renderApp } from "@/test/person";
@@ -7,11 +7,16 @@ import { GlassShell } from "@/components/shell/GlassShell";
 import PageError from "./error";
 
 const world = newWorld();
+/** The service takes for ever to say what this person has. */
+const asks = { unanswered: false };
 const post = vi.fn(async (...sent: unknown[]) => void sent);
 vi.mock("@/lib/api", async (orig) => ({
   ...(await orig<typeof import("@/lib/api")>()),
   api: {
-    get: (p: string) => answer(world, p),
+    get: (p: string) =>
+      asks.unanswered && /entitlements|program/.test(p)
+        ? new Promise(() => {})
+        : answer(world, p),
     post: (...a: unknown[]) => post(...a),
   },
 }));
@@ -61,4 +66,21 @@ test("on the working side it is the site's own error page", () => {
   surface = "desk";
   renderApp(<PageError error={new Error("boom")} reset={vi.fn()} />);
   expect(screen.queryByText(en.app.broken.title)).toBeNull();
+});
+
+test("a service that does not answer still leaves the places everybody has", async () => {
+  asks.unanswered = true;
+  renderApp(
+    <GlassShell surface="glass">
+      <PageError error={new Error("boom")} reset={vi.fn()} />
+    </GlassShell>
+  );
+  const bar = await screen.findByRole("navigation", {}, { timeout: 4000 });
+  const names = within(bar)
+    .getAllByRole("link")
+    .map((link) => link.textContent);
+  expect(names).toContain(en.app.places.today);
+  expect(names).toContain(en.app.places.me);
+  expect(names).not.toContain(en.app.places.path);
+  asks.unanswered = false;
 });

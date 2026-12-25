@@ -42,6 +42,7 @@ export const PALETTE = {
   wood: "#2f5f47",
   // on the land in our own drawings: a wood seen from afar, bare rock, trodden earth
   grove: "#74b98c",
+  pine: "#3f7a5c",
   rock: "#e2cba6",
   rockDeep: "#c6a577",
   earth: "#9c7248",

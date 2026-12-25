@@ -3,7 +3,8 @@
  *
  * The column is a stack with one gap; `Foot` keeps the buttons at its bottom. On a wide
  * window the bar becomes a column on the left (a container query: the same markup). The
- * landscape is the same on every screen: none asks for a sky of its own.
+ * landscape is the same on every screen: none asks for a sky of its own. Only the diary is
+ * another place, and has a desk instead (`ground`).
  */
 import { cn } from "@/components/ui";
 import { Backdrop, type BackdropProps } from "./Backdrop";
@@ -15,6 +16,7 @@ export function Screen({
   barWhenWide = false,
   label,
   spread = false,
+  ground,
   className,
   children,
 }: Omit<BackdropProps, "fixed"> & {
@@ -32,12 +34,14 @@ export function Screen({
    * `Screen` has the same prop.
    */
   spread?: boolean;
+  /** What the screen stands on in place of the landscape: the diary lies on a desk. */
+  ground?: "desk";
   className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <div className="g-screen">
-      <Backdrop horizon={horizon} sun={sun} />
+    <div className="g-screen" data-ground={ground}>
+      {!ground && <Backdrop horizon={horizon} sun={sun} />}
       <div
         className="g-screen-in"
         data-bar={bar ? (barWhenWide ? "wide" : "") : undefined}

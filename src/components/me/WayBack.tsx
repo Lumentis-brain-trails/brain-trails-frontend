@@ -18,8 +18,15 @@ export function useWayBack(href: string): () => void {
   }, [href, router]);
 }
 
-export function WayBack({ href }: { href: string }) {
-  return <BackPill onClick={useWayBack(href)} />;
+export function WayBack({
+  href,
+  home,
+}: {
+  href: string;
+  /** Off where there is no Today yet: nobody is signed in. */
+  home?: boolean;
+}) {
+  return <BackPill onClick={useWayBack(href)} home={home} />;
 }
 
 /** "Done", "Close", "Back to Today": the large button that ends what was opened. */

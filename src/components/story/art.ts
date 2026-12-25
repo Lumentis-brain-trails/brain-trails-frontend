@@ -3,8 +3,9 @@
  * (`npm run story` copies them from the phone app), each asked for by the page that
  * shows it and by no other. Pure: nothing here draws or asks.
  *
- * A drawing is always shown as a picture of its own (`<img>`), never written into the
- * page: twelve of them use the same names inside. What changes in one (a stretch of the
+ * A drawing is shown as a picture of its own (`<img>`), not written into the page: twelve
+ * of them use the same names inside. The one written into the page is the valley's map,
+ * which is enlarged and moved as shapes (`inlined`). What changes in one (a stretch of the
  * valley in one of its three states, the hour's colours, a part of a page's colour) is
  * said by a style sheet added to its text, so the markup is never edited.
  */
@@ -37,6 +38,16 @@ export function styled(svg: string, css: string): string {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
     `${svg.slice(0, end)}<style>${css}</style>${svg.slice(end)}`
   )}`;
+}
+
+/**
+ * What an `<svg>` of the page holds to be the drawing, with a style sheet of ours: the
+ * drawing's text without its own outer element, whose `viewBox` the page then moves.
+ */
+export function inlined(svg: string, css: string): string {
+  const start = svg.indexOf(">", svg.indexOf("<svg")) + 1;
+  const end = svg.lastIndexOf("</svg>");
+  return `${svg.slice(start, end)}<style>${css}</style>`;
 }
 
 /** What hides the parts of a page's colour that no game has brought yet. */
@@ -89,7 +100,9 @@ export function valleyCss(trail: TrailView, scene: string): string {
   return [...stretches, ...hour].join("");
 }
 
-const [, , WIDE, TALL] = land.viewBox;
+/** The valley's own frame, in the units it was drawn in. */
+export const VALLEY_BOX = land.viewBox;
+const [, , WIDE, TALL] = VALLEY_BOX;
 /** The valley's proportions: it is twice as tall as it is wide. */
 export const VALLEY_RATIO = WIDE / TALL;
 
@@ -131,12 +144,4 @@ export function onValley(at: Point): [x: number, y: number] {
 export function focusOf(trail: TrailView): Point {
   const today = STRETCHES.find((stretch) => stretch.id === trail.today);
   return today ? today.points[today.points.length - 1] : trail.walkerAt;
-}
-
-/**
- * How far down a map `tall` high is scrolled so that `at` (from its top) is in the
- * middle of a window `room` high: never above the top or below the foot.
- */
-export function openAt(at: number, tall: number, room: number): number {
-  return Math.round(Math.max(0, Math.min(tall - room, at - room / 2)));
 }

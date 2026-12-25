@@ -1,7 +1,8 @@
 "use client";
 
 /** Choosing: a few words in a row, one of several people, on or off, a line of text. */
-import { useId } from "react";
+import { useTranslations } from "next-intl";
+import { useId, useState } from "react";
 import { Panel } from "./Panel";
 import { GlassIcon } from "./icons";
 
@@ -120,11 +121,15 @@ export function SwitchRow({
   );
 }
 
-/** A line of text with its name above it and, when wrong, what to do under it. */
+/**
+ * A line of text with its name above it and, when wrong, what to do under it. A password
+ * can always be shown while it is typed: written blind, a long one is seldom right.
+ */
 export function TextField({
   label,
   hint,
   error,
+  type,
   ...input
 }: {
   label: string;
@@ -132,19 +137,40 @@ export function TextField({
   error?: string;
 } & Omit<React.ComponentPropsWithRef<"input">, "id" | "className">) {
   const id = useId();
+  const t = useTranslations("public.login");
+  const [shown, setShown] = useState(false);
+  const secret = type === "password";
   const note = error ?? hint;
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="g-small font-bold">
         {label}
       </label>
-      <input
-        id={id}
-        className="g-field"
-        aria-invalid={error ? true : undefined}
-        aria-describedby={note ? `${id}-note` : undefined}
-        {...input}
-      />
+      <span className="relative block">
+        <input
+          id={id}
+          className="g-field"
+          style={secret ? { paddingRight: "7em" } : undefined}
+          type={secret && shown ? "text" : type}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={note ? `${id}-note` : undefined}
+          {...(secret && {
+            autoCapitalize: "none",
+            autoCorrect: "off",
+            spellCheck: false,
+          })}
+          {...input}
+        />
+        {secret && (
+          <button
+            type="button"
+            onClick={() => setShown((now) => !now)}
+            className="g-small absolute inset-y-0 right-0 min-w-20 px-4 font-bold"
+          >
+            {t(shown ? "hide" : "show")}
+          </button>
+        )}
+      </span>
       {/* what is wrong is told by its mark and its words: the mark in amber, the
           words in ink and bold, never by a colour alone */}
       {note && (

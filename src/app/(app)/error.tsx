@@ -20,6 +20,7 @@ export default function PageError(props: {
   reset: () => void;
 }) {
   const t = useTranslations("app.broken");
+  const tNav = useTranslations("glass.nav");
   const surface = useSurface();
   const { error, reset } = props;
   const page = routePattern(usePathname(), useParams());
@@ -35,6 +36,9 @@ export default function PageError(props: {
         {t("text")}
       </Notice>
       <BigButton onClick={reset}>{t("again")}</BigButton>
+      <BigButton kind="quiet" href="/today">
+        {tNav("home")}
+      </BigButton>
     </AppScreen>
   );
 }

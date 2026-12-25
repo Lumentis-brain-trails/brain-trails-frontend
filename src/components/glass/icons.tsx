@@ -12,6 +12,11 @@ const PATHS = {
   tick: "M5 12 L10 17 L19 7",
   back: "M15 5 L8 12 L15 19",
   next: "M9 5 L16 12 L9 19",
+  plus: "M12 5 V19 M5 12 H19",
+  minus: "M5 12 H19",
+  // where somebody is: a ring with its four marks and its middle
+  here: "M12 2.5 V6 M12 18 V21.5 M2.5 12 H6 M18 12 H21.5 M6 12 A6 6 0 1 0 18 12 A6 6 0 1 0 6 12 M11.9 12 H12.1",
+  pencil: "M4 20 L5 15.5 L16 4.5 L19.5 8 L8.5 19 Z M13.5 7 L17 10.5",
   pause: "M9 6 V18 M15 6 V18",
   alert: "M12 4.5 V13.5 M12 19 V19.1",
   close: "M6 6 L18 18 M18 6 L6 18",

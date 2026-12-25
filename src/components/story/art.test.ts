@@ -4,12 +4,13 @@ import path from "node:path";
 import { describe, expect, test } from "vitest";
 import { PLACES, STRETCHES, progressOf, storyFor } from "@/story";
 import {
+  VALLEY_URL,
   artUrl,
   focusOf,
   homeUrl,
+  inlined,
   houseUrl,
   onValley,
-  openAt,
   partsAfter,
   partsCss,
   styled,
@@ -115,10 +116,14 @@ describe("the valley", () => {
     expect(onValley([0.5, 0.01])).toEqual([0.5, 0.01]);
   });
 
-  test("opens on the day's stretch and never beyond its edges", () => {
-    expect(openAt(500, 1000, 400)).toBe(300);
-    expect(openAt(50, 1000, 400)).toBe(0);
-    expect(openAt(990, 1000, 400)).toBe(600);
+  test("is written into the page as shapes: the drawing without its own frame", () => {
+    const svg = readFileSync(file(VALLEY_URL), "utf8");
+    const inside = inlined(svg, "#a{display:none}");
+    expect(inside.startsWith("<svg")).toBe(false);
+    expect(inside.endsWith("<style>#a{display:none}</style>")).toBe(true);
+    expect(svg).toContain(inside.slice(0, -31));
+    // shapes all the way: nothing in it that would blur when enlarged
+    expect(inside).not.toMatch(/<image|<filter|<foreignObject/);
   });
 });
 
