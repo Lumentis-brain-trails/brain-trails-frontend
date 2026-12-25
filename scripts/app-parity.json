@@ -175,6 +175,7 @@
   "appOnlyMessages": {
     "signIn": "The app's own sign-in screen; here it is the entry page (`public.login`, `auth.status`), with the same sentences for a wrong password, a wrong code and an account that is not open yet.",
     "signedOut": "The app's own screen for a sign-in that ran out; here whoever is signed out meets the sign-in page.",
+    "forgot": "The app's own screen for asking the link; here it is `public.forgot`, with the same steps. The page the link opens is this site's alone (`/reset`), for both.",
     "register": "The app's short registration form; here it is the entry page's (`public.register`), with its own hints.",
     "join": "Pasting an invitation link by hand: in a browser the link itself opens `/join`.",
     "me": "Me's foot in the app: the app's version and the test bench. Who is signed in is said here too (`app.me.signedInAs`).",
@@ -193,6 +194,10 @@
     {
       "app": "(out)/register",
       "web": "/register"
+    },
+    {
+      "app": "(out)/forgot",
+      "web": "/forgot"
     },
     {
       "app": "(out)/join",
