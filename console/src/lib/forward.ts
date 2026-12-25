@@ -5,6 +5,7 @@
  * headers the browser needs (paging, downloads).
  */
 import { NextRequest, NextResponse } from "next/server";
+import { isCrossOriginWrite } from "@/lib/proxyGuard";
 import { errorBody } from "./server";
 
 export interface Target {
@@ -107,6 +108,12 @@ export async function forward(
   path: string[],
   target: Target
 ): Promise<NextResponse> {
+  if (isCrossOriginWrite(request)) {
+    return NextResponse.json(
+      errorBody("cross_origin", "writes must come from the console"),
+      { status: 403 }
+    );
+  }
   const segments = allowedSegments(path, target.allowed);
   if (segments === null) {
     return NextResponse.json(errorBody("forbidden_path", "path not allowed"), {

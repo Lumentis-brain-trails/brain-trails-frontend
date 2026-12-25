@@ -471,7 +471,15 @@ describe("signing in", () => {
 
 describe("the second factor", () => {
   test("enrol and verify need the pending cookie", async () => {
-    expect((await enrollRoute.POST()).status).toBe(401);
+    expect(
+      (
+        await enrollRoute.POST(
+          new Request("http://localhost/api/session/totp/enroll", {
+            method: "POST",
+          })
+        )
+      ).status
+    ).toBe(401);
     const req = new NextRequest("http://c/x", {
       method: "POST",
       body: '{"code":"123456"}',
@@ -485,7 +493,11 @@ describe("the second factor", () => {
     replies.push({
       body: { qr_svg: "<svg/>", secret: "S", otpauth_uri: "otpauth://x" },
     });
-    const res = await enrollRoute.POST();
+    const res = await enrollRoute.POST(
+      new Request("http://localhost/api/session/totp/enroll", {
+        method: "POST",
+      })
+    );
     expect(await res.json()).toMatchObject({ secret: "S" });
     expect(call(0).url).toBe(
       "http://localhost:8100/ops/v1/session/totp/enroll"

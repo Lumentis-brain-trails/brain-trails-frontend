@@ -45,8 +45,25 @@ describe("auth routes", () => {
     expect((await res.json()).error.code).toBe("account_pending");
   });
 
+  test("a login posted from another site is refused before the backend", async () => {
+    const res = await login(
+      new NextRequest("http://localhost/api/auth/login", {
+        method: "POST",
+        headers: {
+          "sec-fetch-site": "cross-site",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ email: "a@b.c", password: "x" }),
+      })
+    );
+    expect(res.status).toBe(403);
+    expect((await res.json()).error.code).toBe("cross_origin");
+  });
+
   test("logout clears the cookie", async () => {
-    const res = await logout();
+    const res = await logout(
+      new Request("http://localhost/api/auth/logout", { method: "POST" })
+    );
     const cookie = res.cookies.get("bt_token");
     expect(cookie?.value).toBe("");
     expect(cookie?.maxAge).toBe(0);

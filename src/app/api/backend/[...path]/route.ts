@@ -4,6 +4,7 @@
  */
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
+import { isCrossOriginWrite, safeSegments } from "@/lib/proxyGuard";
 
 const API_URL = process.env.API_URL ?? "http://localhost:8000";
 const API_DEPLOYED =
@@ -53,11 +54,27 @@ async function forward(
   request: NextRequest,
   path: string[]
 ): Promise<NextResponse> {
-  const joined = path.join("/");
+  if (isCrossOriginWrite(request)) {
+    return NextResponse.json(
+      {
+        error: {
+          code: "cross_origin",
+          message: "writes must come from this site",
+        },
+      },
+      { status: 403 }
+    );
+  }
+  // Decoded and checked one segment at a time, so `..` or `%2F` can't climb out of the
+  // allow-list once the upstream URL is built.
+  const segments = safeSegments(path);
+  const joined = segments?.join("/") ?? "";
   if (
-    !ALLOWED_PREFIXES.some(
-      (p) => joined === p.replace(/\/$/, "") || joined.startsWith(p)
-    )
+    segments === null ||
+    !ALLOWED_PREFIXES.some((p) => {
+      const base = p.replace(/\/$/, "");
+      return joined === base || joined.startsWith(`${base}/`);
+    })
   ) {
     return NextResponse.json(
       { error: { code: "forbidden_path", message: "path not allowed" } },
@@ -65,7 +82,9 @@ async function forward(
     );
   }
   const token = (await cookies()).get("bt_token")?.value;
-  const url = new URL(`${API_URL}/${joined}`);
+  const url = new URL(
+    `${API_URL}/${segments.map(encodeURIComponent).join("/")}`
+  );
   request.nextUrl.searchParams.forEach((value, key) =>
     url.searchParams.set(key, value)
   );
