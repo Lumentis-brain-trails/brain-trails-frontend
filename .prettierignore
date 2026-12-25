@@ -33,3 +33,5 @@ src/lib/live/wire.ts
 scripts/app-parity.json
 # the prototype games, pages copied from the phone app (npm run prototypes)
 public/prototypes
+# the encrypted Android file and its manifest, written by scripts/protect-download.mjs
+public/downloads

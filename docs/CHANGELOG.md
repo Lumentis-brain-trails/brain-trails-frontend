@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **The Android app is downloaded here**: "Get the Android app" on the entry screen and at
+  the sign-in leads to `/download`, which asks for the password we give testers. The file
+  is published encrypted (`scripts/protect-download.mjs`), because this repository is public.
 - **A sign-in that lasts.** "Keep me signed in", on by default at the sign-in page and at
   an invitation: the server renews the sign-in by itself, and only the backend saying it is
   over asks for the password again. A failing network signs nobody out.
