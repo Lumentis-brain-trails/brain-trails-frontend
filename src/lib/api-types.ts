@@ -864,9 +864,30 @@ export interface paths {
          *     Wrong credentials give a generic 401; pending/rejected/unverified accounts give a 403
          *     whose code says which step is missing. An account with a second factor gets 401
          *     `mfa_code_required` until `code` is sent too, then 401 `mfa_code_invalid` for a wrong
-         *     one and 429 `mfa_locked` after five (`app.auth.mfa`). Rate-limited per client address.
+         *     one and 429 `mfa_locked` after five (`app.auth.mfa`). With `keep_signed_in` the answer
+         *     carries a refresh token too (`POST /auth/refresh`). Rate-limited per client address.
          */
         post: operations["login_auth_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Logout
+         * @description Sign one device out: its refresh token stops working. Always 200, however often.
+         */
+        post: operations["logout_auth_logout_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1145,6 +1166,78 @@ export interface paths {
          *     401 `invalid_credentials` for a wrong password, 409 `mfa_already_on`.
          */
         post: operations["setup_auth_mfa_setup_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/password/forgot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Forgot Password
+         * @description Email a link to choose a new password; the answer never says whether anyone has it.
+         *
+         *     An account still waiting to confirm its address gets a new confirmation link instead
+         *     (`app.auth.passwords.ask`). The message leaves after the answer, so neither its
+         *     delay nor its failure tells an account from no account. Rate-limited per client
+         *     address, and three an hour for one account.
+         */
+        post: operations["forgot_password_auth_password_forgot_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/password/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reset Password
+         * @description Set the new password with the emailed link, and sign every device out (V6-0011).
+         *
+         *     400 `invalid_token` when the link is unknown, used or expired. The second factor, where
+         *     there is one, is still asked at the next sign-in. The account is told by email.
+         */
+        post: operations["reset_password_auth_password_reset_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh Tokens
+         * @description A new access token for a device that stayed signed in (V6-0011).
+         *
+         *     The refresh token comes back unchanged, its end moved on (`app.auth.refresh` says for
+         *     how long). 401 `refresh_invalid` when it is unknown, revoked or over: only then does
+         *     the client ask for the password. Rate-limited per client address.
+         */
+        post: operations["refresh_tokens_auth_refresh_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7086,6 +7179,22 @@ export interface components {
             last: components["schemas"]["RoundEndOut"];
         };
         /**
+         * ForgotPasswordIn
+         * @description The address of whoever cannot remember their password.
+         *
+         *     `locale` is the language of the form they filled in; the message is written in it when
+         *     the account never chose one of its own.
+         */
+        ForgotPasswordIn: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /** Locale */
+            locale?: ("en" | "it") | null;
+        };
+        /**
          * GameOpenIn
          * @description What the class is doing, as the teacher's screen names it (opaque to the server).
          */
@@ -7742,7 +7851,8 @@ export interface components {
          * @description Email and password, and the second factor's code where the account has one.
          *
          *     `code` is from the authenticator app, or a recovery code. A client leaves it out at
-         *     first and asks for it after a 401 `mfa_code_required`.
+         *     first and asks for it after a 401 `mfa_code_required`. `keep_signed_in` asks for a
+         *     refresh token too (`app.auth.refresh`), for a client that can keep one safely.
          */
         LoginIn: {
             /** Code */
@@ -7752,6 +7862,11 @@ export interface components {
              * Format: email
              */
             email: string;
+            /**
+             * Keep Signed In
+             * @default false
+             */
+            keep_signed_in: boolean;
             /** Password */
             password: string;
         };
@@ -9724,6 +9839,14 @@ export interface components {
             recovery_codes: string[];
         };
         /**
+         * RefreshIn
+         * @description The refresh token a device was given at sign-in.
+         */
+        RefreshIn: {
+            /** Refresh Token */
+            refresh_token: string;
+        };
+        /**
          * RefuseIn
          * @description Why the teacher could not verify; shown to the student, never mailed.
          */
@@ -9942,6 +10065,16 @@ export interface components {
              * @default
              */
             cleaner: string;
+        };
+        /**
+         * ResetPasswordIn
+         * @description A reset link's token and the password that replaces the old one.
+         */
+        ResetPasswordIn: {
+            /** Password */
+            password: string;
+            /** Token */
+            token: string;
         };
         /**
          * ReviewDecisionIn
@@ -11490,11 +11623,20 @@ export interface components {
         };
         /**
          * TokenOut
-         * @description Bearer access token response.
+         * @description A bearer access token, good for `expires_in` seconds.
+         *
+         *     `refresh_token` is null unless the sign-in asked to be kept; `refresh_expires_at` is
+         *     when it ends if it is not used again.
          */
         TokenOut: {
             /** Access Token */
             access_token: string;
+            /** Expires In */
+            expires_in: number;
+            /** Refresh Expires At */
+            refresh_expires_at?: string | null;
+            /** Refresh Token */
+            refresh_token?: string | null;
             /**
              * Token Type
              * @default bearer
@@ -13415,6 +13557,39 @@ export interface operations {
             };
         };
     };
+    logout_auth_logout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefreshIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     me_auth_me_get: {
         parameters: {
             query?: never;
@@ -13836,6 +14011,105 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MfaSetupOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    forgot_password_auth_password_forgot_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ForgotPasswordIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reset_password_auth_password_reset_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetPasswordIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refresh_tokens_auth_refresh_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefreshIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenOut"];
                 };
             };
             /** @description Validation Error */
