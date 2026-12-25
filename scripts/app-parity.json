@@ -389,6 +389,10 @@
     {
       "what": "Leaving the page in a game",
       "why": "The app pauses a game when the phone turns to something else; this site when its tab is hidden, not when another window is in front of it: the game may still be in sight."
+    },
+    {
+      "what": "The story's drawings as ready pictures",
+      "why": "The app 0.5.4 shows the pages and the whole valley as pictures made from the same shapes, because a phone was slow to draw the shapes (2.8 s from the map to the notebook, now 0.24). A browser draws them in about 0.1 s, measured on a production build, so this site keeps the shapes at every size."
     }
   ],
   "owed": []
