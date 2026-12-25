@@ -2,17 +2,20 @@
 
 /**
  * Sends the rounds and levels held on this device (`roundOutbox`): when the person's room
- * opens, when its page is looked at again, and when the connection is back. What they
+ * opens, when it is known whose it is (`src/lib/whose.ts`), when its page is looked at
+ * again, and when the connection is back. What they
  * change is asked again once something went through.
  */
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { deliverRounds } from "@/lib/roundOutbox";
+import { useAccountHere } from "@/lib/whose";
 
 export function useRoundsDelivery(enabled: boolean): void {
   const queryClient = useQueryClient();
+  const account = useAccountHere();
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || account === null) return;
     const send = () =>
       void deliverRounds().then((sent) => {
         if (sent) void queryClient.invalidateQueries({ queryKey: ["me"] });
@@ -27,5 +30,5 @@ export function useRoundsDelivery(enabled: boolean): void {
       document.removeEventListener("visibilitychange", seen);
       window.removeEventListener("online", send);
     };
-  }, [enabled, queryClient]);
+  }, [account, enabled, queryClient]);
 }

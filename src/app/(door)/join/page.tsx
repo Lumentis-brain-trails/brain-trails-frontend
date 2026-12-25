@@ -39,6 +39,7 @@ import {
 } from "@/components/glass";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { useFormatLocale } from "@/i18n/formatLocale";
+import { learnAccount, signIn } from "@/lib/account";
 import { ApiRequestError, api } from "@/lib/api";
 import type { components } from "@/lib/api-types";
 import { unknownSees } from "@/lib/clinic";
@@ -76,10 +77,11 @@ function JoinContent() {
   // visitor to sign in, and here it only means "nobody yet" - the page offers both doors.
   const me = useQuery({
     queryKey: ["join-me"],
-    queryFn: async () => {
-      const response = await fetch("/api/backend/auth/me");
-      return response.ok ? ((await response.json()) as UserInfo) : null;
-    },
+    queryFn: () =>
+      learnAccount(async () => {
+        const response = await fetch("/api/backend/auth/me");
+        return response.ok ? ((await response.json()) as UserInfo) : null;
+      }),
     retry: false,
   });
   const accept = useMutation({
@@ -256,7 +258,7 @@ function ClientJoin({
       });
       // a new account, made here: its first Today opens the welcome
       expectWelcome(offer.email);
-      await api.login(offer.email, password, { keepSignedIn: keep });
+      await signIn(offer.email, password, { keepSignedIn: keep });
     },
     onSuccess: () => {
       forgetJoinToken();

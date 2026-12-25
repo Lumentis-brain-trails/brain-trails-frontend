@@ -154,6 +154,7 @@ import {
 import { useStory } from "@/lib/story";
 import { useTheme } from "@/lib/theme";
 import { useWakeLock } from "@/lib/wakeLock";
+import { accountHere } from "@/lib/whose";
 import {
   type PageWalk,
   buildingOn,
@@ -209,6 +210,8 @@ type Kind = "today" | "another" | "extra" | "check";
 /** A started session, as the run holds it. */
 interface Run {
   id: string;
+  /** Whose session it is: another tab may sign somebody else in while it is played. */
+  account: string | undefined;
   seed: number;
   plan: ProtocolDefinition;
   slots: ProgramSlot[];
@@ -305,6 +308,7 @@ function heldOf(
 ): Omit<HeldEnding, "heldAt"> {
   return {
     sessionId: run.id,
+    ...(run.account ? { account: run.account } : {}),
     summary: end.summary,
     aborted: end.aborted,
     progress: end.progress,
@@ -681,10 +685,12 @@ export function TodaySession({
     if (starting.current) return;
     starting.current = true;
     setPhase({ at: "starting" });
+    const account = accountHere() ?? undefined;
     // a session opened and never played is closed rather than left open
     const closeUnplayed = (sessionId: string) => {
       holdEnding({
         sessionId,
+        account,
         summary: {},
         aborted: true,
         ...(worn ? { headbandLost: true } : {}),
@@ -714,6 +720,7 @@ export function TodaySession({
         ).catch(() => undefined);
       const next: Run = {
         id: started.id,
+        account,
         seed: started.seed,
         plan,
         slots: started.today?.slots ?? [],

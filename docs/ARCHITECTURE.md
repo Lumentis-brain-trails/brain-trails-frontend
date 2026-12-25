@@ -16,6 +16,12 @@
   so nobody is sent to the sign-in page for a network's fault. Logout revokes the
   refresh token, best effort. The proxy refuses `auth/login`, `auth/refresh` and
   `auth/logout`: what answers tokens is for the server's own routes.
+- **Whose the waiting things are** (`src/lib/whose.ts`, `src/lib/account.ts`): the sign-in
+  answers the account's id (never the token), kept in `localStorage`; whoever was signed in
+  before that is learnt from `GET /auth/me`. A round or a session's ending that could not
+  be sent carries the id and is sent for that account only, and nothing is sent while a
+  sign-in is under way. When another account comes in, what the one before had put off or
+  was buying is forgotten; an invitation half opened stays.
 - **Forms**: react-hook-form + zod (`src/lib/schemas.ts` mirrors backend
   contracts); multi-step registration (account -> demographics -> consent).
 - **Data**: TanStack Query provider in `src/app/providers.tsx`.

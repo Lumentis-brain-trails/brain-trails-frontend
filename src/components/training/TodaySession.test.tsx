@@ -385,6 +385,8 @@ beforeEach(() => {
   stay.held = 0;
   stay.asked = 0;
   window.localStorage.clear();
+  // the shell read `/auth/me` before any session: it is known whose this is
+  window.localStorage.setItem("bt-account", "u1");
   backend();
 });
 afterEach(async () => {

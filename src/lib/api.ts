@@ -218,12 +218,13 @@ export const api = {
     write<T>("PUT", path, body, options),
   patch: <T>(path: string, body?: unknown, options?: WriteOptions) =>
     write<T>("PATCH", path, body, options),
+  /** For `signIn` (`src/lib/account.ts`), which keeps whose sign-in it is. */
   login: (
     email: string,
     password: string,
     { code, keepSignedIn = false }: SignInOptions = {}
   ) =>
-    request<{ status: string }>("/api/auth/login", {
+    request<{ status: string; account?: string | null }>("/api/auth/login", {
       method: "POST",
       body: JSON.stringify({
         email,

@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ApiRequestError } from "@/lib/api";
+import { keepAccount } from "./whose";
 import {
   type HeldEnding,
   OUTBOX_KEY,
@@ -52,6 +53,7 @@ const paths = () => post.mock.calls.map(([path]) => path as string);
 
 beforeEach(() => {
   window.localStorage.clear();
+  keepAccount({ account: "ada", open: false });
   post.mockReset().mockResolvedValue({});
 });
 afterEach(() => {
@@ -70,9 +72,13 @@ test("an ending is kept under one key, replaced for the same session, let go by 
     ["s1", false, 0],
   ]);
   // only what the app sends the server anyway, and nothing else on the device
-  expect(Object.keys(window.localStorage)).toEqual([OUTBOX_KEY]);
+  expect(Object.keys(window.localStorage).sort()).toEqual([
+    "bt-account",
+    OUTBOX_KEY,
+  ]);
   expect(Object.keys(held[1]).sort()).toEqual([
     "aborted",
+    "account",
     "events",
     "heldAt",
     "progress",
@@ -102,7 +108,7 @@ test("what is unreadable, malformed or a day old is not an ending", () => {
   expect(heldEndings()).toEqual([]);
   window.localStorage.setItem(OUTBOX_KEY, JSON.stringify({ sessionId: "s1" }));
   expect(heldEndings()).toEqual([]);
-  const good = { ...ending(), heldAt: Date.now() };
+  const good = { ...ending(), account: "ada", heldAt: Date.now() };
   window.localStorage.setItem(
     OUTBOX_KEY,
     JSON.stringify([

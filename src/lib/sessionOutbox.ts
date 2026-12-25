@@ -18,7 +18,11 @@
  * closed session answers with the session unchanged, and events are de-duplicated on
  * `(t, type, seq)`. It holds nothing the app does not send the server anyway (the
  * session's id, the summary, the events no batch had delivered), it is dropped after a
- * day, and signing out empties it (`clearOutbox`).
+ * day, and signing out forgets the endings of whoever leaves (`clearOutbox`).
+ *
+ * Each ending is kept with its account (`src/lib/whose.ts`) and seen, sent and forgotten
+ * for that one only: a sign-in that ran out leaves it here, and who signs in next may be
+ * somebody else.
  *
  * A page that is only hidden may still be alive, with its session going on: what it
  * writes is marked `live` and held back while that page holds the session's Web Lock,
@@ -27,6 +31,7 @@
  */
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { accountHere, useAccountHere } from "@/lib/whose";
 import { ApiRequestError, api } from "@/lib/api";
 import type { WireEvent } from "@/lib/protocol/marker";
 import {
@@ -63,6 +68,8 @@ export interface HeldEnding {
   capture?: CaptureKeys;
   /** A session with the headband whose recording never went up: its games are kept. */
   headbandLost?: boolean;
+  /** Whose it is; missing until the account of this browser is known (`ownEndings`). */
+  account?: string;
   /** Written by a page that was hidden, not gone: held back while that page lives. */
   live?: boolean;
 }
@@ -91,8 +98,17 @@ function isHeld(raw: unknown): raw is HeldEnding {
   );
 }
 
-/** Every ending still held, oldest first; what is unreadable or a day old is left out. */
+/**
+ * The endings still held for the account that is here, oldest first; what is unreadable
+ * or a day old is left out.
+ */
 export function heldEndings(now: number = Date.now()): HeldEnding[] {
+  const account = accountHere() ?? undefined;
+  return allEndings(now).filter((e) => e.account === account);
+}
+
+/** Every ending on the device, whoever's. */
+function allEndings(now: number = Date.now()): HeldEnding[] {
   const store = storage();
   if (!store) return [];
   try {
@@ -124,28 +140,45 @@ function put(endings: HeldEnding[]): void {
 
 /** Keep an ending, in place of what was held for the same session. */
 export function holdEnding(ending: Omit<HeldEnding, "heldAt">): void {
-  const held = heldEndings();
+  const held = allEndings();
   const before = held.find((e) => e.sessionId === ending.sessionId);
   put([
     ...held.filter((e) => e.sessionId !== ending.sessionId),
-    { ...ending, heldAt: before?.heldAt ?? Date.now() },
+    {
+      ...ending,
+      account: ending.account ?? before?.account ?? accountHere() ?? undefined,
+      heldAt: before?.heldAt ?? Date.now(),
+    },
   ]);
 }
 
 /** Let an ending go: it was delivered, or its session goes on. */
 export function releaseEnding(sessionId: string): void {
-  const held = heldEndings();
+  const held = allEndings();
   if (held.some((e) => e.sessionId === sessionId))
     put(held.filter((e) => e.sessionId !== sessionId));
 }
 
-/** Forget everything held: the account is signing out of this device. */
+/**
+ * Forget what is held for the account that is signing out of this device, and what is
+ * nobody's. Another's stays: they never signed out, and it goes when they are back.
+ */
 export function clearOutbox(): void {
-  try {
-    storage()?.removeItem(OUTBOX_KEY);
-  } catch {
-    // blocked storage held nothing
-  }
+  const account = accountHere();
+  put(allEndings().filter((e) => e.account && e.account !== account));
+}
+
+/**
+ * Give the endings kept with no account (before accounts were kept, or before this one
+ * was known) to `account`, or to nobody: null forgets them, since whose they are can no
+ * longer be told.
+ */
+export function ownEndings(account: string | null): void {
+  const held = allEndings();
+  if (held.every((e) => e.account)) return;
+  put(
+    held.flatMap((e) => (e.account ? [e] : account ? [{ ...e, account }] : []))
+  );
 }
 
 /**
@@ -289,8 +322,10 @@ async function deliver(ending: HeldEnding): Promise<boolean> {
     releaseEnding(ending.sessionId);
     return true;
   } catch (error) {
-    if (isFinal(error)) releaseEnding(ending.sessionId);
-    else if (progress.finishSent && !ending.progress.finishSent)
+    if (isFinal(error)) {
+      // a refusal of somebody who signed in meanwhile says nothing of this ending
+      if (accountHere() === ending.account) releaseEnding(ending.sessionId);
+    } else if (progress.finishSent && !ending.progress.finishSent)
       // its events are in: the next try sends finish alone
       holdEnding({ ...ending, progress, events: [] });
     return false;
@@ -304,6 +339,7 @@ async function deliverAll(): Promise<number> {
   const tried = new Set<string>();
   // read again at every turn: an ending handed over while this runs is taken too
   for (;;) {
+    if (accountHere() === null) return delivered; // nobody can say whose they are
     const next = heldEndings().find((e) => !tried.has(e.sessionId));
     if (!next) return delivered;
     tried.add(next.sessionId);
@@ -369,9 +405,11 @@ export function sendAsPageGoes(ending: Omit<HeldEnding, "heldAt">): void {
  */
 export function useOutboxDelivery(enabled = true): boolean {
   const queryClient = useQueryClient();
+  // once more when it is known who is here: until then nothing may be sent
+  const account = useAccountHere();
   const [settled, setSettled] = useState(() => heldEndings().length === 0);
   useEffect(() => {
-    if (!enabled || settled) return;
+    if (!enabled) return;
     let listening = true;
     void deliverOutbox().then((delivered) => {
       // the week's circles, the levels and the list of sessions have moved
@@ -382,6 +420,6 @@ export function useOutboxDelivery(enabled = true): boolean {
     return () => {
       listening = false;
     };
-  }, [enabled, queryClient, settled]);
+  }, [account, enabled, queryClient]);
   return settled;
 }

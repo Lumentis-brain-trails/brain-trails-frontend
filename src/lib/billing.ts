@@ -112,6 +112,15 @@ export function leaveForPayment(url: string, tier?: PaidTier): boolean {
   return true;
 }
 
+/** Forget what was being bought: somebody else is here. */
+export function forgetBuying(): void {
+  try {
+    window.sessionStorage.removeItem(BUYING);
+  } catch {
+    // nothing was kept
+  }
+}
+
 /** What the person was buying when they left, read once; null when it is not known. */
 export function takeBuying(): PaidTier | null {
   try {

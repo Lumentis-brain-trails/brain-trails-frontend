@@ -29,7 +29,7 @@ describe("auth routes", () => {
     );
     const res = await login(loginRequest());
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ status: "ok" });
+    expect(await res.json()).toEqual({ status: "ok", account: null });
     const cookie = res.cookies.get("bt_token");
     expect(cookie?.value).toBe("jwt-abc");
     expect(cookie?.httpOnly).toBe(true);
@@ -84,7 +84,7 @@ describe("auth routes", () => {
       true
     );
     // neither token is in what the browser's script can read
-    expect(await res.json()).toEqual({ status: "ok" });
+    expect(await res.json()).toEqual({ status: "ok", account: null });
     const refresh = res.cookies.get("bt_refresh");
     expect(refresh).toMatchObject({
       value: "refresh-abc",
@@ -95,6 +95,16 @@ describe("auth routes", () => {
     });
     expect(Math.round(refresh!.maxAge! / 86_400)).toBe(60);
     expect(res.cookies.get("bt_token")?.maxAge).toBe(3300);
+  });
+
+  test("the browser is told whose sign-in it is, and not the token", async () => {
+    const claims = Buffer.from(JSON.stringify({ sub: "u-1", iat: 1 }));
+    const token = `h.${claims.toString("base64url")}.s`;
+    fetchSpy.mockResolvedValue(
+      new Response(JSON.stringify({ access_token: token }), { status: 200 })
+    );
+    const res = await login(loginRequest());
+    expect(await res.json()).toEqual({ status: "ok", account: "u-1" });
   });
 
   test("an older backend: the sign-in ends with its token, and nobody else's is left", async () => {

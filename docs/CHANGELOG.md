@@ -5,6 +5,9 @@
 - **A sign-in that lasts.** "Keep me signed in", on by default at the sign-in page and at
   an invitation: the server renews the sign-in by itself, and only the backend saying it is
   over asks for the password again. A failing network signs nobody out.
+- **Fixed**: rounds and sessions not sent yet stay their player's. When a sign-in ran out
+  and somebody else signed in on the same browser, they used to be sent as the new
+  person's; now they wait for whoever played them.
 - **A forgotten password**: a line at the sign-in page, `/forgot` to ask for the link and
   `/reset`, the page the email opens, for the website and for the phone app alike. Whom to
   call is said there and at the registration too, where the deployment gives somebody.

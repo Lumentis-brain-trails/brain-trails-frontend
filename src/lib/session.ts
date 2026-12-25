@@ -93,6 +93,20 @@ export function dropSignIn(response: NextResponse): void {
   dropRefresh(response);
 }
 
+/**
+ * The account an access token is for (its `sub`), for the browser to know whose the things
+ * it keeps are; null when it cannot be read. Not verified: it comes from the backend.
+ */
+export function accountOf(accessToken: string): string | null {
+  try {
+    const [, payload] = accessToken.split(".");
+    const { sub } = JSON.parse(Buffer.from(payload, "base64url").toString());
+    return typeof sub === "string" && sub ? sub : null;
+  } catch {
+    return null;
+  }
+}
+
 /** The code of a backend error, when `body` is one. */
 export function errorCode(body: string | ArrayBuffer): string | undefined {
   try {

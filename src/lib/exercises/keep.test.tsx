@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, expect, test, vi } from "vitest";
 import { ApiRequestError } from "@/lib/api";
 import { clearRoundOutbox, deliverRounds, roundsHeld } from "@/lib/roundOutbox";
+import { keepAccount } from "@/lib/whose";
 import { keepLevel, keepRound, reportsSettled } from "./keep";
 import type { RoundIn } from "./rounds";
 import { useReportsRead } from "./useReportsRead";
@@ -26,6 +27,7 @@ const ROUND = {
 } as unknown as RoundIn;
 
 beforeEach(() => {
+  keepAccount({ account: "ada", open: false });
   clearRoundOutbox();
   post.mockReset().mockResolvedValue({});
   put.mockReset().mockResolvedValue({});

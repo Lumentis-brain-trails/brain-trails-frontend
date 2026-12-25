@@ -11,7 +11,10 @@
  * endings of training sessions and the rounds still to be sent (`sessionOutbox`,
  * `roundOutbox`), an invitation half opened, a clinic's list put off for later, and the
  * messages this browser was asked to show. A sign-in that merely ran out does not:
- * signing in again is what delivers them.
+ * signing in again is what delivers them. They are kept under that account's id
+ * (`src/lib/whose.ts`), so they go when the same person is back and never in the name of
+ * whoever signs in in the meantime, whose own signing out leaves them where they are
+ * (`src/lib/account.ts` has what a change of account forgets).
  */
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";

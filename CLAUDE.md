@@ -317,7 +317,10 @@ to, is met the first time they enter their own room and never on the way to the 
   `next/navigation` and use `leadsTo` (`src/test/leads.ts`).
 - **A round or a level that could not be sent** waits on the device
   (`src/lib/exercises/keep.ts`, `src/lib/roundOutbox.ts`) and goes when the room opens, is
-  looked at again or is back online; signing out forgets it. A page that breaks is
+  looked at again or is back online; signing out forgets it. It is kept with its account's
+  id, as a session's ending is (`src/lib/sessionOutbox.ts`), and sent for that one only
+  (`accountHere`, `src/lib/whose.ts`): sign somebody in with `signIn` and read `auth/me`
+  with `readMe` or `learnAccount`, which keep whose browser this is. A page that breaks is
   `src/app/(app)/error.tsx`, and is reported without names (`src/lib/clientErrors.ts`).
 
 ## The clinic's area (backend plan V6, sprints 5 and 8)

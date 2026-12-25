@@ -7,7 +7,8 @@ import { useTranslations } from "next-intl";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useId, useState } from "react";
 import { useForm } from "react-hook-form";
-import { ApiRequestError, api } from "@/lib/api";
+import { signIn } from "@/lib/account";
+import { ApiRequestError } from "@/lib/api";
 import { useErrorMessage } from "@/lib/errorMessage";
 import { type AccountForm, accountSchema } from "@/lib/schemas";
 import { useValidationMessage } from "@/lib/validationMessage";
@@ -54,7 +55,7 @@ function LoginForm() {
   async function onSubmit(values: AccountForm) {
     setError(null);
     try {
-      await api.login(values.email, values.password, {
+      await signIn(values.email, values.password, {
         code: asking ? code.trim() : undefined,
         keepSignedIn: keep,
       });
