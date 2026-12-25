@@ -82,7 +82,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // Each room has its own pages, and somebody's patient has the training pages only:
   // the API would refuse the rest.
   const elsewhere =
-    held ?? (owesFactor || desk ? null : detour(pathname, surface, client));
+    held ??
+    (owesFactor || desk
+      ? null
+      : detour(pathname, surface, client, me.data?.role));
   useEffect(() => {
     if (elsewhere) router.replace(elsewhere);
   }, [elsewhere, router]);
