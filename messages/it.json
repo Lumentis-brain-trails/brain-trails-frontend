@@ -3410,7 +3410,7 @@
     },
     "dashboard": {
       "title": "Panoramica",
-      "intro": "Partecipanti e statistiche sui dati in ingresso in tutto il prototipo.",
+      "intro": "Download, iscrizioni e uso, e i dati in arrivo.",
       "links": {
         "fair": "Lo stand",
         "protocols": "Blocchi del catalogo",
@@ -3424,7 +3424,7 @@
       },
       "loadFailed": "Non è stato possibile caricare le statistiche.",
       "stats": {
-        "active": "Partecipanti attivi",
+        "active": "Account aperti",
         "pending": "In attesa di esame",
         "rejected": "{count, plural, one {# rifiutato} other {# rifiutati}}",
         "recordings": "Registrazioni",
@@ -3450,7 +3450,8 @@
         "minutes": "Minuti",
         "lastActivity": "Ultima attività",
         "allApplications": "Tutte le candidature"
-      }
+      },
+      "recordingsTitle": "Registrazioni e account"
     },
     "applications": {
       "title": "Candidature",
@@ -3879,6 +3880,65 @@
       },
       "ofMonth": "{n} in 28 giorni",
       "nothingYet": "Non ha ancora iniziato: qui compariranno le sessioni, i giochi e il paesaggio."
+    },
+    "numbers": {
+      "title": "Come sta andando",
+      "period": "Periodo",
+      "days": "{n} giorni",
+      "notYet": "I numeri qui non ci sono ancora: arrivano con il prossimo aggiornamento del server.",
+      "figure": {
+        "downloads": "Download dell'app",
+        "signups": "Iscrizioni",
+        "active_people": "Persone attive",
+        "sessions": "Sessioni",
+        "rounds": "Partite"
+      },
+      "more": "{n} in più rispetto ai {days} giorni prima",
+      "fewer": "{n} in meno rispetto ai {days} giorni prima",
+      "same": "Come nei {days} giorni prima",
+      "inAll": "{n} in tutto",
+      "ofPeople": "Su {n} account",
+      "see": "Vedi chi",
+      "who": {
+        "signups": "Vedi chi si è iscritto",
+        "active_people": "Vedi chi è attivo"
+      },
+      "downloadsSince": "I download si contano solo dal {date}.",
+      "downloadsNone": "I download si contano solo da adesso: per ora nessuno.",
+      "leftOut": "Le sessioni e le partite degli amministratori non sono contate. I giorni seguono l'ora italiana.",
+      "chart": {
+        "signups": "Iscrizioni al giorno",
+        "downloads": "Download dell'app al giorno",
+        "active_people": "Persone attive al giorno"
+      },
+      "count": {
+        "signups": "{n, plural, one {# iscrizione} other {# iscrizioni}}",
+        "downloads": "{n, plural, one {# download} other {# download}}",
+        "active_people": "{n, plural, one {# persona} other {# persone}}",
+        "sessions": "{n, plural, one {# sessione} other {# sessioni}}",
+        "rounds": "{n, plural, one {# partita} other {# partite}}"
+      },
+      "onDay": "{date}: {what}",
+      "highest": "Il giorno più alto, {said}",
+      "noneInPeriod": "Nessuno in questi giorni",
+      "arrows": "Le frecce a sinistra e a destra dicono ogni giorno.",
+      "today": "Oggi",
+      "day": "Giorno",
+      "asTable": "Gli stessi numeri, in tabella",
+      "versions": {
+        "title": "Download per versione",
+        "last": "Ultimo il {date}",
+        "empty": "Ancora nessun download contato."
+      },
+      "played": {
+        "title": "Giochi più giocati",
+        "people": "{n, plural, one {da # persona} other {da # persone}}",
+        "empty": "Nessuna partita in questi giorni."
+      },
+      "plans": {
+        "title": "Persone per piano",
+        "now": "Com'è oggi, qualunque sia il periodo."
+      }
     }
   },
   "official": {

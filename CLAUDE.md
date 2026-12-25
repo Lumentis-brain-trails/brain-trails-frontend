@@ -366,6 +366,15 @@ is not there for an admin: guard it with `recordings` in a component both use. R
 only, and nothing for `open: false` (a clinic's patient). An `/admin` address sends whoever
 is not an admin to their own first page (`detour` in `src/lib/surface.ts`).
 
+### The admin's numbers
+
+The admin's first page (`/admin`) opens with `components/admin/Numbers`: `GET
+/admin/numbers` for 7, 30 or 90 days (`src/lib/adminNumbers.ts`), counts only and never a
+name, with no flag; a 404 (an older backend) is a sentence, not an error. Downloads are
+compared with the days before only once they were counted all through them. `/download`
+tells `POST /app-downloads` the version once the file is saved (`countDownload`), without
+the sign-in cookie, and never shows or waits for it.
+
 ## Neurofeedback (backend V4-0009, sprint T5b)
 
 Behind the flag `neurofeedback` (dev and beta; never prod clinics, by the backend's code).

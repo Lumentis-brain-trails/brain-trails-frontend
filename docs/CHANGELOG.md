@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **The admin's first page opens with the numbers**: the app's downloads, sign-ups, people
+  active, sessions and games over the last 7, 30 or 90 days, against as many days before;
+  sign-ups, downloads and people active a day as bars (and as a table); downloads by
+  version, the most played games, people by plan. Counts only, administrators' own
+  sessions left out. A backend without them yet (`GET /admin/numbers`) is said to be so.
+- **A copy of the Android app that was saved is counted** (`POST /app-downloads`): its
+  version and nothing about who, sent without the sign-in cookie, and never shown or
+  waited for.
 - **The day's games are the page's**, as in the phone app 0.5.3: on a page of the story
   whose own game is still a first try-out, that game is the first coin on Today, is
   explained first under "Why these tasks", and once tried stands first in the session too.

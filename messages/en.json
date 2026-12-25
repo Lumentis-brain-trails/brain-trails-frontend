@@ -3410,7 +3410,7 @@
     },
     "dashboard": {
       "title": "Overview",
-      "intro": "Participants and input statistics across the prototype.",
+      "intro": "Downloads, sign-ups and use, and the data coming in.",
       "links": {
         "fair": "The stand",
         "protocols": "Catalog locks",
@@ -3424,7 +3424,7 @@
       },
       "loadFailed": "Could not load statistics.",
       "stats": {
-        "active": "Active participants",
+        "active": "Open accounts",
         "pending": "Pending review",
         "rejected": "{count, plural, other {# rejected}}",
         "recordings": "Recordings",
@@ -3450,7 +3450,8 @@
         "minutes": "Minutes",
         "lastActivity": "Last activity",
         "allApplications": "All applications"
-      }
+      },
+      "recordingsTitle": "Recordings and accounts"
     },
     "applications": {
       "title": "Applications",
@@ -3879,6 +3880,65 @@
       },
       "ofMonth": "{n} in 28 days",
       "nothingYet": "They have not started yet: their sessions, their games and their landscape will appear here."
+    },
+    "numbers": {
+      "title": "How it is going",
+      "period": "Period",
+      "days": "{n} days",
+      "notYet": "The numbers are not here yet: they come with the server's next update.",
+      "figure": {
+        "downloads": "App downloads",
+        "signups": "Sign-ups",
+        "active_people": "People active",
+        "sessions": "Sessions",
+        "rounds": "Games played"
+      },
+      "more": "{n} more than in the {days} days before",
+      "fewer": "{n} fewer than in the {days} days before",
+      "same": "As many as in the {days} days before",
+      "inAll": "{n} in all",
+      "ofPeople": "Out of {n} accounts",
+      "see": "See who",
+      "who": {
+        "signups": "See who signed up",
+        "active_people": "See who is active"
+      },
+      "downloadsSince": "Downloads are counted only since {date}.",
+      "downloadsNone": "Downloads have only just started to be counted: none so far.",
+      "leftOut": "Administrators' own sessions and games are left out. Days follow Italian time.",
+      "chart": {
+        "signups": "Sign-ups a day",
+        "downloads": "App downloads a day",
+        "active_people": "People active a day"
+      },
+      "count": {
+        "signups": "{n, plural, one {# sign-up} other {# sign-ups}}",
+        "downloads": "{n, plural, one {# download} other {# downloads}}",
+        "active_people": "{n, plural, one {# person} other {# people}}",
+        "sessions": "{n, plural, one {# session} other {# sessions}}",
+        "rounds": "{n, plural, one {# game} other {# games}}"
+      },
+      "onDay": "{date}: {what}",
+      "highest": "Highest day, {said}",
+      "noneInPeriod": "None in these days",
+      "arrows": "The left and right arrows say each day.",
+      "today": "Today",
+      "day": "Day",
+      "asTable": "The same numbers, as a table",
+      "versions": {
+        "title": "Downloads by version",
+        "last": "Last on {date}",
+        "empty": "No download counted yet."
+      },
+      "played": {
+        "title": "Most played games",
+        "people": "{n, plural, one {by # person} other {by # people}}",
+        "empty": "No game played in these days."
+      },
+      "plans": {
+        "title": "People by plan",
+        "now": "As it is today, whatever the period."
+      }
     }
   },
   "official": {

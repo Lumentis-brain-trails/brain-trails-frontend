@@ -3,6 +3,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { BarRow } from "@/components/admin/BarRow";
+import { Numbers } from "@/components/admin/Numbers";
 import { useFormatLocale } from "@/i18n/formatLocale";
 import { ApiRequestError, api } from "@/lib/api";
 import { useErrorMessage } from "@/lib/errorMessage";
@@ -38,31 +40,6 @@ interface UserRow {
   recordings: number;
   total_minutes: number;
   last_activity: string | null;
-}
-
-function BarRow({
-  label,
-  value,
-  max,
-}: {
-  label: string;
-  value: number;
-  max: number;
-}) {
-  const t = useTranslations("admin.dashboard");
-  return (
-    <div className="flex items-center gap-3 text-[14px]">
-      <span className="w-36 shrink-0 truncate text-ink-2">{label}</span>
-      <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-2">
-        <div
-          className="h-full rounded-full bg-ink transition-[width] duration-(--m-slow)"
-          style={{ width: `${max ? (value / max) * 100 : 0}%` }}
-          title={t("valueOf", { label, value })}
-        />
-      </div>
-      <span className="w-8 text-right tabular-nums">{value}</span>
-    </div>
-  );
 }
 
 export default function AdminDashboardPage() {
@@ -150,6 +127,9 @@ export default function AdminDashboardPage() {
         </div>
       </header>
 
+      <Numbers />
+
+      <SectionTitle>{t("recordingsTitle")}</SectionTitle>
       {stats.isLoading && (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (

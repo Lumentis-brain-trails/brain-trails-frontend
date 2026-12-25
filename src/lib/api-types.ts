@@ -362,6 +362,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/numbers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Numbers
+         * @description Downloads of the app, sign-ups and usage over the last `days` days (aggregates only).
+         *
+         *     Admin accounts are left out of sessions, rounds, active people, recordings, minutes and
+         *     the most played games - their own tries are not usage - and are counted in accounts,
+         *     tiers and sign-ups. A session, a round, a recording and "active" mean what they mean in
+         *     `GET /admin/people`. Days are Europe/Rome's.
+         */
+        get: operations["numbers_admin_numbers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/people": {
         parameters: {
             query?: never;
@@ -955,6 +980,26 @@ export interface paths {
          *     422 `bad_span` when the edit would leave the range ending before it starts.
          */
         patch: operations["update_annotation_annotations__annotation_id__patch"];
+        trace?: never;
+    };
+    "/app-downloads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post App Download
+         * @description Count one download, once the file is fully saved (204). No sign-in; 429 past the limit.
+         */
+        post: operations["post_app_download_app_downloads_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/assignments/{assignment_id}": {
@@ -5346,6 +5391,22 @@ export interface components {
             t_start_s?: number | null;
         };
         /**
+         * AppDownloadIn
+         * @description Which app was saved. Anything else sent with it is ignored and not kept.
+         */
+        AppDownloadIn: {
+            /**
+             * Platform
+             * @constant
+             */
+            platform: "android";
+            /**
+             * Version
+             * @description Digits and dots, as `0.5.4`.
+             */
+            version: string;
+        };
+        /**
          * ApplicationDecision
          * @description The admin's answer to a beta application; `pending` until one is given.
          * @enum {string}
@@ -9196,6 +9257,150 @@ export interface components {
             commissions: number;
             /** N */
             n: number;
+        };
+        /**
+         * NumbersDay
+         * @description One day of the period, on Europe/Rome's calendar; the admins' own use is left out.
+         */
+        NumbersDay: {
+            /** Active People */
+            active_people: number;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Downloads */
+            downloads: number;
+            /** Rounds */
+            rounds: number;
+            /** Sessions */
+            sessions: number;
+            /** Signups */
+            signups: number;
+        };
+        /**
+         * NumbersGame
+         * @description One game's rounds in the period, by how many people; admins left out.
+         *
+         *     `title` is by language, as in the catalogue.
+         */
+        NumbersGame: {
+            /** People */
+            people: number;
+            /** Rounds */
+            rounds: number;
+            /** Slug */
+            slug: string;
+            /** Title */
+            title: {
+                [key: string]: string;
+            };
+        };
+        /**
+         * NumbersOut
+         * @description Downloads, sign-ups and usage (`app.admin_numbers`): counts, never a name or an email.
+         *
+         *     `from` and `to` are the first and the last day of the period, today included, and
+         *     `before` is the same number of days just before `from`. `per_day` has every day, oldest
+         *     first, zeros included. `downloads_by_version` counts since ever, the 20 versions
+         *     downloaded last; `most_played` is the period's ten games with the most rounds.
+         */
+        NumbersOut: {
+            before: components["schemas"]["NumbersPeriod"];
+            /** Days */
+            days: number;
+            /** Downloads By Version */
+            downloads_by_version: components["schemas"]["NumbersVersion"][];
+            /**
+             * From
+             * Format: date
+             */
+            from: string;
+            /** Most Played */
+            most_played: components["schemas"]["NumbersGame"][];
+            /** Per Day */
+            per_day: components["schemas"]["NumbersDay"][];
+            period: components["schemas"]["NumbersPeriod"];
+            /**
+             * To
+             * Format: date
+             */
+            to: string;
+            totals: components["schemas"]["NumbersTotals"];
+        };
+        /**
+         * NumbersPeriod
+         * @description What happened in a number of days.
+         *
+         *     `signups` count every account opened, admins included. The rest of the use leaves the
+         *     admins' own out: `active_people` are accounts with a finished session or a round (one
+         *     who came on two days is one), `sessions` the finished ones, `rounds` those of the games,
+         *     `recordings` those whose signal arrived and `minutes` the minutes of signal in them.
+         */
+        NumbersPeriod: {
+            /** Active People */
+            active_people: number;
+            /** Downloads */
+            downloads: number;
+            /** Minutes */
+            minutes: number;
+            /** Recordings */
+            recordings: number;
+            /** Rounds */
+            rounds: number;
+            /** Sessions */
+            sessions: number;
+            /** Signups */
+            signups: number;
+        };
+        /**
+         * NumbersTotals
+         * @description Everything there is, now.
+         *
+         *     `accounts` are all of them, admins included; `active_accounts` those that can sign in,
+         *     each on one of `tiers`; `waiting` those an admin has yet to say yes to (pending or
+         *     waitlisted). `sessions`, `rounds` and `recordings` leave out the admins' own.
+         *     `downloads_since` is the day of the first download counted, null before it.
+         */
+        NumbersTotals: {
+            /** Accounts */
+            accounts: number;
+            /** Active Accounts */
+            active_accounts: number;
+            /** Downloads */
+            downloads: number;
+            /** Downloads Since */
+            downloads_since: string | null;
+            /** Recordings */
+            recordings: number;
+            /** Rounds */
+            rounds: number;
+            /** Sessions */
+            sessions: number;
+            /** Tiers */
+            tiers: {
+                [key: string]: number;
+            };
+            /** Waiting */
+            waiting: number;
+        };
+        /**
+         * NumbersVersion
+         * @description Every download ever of one version of the app, and when the last one was.
+         */
+        NumbersVersion: {
+            /** Count */
+            count: number;
+            /**
+             * Last At
+             * Format: date-time
+             */
+            last_at: string;
+            /** Platform */
+            platform: string;
+            /** Version */
+            version: string;
         };
         /**
          * OutlineItem
@@ -13325,6 +13530,37 @@ export interface operations {
             };
         };
     };
+    numbers_admin_numbers_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NumbersOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_people_admin_people_get: {
         parameters: {
             query?: {
@@ -14171,6 +14407,37 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AnnotationOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_app_download_app_downloads_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppDownloadIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
