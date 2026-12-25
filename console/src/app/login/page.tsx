@@ -12,7 +12,8 @@ import { safeFrom } from "@console/lib/safePath";
 /**
  * Sign-in, step one: the person's product account of this environment. The BFF signs
  * in to the product, then asks bt-ops for a console session; the answer says whether the
- * second factor has to be set up or only entered.
+ * second factor has to be set up or only entered (or, with bt-ops' `SKIP_TOTP`, on
+ * until the console's official role, that the session is already open).
  */
 function LoginForm() {
   const t = useTranslations("console.auth");
@@ -30,6 +31,10 @@ function LoginForm() {
     setError(null);
     try {
       const { next } = await session.open(email, password);
+      if (next === "none") {
+        router.replace(from ?? "/");
+        return;
+      }
       const target = next === "enroll" ? "/login/enroll" : "/login/verify";
       router.push(from ? `${target}?from=${encodeURIComponent(from)}` : target);
     } catch (e) {
