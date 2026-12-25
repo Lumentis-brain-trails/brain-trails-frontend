@@ -10,16 +10,14 @@ import { useSyncExternalStore } from "react";
  * setting), `setTheme` flips it and remembers the choice. Until the user picks one,
  * the page keeps following the system setting live.
  */
-export type ThemeName = "light" | "dark";
+import { THEME_STORAGE_KEY, type ThemeName } from "./themeBoot";
 
-/** localStorage key of an explicit choice; absent means "follow the system". */
-export const THEME_STORAGE_KEY = "bt-theme";
-
-/**
- * Runs in <head> before the body paints, so a dark page never flashes white.
- * Kept as a string because it must not wait for the bundle.
- */
-export const THEME_BOOT_SCRIPT = `(function(){try{var t=localStorage.getItem("${THEME_STORAGE_KEY}");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}})()`;
+export {
+  THEME_BOOT_SCRIPT,
+  THEME_STORAGE_KEY,
+  themeBootScript,
+  type ThemeName,
+} from "./themeBoot";
 
 function storedTheme(): ThemeName | null {
   try {
@@ -58,8 +56,9 @@ export function subscribeTheme(onChange: () => void): () => void {
   });
   const mq = window.matchMedia?.("(prefers-color-scheme: dark)");
   const followSystem = () => {
-    if (storedTheme() === null)
-      document.documentElement.dataset.theme = mq?.matches ? "dark" : "light";
+    const root = document.documentElement;
+    if (storedTheme() === null && !root.dataset.themeDefault)
+      root.dataset.theme = mq?.matches ? "dark" : "light";
   };
   mq?.addEventListener("change", followSystem);
   return () => {
