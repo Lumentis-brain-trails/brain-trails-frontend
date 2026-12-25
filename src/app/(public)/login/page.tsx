@@ -10,6 +10,7 @@ import { useForm } from "react-hook-form";
 import { signIn } from "@/lib/account";
 import { ApiRequestError } from "@/lib/api";
 import { useErrorMessage } from "@/lib/errorMessage";
+import { safePath } from "@/lib/safePath";
 import { type AccountForm, accountSchema } from "@/lib/schemas";
 import { useValidationMessage } from "@/lib/validationMessage";
 import { AuthPanel } from "@/components/AuthPanel";
@@ -61,7 +62,7 @@ function LoginForm() {
       });
       // a session that expired never signed out: nothing of it may show to this one
       queryClient.clear();
-      router.push(params.get("from") ?? "/today");
+      router.push(safePath(params.get("from")) ?? "/today");
     } catch (e) {
       setCode(""); // each is good once
       if (

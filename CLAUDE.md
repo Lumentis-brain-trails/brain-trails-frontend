@@ -88,6 +88,8 @@ about two hours) and `bt_refresh`, there only with "Keep me signed in" (on by de
 `/login` and `/join`). `src/middleware.ts` renews before a page, the BFF proxy before a call
 or once after a 401 `unauthorized`; only `refresh_invalid` signs out, and trouble in the
 renewal answers 503 `network`, never a 401. `docs/ARCHITECTURE.md` has the whole of it.
+An address read from the URL and then followed (`/login?from=`) goes through `safePath`
+(`src/lib/safePath.ts`): a page of this site, or it is not followed.
 `/forgot` asks for the link and `/reset?token=...` is what the email opens, on any phone and
 for whoever uses the app too: the token moves from the address to the tab's
 `sessionStorage` (`src/lib/linkToken.ts`, shared with `/join`), and the page is sent with

@@ -8,6 +8,8 @@
 - **Fixed**: rounds and sessions not sent yet stay their player's. When a sign-in ran out
   and somebody else signed in on the same browser, they used to be sent as the new
   person's; now they wait for whoever played them.
+- **Fixed**: after a sign-in, only a page of this site is opened (`src/lib/safePath.ts`). A
+  link to the sign-in page could name another site's address to go on to.
 - **A forgotten password**: a line at the sign-in page, `/forgot` to ask for the link and
   `/reset`, the page the email opens, for the website and for the phone app alike. Whom to
   call is said there and at the registration too, where the deployment gives somebody.

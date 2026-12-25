@@ -12,10 +12,11 @@ vi.mock("@/lib/api", async (orig) => ({
   api: { login: (...a: unknown[]) => login(...a), get: async () => config },
 }));
 const push = vi.fn();
+let address = new URLSearchParams();
 vi.mock("next/navigation", () => ({
   usePathname: () => "/login",
   useRouter: () => ({ push }),
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => address,
 }));
 
 const words = en.public.login;
@@ -23,6 +24,7 @@ const words = en.public.login;
 beforeEach(() => {
   login.mockReset();
   push.mockClear();
+  address = new URLSearchParams();
   config = {};
 });
 afterEach(cleanup);
@@ -37,6 +39,19 @@ async function signIn() {
   });
   fireEvent.click(screen.getByRole("button", { name: words.submit }));
 }
+
+test.each([
+  ["/account/plan?outcome=success", "/account/plan?outcome=success"],
+  ["https://evil.example/login", "/today"],
+  ["//evil.example", "/today"],
+  ["/\\evil.example", "/today"],
+])("asked to go on to %s, the sign-in leads to %s", async (from, to) => {
+  address = new URLSearchParams({ from });
+  login.mockResolvedValue({ status: "ok" });
+  await signIn();
+  await waitFor(() => expect(push).toHaveBeenCalledWith(to));
+  expect(push).toHaveBeenCalledTimes(1);
+});
 
 test("without a second factor, the password is enough", async () => {
   login.mockResolvedValue({ status: "ok" });
