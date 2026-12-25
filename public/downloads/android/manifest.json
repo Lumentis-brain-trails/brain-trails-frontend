@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "name": "BrainTrails-0.5.0.apk",
+  "label": "Brain Trails for Android 0.5.0",
+  "bytes": 39844832,
+  "sha256": "320ced7be79b371419817c97caecfc3d7c18b1947c573e7ed71f8796e3e923d3",
+  "type": "application/vnd.android.package-archive",
+  "kdf": {
+    "name": "PBKDF2",
+    "hash": "SHA-256",
+    "iterations": 600000,
+    "salt": "BGVAb5ceH9657aYsJKYq63OKbTOswlkyZKh5I1aqEBk="
+  },
+  "nonce": "OqKevsRumGw=",
+  "check": "ym+L1syqw8fWPwyX3sPK0mSEQjwyp2T9HVqJxrSt3lyc",
+  "parts": [
+    {
+      "file": "part-000.bin",
+      "bytes": 4194320
+    },
+    {
+      "file": "part-001.bin",
+      "bytes": 4194320
+    },
+    {
+      "file": "part-002.bin",
+      "bytes": 4194320
+    },
+    {
+      "file": "part-003.bin",
+      "bytes": 4194320
+    },
+    {
+      "file": "part-004.bin",
+      "bytes": 4194320
+    },
+    {
+      "file": "part-005.bin",
+      "bytes": 4194320
+    },
+    {
+      "file": "part-006.bin",
+      "bytes": 4194320
+    },
+    {
+      "file": "part-007.bin",
+      "bytes": 4194320
+    },
+    {
+      "file": "part-008.bin",
+      "bytes": 4194320
+    },
+    {
+      "file": "part-009.bin",
+      "bytes": 2096112
+    }
+  ]
+}
