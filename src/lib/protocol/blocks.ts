@@ -75,6 +75,22 @@ export const countdownConfigSchema = z.object({
 });
 export type CountdownConfig = z.infer<typeof countdownConfigSchema>;
 
+/**
+ * Interactive artefact and baseline calibration board: the participant clicks any of the
+ * eight calibration buttons (1-minute eyes-closed / eyes-open spans with tone, or brief
+ * countdown-cued blinks, eye, jaw, head and headband actions stamped at countdown end)
+ * and downloads the exact millisecond sequence for preprocessing validation.
+ */
+export const artefactCheckConfigSchema = z.object({
+  /** Seconds counted down before a brief artefact action is executed and stamped. */
+  countdown_s: z.number().int().min(1).max(10).default(3),
+  /** Duration in seconds of the eyes-closed and eyes-open reference spans. */
+  eye_span_s: z.number().int().min(5).max(300).default(60),
+  /** Play a short tone when an eyes-closed or eyes-open span finishes. */
+  end_tone: z.boolean().default(true),
+});
+export type ArtefactCheckConfig = z.infer<typeof artefactCheckConfigSchema>;
+
 export const audioConfigSchema = z
   .object({
     ...mediaRefShape,

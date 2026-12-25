@@ -154,6 +154,12 @@ const SYMBOLS: Record<string, React.ReactNode> = {
       <circle cx="80" cy="46" r="18" opacity="0.25" fill="currentColor" />
     </>
   ),
+  "artefact-check": (
+    <>
+      <path d="M32 50h22l6-22 8 38 7-16h18l5-14 6 24 6-10h18" />
+      <path d="M54 22v10M104 22v10" opacity="0.6" />
+    </>
+  ),
   quiz: (
     <>
       <path d="M52 30h56" />

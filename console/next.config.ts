@@ -1,6 +1,7 @@
 import path from "node:path";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { securityHeaderRoutes } from "../src/lib/securityHeaders";
 
 /**
  * The console is a second Next.js app in the product's repository (backend plan OPS,
@@ -14,6 +15,7 @@ const nextConfig: NextConfig = {
   turbopack: { root },
   outputFileTracingRoot: root,
   poweredByHeader: false,
+  headers: securityHeaderRoutes,
 };
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");

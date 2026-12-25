@@ -1,10 +1,22 @@
 /** Login: exchanges credentials for a JWT and stores it in an httpOnly cookie. */
 import { NextRequest, NextResponse } from "next/server";
+import { isCrossOriginWrite } from "@/lib/proxyGuard";
 
 const API_URL = process.env.API_URL ?? "http://localhost:8000";
 const SECURE = process.env.COOKIE_SECURE !== "false";
 
 export async function POST(request: NextRequest) {
+  if (isCrossOriginWrite(request)) {
+    return NextResponse.json(
+      {
+        error: {
+          code: "cross_origin",
+          message: "writes must come from this site",
+        },
+      },
+      { status: 403 }
+    );
+  }
   if (
     !(process.env.API_URL ?? "").length &&
     process.env.NODE_ENV === "production"

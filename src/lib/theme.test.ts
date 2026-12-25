@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
   CHART_THEMES,
   THEME_BOOT_SCRIPT,
+  themeBootScript,
   THEME_STORAGE_KEY,
   readTheme,
   setTheme,
@@ -36,6 +37,7 @@ const settle = () => act(() => Promise.resolve());
 beforeEach(() => {
   window.localStorage.clear();
   delete document.documentElement.dataset.theme;
+  delete document.documentElement.dataset.themeDefault;
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -51,6 +53,16 @@ describe("boot script", () => {
     stubMatchMedia(true);
     new Function(THEME_BOOT_SCRIPT)();
     expect(document.documentElement.dataset.theme).toBe("dark");
+  });
+
+  test("the console opens dark on a light system, and keeps a stored light", () => {
+    stubMatchMedia(false);
+    new Function(themeBootScript("dark"))();
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(document.documentElement.dataset.themeDefault).toBe("dark");
+    window.localStorage.setItem(THEME_STORAGE_KEY, "light");
+    new Function(themeBootScript("dark"))();
+    expect(document.documentElement.dataset.theme).toBe("light");
   });
 });
 
