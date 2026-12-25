@@ -98,7 +98,9 @@
     "already_subscribed": "You already have a subscription. You can change it from the page below.",
     "billing_provider_error": "The payment service did not answer. Try again in a moment.",
     "no_subscription": "There is no subscription to change.",
-    "subscription_not_cancelled": "Your subscription could not be ended just now, so nothing was deleted. Try again in a moment."
+    "subscription_not_cancelled": "Your subscription could not be ended just now, so nothing was deleted. Try again in a moment.",
+    "trial_closed": "Here Pro is asked for: open your plan.",
+    "not_asked_here": "Your plan comes from your clinic: ask them."
   },
   "application": {
     "step": "Application",
@@ -2009,7 +2011,8 @@
       "kept": "Everything you play is already kept.",
       "trial": "Try Pro for 30 days",
       "trialHint": "Once per account, nothing to pay.",
-      "progress": "How it is going, in words."
+      "progress": "How it is going, in words.",
+      "ask": "See how to have it"
     },
     "play": {
       "back": "Back",
@@ -3115,7 +3118,8 @@
       "clinicDay": "Today",
       "adminApplications": "Applications",
       "adminOrganisations": "Clinics",
-      "adminExercises": "Games"
+      "adminExercises": "Games",
+      "adminPlans": "Plans"
     },
     "sections": "Sections",
     "you": "You",
@@ -3409,7 +3413,8 @@
         "applications": "Review applications",
         "organisations": "Organisations",
         "exercises": "Exercises",
-        "gallery": "Gallery"
+        "gallery": "Gallery",
+        "plans": "Pro and Premium"
       },
       "loadFailed": "Could not load statistics.",
       "stats": {
@@ -3755,6 +3760,24 @@
         "stamp": "Golden stamp",
         "stampText": "You played today's games."
       }
+    },
+    "plans": {
+      "title": "Pro and Premium",
+      "intro": "People who ask for a higher plan. Accepting turns it on at once, with no end date.",
+      "unavailable": "Plans are not asked for in this environment.",
+      "tabs": {
+        "pending": "Waiting",
+        "approved": "Accepted",
+        "rejected": "Declined"
+      },
+      "empty": {
+        "pending": "No requests waiting.",
+        "approved": "Nothing accepted yet.",
+        "rejected": "Nothing declined."
+      },
+      "line": "Asks for {asked}, has {current} · {date}",
+      "approve": "Accept",
+      "reject": "Decline"
     }
   },
   "official": {
@@ -6884,6 +6907,12 @@
           "subscription": "{tier}, your subscription",
           "monthly": "Monthly",
           "yearly": "Yearly"
+        },
+        "ask": {
+          "button": "Ask for {tier}",
+          "hint": "Free of charge for now. We read every request and answer by email.",
+          "waiting": "You asked for {tier}. We will answer soon.",
+          "rejected": "We could not give you {tier} this time. You can ask again whenever you like."
         }
       },
       "data": {

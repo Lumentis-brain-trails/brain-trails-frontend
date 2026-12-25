@@ -38,6 +38,7 @@ import {
   type Tier,
   atLeast,
   endingGrant,
+  useAskForTier,
   useEntitlements,
   useStartTrial,
 } from "@/lib/entitlements";
@@ -58,6 +59,7 @@ type Paying =
 export default function PlanPage() {
   const t = useTranslations("app.me.plan");
   const tBuy = useTranslations("app.me.plan.buy");
+  const tAsk = useTranslations("app.me.plan.ask");
   const tPlan = useTranslations("plan");
   const locale = useFormatLocale();
   const language = useLocale();
@@ -67,6 +69,7 @@ export default function PlanPage() {
   const plan = useEntitlements();
   const plans = usePlans();
   const trial = useStartTrial();
+  const ask = useAskForTier();
   const checkout = useCheckout();
   const portal = usePortal();
   const [period, setPeriod] = useState<Period>("month");
@@ -141,7 +144,7 @@ export default function PlanPage() {
       ? tPlan(`source.${ending.source}`, { tier: tPlan(`tier.${ending.tier}`) })
       : null;
   const busy = paying.at === "opening" || paying.at === "confirming";
-  const failed = trial.error ?? checkout.error ?? portal.error;
+  const failed = trial.error ?? ask.error ?? checkout.error ?? portal.error;
   return (
     <SubPage title={t("title")}>
       {plan.isError && (
@@ -205,6 +208,14 @@ export default function PlanPage() {
             !atLeast(data.tier, tier)
               ? priceOf(offer, tier, period)
               : null;
+          // never beside a price: where a plan is sold it is bought, not asked for
+          const asks =
+            tier !== "free" &&
+            data.can_ask === true &&
+            !canBuy &&
+            !subscription &&
+            !atLeast(data.tier, tier);
+          const asked = data.request?.tier === tier ? data.request : null;
           return (
             <Panel
               as="section"
@@ -228,6 +239,25 @@ export default function PlanPage() {
                     {t("try")}
                   </BigButton>
                   <p className="g-small m-0">{t("tryHint")}</p>
+                </>
+              )}
+              {asks && asked && (
+                <p className="g-body m-0 font-bold" role="status">
+                  {tAsk(asked.status === "pending" ? "waiting" : "rejected", {
+                    tier: tPlan(`tier.${tier}`),
+                  })}
+                </p>
+              )}
+              {asks && asked?.status !== "pending" && (
+                <>
+                  <BigButton
+                    kind="quiet"
+                    disabled={ask.isPending}
+                    onClick={() => ask.mutate(tier as PaidTier)}
+                  >
+                    {tAsk("button", { tier: tPlan(`tier.${tier}`) })}
+                  </BigButton>
+                  <p className="g-small m-0">{tAsk("hint")}</p>
                 </>
               )}
               {offered && (

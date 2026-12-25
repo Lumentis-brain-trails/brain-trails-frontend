@@ -226,3 +226,50 @@ test("a plan that ends says where it comes from and until when, the date in word
   await screen.findAllByText(/Pro/);
   expect(screen.queryByText(/from your clinic/)).toBeNull();
 });
+
+test("where a plan is asked for: one tap asks, and the page says it waits", async () => {
+  const mine = {
+    enabled: true,
+    tier: "free",
+    grants: [],
+    trial_available: false,
+    can_ask: true,
+    request: null as unknown,
+  };
+  world.features = { ...world.features, billing: false };
+  world.answers["me/entitlements"] = mine;
+  post.mockResolvedValueOnce({
+    ...mine,
+    request: { tier: "premium", status: "pending" },
+  } as never);
+  renderApp(<PlanPage />);
+  expect(
+    await screen.findByRole("button", { name: "Ask for Pro" })
+  ).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Ask for Premium" }));
+  expect(
+    await screen.findByText("You asked for Premium. We will answer soon.")
+  ).toBeTruthy();
+  expect(post).toHaveBeenCalledWith("me/entitlements/request", {
+    tier: "premium",
+  });
+  expect(screen.queryByRole("button", { name: "Ask for Premium" })).toBeNull();
+});
+
+test("a request declined is said, and may be made again", async () => {
+  world.features = { ...world.features, billing: false };
+  world.answers["me/entitlements"] = {
+    enabled: true,
+    tier: "pro",
+    grants: [],
+    trial_available: false,
+    can_ask: true,
+    request: { tier: "premium", status: "rejected" },
+  };
+  renderApp(<PlanPage />);
+  expect(
+    await screen.findByText(/could not give you Premium this time/)
+  ).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Ask for Premium" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Ask for Pro" })).toBeNull();
+});

@@ -87,6 +87,14 @@ export default function AdminDashboardPage() {
   const pending = s?.users_by_status?.pending ?? 0;
   const organisations = useFeature("workspaces_multi");
   const exercises = useFeature("exercises");
+  const asked = useFeature("tier_requests");
+  const requests = useQuery({
+    queryKey: ["admin-tier-requests", "pending"],
+    queryFn: () =>
+      api.get<unknown[]>("admin/tier-requests?status=pending&limit=200"),
+    enabled: asked,
+  });
+  const waiting = requests.data?.length ?? 0;
 
   return (
     <main className="mx-auto max-w-5xl px-6 py-10">
@@ -102,6 +110,16 @@ export default function AdminDashboardPage() {
           {exercises && (
             <Link href="/admin/exercises" className={buttonClass("secondary")}>
               {t("links.exercises")}
+            </Link>
+          )}
+          {asked && (
+            <Link href="/admin/plans" className={buttonClass("secondary")}>
+              {t("links.plans")}
+              {waiting > 0 && (
+                <span className="ml-2 rounded-full bg-ink px-2 text-[12px] text-surface tabular-nums">
+                  {waiting}
+                </span>
+              )}
             </Link>
           )}
           {organisations && (

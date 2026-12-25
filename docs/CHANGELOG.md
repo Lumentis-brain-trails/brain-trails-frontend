@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Pro and Premium are asked for** where the backend says so (flag `tier_requests`, beta): a
+  button under each plan above one's own on _Your plan_. An admin answers on
+  `/admin/plans`, and the admin page shows how many wait. The 30-day trial is not offered
+  there.
 - **The Android app is downloaded here**: "Get the Android app" on the entry screen and at
   the sign-in leads to `/download`, which asks for the password we give testers. The file
   is published encrypted (`scripts/protect-download.mjs`), because this repository is public.
