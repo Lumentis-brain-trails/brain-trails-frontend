@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useSyncExternalStore } from "react";
+import { THEME_STORAGE_KEY, type ThemeName } from "./themeBoot";
 
 /**
  * Appearance (light or dark) and the palette canvas-based charts need.
@@ -10,16 +11,12 @@ import { useLayoutEffect, useSyncExternalStore } from "react";
  * setting), `setTheme` flips it and remembers the choice. Until the user picks one,
  * the page keeps following the system setting live.
  */
-export type ThemeName = "light" | "dark";
-
-/** localStorage key of an explicit choice; absent means "follow the system". */
-export const THEME_STORAGE_KEY = "bt-theme";
-
-/**
- * Runs in <head> before the body paints, so a dark page never flashes white.
- * Kept as a string because it must not wait for the bundle.
- */
-export const THEME_BOOT_SCRIPT = `(function(){try{var t=localStorage.getItem("${THEME_STORAGE_KEY}");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}})()`;
+export {
+  THEME_BOOT_SCRIPT,
+  THEME_STORAGE_KEY,
+  themeBootScript,
+  type ThemeName,
+} from "./themeBoot";
 
 function storedTheme(): ThemeName | null {
   try {
@@ -71,8 +68,13 @@ export function pinTheme(theme: ThemeName | null): void {
   document.documentElement.dataset.theme = theme ?? preferredTheme();
 }
 
-/** What the person chose, else the system's. */
+/**
+ * What the person chose, else the site's own fixed appearance where it has one (the
+ * console: `themeBootScript`), else the system's.
+ */
 function preferredTheme(): ThemeName {
+  const fixed = document.documentElement.dataset.themeDefault;
+  if (fixed === "light" || fixed === "dark") return storedTheme() ?? fixed;
   const system = window.matchMedia?.("(prefers-color-scheme: dark)").matches;
   return storedTheme() ?? (system ? "dark" : "light");
 }
@@ -102,8 +104,9 @@ export function subscribeTheme(onChange: () => void): () => void {
   });
   const mq = window.matchMedia?.("(prefers-color-scheme: dark)");
   const followSystem = () => {
-    if (pinned === null && storedTheme() === null)
-      document.documentElement.dataset.theme = mq?.matches ? "dark" : "light";
+    const root = document.documentElement;
+    if (pinned === null && storedTheme() === null && !root.dataset.themeDefault)
+      root.dataset.theme = mq?.matches ? "dark" : "light";
   };
   mq?.addEventListener("change", followSystem);
   return () => {

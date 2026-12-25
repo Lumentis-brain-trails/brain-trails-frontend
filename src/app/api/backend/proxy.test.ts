@@ -38,6 +38,29 @@ describe("BFF proxy", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
+  test.each([
+    [["recordings", "..", "metrics"]],
+    [["recordings", "%2e%2e", "metrics"]],
+    [["recordings", "x%2F..%2F..%2Fmetrics"]],
+    [["recordingsX"]],
+  ])("refuses %j, which would climb out of the allow-list", async (path) => {
+    const req = new NextRequest("http://localhost/api/backend/x");
+    const res = await GET(req, ctx(path));
+    expect(res.status).toBe(403);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  test("refuses a write sent from another site", async () => {
+    const req = new NextRequest("http://localhost/api/backend/recordings", {
+      method: "POST",
+      headers: { "sec-fetch-site": "same-site" },
+      body: "{}",
+    });
+    const res = await POST(req, ctx(["recordings"]));
+    expect(res.status).toBe(403);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
   test("forwards allow-listed paths with the cookie as a Bearer token and the query", async () => {
     cookieValue = "jwt-123";
     const req = new NextRequest(

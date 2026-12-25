@@ -1,8 +1,11 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { MOVED } from "./src/lib/moved";
+import { securityHeaderRoutes } from "./src/lib/securityHeaders";
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  headers: securityHeaderRoutes,
   // temporary (307): a browser must not remember them for good
   redirects: async () => MOVED.map((m) => ({ ...m, permanent: false })),
 };

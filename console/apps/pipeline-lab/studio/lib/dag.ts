@@ -1,0 +1,1407 @@
+/**
+ * Visual DAG engine for the Brain Trails Research Platform (`research.braintrails.online`, OPS-0009).
+ *
+ * Manages all 21 Pipeline Lab step kinds (backend `console/apps/pipeline_lab/graph.py`), port type-checking (`signal`, `features`,
+ * `reduced`, `graph`, `measures`), smart next-step recommendations, topological column
+ * layout + Bezier edge geometry, parameter sweeps, and client-side graph validation.
+ */
+import type { LabGraphExperiment } from "./types";
+
+export type Step = LabGraphExperiment["steps"][number];
+export type StepKind = Step["kind"];
+
+/** Data type carried along a wire between two pipeline steps. */
+export type PortType = "signal" | "features" | "reduced" | "graph" | "measures";
+
+/**
+ * The lane a step sits in: the question it answers about the data, read left to right
+ * (Studio redesign, Andrea 2026-12-24). Data and Cut join when their steps exist.
+ */
+export type StepCategory = "clean" | "describe" | "map" | "dynamics" | "test";
+
+/** The lanes in reading order, as the palette lists them. */
+export const CATEGORIES: readonly StepCategory[] = [
+  "clean",
+  "describe",
+  "map",
+  "dynamics",
+  "test",
+];
+
+export interface StepMeta {
+  kind: StepKind;
+  category: StepCategory;
+  produces: PortType;
+  accepts: readonly PortType[];
+  multiInput: boolean;
+  shortPrefix: string;
+  sweepable: readonly string[];
+  probeable: readonly string[];
+}
+
+export const STEP_META: Record<StepKind, StepMeta> = {
+  preprocess: {
+    kind: "preprocess",
+    category: "clean",
+    produces: "signal",
+    accepts: [],
+    multiInput: false,
+    shortPrefix: "prep",
+    sweepable: [
+      "low_hz",
+      "high_hz",
+      "notch_hz",
+      "reference",
+      "blink_correction",
+      "asr",
+    ],
+    probeable: ["low_hz", "high_hz", "asr_cutoff"],
+  },
+  quality_gate: {
+    kind: "quality_gate",
+    category: "clean",
+    produces: "features",
+    accepts: ["features"],
+    multiInput: false,
+    shortPrefix: "gate",
+    sweepable: [],
+    probeable: [],
+  },
+  encode: {
+    kind: "encode",
+    category: "describe",
+    produces: "features",
+    accepts: [],
+    multiInput: false,
+    shortPrefix: "enc",
+    sweepable: ["model"],
+    probeable: [],
+  },
+  join: {
+    kind: "join",
+    category: "describe",
+    produces: "features",
+    accepts: ["features"],
+    multiInput: true,
+    shortPrefix: "join",
+    sweepable: [],
+    probeable: [],
+  },
+  spectral_neuro: {
+    kind: "spectral_neuro",
+    category: "describe",
+    produces: "features",
+    accepts: ["signal", "features"],
+    multiInput: false,
+    shortPrefix: "spec",
+    sweepable: [],
+    probeable: [],
+  },
+  connectivity: {
+    kind: "connectivity",
+    category: "describe",
+    produces: "features",
+    accepts: ["signal"],
+    multiInput: false,
+    shortPrefix: "conn",
+    sweepable: ["metric"],
+    probeable: [],
+  },
+  erp: {
+    kind: "erp",
+    category: "describe",
+    produces: "measures",
+    accepts: ["signal"],
+    multiInput: false,
+    shortPrefix: "erp",
+    sweepable: ["polarity"],
+    probeable: ["reject_uv"],
+  },
+  classical: {
+    kind: "classical",
+    category: "describe",
+    produces: "measures",
+    accepts: ["features"],
+    multiInput: false,
+    shortPrefix: "bands",
+    sweepable: [],
+    probeable: [],
+  },
+  reduce: {
+    kind: "reduce",
+    category: "map",
+    produces: "reduced",
+    accepts: ["features"],
+    multiInput: false,
+    shortPrefix: "red",
+    sweepable: ["scope", "variance", "method", "perplexity"],
+    probeable: ["variance", "perplexity"],
+  },
+  graph: {
+    kind: "graph",
+    category: "map",
+    produces: "graph",
+    accepts: ["reduced"],
+    multiInput: false,
+    shortPrefix: "map",
+    sweepable: [
+      "method",
+      "epsilon",
+      "delta",
+      "k",
+      "scale",
+      "delta_from",
+      "k_scope",
+      "k_exclude_overlap",
+      "density_power",
+    ],
+    probeable: ["epsilon", "delta", "k", "scale"],
+  },
+  percolation: {
+    kind: "percolation",
+    category: "dynamics",
+    produces: "measures",
+    accepts: ["graph"],
+    multiInput: false,
+    shortPrefix: "perc",
+    sweepable: ["k", "overlap"],
+    probeable: [],
+  },
+  reliability: {
+    kind: "reliability",
+    category: "dynamics",
+    produces: "measures",
+    accepts: ["graph"],
+    multiInput: false,
+    shortPrefix: "rel",
+    sweepable: ["piece_s", "states"],
+    probeable: [],
+  },
+  growth: {
+    kind: "growth",
+    category: "dynamics",
+    produces: "measures",
+    accepts: ["graph"],
+    multiInput: false,
+    shortPrefix: "grow",
+    sweepable: ["k_growth"],
+    probeable: [],
+  },
+  redraw: {
+    kind: "redraw",
+    category: "dynamics",
+    produces: "measures",
+    accepts: ["graph"],
+    multiInput: false,
+    shortPrefix: "redraw",
+    sweepable: ["delta_rule", "encoding", "encoding_drift"],
+    probeable: [],
+  },
+  dynamic_states: {
+    kind: "dynamic_states",
+    category: "dynamics",
+    produces: "measures",
+    accepts: ["graph"],
+    multiInput: false,
+    shortPrefix: "dyn",
+    sweepable: [
+      "start",
+      "clusters",
+      "memory",
+      "rounds",
+      "lag",
+      "merge",
+      "horizon",
+    ],
+    probeable: [],
+  },
+  neurometrics: {
+    kind: "neurometrics",
+    category: "dynamics",
+    produces: "measures",
+    accepts: ["graph"],
+    multiInput: false,
+    shortPrefix: "nm",
+    sweepable: ["fit"],
+    probeable: [],
+  },
+  nf_target: {
+    kind: "nf_target",
+    category: "dynamics",
+    produces: "measures",
+    accepts: ["graph"],
+    multiInput: false,
+    shortPrefix: "nf",
+    sweepable: ["alpha"],
+    probeable: ["alpha"],
+  },
+  navigation: {
+    kind: "navigation",
+    category: "dynamics",
+    produces: "measures",
+    accepts: ["graph"],
+    multiInput: false,
+    shortPrefix: "nav",
+    sweepable: ["lam"],
+    probeable: ["lam"],
+  },
+  classify: {
+    kind: "classify",
+    category: "test",
+    produces: "measures",
+    accepts: ["features"],
+    multiInput: false,
+    shortPrefix: "clf",
+    sweepable: ["classifier"],
+    probeable: [],
+  },
+  stats: {
+    kind: "stats",
+    category: "test",
+    produces: "measures",
+    accepts: ["measures", "features"],
+    multiInput: true,
+    shortPrefix: "stats",
+    sweepable: ["test", "correction"],
+    probeable: [],
+  },
+  mixed_model: {
+    kind: "mixed_model",
+    category: "test",
+    produces: "measures",
+    accepts: ["measures", "features"],
+    multiInput: true,
+    shortPrefix: "lmm",
+    sweepable: ["correlation"],
+    probeable: [],
+  },
+};
+
+export const ALL_STEP_KINDS: readonly StepKind[] = [
+  "preprocess",
+  "encode",
+  "quality_gate",
+  "spectral_neuro",
+  "connectivity",
+  "erp",
+  "classical",
+  "join",
+  "reduce",
+  "graph",
+  "percolation",
+  "neurometrics",
+  "navigation",
+  "nf_target",
+  "dynamic_states",
+  "reliability",
+  "growth",
+  "redraw",
+  "classify",
+  "stats",
+  "mixed_model",
+];
+
+export const ENCODE_MODELS = [
+  "petrus",
+  "band_power",
+  "alpha",
+  "luna-base",
+  "labram-base",
+  "cbramod",
+  "ubm-tiny",
+  "ubm-small",
+  "ubm-base",
+  "mind-base",
+  "luna-base~random",
+  "labram-base~random",
+  "cbramod~random",
+  "ubm-tiny~random",
+  "ubm-small~random",
+  "ubm-base~random",
+  "mind-base~random",
+] as const;
+
+export const CLASSIFIERS = [
+  "logistic",
+  "svm_linear",
+  "svm_rbf",
+  "lda",
+  "random_forest",
+] as const;
+
+export const STATS_TESTS = [
+  "auto",
+  "paired_t",
+  "welch_t",
+  "wilcoxon",
+  "mann_whitney",
+  "rm_anova",
+  "oneway_anova",
+  "friedman",
+  "kruskal",
+] as const;
+
+export const STATS_CORRECTIONS = [
+  "fdr_bh",
+  "holm",
+  "bonferroni",
+  "permutation",
+  "none",
+] as const;
+
+export const FLAG_REASONS = [
+  "contact",
+  "gap",
+  "blink",
+  "eye_movement",
+  "muscle_jaw",
+  "muscle_forehead",
+  "motion",
+] as const;
+
+/** What `reliability` may measure on each piece (backend `PieceMeasure`). */
+export const PIECE_MEASURES_ALL = [
+  "occupancy",
+  "mixing_time",
+  "occupancy_entropy",
+  "entropy",
+  "recurrence",
+] as const;
+/** `reliability`'s default measures (backend `DEFAULT_PIECE_MEASURES`). */
+export const PIECE_MEASURES = ["occupancy", "mixing_time"] as const;
+
+/**
+ * How the inspector edits one parameter, with the backend's limits (`graph.py`): a
+ * choice among `options`, a number in `[min, max]` (`nullable`: empty means the
+ * backend picks, shown as "auto"), or a switch. A parameter missing here is edited
+ * as text or JSON.
+ */
+export type ParamSpec =
+  | { type: "enum"; options: readonly string[] }
+  | {
+      type: "number";
+      min?: number;
+      max?: number;
+      integer?: boolean;
+      nullable?: boolean;
+      exclusiveMin?: boolean;
+    }
+  | { type: "bool" }
+  | { type: "multi"; options: readonly string[] };
+
+const num = (
+  min: number,
+  max: number,
+  more: Partial<Extract<ParamSpec, { type: "number" }>> = {}
+): ParamSpec => ({ type: "number", min, max, ...more });
+const int = (
+  min: number,
+  max: number,
+  more: Partial<Extract<ParamSpec, { type: "number" }>> = {}
+): ParamSpec => ({ type: "number", min, max, integer: true, ...more });
+const oneOf = (...options: string[]): ParamSpec => ({ type: "enum", options });
+const BOOL: ParamSpec = { type: "bool" };
+
+/** The parameters the inspector knows, per step kind (backend field limits). */
+export const PARAM_SPECS: Partial<Record<StepKind, Record<string, ParamSpec>>> =
+  {
+    preprocess: {
+      low_hz: num(0.1, 30),
+      high_hz: num(10, 95),
+      notch_hz: oneOf("none", "50", "60", "both"),
+      reference: oneOf("native", "average", "linked_ears"),
+      blink_correction: BOOL,
+      asr: BOOL,
+      asr_cutoff: num(4, 40),
+      reject_flags: { type: "multi", options: FLAG_REASONS },
+    },
+    quality_gate: { reject: { type: "multi", options: FLAG_REASONS } },
+    encode: { model: oneOf(...ENCODE_MODELS) },
+    reduce: {
+      scope: oneOf("run", "person", "recording"),
+      variance: num(0.5, 0.99, { exclusiveMin: true }),
+      method: oneOf("pca", "tsne"),
+      perplexity: num(5, 100),
+    },
+    graph: {
+      method: oneOf("fixed", "variable", "cknn"),
+      epsilon: num(0, 1e6, { nullable: true, exclusiveMin: true }),
+      delta: num(0, 100, { nullable: true, exclusiveMin: true }),
+      k: int(2, 50),
+      scale: num(0.2, 5),
+      delta_from: oneOf("nodes", "percolation"),
+      k_scope: oneOf("recording", "map"),
+      k_per_windows: int(60, 20_000),
+      k_exclude_overlap: int(0, 30, { nullable: true }),
+      density_power: num(0, 1),
+    },
+    neurometrics: { fit: oneOf("full", "forward") },
+    nf_target: { alpha: num(1e-4, 1e4) },
+    navigation: {
+      lam: num(0, 20),
+      temperature: num(0, 0.25),
+      target: oneOf("a", "deepest"),
+    },
+    percolation: {
+      k: int(2, 50, { nullable: true }),
+      overlap: int(0, 30),
+      share: num(0.5, 0.999),
+    },
+    reliability: {
+      piece_s: int(20, 1200),
+      step_s: num(0, 10, { exclusiveMin: true }),
+      states: oneOf("history", "full"),
+      measures: { type: "multi", options: PIECE_MEASURES_ALL },
+    },
+    growth: {
+      piece_s: int(20, 1200),
+      step_s: num(0, 10, { exclusiveMin: true }),
+      k_growth: oneOf("fixed", "proportional", "per_recording"),
+      reference_s: num(60, 7200, { nullable: true }),
+      overlap: int(0, 30),
+    },
+    redraw: {
+      delta_rule: oneOf("kept", "recordings"),
+      encoding: oneOf("refit", "kept"),
+      encoding_drift: num(0, 1),
+    },
+    dynamic_states: {
+      start: oneOf("travel", "cover", "kmeans"),
+      clusters: int(2, 200),
+      travel_scale: num(0, 10, { exclusiveMin: true }),
+      memory: BOOL,
+      rounds: int(1, 4),
+      lag: int(1, 30),
+      merge: BOOL,
+      horizon: int(2, 120),
+      target: oneOf("exit", "future"),
+      graph_lag: int(1, 30),
+    },
+    classify: { classifier: oneOf(...CLASSIFIERS) },
+    stats: {
+      test: oneOf(...STATS_TESTS),
+      correction: oneOf(...STATS_CORRECTIONS),
+      alpha: num(0, 0.5, { exclusiveMin: true }),
+      permutations: int(200, 10_000),
+    },
+    connectivity: { metric: oneOf("wpli", "plv", "coherence") },
+    erp: { polarity: oneOf("negative", "positive", "abs") },
+    mixed_model: {
+      include_session: BOOL,
+      correlation: oneOf("pearson", "spearman", "partial"),
+    },
+  };
+
+/** The spec of `param` on a step of `kind`, if the inspector knows it. */
+export function paramSpec(
+  kind: StepKind,
+  param: string
+): ParamSpec | undefined {
+  return PARAM_SPECS[kind]?.[param];
+}
+
+/** Whether `value` is within the spec's limits (always true for an unknown spec). */
+export function withinSpec(
+  spec: ParamSpec | undefined,
+  value: unknown
+): boolean {
+  if (!spec) return true;
+  if (spec.type === "number") {
+    if (value === null) return spec.nullable === true;
+    if (typeof value !== "number" || !Number.isFinite(value)) return false;
+    if (spec.integer && !Number.isInteger(value)) return false;
+    if (spec.min !== undefined) {
+      if (spec.exclusiveMin ? value <= spec.min : value < spec.min)
+        return false;
+    }
+    return spec.max === undefined || value <= spec.max;
+  }
+  if (spec.type === "enum") return spec.options.includes(String(value));
+  if (spec.type === "bool") return typeof value === "boolean";
+  return (
+    Array.isArray(value) && value.every((v) => spec.options.includes(String(v)))
+  );
+}
+
+export const COVARIATE_KEYS = ["sleep", "fatigue", "stress", "focus"] as const;
+
+export const MAX_STEPS = 24;
+export const MAX_VARIANTS = 6;
+
+/** Visual hex color for each port data type on the DAG canvas. */
+export const PORT_COLORS: Record<PortType, string> = {
+  signal: "var(--trail-a)",
+  features: "var(--trail-b)",
+  reduced: "color-mix(in srgb, var(--trail-b) 45%, var(--trail-c))",
+  graph: "var(--trail-c)",
+  measures: "var(--trail-d)",
+};
+
+/** Extract upstream input step IDs for any step kind. */
+export function inputsOf(step: Step): string[] {
+  if (!("input" in step) || step.input === undefined) return [];
+  return Array.isArray(step.input) ? [...step.input] : [step.input];
+}
+
+/** Check whether `sourceKind` can feed into `targetKind`. */
+export function canConnectKinds(
+  sourceKind: StepKind,
+  targetKind: StepKind
+): boolean {
+  const outType = STEP_META[sourceKind].produces;
+  return STEP_META[targetKind].accepts.includes(outType);
+}
+
+/** Return compatible existing upstream steps that `kind` can wire to. */
+export function compatibleSources(
+  steps: readonly Step[],
+  kind: StepKind,
+  excludeId?: string
+): Step[] {
+  const accepts = STEP_META[kind].accepts;
+  if (accepts.length === 0) return [];
+  return steps.filter(
+    (s) => s.id !== excludeId && accepts.includes(STEP_META[s.kind].produces)
+  );
+}
+
+/** Suggest the best next step kinds to attach downstream of `step`. */
+export function recommendedNextKinds(step: Step): StepKind[] {
+  const k = step.kind;
+  switch (k) {
+    case "preprocess":
+      return ["spectral_neuro", "connectivity", "erp"];
+    case "encode":
+      return ["quality_gate", "spectral_neuro", "classify", "reduce"];
+    case "quality_gate":
+      return ["spectral_neuro", "classify", "reduce", "classical"];
+    case "spectral_neuro":
+    case "connectivity":
+      return ["stats", "mixed_model", "classify", "reduce"];
+    case "erp":
+    case "classical":
+    case "neurometrics":
+    case "navigation":
+    case "nf_target":
+    case "percolation":
+    case "reliability":
+    case "growth":
+    case "redraw":
+    case "dynamic_states":
+      return ["stats", "mixed_model"];
+    case "join":
+      return ["classify", "reduce", "stats"];
+    case "reduce":
+      return ["graph"];
+    case "graph":
+      return [
+        "dynamic_states",
+        "percolation",
+        "neurometrics",
+        "navigation",
+        "growth",
+        "redraw",
+        "reliability",
+        "nf_target",
+      ];
+    case "classify":
+    case "stats":
+    case "mixed_model":
+      return [];
+  }
+}
+
+/** Generate a clean, collision-free step ID (`spec`, `spec2`, ...). */
+export function nextStepId(steps: readonly Step[], kind: StepKind): string {
+  const prefix = STEP_META[kind].shortPrefix;
+  const taken = new Set(steps.map((s) => s.id));
+  if (!taken.has(prefix)) return prefix;
+  for (let i = 2; ; i++) {
+    const candidate = `${prefix}${i}`;
+    if (!taken.has(candidate)) return candidate;
+  }
+}
+
+/** Instantiate a new step of `kind` with sensible neuroscience defaults and auto-wiring. */
+export function createStep(
+  steps: readonly Step[],
+  kind: StepKind,
+  preferredSourceId?: string
+): Step {
+  const id = nextStepId(steps, kind);
+  const compat = compatibleSources(steps, kind);
+  const chosen =
+    (preferredSourceId && compat.some((s) => s.id === preferredSourceId)
+      ? preferredSourceId
+      : compat.at(-1)?.id) ?? "";
+
+  switch (kind) {
+    case "preprocess":
+      return {
+        id,
+        kind: "preprocess",
+        low_hz: 1.0,
+        high_hz: 45.0,
+        notch_hz: "both",
+        reference: "native",
+        blink_correction: true,
+        asr: false,
+        asr_cutoff: 12.0,
+        reject_flags: ["contact", "gap"],
+      };
+    case "quality_gate":
+      return {
+        id,
+        kind: "quality_gate",
+        input: chosen,
+        reject: [
+          "contact",
+          "gap",
+          "eye_movement",
+          "muscle_jaw",
+          "muscle_forehead",
+          "motion",
+        ],
+      };
+    case "encode":
+      return { id, kind: "encode", model: "band_power" };
+    case "join":
+      return {
+        id,
+        kind: "join",
+        input: compat.slice(-2).map((s) => s.id),
+      };
+    case "spectral_neuro":
+      return { id, kind: "spectral_neuro", input: chosen };
+    case "connectivity":
+      return {
+        id,
+        kind: "connectivity",
+        input: chosen,
+        metric: "wpli",
+        bands: ["theta", "alpha", "beta"],
+      };
+    case "erp":
+      return {
+        id,
+        kind: "erp",
+        input: chosen,
+        event_type: "stimulus",
+        tmin_ms: -200,
+        tmax_ms: 800,
+        win_start_ms: 200,
+        win_end_ms: 350,
+        polarity: "negative",
+        reject_uv: 120,
+      };
+    case "classical":
+      return { id, kind: "classical", input: chosen };
+    case "reduce":
+      return {
+        id,
+        kind: "reduce",
+        input: chosen,
+        scope: "run",
+        variance: 0.9,
+        method: "pca",
+        perplexity: 30,
+      };
+    case "graph":
+      return {
+        id,
+        kind: "graph",
+        input: chosen,
+        method: "cknn",
+        epsilon: null,
+        delta: null,
+        k: 10,
+        scale: 1.0,
+        delta_from: "nodes",
+        k_scope: "recording",
+        k_per_windows: 480,
+        k_exclude_overlap: null,
+        density_power: 1.0,
+      };
+    case "percolation":
+      return {
+        id,
+        kind: "percolation",
+        input: chosen,
+        k: null,
+        overlap: 3,
+        share: 0.95,
+      };
+    case "reliability":
+      return {
+        id,
+        kind: "reliability",
+        input: chosen,
+        piece_s: 120,
+        step_s: 1.0,
+        states: "history",
+        measures: [...PIECE_MEASURES],
+      };
+    case "growth":
+      return {
+        id,
+        kind: "growth",
+        input: chosen,
+        piece_s: 120,
+        step_s: 1.0,
+        k_growth: "per_recording",
+        reference_s: null,
+        overlap: 3,
+      };
+    case "redraw":
+      return {
+        id,
+        kind: "redraw",
+        input: chosen,
+        delta_rule: "recordings",
+        encoding: "refit",
+        encoding_drift: 0.0,
+      };
+    case "dynamic_states":
+      return {
+        id,
+        kind: "dynamic_states",
+        input: chosen,
+        start: "travel",
+        clusters: 12,
+        travel_scale: 1.0,
+        memory: false,
+        rounds: 1,
+        lag: 4,
+        merge: true,
+        horizon: 8,
+        target: "exit",
+        graph_lag: 1,
+      };
+    case "neurometrics":
+      return {
+        id,
+        kind: "neurometrics",
+        input: chosen,
+        measures: [
+          "entropy",
+          "recurrence",
+          "diameter",
+          "stretching",
+          "occupancy_entropy",
+          "surprisal",
+        ],
+        fit: "full",
+      };
+    case "nf_target":
+      return {
+        id,
+        kind: "nf_target",
+        input: chosen,
+        score: "d_prime",
+        alpha: 1.0,
+      };
+    case "navigation":
+      return {
+        id,
+        kind: "navigation",
+        input: chosen,
+        lam: 4.0,
+        temperature: 0.08,
+        target: "a",
+      };
+    case "classify":
+      return {
+        id,
+        kind: "classify",
+        input: chosen,
+        classifier: "logistic",
+        validation: ["new_person", "personalized"],
+      };
+    case "stats":
+      return {
+        id,
+        kind: "stats",
+        input: chosen ? [chosen] : [],
+        test: "auto",
+        correction: "fdr_bh",
+        alpha: 0.05,
+        permutations: 2000,
+      };
+    case "mixed_model":
+      return {
+        id,
+        kind: "mixed_model",
+        input: chosen ? [chosen] : [],
+        include_session: true,
+        covariates: ["sleep", "fatigue", "stress", "focus"],
+        correlation: "pearson",
+      };
+  }
+}
+
+/** Update fields on step `id`; renaming `id` rewrites all downstream wires automatically. */
+export function updateStepInDag(
+  steps: readonly Step[],
+  id: string,
+  patch: Record<string, unknown>
+): Step[] {
+  const newId =
+    typeof patch.id === "string" && patch.id.trim() && patch.id !== id
+      ? patch.id.trim()
+      : null;
+  return steps.map((step) => {
+    let next = (step.id === id ? { ...step, ...patch } : step) as Step;
+    if (newId && "input" in next && next.input !== undefined) {
+      const inp = next.input;
+      next = {
+        ...next,
+        input: Array.isArray(inp)
+          ? inp.map((x) => (x === id ? newId : x))
+          : inp === id
+            ? newId
+            : inp,
+      } as Step;
+    }
+    return next;
+  });
+}
+
+/** Wire `sourceId -> targetId` if port types are compatible, maintaining topological order. */
+export function connectStepsInDag(
+  steps: readonly Step[],
+  sourceId: string,
+  targetId: string
+): Step[] {
+  if (sourceId === targetId) return [...steps];
+  const src = steps.find((s) => s.id === sourceId);
+  const dst = steps.find((s) => s.id === targetId);
+  if (!src || !dst) return [...steps];
+  if (!canConnectKinds(src.kind, dst.kind)) return [...steps];
+
+  const meta = STEP_META[dst.kind];
+  const updated = steps.map((s) => {
+    if (s.id !== targetId) return s;
+    if (meta.multiInput) {
+      const cur = inputsOf(s);
+      const nextInputs = cur.includes(sourceId) ? cur : [...cur, sourceId];
+      return { ...s, input: nextInputs } as Step;
+    }
+    return { ...s, input: sourceId } as Step;
+  });
+  return sortTopologically(updated);
+}
+
+/** Disconnect `sourceId` from `targetId`. */
+export function disconnectStepsInDag(
+  steps: readonly Step[],
+  sourceId: string,
+  targetId: string
+): Step[] {
+  return steps.map((s) => {
+    if (s.id !== targetId || !("input" in s)) return s;
+    if (Array.isArray(s.input)) {
+      return { ...s, input: s.input.filter((x) => x !== sourceId) } as Step;
+    }
+    return s.input === sourceId ? ({ ...s, input: "" } as Step) : s;
+  });
+}
+
+/** Remove step `id` and clean multi-input arrays referencing it. */
+export function removeStepFromDag(steps: readonly Step[], id: string): Step[] {
+  return steps
+    .filter((s) => s.id !== id)
+    .map((s) => {
+      if (!("input" in s) || s.input === undefined) return s;
+      if (Array.isArray(s.input)) {
+        return { ...s, input: s.input.filter((x) => x !== id) } as Step;
+      }
+      return s;
+    });
+}
+
+/** Topologically order steps so every upstream node precedes its consumers (`bt-ops` contract). */
+export function sortTopologically(steps: readonly Step[]): Step[] {
+  const byId = new Map(steps.map((s) => [s.id, s]));
+  const visited = new Set<string>();
+  const visiting = new Set<string>();
+  const ordered: Step[] = [];
+
+  function visit(step: Step) {
+    if (visited.has(step.id)) return;
+    if (visiting.has(step.id)) return; // Cycle detected; keep original relative spot
+    visiting.add(step.id);
+    for (const upId of inputsOf(step)) {
+      const up = byId.get(upId);
+      if (up) visit(up);
+    }
+    visiting.delete(step.id);
+    visited.add(step.id);
+    ordered.push(step);
+  }
+
+  for (const s of steps) visit(s);
+  return ordered;
+}
+
+/** Count how many parallel experimental variants all step sweeps expand into. */
+export function countVariants(steps: readonly Step[]): number {
+  return steps.reduce((acc, step) => {
+    const sweep = step.sweep ?? {};
+    return Object.values(sweep).reduce<number>(
+      (prod, vals) => prod * Math.max(1, Array.isArray(vals) ? vals.length : 1),
+      acc
+    );
+  }, 1);
+}
+
+/**
+ * Parse comma-separated sweep values into the parameter's own type: numbers ("auto" is
+ * null where the backend picks), switches (true/false, yes/no, on/off), text otherwise.
+ * `kind` gives the spec; without it the old numeric list is used.
+ */
+export function parseSweepInput(
+  param: string,
+  raw: string,
+  kind?: StepKind
+): unknown[] {
+  const tokens = raw
+    .split(",")
+    .map((t) => t.trim())
+    .filter(Boolean);
+  const spec = kind ? paramSpec(kind, param) : undefined;
+  const legacyNumeric = new Set([
+    "low_hz",
+    "high_hz",
+    "variance",
+    "perplexity",
+    "epsilon",
+    "delta",
+    "k",
+    "scale",
+    "alpha",
+    "lam",
+  ]);
+  const numeric = spec ? spec.type === "number" : legacyNumeric.has(param);
+  const nullable =
+    spec?.type === "number"
+      ? spec.nullable === true
+      : param === "epsilon" || param === "delta";
+  return tokens.map((tok) => {
+    if (spec?.type === "bool") return /^(true|yes|on|1)$/i.test(tok);
+    if (numeric) {
+      if (nullable && tok.toLowerCase() === "auto") return null;
+      return Number(tok);
+    }
+    return tok;
+  });
+}
+
+export interface DagIssue {
+  code:
+    | "empty"
+    | "too_many_steps"
+    | "duplicate_id"
+    | "missing_input"
+    | "incompatible_port"
+    | "join_needs_two"
+    | "too_many_variants"
+    | "classify_needs_ab"
+    | "out_of_range"
+    | "cover_conflict";
+  stepId?: string;
+  detail: string;
+}
+
+/** Validate a DAG prior to queueing on `bt-ops`. */
+export function validateDag(
+  steps: readonly Step[],
+  questionKind: "explore" | "ab" | "retest"
+): DagIssue[] {
+  const issues: DagIssue[] = [];
+  if (steps.length === 0) {
+    issues.push({
+      code: "empty",
+      detail: "Add at least one step to the pipeline.",
+    });
+    return issues;
+  }
+  if (steps.length > MAX_STEPS) {
+    issues.push({
+      code: "too_many_steps",
+      detail: `A graph can hold at most ${MAX_STEPS} steps.`,
+    });
+  }
+  const seen = new Map<string, Step>();
+  for (const step of steps) {
+    if (seen.has(step.id)) {
+      issues.push({
+        code: "duplicate_id",
+        stepId: step.id,
+        detail: `Duplicate step ID "${step.id}".`,
+      });
+    }
+    seen.set(step.id, step);
+  }
+  for (const step of steps) {
+    const meta = STEP_META[step.kind];
+    const inps = inputsOf(step);
+    if (step.kind === "join" && inps.length < 2) {
+      issues.push({
+        code: "join_needs_two",
+        stepId: step.id,
+        detail: `Join step "${step.id}" needs at least 2 feature inputs.`,
+      });
+    } else if (
+      meta.accepts.length > 0 &&
+      step.kind !== "stats" &&
+      step.kind !== "mixed_model" &&
+      (inps.length === 0 || inps.some((i) => !i))
+    ) {
+      issues.push({
+        code: "missing_input",
+        stepId: step.id,
+        detail: `Step "${step.id}" has no connected input.`,
+      });
+    }
+    for (const upId of inps) {
+      if (!upId) continue;
+      const up = seen.get(upId);
+      if (!up) {
+        issues.push({
+          code: "missing_input",
+          stepId: step.id,
+          detail: `Step "${step.id}" references missing step "${upId}".`,
+        });
+      } else if (!canConnectKinds(up.kind, step.kind)) {
+        issues.push({
+          code: "incompatible_port",
+          stepId: step.id,
+          detail: `"${up.id}" (${STEP_META[up.kind].produces}) cannot feed "${step.id}".`,
+        });
+      }
+    }
+    const specs = PARAM_SPECS[step.kind] ?? {};
+    for (const [param, spec] of Object.entries(specs)) {
+      if (!(param in step)) continue;
+      const value = (step as unknown as Record<string, unknown>)[param];
+      if (!withinSpec(spec, value)) {
+        issues.push({
+          code: "out_of_range",
+          stepId: step.id,
+          detail: `Step "${step.id}": ${param} is outside the backend's limits.`,
+        });
+      }
+    }
+    if (step.kind === "graph") {
+      const wrong =
+        (step.method === "fixed" && step.delta != null) ||
+        (step.method !== "fixed" && step.epsilon != null) ||
+        (step.delta_from === "percolation" && step.method !== "cknn");
+      if (wrong) {
+        issues.push({
+          code: "cover_conflict",
+          stepId: step.id,
+          detail: `Step "${step.id}": epsilon is the fixed cover's radius, delta the adaptive covers', and delta from percolation needs cknn.`,
+        });
+      }
+    }
+    if (step.kind === "classify" && questionKind !== "ab") {
+      issues.push({
+        code: "classify_needs_ab",
+        stepId: step.id,
+        detail: `Decoding step "${step.id}" requires an A vs B contrast question.`,
+      });
+    }
+  }
+  if (countVariants(steps) > MAX_VARIANTS) {
+    issues.push({
+      code: "too_many_variants",
+      detail: `Sweeps expand to ${countVariants(steps)} variants (max ${MAX_VARIANTS}).`,
+    });
+  }
+  return issues;
+}
+
+export interface PositionedNode {
+  step: Step;
+  column: number;
+  row: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface PositionedEdge {
+  id: string;
+  fromId: string;
+  toId: string;
+  portType: PortType;
+  color: string;
+  pathD: string;
+  /** Where the wire leaves its source and enters its target, and its middle. */
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  mx: number;
+  my: number;
+}
+
+export interface DagLayout {
+  nodes: PositionedNode[];
+  edges: PositionedEdge[];
+  width: number;
+  height: number;
+}
+
+const NODE_W = 208;
+const NODE_H = 104;
+const COL_GAP = 64;
+const ROW_GAP = 32;
+const PAD_X = 36;
+const PAD_Y = 36;
+
+/** Compute deterministic left-to-right topological node positions and smooth cubic Bezier wires. */
+export function layoutDag(steps: readonly Step[]): DagLayout {
+  if (steps.length === 0) {
+    return { nodes: [], edges: [], width: 640, height: 320 };
+  }
+  const ordered = sortTopologically(steps);
+  const depth = new Map<string, number>();
+  for (const s of ordered) {
+    const inps = inputsOf(s).filter((id) => depth.has(id));
+    const d =
+      inps.length === 0 ? 0 : Math.max(...inps.map((id) => depth.get(id)!)) + 1;
+    depth.set(s.id, d);
+  }
+  const columns = new Map<number, Step[]>();
+  let maxCol = 0;
+  for (const s of ordered) {
+    const c = depth.get(s.id) ?? 0;
+    maxCol = Math.max(maxCol, c);
+    const list = columns.get(c) ?? [];
+    list.push(s);
+    columns.set(c, list);
+  }
+  const maxRows = Math.max(
+    1,
+    ...Array.from(columns.values()).map((col) => col.length)
+  );
+  const totalHeight = Math.max(
+    320,
+    PAD_Y * 2 + maxRows * NODE_H + (maxRows - 1) * ROW_GAP
+  );
+  const totalWidth = Math.max(
+    680,
+    PAD_X * 2 + (maxCol + 1) * NODE_W + maxCol * COL_GAP
+  );
+
+  const nodes: PositionedNode[] = [];
+  const nodeMap = new Map<string, PositionedNode>();
+
+  for (let c = 0; c <= maxCol; c++) {
+    const colSteps = columns.get(c) ?? [];
+    const colHeight =
+      colSteps.length * NODE_H + Math.max(0, colSteps.length - 1) * ROW_GAP;
+    const startY = Math.round((totalHeight - colHeight) / 2);
+    const x = PAD_X + c * (NODE_W + COL_GAP);
+    colSteps.forEach((step, r) => {
+      const y = startY + r * (NODE_H + ROW_GAP);
+      const pos: PositionedNode = {
+        step,
+        column: c,
+        row: r,
+        x,
+        y,
+        width: NODE_W,
+        height: NODE_H,
+      };
+      nodes.push(pos);
+      nodeMap.set(step.id, pos);
+    });
+  }
+
+  const edges: PositionedEdge[] = [];
+  for (const s of ordered) {
+    const dst = nodeMap.get(s.id);
+    if (!dst) continue;
+    const inps = inputsOf(s);
+    inps.forEach((srcId, idx) => {
+      const src = nodeMap.get(srcId);
+      if (!src) return;
+      const x1 = src.x + src.width;
+      const y1 = src.y + src.height / 2;
+      const x2 = dst.x;
+      const offset = inps.length > 1 ? (idx - (inps.length - 1) / 2) * 14 : 0;
+      const y2 = dst.y + dst.height / 2 + offset;
+      const dx = Math.max(44, (x2 - x1) * 0.52);
+      const portType = STEP_META[src.step.kind].produces;
+      edges.push({
+        id: `${srcId}->${s.id}`,
+        fromId: srcId,
+        toId: s.id,
+        portType,
+        color: PORT_COLORS[portType],
+        pathD: `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`,
+        x1,
+        y1,
+        x2,
+        y2,
+        mx: (x1 + x2) / 2,
+        my: (y1 + y2) / 2,
+      });
+    });
+  }
+
+  return { nodes, edges, width: totalWidth, height: totalHeight };
+}
+
+/** Default starter `LabGraphExperiment` so researchers land on an immediately runnable pipeline. */
+export function defaultExperiment(): LabGraphExperiment {
+  return {
+    version: 2,
+    // A starting graph with no name of its own: the person names their experiment.
+    title: "",
+    project: "research-studio",
+    unit: "recording_block",
+    question: {
+      kind: "ab",
+      label: "block_kind",
+      a: "baseline",
+      b: "gonogo",
+      min_days: 5,
+      max_days: 30,
+    },
+    filters: {
+      research_consent_only: true,
+      max_recordings: 50,
+    },
+    steps: [
+      { id: "bands", kind: "encode", model: "band_power" },
+      {
+        id: "gate",
+        kind: "quality_gate",
+        input: "bands",
+        reject: [
+          "contact",
+          "gap",
+          "eye_movement",
+          "muscle_jaw",
+          "muscle_forehead",
+          "motion",
+        ],
+      },
+      { id: "spec", kind: "spectral_neuro", input: "gate" },
+      {
+        id: "stats",
+        kind: "stats",
+        input: ["spec"],
+        test: "auto",
+        correction: "fdr_bh",
+        alpha: 0.05,
+        permutations: 2000,
+      },
+      {
+        id: "lmm",
+        kind: "mixed_model",
+        input: ["spec"],
+        include_session: true,
+        covariates: ["sleep", "fatigue", "stress", "focus"],
+        correlation: "pearson",
+      },
+    ],
+  };
+}
+
+/** The node under `(x, y)` in the canvas's coordinates, if any. */
+export function nodeAt(
+  layout: DagLayout,
+  x: number,
+  y: number
+): PositionedNode | undefined {
+  return layout.nodes.find(
+    (n) => x >= n.x && x <= n.x + n.width && y >= n.y && y <= n.y + n.height
+  );
+}
+
+/** The wire being drawn from `(x1, y1)` to the pointer, the same curve as a real one. */
+export function wirePath(
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number
+): string {
+  const dx = Math.max(44, Math.abs(x2 - x1) * 0.52);
+  return `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+}
+
+/**
+ * Where a step dropped from the palette reads from: the node it was dropped on when
+ * that node's output fits, else the selected step when it fits, else (by `createStep`)
+ * the last step that fits. Returns the id to prefer, or undefined.
+ */
+export function dropSource(
+  steps: readonly Step[],
+  kind: StepKind,
+  onNodeId: string | undefined,
+  selectedId: string | null
+): string | undefined {
+  const fits = (id: string | null | undefined) => {
+    const s = id ? steps.find((x) => x.id === id) : undefined;
+    return s !== undefined && canConnectKinds(s.kind, kind);
+  };
+  if (fits(onNodeId)) return onNodeId;
+  if (fits(selectedId)) return selectedId ?? undefined;
+  return undefined;
+}
+
+/** Adds a step of `kind` reading from `preferredSourceId` when it fits; returns both. */
+export function addStepToDag(
+  steps: readonly Step[],
+  kind: StepKind,
+  preferredSourceId?: string
+): { steps: Step[]; step: Step } {
+  const step = createStep(steps, kind, preferredSourceId);
+  return { steps: [...steps, step], step };
+}
+
+/** The two or three settings that say most about a step, for its card on the canvas. */
+export function stepSummary(step: Step): string {
+  const r = step as unknown as Record<string, unknown>;
+  const pick = (...keys: string[]) =>
+    keys
+      .filter((k) => r[k] !== undefined)
+      .map((k) => `${k} ${r[k] === null ? "auto" : String(r[k])}`)
+      .join(" · ");
+  switch (step.kind) {
+    case "encode":
+      return pick("model");
+    case "preprocess":
+      return `${r.low_hz}-${r.high_hz} Hz`;
+    case "reduce":
+      return pick("method", "scope");
+    case "graph":
+      return r.delta_from === "percolation"
+        ? `${r.method} · delta_from percolation`
+        : pick("method", "k");
+    case "dynamic_states":
+      return pick("start", "lag", "target");
+    case "percolation":
+      return pick("k", "share");
+    case "reliability":
+      return pick("piece_s", "states");
+    case "growth":
+      return pick("k_growth");
+    case "redraw":
+      return pick("delta_rule", "encoding");
+    case "navigation":
+      return pick("lam", "target");
+    case "classify":
+      return pick("classifier");
+    case "stats":
+      return pick("test", "correction");
+    default:
+      return "";
+  }
+}

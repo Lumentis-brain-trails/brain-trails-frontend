@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
   CHART_THEMES,
   THEME_BOOT_SCRIPT,
+  themeBootScript,
   THEME_STORAGE_KEY,
   forgetTheme,
   pinTheme,
@@ -38,6 +39,7 @@ const settle = () => act(() => Promise.resolve());
 beforeEach(() => {
   window.localStorage.clear();
   delete document.documentElement.dataset.theme;
+  delete document.documentElement.dataset.themeDefault;
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -54,6 +56,25 @@ describe("boot script", () => {
     new Function(THEME_BOOT_SCRIPT)();
     expect(document.documentElement.dataset.theme).toBe("dark");
   });
+
+  test("the console opens dark on a light system, and keeps a stored light", () => {
+    stubMatchMedia(false);
+    new Function(themeBootScript("dark"))();
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(document.documentElement.dataset.themeDefault).toBe("dark");
+    window.localStorage.setItem(THEME_STORAGE_KEY, "light");
+    new Function(themeBootScript("dark"))();
+    expect(document.documentElement.dataset.theme).toBe("light");
+  });
+});
+
+test("a site with an appearance of its own goes back to it, not to the system's", () => {
+  stubMatchMedia(false);
+  new Function(themeBootScript("dark"))();
+  pinTheme("light");
+  expect(document.documentElement.dataset.theme).toBe("light");
+  pinTheme(null);
+  expect(document.documentElement.dataset.theme).toBe("dark");
 });
 
 describe("useTheme", () => {
