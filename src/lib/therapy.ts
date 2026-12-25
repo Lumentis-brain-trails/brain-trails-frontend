@@ -10,6 +10,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, ApiRequestError } from "@/lib/api";
 import type { components } from "@/lib/api-types";
+import { useResultsSource } from "@/lib/resultsSource";
 import { subjectQueryKey } from "@/lib/subjects";
 
 export type Timeline = components["schemas"]["TimelineOut"];
@@ -25,22 +26,30 @@ export type SubjectLandscape = components["schemas"]["SubjectLandscapeOut"];
 export type Summary = components["schemas"]["SummaryOut"];
 export type ShareLevel = "nothing" | "summary" | "full";
 
+/** The title the backend gives every session of a path; the pages have their own word. */
+export const PROGRAM_TITLE = "Program session";
+
 export const SHARE_LEVELS: ShareLevel[] = ["nothing", "summary", "full"];
 
 export function useTimeline(subjectId: string, enabled = true, weeks = 8) {
+  const source = useResultsSource();
   return useQuery({
-    queryKey: ["timeline", subjectId, weeks],
+    queryKey: ["timeline", source.key(subjectId), weeks],
     queryFn: () =>
-      api.get<Timeline>(`subjects/${subjectId}/timeline?weeks=${weeks}`),
+      api.get<Timeline>(`${source.path(subjectId)}/timeline?weeks=${weeks}`),
     enabled,
+    staleTime: source.staleTime,
   });
 }
 
 export function useSubjectLandscape(subjectId: string, enabled = true) {
+  const source = useResultsSource();
   return useQuery({
-    queryKey: ["subject-landscape", subjectId],
-    queryFn: () => api.get<SubjectLandscape>(`subjects/${subjectId}/landscape`),
+    queryKey: ["subject-landscape", source.key(subjectId)],
+    queryFn: () =>
+      api.get<SubjectLandscape>(`${source.path(subjectId)}/landscape`),
     enabled,
+    staleTime: source.staleTime,
     retry: false,
   });
 }

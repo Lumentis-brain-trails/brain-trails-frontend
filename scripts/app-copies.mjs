@@ -36,12 +36,59 @@ export const STORY = [
  * module in another folder than this site does.
  */
 const FLAT = [["@/features/island/flat", "@/components/island/flat"]];
+/** The notes are read by pages drawn on the server first, where nothing is held. */
+const ON_SERVER = [
+  [
+    "useSyncExternalStore(subscribe, () => version);",
+    "useSyncExternalStore(\n    subscribe,\n    () => version,\n    () => 0\n  );",
+  ],
+];
+/** The app's test says who is here with a door of its own (`src/lib/whose.ts`). */
+const WHO_IS_HERE = [
+  [
+    'import { setAccountHere } from "@/lib/whose";',
+    'import { keepAccount } from "@/lib/whose";\n\n' +
+      "const setAccountHere = (account: string) =>\n  keepAccount({ account, open: false });",
+  ],
+];
+/** A drawing in `react-native-svg`'s tags, which are the browser's with a capital. */
+const PLAIN_SVG = [
+  ['import { Circle, Ellipse, G, Path, Rect } from "react-native-svg";\n', ""],
+  ...["Circle", "Ellipse", "G", "Path", "Rect"].flatMap((tag) => [
+    [`<${tag} `, `<${tag.toLowerCase()} `],
+    [`<${tag}\n`, `<${tag.toLowerCase()}\n`],
+    [`<${tag}>`, `<${tag.toLowerCase()}>`],
+    [`</${tag}>`, `</${tag.toLowerCase()}>`],
+  ]),
+];
 export const TWINS = [
   ["src/lib/islandPicture.ts", "src/lib/islandPicture.ts", "copy"],
   // the island from above as shapes: the walk's ground where there is no picture
   ["src/components/island/flat.ts", "src/features/island/flat.ts", "copy"],
   // rounds and levels of free play that could not be sent, kept until they can
   ["src/lib/roundOutbox.ts", "src/lib/roundOutbox.ts", "copy"],
+  // the person's own notes beside the story's pages, kept here until they are sent
+  ["src/lib/storyNotes.ts", "src/lib/storyNotes.ts", "copy", ON_SERVER],
+  [
+    "src/lib/storyNotes.test.ts",
+    "src/lib/storyNotes.test.ts",
+    "test",
+    WHO_IS_HERE,
+  ],
+  // the coins of the games that are first try-outs
+  [
+    "src/components/coins/trialArt.tsx",
+    "src/components/coins/trialArt.tsx",
+    "copy",
+    PLAIN_SVG,
+  ],
+  // how the valley's map is moved and enlarged, as numbers
+  ["src/components/story/zoom.ts", "src/features/story/zoom.ts", "copy"],
+  [
+    "src/components/story/zoom.test.ts",
+    "src/features/story/zoom.test.ts",
+    "test",
+  ],
   // the trail to the flag: neurofeedback as a walk (docs/APP-PARITY.md)
   ["src/lib/hike/block.ts", "src/lib/hike/block.ts", "copy"],
   ["src/lib/hike/ground.ts", "src/lib/hike/ground.ts", "copy"],

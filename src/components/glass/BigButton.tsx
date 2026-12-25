@@ -9,9 +9,17 @@ import { Panel } from "./Panel";
 import { GlassIcon, type GlassIconName } from "./icons";
 
 type Action =
-  | { href: string; onClick?: () => void; disabled?: never; type?: never }
+  | {
+      href: string;
+      /** Takes the place of this page: Back leads to the one before it. */
+      replace?: boolean;
+      onClick?: () => void;
+      disabled?: never;
+      type?: never;
+    }
   | {
       href?: never;
+      replace?: never;
       onClick?: () => void;
       disabled?: boolean;
       type?: "button" | "submit";
@@ -44,7 +52,12 @@ export function BigButton({
   );
   if (action.href !== undefined)
     return (
-      <Link href={action.href} onClick={action.onClick} {...shared}>
+      <Link
+        href={action.href}
+        replace={action.replace}
+        onClick={action.onClick}
+        {...shared}
+      >
         {inside}
       </Link>
     );
@@ -63,18 +76,22 @@ export function BigButton({
 export function Pill({
   icon,
   dot = false,
+  label,
   className,
   children,
   ...action
 }: {
   icon?: GlassIconName;
   dot?: boolean;
+  /** What a screen reader says, where the word alone would not do. */
+  label?: string;
   className?: string;
   children: React.ReactNode;
 } & Action) {
   const shared = {
     tone: "strong" as const,
     pad: false,
+    "aria-label": label,
     className: cn("g-pill pressable", className),
   };
   const inside = (
@@ -90,7 +107,13 @@ export function Pill({
   );
   if (action.href !== undefined)
     return (
-      <Panel as={Link} href={action.href} onClick={action.onClick} {...shared}>
+      <Panel
+        as={Link}
+        href={action.href}
+        replace={action.replace}
+        onClick={action.onClick}
+        {...shared}
+      >
         {inside}
       </Panel>
     );
@@ -108,15 +131,42 @@ export function Pill({
   );
 }
 
-/** Back to where this screen came from; the address is said, never guessed. */
-export function BackPill(props: { href: string } | { onClick: () => void }) {
+/**
+ * The way out at the top of a page: one step back, and at the other end straight to
+ * Today, so that nobody has to retrace a page after another. `home={false}` where there
+ * is no Today to go to (signed out); a function where leaving has something to settle.
+ */
+export function BackPill({
+  home = true,
+  ...back
+}: ({ href: string } | { onClick: () => void }) & {
+  home?: boolean | (() => void);
+}) {
   const t = useTranslations("glass");
   return (
-    <div>
-      <Pill icon="back" {...props}>
+    <div className="g-ways">
+      <Pill icon="back" {...back}>
         {t("back")}
       </Pill>
+      {home !== false && (
+        <HomePill onClick={typeof home === "function" ? home : undefined} />
+      )}
     </div>
+  );
+}
+
+/** Straight to Today, at the far end of its row; `onClick` where leaving is not a link. */
+export function HomePill({ onClick }: { onClick?: () => void }) {
+  const t = useTranslations("glass.nav");
+  return (
+    <Pill
+      icon="today"
+      label={t("home")}
+      className="ml-auto"
+      {...(onClick ? { onClick } : { href: "/today" })}
+    >
+      {t("today")}
+    </Pill>
   );
 }
 

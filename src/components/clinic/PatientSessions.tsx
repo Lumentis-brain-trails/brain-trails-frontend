@@ -26,17 +26,16 @@ import {
   isNamed,
   useMeasureWords,
 } from "@/lib/measures";
+import { useResultsSource } from "@/lib/resultsSource";
 import {
   type Measure,
+  PROGRAM_TITLE,
   type TimelineRound,
   type TimelineSession,
   useTimeline,
 } from "@/lib/therapy";
 
 type Note = components["schemas"]["AnnotationOut"];
-
-/** The title the backend gives every session of a path; the page has its own word. */
-const PROGRAM_TITLE = "Program session";
 
 export function PatientSessions({
   subjectId,
@@ -48,6 +47,7 @@ export function PatientSessions({
   const t = useTranslations("clinic.sessions");
   const errorMessage = useErrorMessage();
   const timeline = useTimeline(subjectId, true, weeks);
+  const { recordings } = useResultsSource();
   const [open, setOpen] = useState<string | null>(null);
   if (timeline.isPending) return <Skeleton className="h-64" />;
   if (timeline.isError)
@@ -102,7 +102,9 @@ export function PatientSessions({
           </tbody>
         </table>
       </Card>
-      <p className="mt-3 text-[13px] text-ink-3">{t("notesHint")}</p>
+      {recordings && (
+        <p className="mt-3 text-[13px] text-ink-3">{t("notesHint")}</p>
+      )}
       {alone}
     </>
   );
@@ -197,6 +199,7 @@ function Row({
   const t = useTranslations("clinic.sessions");
   const tTherapy = useTranslations("therapy");
   const locale = useFormatLocale();
+  const { recordings } = useResultsSource();
   const values = Object.keys(s.measures).filter(isNamed).length;
   const games = Object.keys(s.measures).filter(isGameMeasure).length;
   return (
@@ -243,7 +246,7 @@ function Row({
         </button>
       </td>
       <td className="text-right whitespace-nowrap">
-        {s.recording_id && !s.opened && (
+        {recordings && s.recording_id && !s.opened && (
           <span className="block text-[13px] text-ink-3">{t("new")}</span>
         )}
       </td>
@@ -259,6 +262,7 @@ function Values({
   measures: readonly Measure[];
 }) {
   const words = useMeasureWords();
+  const { recordings } = useResultsSource();
   const unitOf = (key: string) => measures.find((m) => m.key === key)?.unit;
   const values = Object.entries(s.measures).filter(([key]) => isNamed(key));
   const reasons = Object.entries(s.reasons ?? {}).filter(([key]) =>
@@ -287,7 +291,7 @@ function Values({
           </div>
         ))}
       </dl>
-      {s.notes > 0 && s.recording_id && (
+      {recordings && s.notes > 0 && s.recording_id && (
         <Notes recordingId={s.recording_id} count={s.notes} />
       )}
     </div>

@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs";
 import {
   act,
   cleanup,
@@ -362,6 +363,46 @@ test("an admin's pages stand on the desk, with the admin's sections", async () =
   expect(current()).toEqual(["Games"]);
   expect(screen.getByRole("link", { name: "My training" })).toBeTruthy();
   expect(screen.queryByRole("link", { name: "Patients" })).toBeNull();
+});
+
+test("the list of who signed up is in the column only where the backend has it", async () => {
+  me.mockResolvedValue({ email: "root@lab.org", role: "admin" });
+  renderAt("/admin");
+  expect(await screen.findByRole("link", { name: "Games" })).toBeTruthy();
+  expect(screen.queryByRole("link", { name: "Signed up" })).toBeNull();
+  cleanup();
+  features.mockResolvedValue({ features: { people_overview: true } });
+  renderAt("/admin/people/u1");
+  expect(await screen.findByRole("link", { name: "Signed up" })).toBeTruthy();
+  expect(current()).toEqual(["Signed up"]);
+});
+
+/** Every address under `/admin`, read from the pages themselves: a new one is covered. */
+const ADMIN_PAGES = readdirSync("src/app/(admin)", { recursive: true })
+  .map(String)
+  .filter((file) => file.endsWith("page.tsx"))
+  .map((file) =>
+    `/${file.replace(/\/page\.tsx$/, "")}`.replace(/\[\w+\]/, "x")
+  );
+
+test("whoever is not an admin is taken home from every admin page, and sees none", async () => {
+  expect(ADMIN_PAGES).toContain("/admin");
+  expect(ADMIN_PAGES).toContain("/admin/people/x");
+  for (const path of ADMIN_PAGES) {
+    renderAt(path);
+    await vi.waitFor(() =>
+      expect(replace, path).toHaveBeenCalledWith("/today")
+    );
+    expect(screen.queryByText("page"), path).toBeNull();
+    expect(screen.queryByRole("complementary"), path).toBeNull();
+    cleanup();
+    replace.mockClear();
+  }
+  // a carer at work: their clinic
+  inClinic();
+  renderAt("/admin");
+  await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/clinic"));
+  expect(screen.queryByText("page")).toBeNull();
 });
 
 test("the column's drawer opens from the top bar and closes on Escape", async () => {

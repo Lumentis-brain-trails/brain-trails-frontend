@@ -10,6 +10,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import {
+  BackPill,
   BigButton,
   Notice,
   Panel,
@@ -29,11 +30,14 @@ export function BandMoment({
   band,
   onStart,
   onWithout,
+  onBack,
 }: {
   band: Headband;
   onStart: () => void;
   /** The same session without the headband. */
   onWithout: () => void;
+  /** To the session's first screen: nothing has started yet. */
+  onBack: () => void;
 }) {
   const t = useTranslations("app.band");
   const describeFailure = useMuseFailureMessage();
@@ -46,6 +50,7 @@ export function BandMoment({
     setTries((n) => n + 1);
     void muse.connect();
   };
+  const above = <BackPill onClick={onBack} />;
   const without = (
     <BigButton kind="quiet" onClick={onWithout}>
       {t("without")}
@@ -57,6 +62,7 @@ export function BandMoment({
       <Moment
         key="unsupported"
         moment="before"
+        above={above}
         who="frank"
         headband
         title={t("unsupportedTitle")}
@@ -71,6 +77,7 @@ export function BandMoment({
       <Moment
         key="contact"
         moment="before"
+        above={above}
         who="frank"
         picture={<HeadbandFit quality={muse.quality} />}
         title={t("contactTitle")}
@@ -89,6 +96,7 @@ export function BandMoment({
       <Moment
         key="enough"
         moment="before"
+        above={above}
         who="frank"
         pose="encourage"
         headband
@@ -108,6 +116,7 @@ export function BandMoment({
     <Moment
       key="connect"
       moment="before"
+      above={above}
       who="frank"
       headband
       title={t("title")}

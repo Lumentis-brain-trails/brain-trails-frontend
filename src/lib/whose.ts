@@ -1,7 +1,7 @@
 /**
  * Whose this browser's kept things are: the id of the account signed in last here.
  *
- * What waits on the device to be sent (`sessionOutbox`, `roundOutbox`) outlives a sign-in
+ * What waits on the device to be sent (`sessionOutbox`, `roundOutbox`, `storyNotes`) outlives a sign-in
  * that ran out, and the next person to sign in may be somebody else: each thing is kept
  * with this id and sent only for it. The browser never sees the tokens, so the id is told
  * by the sign-in's own answer, or by `GET /auth/me` (`src/lib/account.ts` keeps it).

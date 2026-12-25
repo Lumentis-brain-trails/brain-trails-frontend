@@ -249,6 +249,7 @@ function NoIsland({
   const t = useTranslations("island");
   return (
     <AppScreen horizon={360} inner>
+      <WayBack href={back} />
       <SkyHeader
         title={t("title")}
         height={320}

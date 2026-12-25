@@ -3,6 +3,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { BarRow } from "@/components/admin/BarRow";
+import { Numbers } from "@/components/admin/Numbers";
 import { useFormatLocale } from "@/i18n/formatLocale";
 import { ApiRequestError, api } from "@/lib/api";
 import { useErrorMessage } from "@/lib/errorMessage";
@@ -40,31 +42,6 @@ interface UserRow {
   last_activity: string | null;
 }
 
-function BarRow({
-  label,
-  value,
-  max,
-}: {
-  label: string;
-  value: number;
-  max: number;
-}) {
-  const t = useTranslations("admin.dashboard");
-  return (
-    <div className="flex items-center gap-3 text-[14px]">
-      <span className="w-36 shrink-0 truncate text-ink-2">{label}</span>
-      <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-2">
-        <div
-          className="h-full rounded-full bg-ink transition-[width] duration-(--m-slow)"
-          style={{ width: `${max ? (value / max) * 100 : 0}%` }}
-          title={t("valueOf", { label, value })}
-        />
-      </div>
-      <span className="w-8 text-right tabular-nums">{value}</span>
-    </div>
-  );
-}
-
 export default function AdminDashboardPage() {
   const t = useTranslations("admin.dashboard");
   const tStatus = useTranslations("admin.statuses");
@@ -88,6 +65,7 @@ export default function AdminDashboardPage() {
   const organisations = useFeature("workspaces_multi");
   const exercises = useFeature("exercises");
   const asked = useFeature("tier_requests");
+  const people = useFeature("people_overview");
   const requests = useQuery({
     queryKey: ["admin-tier-requests", "pending"],
     queryFn: () =>
@@ -104,6 +82,11 @@ export default function AdminDashboardPage() {
           <p className="mt-1 text-ink-2">{t("intro")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          {people && (
+            <Link href="/admin/people" className={buttonClass("secondary")}>
+              {t("links.people")}
+            </Link>
+          )}
           <Link href="/admin/gallery" className={buttonClass("secondary")}>
             {t("links.gallery")}
           </Link>
@@ -144,6 +127,9 @@ export default function AdminDashboardPage() {
         </div>
       </header>
 
+      <Numbers />
+
+      <SectionTitle>{t("recordingsTitle")}</SectionTitle>
       {stats.isLoading && (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (

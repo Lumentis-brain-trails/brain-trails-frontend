@@ -13,6 +13,7 @@ import { useState } from "react";
 import { Character } from "@/components/cast/Character";
 import { NAME, WHO } from "@/components/cast/shapes";
 import {
+  BackPill,
   BigButton,
   Foot,
   Notice,
@@ -54,8 +55,11 @@ export default function WelcomePage() {
   if (step === "group")
     return (
       <Screen key="group" horizon={300} spread>
+        <Pill className="self-end" onClick={enter}>
+          {t("skipAll")}
+        </Pill>
         {/* five across the narrowest phone, shoulder to shoulder */}
-        <div className="g-welcome-group mt-10">
+        <div className="g-welcome-group">
           {WHO.map((who, i) => (
             <Character
               key={who}
@@ -79,7 +83,8 @@ export default function WelcomePage() {
     return (
       // one column to read, a phone's width, as the same cards have under Me
       <Screen key="trails" horizon={200} className="max-w-[560px]">
-        <div>
+        <div className="flex flex-wrap justify-between gap-2.5">
+          <BackPill onClick={() => setStep("group")} home={false} />
           <Pill onClick={afterTrails}>{t("skip")}</Pill>
         </div>
         <SkyHeader title={tTrails("title")} />
@@ -90,6 +95,10 @@ export default function WelcomePage() {
   if (step === "companion")
     return (
       <Screen key="companion" horizon={170}>
+        <BackPill
+          onClick={() => setStep(offer ? "start" : "trails")}
+          home={false}
+        />
         <Panel tone="strong">
           <FocusTitle>{t("companionTitle")}</FocusTitle>
           <p className="g-body mt-2 mb-0">{t("companionText")}</p>
@@ -105,6 +114,7 @@ export default function WelcomePage() {
 
   return (
     <Screen key="start" horizon={200}>
+      <BackPill onClick={() => setStep("trails")} home={false} />
       <SkyHeader title={t("startTitle")} />
       <Panel tone="strong" className="flex flex-col gap-3">
         <h2 className="g-heading m-0">{t("proTitle")}</h2>

@@ -10,7 +10,8 @@
  */
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useId, useState } from "react";
+import { PasswordInput } from "@/components/PasswordInput";
 import {
   Button,
   Card,
@@ -71,6 +72,7 @@ export function SecondFactor({
 
 /** The password, then the QR code and the first code it gives. */
 function SetUp({ onCodes }: { onCodes: (codes: string[]) => void }) {
+  const id = useId();
   const t = useTranslations("mfa.setup");
   const errorMessage = useErrorMessage();
   const [password, setPassword] = useState("");
@@ -88,9 +90,13 @@ function SetUp({ onCodes }: { onCodes: (codes: string[]) => void }) {
           setup.mutate(password, { onSuccess: () => setPassword("") });
         }}
       >
-        <Field label={t("password")} hint={t("passwordHint")}>
-          <Input
-            type="password"
+        <Field
+          htmlFor={`${id}-password`}
+          label={t("password")}
+          hint={t("passwordHint")}
+        >
+          <PasswordInput
+            id={`${id}-password`}
             autoComplete="current-password"
             required
             value={password}

@@ -41,7 +41,7 @@ nothing secret may ever be committed.
 | `src/lib/review/timeline.ts`                                                                                    | reading a session back: blocks from `block_start`/`block_end`, and the video's own clock from the onsets' `media_time_ms` (S20)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `src/lib/protocol/`                                                                                             | the runtime: `tree.ts` + `resolve.ts` (a stored protocol tree + the session seed -> the flat plan), `media.ts` (media ids -> links), `schema.ts`/`registry.ts` (each kind's config), `catalog.ts` (`/protocols` types, `planFor`), `session.ts` (start, plan, finish, capture upload); `schemas/` holds the exported JSON Schema and the official templates (`npm run schemas`; the backend copies them)                                                                                                                                                                                                                                                                                                          |
 | `src/app/glass.css`, `src/components/glass/`                                                                    | the glass look of the person who trains (backend plan V6; `docs/DESIGN.md`): tokens under `[data-skin="glass"]` set by `GlassRoot`, `Screen`/`Backdrop`/`Panel` and the pieces the screens are built from. Every colour is one of the Lumentis palette (`--p-*` in `glass.css`, named in `tokens.ts`; the phone app's `docs/PALETTE.md`, change both), one landscape in three moments of the day (`data-scene`; `lib/scene.ts`, `lib/look.ts`, `SceneKeeper`), one face in two weights                                                                                                                                                                                                                            | nothing outside the scope changes (test); every text is measured on the landscape in each moment (`contrast.test.ts`); no red, and no colour outside the palette (`palette.test.ts`); each room keeps its faces (`app/fonts.test.ts`); see them all at `/admin/gallery` |
-| `src/components/cast/`, `src/components/coins/`                                                                 | the five people (shapes as data in `shapes/`, limbs computed in `figure.ts`, who says what in `voice.ts`) and the six games' coins                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | lines are `cast.lines.<moment>.<who>.<variant>`; words never said to an end user: `src/i18n/consumerWords.test.ts`                                                                                                                                                      |
+| `src/components/cast/`, `src/components/coins/`                                                                 | the five people (shapes as data in `shapes/`, limbs computed in `figure.ts`, who says what in `voice.ts`) and the coins of the six games and of the six first try-outs (`trialArt.tsx`, a copy)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | lines are `cast.lines.<moment>.<who>.<variant>`; words never said to an end user: `src/i18n/consumerWords.test.ts`                                                                                                                                                      |
 | `src/components/builder/`                                                                                       | timeline, bin, inspectors, publish dialog (`/protocols/[id]/edit`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `src/components/compare/`, `src/lib/compare/`                                                                   | the recording page's comparison view: two blocks side by side (subgrid columns), each with its trail drawn flat on the session's terrain (`BlockTrail`: softened, on a light blue ground; the 3D `LandscapeSurface` is the Brain Landscape page's), a focus per column (`FocusControls`: a stretch of the block and the kinds of trial to keep; every number recomputed by `GET /recordings/{id}/selection`, backend V3-0017), labels coloured by what was on screen and marked by what was done, the task repainted from the timeline, and rows the reader adds from a menu that explains each (band power, dynamics, task scores with the average person), each cell blue/yellow when its block is higher/lower |
 | `src/components/protocol/`                                                                                      | `ProtocolRunner` (one step at a time, stamps every marker) and `kinds/` (one file per block kind: instructions, fixation, baseline, rest, countdown, video, audio, text, questionnaire, quiz, breathing, go/no-go, image sets)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
@@ -177,7 +177,8 @@ and its edition (`useEdition`: kind -> personal / therapy / research), which pic
 rail in `AppShell.sectionsFor`. `src/components/WorkspaceSwitcher.tsx` is the switcher;
 the pages are `/organisations/new` (request), `/people` (seats, invitations), `/join`
 (an invitation link, public) and `/admin/organisations` (the approval queue;
-`/admin/plans` is the same for whoever asks for Pro or Premium, flag `tier_requests`). The
+`/admin/plans` is the same for whoever asks for Pro or Premium, flag `tier_requests`; `/admin/people`
+is everybody who signed up, below). The
 code map's `workspace.ts` row predates them; fold this section into it when the table is next
 reformatted.
 
@@ -276,11 +277,17 @@ to, is met the first time they enter their own room and never on the way to the 
   page (`api.page`); nothing is stored but "the opening was read" (`bt-story-opened`).
   Free, and sessions that cannot be read, keep the screens from before it. `StoryPath`
   shows the map and the notebook (a switch on a phone, side by side on a wide window);
-  the pages under `/path/` are the notebooks, a page read again, a game still being
-  built, the opening. `TodaySession` takes the walk once (`walkOf`) and tells it: the
+  the pages under `/path/` are the diary (its notebooks, one open, a page read again; all
+  paper on a desk, `components/story/Paper.tsx`), a game still being built, the opening. `TodaySession` takes the walk once (`walkOf`) and tells it: the
   reason of each game, the page's colour a part a game, the closing screens (`StoryEnd`).
-  A drawing is always an `<img>` of its own; what changes in one is a style sheet added
-  to its text (`components/story/art.ts`).
+  A drawing is an `<img>` of its own; what changes in one is a style sheet added to its
+  text (`components/story/art.ts`). The valley's map alone is written into the page:
+  `useMapView` moves the SVG's `viewBox`, so it is sharp at every size, and never keeps a
+  plain wheel from the page.
+- **The person's notes** beside the story's pages (`src/lib/storyNotes.ts`, a copy of the
+  app's; `components/story/NoteBox.tsx`; backend V6-0014, flag `story_notes`): kept on the
+  device under the account's id until sent (`useDeliveries`), forgotten at sign-out, shown
+  to nobody else. Nothing of them on a carer's or an admin's page.
 - **Prototype games** (`src/prototypes/`, `public/prototypes/`, `npm run prototypes`): a
   game of the first notebook still to be made may have a stand-in. Its card
   (`components/story/Building.tsx`, in a session and behind its tile) then says "First
@@ -347,6 +354,26 @@ is ever put beside other people here (gap L23): `CompareView` drops the average 
 - `Reports`: asked for, waited for gently, each file fetched on the tap (its link lasts
   five minutes), corrected by a newer one or withdrawn with a reason. In Italian it is
   "rapporto statistico", never "referto".
+
+### Everybody who signed up (backend V6-0013)
+
+Behind `people_overview`, admins only: `/admin/people` (`src/components/people/PeopleList`)
+and `/admin/people/[id]` (`PersonPage`), rules in `src/lib/people.ts`. The person's page is
+made of the clinic's components: they take an id and ask `useResultsSource()`
+(`src/lib/resultsSource.tsx`) where to read it, `subjects/{id}` for a carer and
+`admin/people/{id}` inside `ADMIN_SOURCE`. What opens a recording (its signal, its notes)
+is not there for an admin: guard it with `recordings` in a component both use. Reading
+only, and nothing for `open: false` (a clinic's patient). An `/admin` address sends whoever
+is not an admin to their own first page (`detour` in `src/lib/surface.ts`).
+
+### The admin's numbers
+
+The admin's first page (`/admin`) opens with `components/admin/Numbers`: `GET
+/admin/numbers` for 7, 30 or 90 days (`src/lib/adminNumbers.ts`), counts only and never a
+name, with no flag; a 404 (an older backend) is a sentence, not an error. Downloads are
+compared with the days before only once they were counted all through them. `/download`
+tells `POST /app-downloads` the version once the file is saved (`countDownload`), without
+the sign-in cookie, and never shows or waits for it.
 
 ## Neurofeedback (backend V4-0009, sprint T5b)
 

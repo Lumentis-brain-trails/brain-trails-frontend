@@ -16,7 +16,7 @@ export interface RowGame {
 
 export function GameRow({
   games,
-  size = 76,
+  size = games.length > 3 ? 62 : 76,
 }: {
   games: readonly RowGame[];
   size?: number;

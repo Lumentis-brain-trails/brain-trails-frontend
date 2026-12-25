@@ -362,6 +362,162 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/numbers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Numbers
+         * @description Downloads of the app, sign-ups and usage over the last `days` days (aggregates only).
+         *
+         *     Admin accounts are left out of sessions, rounds, active people, recordings, minutes and
+         *     the most played games - their own tries are not usage - and are counted in accounts,
+         *     tiers and sign-ups. A session, a round, a recording and "active" mean what they mean in
+         *     `GET /admin/people`. Days are Europe/Rome's.
+         */
+        get: operations["numbers_admin_numbers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List People
+         * @description Everybody who signed up, most recently active first, the never active last.
+         *
+         *     `q` matches the email or the full name. No pages: `total` says when `limit` cut the
+         *     list, and `q` narrows it.
+         */
+        get: operations["list_people_admin_people_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/people/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Person
+         * @description One person: counts, dates and rhythm, `open` or not. 404 `not_found`.
+         */
+        get: operations["get_person_admin_people__user_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/people/{user_id}/landscape": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Person Landscape
+         * @description The person's map with every trail. Audited as `read.landscape`.
+         *
+         *     403 `kept_by_clinic` when `open` is false, 409 `not_ready` without a map.
+         */
+        get: operations["person_landscape_admin_people__user_id__landscape_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/people/{user_id}/landscape/layers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Person Landscape Layers
+         * @description The map's other layers, of a period when asked. Audited as `read.landscape`.
+         *
+         *     A map from before the current layers is answered `stale` and is not rebuilt from here:
+         *     the person's own next visit, or recording, does that. 403 and 409 as the map.
+         */
+        get: operations["person_landscape_layers_admin_people__user_id__landscape_layers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/people/{user_id}/landscape/period": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Person Landscape Period
+         * @description A stretch of the person's sessions on their current map. Audited; 403, 409 as it.
+         */
+        get: operations["person_landscape_period_admin_people__user_id__landscape_period_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/people/{user_id}/timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Person Timeline
+         * @description The person's timeline, as `GET /subjects/{id}/timeline` gives a carer a patient's.
+         *
+         *     Audited as `read.timeline`. 403 `kept_by_clinic` when `open` is false, 409 `not_ready`
+         *     for an account never opened.
+         */
+        get: operations["person_timeline_admin_people__user_id__timeline_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/protocols/{protocol_id}/access": {
         parameters: {
             query?: never;
@@ -826,6 +982,26 @@ export interface paths {
         patch: operations["update_annotation_annotations__annotation_id__patch"];
         trace?: never;
     };
+    "/app-downloads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post App Download
+         * @description Count one download, once the file is fully saved (204). No sign-in; 429 past the limit.
+         */
+        post: operations["post_app_download_app_downloads_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/assignments/{assignment_id}": {
         parameters: {
             query?: never;
@@ -1063,7 +1239,8 @@ export interface paths {
          * @description GDPR portability: profile, and everything in the workspaces the caller owns.
          *
          *     Metadata of every recording, media item and session, with short-lived links to the
-         *     stored files (raw and standardized signal, media sources, event timelines).
+         *     stored files (raw and standardized signal, media sources, event timelines), and what
+         *     the person wrote beside the story's pages (V6-0014).
          */
         get: operations["export_me_auth_me_export_get"];
         put?: never;
@@ -2662,6 +2839,50 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/story-notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Story Notes
+         * @description Every note the caller wrote, by page. Theirs alone: no other route returns them.
+         */
+        get: operations["my_story_notes_me_story_notes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/story-notes/{page}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Write My Story Note
+         * @description Keep the caller's note on a page, in place of the one before.
+         */
+        put: operations["write_my_story_note_me_story_notes__page__put"];
+        post?: never;
+        /**
+         * Delete My Story Note
+         * @description Forget the caller's note on a page; 204 also when there was none.
+         */
+        delete: operations["delete_my_story_note_me_story_notes__page__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -5170,6 +5391,22 @@ export interface components {
             t_start_s?: number | null;
         };
         /**
+         * AppDownloadIn
+         * @description Which app was saved. Anything else sent with it is ignored and not kept.
+         */
+        AppDownloadIn: {
+            /**
+             * Platform
+             * @constant
+             */
+            platform: "android";
+            /**
+             * Version
+             * @description Digits and dots, as `0.5.4`.
+             */
+            version: string;
+        };
+        /**
          * ApplicationDecision
          * @description The admin's answer to a beta application; `pending` until one is given.
          * @enum {string}
@@ -6456,6 +6693,8 @@ export interface components {
                 neurofeedback: boolean;
                 /** @description Neurofeedback games in rounds with a mapping between them (V4-0013, T5c). */
                 nf_games: boolean;
+                /** @description An admin follows how everybody who signed up is going (V6-0013). */
+                people_overview: boolean;
                 /** @description Programs of exercise sessions, enrolment, targets, adherence (V5-0006, C2). */
                 programs: boolean;
                 /** @description Protocol model, runtime, official templates, protocol from media (S18). */
@@ -6468,6 +6707,8 @@ export interface components {
                 schools: boolean;
                 /** @description The statistical report of a patient's EEG and scores (V6, sprint 8). */
                 statistical_report: boolean;
+                /** @description A person's private answers beside the story's pages (V6-0014). */
+                story_notes: boolean;
                 /** @description Studies, participants and arms (S24). */
                 studies: boolean;
                 /** @description The clinic's map of a patient: periods, layers, how sure (V6, sprint 7). */
@@ -9018,6 +9259,150 @@ export interface components {
             n: number;
         };
         /**
+         * NumbersDay
+         * @description One day of the period, on Europe/Rome's calendar; the admins' own use is left out.
+         */
+        NumbersDay: {
+            /** Active People */
+            active_people: number;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Downloads */
+            downloads: number;
+            /** Rounds */
+            rounds: number;
+            /** Sessions */
+            sessions: number;
+            /** Signups */
+            signups: number;
+        };
+        /**
+         * NumbersGame
+         * @description One game's rounds in the period, by how many people; admins left out.
+         *
+         *     `title` is by language, as in the catalogue.
+         */
+        NumbersGame: {
+            /** People */
+            people: number;
+            /** Rounds */
+            rounds: number;
+            /** Slug */
+            slug: string;
+            /** Title */
+            title: {
+                [key: string]: string;
+            };
+        };
+        /**
+         * NumbersOut
+         * @description Downloads, sign-ups and usage (`app.admin_numbers`): counts, never a name or an email.
+         *
+         *     `from` and `to` are the first and the last day of the period, today included, and
+         *     `before` is the same number of days just before `from`. `per_day` has every day, oldest
+         *     first, zeros included. `downloads_by_version` counts since ever, the 20 versions
+         *     downloaded last; `most_played` is the period's ten games with the most rounds.
+         */
+        NumbersOut: {
+            before: components["schemas"]["NumbersPeriod"];
+            /** Days */
+            days: number;
+            /** Downloads By Version */
+            downloads_by_version: components["schemas"]["NumbersVersion"][];
+            /**
+             * From
+             * Format: date
+             */
+            from: string;
+            /** Most Played */
+            most_played: components["schemas"]["NumbersGame"][];
+            /** Per Day */
+            per_day: components["schemas"]["NumbersDay"][];
+            period: components["schemas"]["NumbersPeriod"];
+            /**
+             * To
+             * Format: date
+             */
+            to: string;
+            totals: components["schemas"]["NumbersTotals"];
+        };
+        /**
+         * NumbersPeriod
+         * @description What happened in a number of days.
+         *
+         *     `signups` count every account opened, admins included. The rest of the use leaves the
+         *     admins' own out: `active_people` are accounts with a finished session or a round (one
+         *     who came on two days is one), `sessions` the finished ones, `rounds` those of the games,
+         *     `recordings` those whose signal arrived and `minutes` the minutes of signal in them.
+         */
+        NumbersPeriod: {
+            /** Active People */
+            active_people: number;
+            /** Downloads */
+            downloads: number;
+            /** Minutes */
+            minutes: number;
+            /** Recordings */
+            recordings: number;
+            /** Rounds */
+            rounds: number;
+            /** Sessions */
+            sessions: number;
+            /** Signups */
+            signups: number;
+        };
+        /**
+         * NumbersTotals
+         * @description Everything there is, now.
+         *
+         *     `accounts` are all of them, admins included; `active_accounts` those that can sign in,
+         *     each on one of `tiers`; `waiting` those an admin has yet to say yes to (pending or
+         *     waitlisted). `sessions`, `rounds` and `recordings` leave out the admins' own.
+         *     `downloads_since` is the day of the first download counted, null before it.
+         */
+        NumbersTotals: {
+            /** Accounts */
+            accounts: number;
+            /** Active Accounts */
+            active_accounts: number;
+            /** Downloads */
+            downloads: number;
+            /** Downloads Since */
+            downloads_since: string | null;
+            /** Recordings */
+            recordings: number;
+            /** Rounds */
+            rounds: number;
+            /** Sessions */
+            sessions: number;
+            /** Tiers */
+            tiers: {
+                [key: string]: number;
+            };
+            /** Waiting */
+            waiting: number;
+        };
+        /**
+         * NumbersVersion
+         * @description Every download ever of one version of the app, and when the last one was.
+         */
+        NumbersVersion: {
+            /** Count */
+            count: number;
+            /**
+             * Last At
+             * Format: date-time
+             */
+            last_at: string;
+            /** Platform */
+            platform: string;
+            /** Version */
+            version: string;
+        };
+        /**
          * OutlineItem
          * @description One top-level step of a protocol in plain words, for the detail page.
          */
@@ -9098,6 +9483,168 @@ export interface components {
             export_to: components["schemas"]["Target"][];
             /** Import From */
             import_from: string[];
+        };
+        /**
+         * PeopleOut
+         * @description Who matches, most recently active first; `total` counts them past the limit too.
+         */
+        PeopleOut: {
+            /** People */
+            people: components["schemas"]["PersonRow"][];
+            /** Total */
+            total: number;
+        };
+        /**
+         * PersonLandscape
+         * @description The person's map by its headline: when it was built, from how much, which drawing.
+         */
+        PersonLandscape: {
+            /**
+             * Built At
+             * Format: date-time
+             */
+            built_at: string;
+            /** Epoch */
+            epoch: number;
+            /** N Recordings */
+            n_recordings: number;
+        };
+        /**
+         * PersonOut
+         * @description One person's page: today exactly their row in the list.
+         */
+        PersonOut: {
+            /** Active Days */
+            active_days: string[];
+            /** Clinic */
+            clinic: string | null;
+            /**
+             * Companion
+             * @enum {string}
+             */
+            companion: "frank" | "maria" | "paolo" | "rosa" | "laura";
+            /** Eeg Minutes */
+            eeg_minutes: number;
+            /** Email */
+            email: string;
+            /** Finished */
+            finished: string[];
+            /** Games Played */
+            games_played: number;
+            landscape: components["schemas"]["PersonLandscape"] | null;
+            /** Last Active At */
+            last_active_at: string | null;
+            /**
+             * Member Since
+             * Format: date-time
+             */
+            member_since: string;
+            /** Name */
+            name: string | null;
+            /** Open */
+            open: boolean;
+            program: components["schemas"]["PersonProgram"] | null;
+            /** Recordings */
+            recordings: number;
+            /** Rounds */
+            rounds: number;
+            /** Sessions 28D */
+            sessions_28d: number;
+            /** Sessions Done */
+            sessions_done: number;
+            /** Status */
+            status: string;
+            /** Tier */
+            tier: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
+        /**
+         * PersonProgram
+         * @description Where the person stands in their program, as a clinic's roster says it (V5-0006).
+         */
+        PersonProgram: {
+            /** Adherence */
+            adherence: number | null;
+            /** Done This Week */
+            done_this_week: number;
+            /** Due This Week */
+            due_this_week: number;
+            /** Stage */
+            stage: string;
+            /** Week */
+            week: number;
+            /** Weeks Total */
+            weeks_total: number;
+        };
+        /**
+         * PersonRow
+         * @description One account, by counts and dates.
+         *
+         *     Everything is about the subject the person trains as. `clinic` is the clinic they
+         *     train with, null in their own space. `last_active_at` is their latest session, round or
+         *     recording; null when they never did anything. `sessions_28d` counts the finished
+         *     sessions of the last 28 days and `active_days` lists the days among them with a
+         *     finished session or a round, in the person's time zone, oldest first. `rounds` are the
+         *     rounds of games kept for them, in a session or alone; `games_played` the distinct
+         *     games. `open` says whether their timeline and map can be opened here.
+         *
+         *     How far they are is said for everybody, `open` or not. `companion` is Frank until they
+         *     choose another. `program` is null when they never opened one. `finished` holds when
+         *     each session their story counts ended, oldest first: the `finished` of the apps'
+         *     `progressOf`, which works out the page from it.
+         */
+        PersonRow: {
+            /** Active Days */
+            active_days: string[];
+            /** Clinic */
+            clinic: string | null;
+            /**
+             * Companion
+             * @enum {string}
+             */
+            companion: "frank" | "maria" | "paolo" | "rosa" | "laura";
+            /** Eeg Minutes */
+            eeg_minutes: number;
+            /** Email */
+            email: string;
+            /** Finished */
+            finished: string[];
+            /** Games Played */
+            games_played: number;
+            landscape: components["schemas"]["PersonLandscape"] | null;
+            /** Last Active At */
+            last_active_at: string | null;
+            /**
+             * Member Since
+             * Format: date-time
+             */
+            member_since: string;
+            /** Name */
+            name: string | null;
+            /** Open */
+            open: boolean;
+            program: components["schemas"]["PersonProgram"] | null;
+            /** Recordings */
+            recordings: number;
+            /** Rounds */
+            rounds: number;
+            /** Sessions 28D */
+            sessions_28d: number;
+            /** Sessions Done */
+            sessions_done: number;
+            /** Status */
+            status: string;
+            /** Tier */
+            tier: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
         };
         /**
          * PictureOut
@@ -10900,6 +11447,29 @@ export interface components {
             total: number | null;
             /** Value */
             value: number;
+        };
+        /**
+         * StoryNoteIn
+         * @description What the person wrote, trimmed; an empty note is a `DELETE`.
+         */
+        StoryNoteIn: {
+            /** Text */
+            text: string;
+        };
+        /**
+         * StoryNoteOut
+         * @description The caller's note on one page, and when they last wrote it.
+         */
+        StoryNoteOut: {
+            /** Page */
+            page: number;
+            /** Text */
+            text: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
         };
         /**
          * StreakOut
@@ -12960,6 +13530,232 @@ export interface operations {
             };
         };
     };
+    numbers_admin_numbers_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NumbersOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_people_admin_people_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeopleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_person_admin_people__user_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    person_landscape_admin_people__user_id__landscape_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubjectLandscapeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    person_landscape_layers_admin_people__user_id__landscape_layers_get: {
+        parameters: {
+            query?: {
+                since?: string | null;
+                until?: string | null;
+            };
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrainLandscapeLayersOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    person_landscape_period_admin_people__user_id__landscape_period_get: {
+        parameters: {
+            query?: {
+                since?: string | null;
+                until?: string | null;
+            };
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LandscapePeriodOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    person_timeline_admin_people__user_id__timeline_get: {
+        parameters: {
+            query?: {
+                weeks?: number;
+            };
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     set_protocol_access_admin_protocols__protocol_id__access_patch: {
         parameters: {
             query?: never;
@@ -13611,6 +14407,37 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AnnotationOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_app_download_app_downloads_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppDownloadIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -16076,6 +16903,92 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MyStatistics"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_story_notes_me_story_notes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoryNoteOut"][];
+                };
+            };
+        };
+    };
+    write_my_story_note_me_story_notes__page__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The story's page, from 1. */
+                page: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoryNoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoryNoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_my_story_note_me_story_notes__page__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The story's page, from 1. */
+                page: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

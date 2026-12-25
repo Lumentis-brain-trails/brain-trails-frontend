@@ -89,6 +89,27 @@ test("every game says there is no clock, but the lunch, whose bar empties", asyn
   }
 });
 
+test("the page says it is the instructions, and which game's", async () => {
+  get.mockResolvedValue({ ...DETAIL, slug: "cucina" });
+  renderPlay({ slug: "cucina" });
+  expect(
+    await screen.findByRole("heading", {
+      level: 1,
+      name: messages.training.play.instructions,
+    })
+  ).toBeTruthy();
+  expect(
+    screen.getByText(`The garden gate · ${messages.glass.area.cucina}`)
+  ).toBeTruthy();
+  const start = screen.getByRole("button", {
+    name: messages.training.play.start,
+  });
+  expect(start.dataset.kind).toBe("sun");
+  expect(
+    screen.getByRole("link", { name: messages.glass.nav.home })
+  ).toBeTruthy();
+});
+
 test("one button starts the round; the end says well done and leads home", async () => {
   get.mockResolvedValue(DETAIL);
   renderPlay({ version: "1.2.0", level: 4 });

@@ -179,6 +179,39 @@ test("the game still being built has its place before the games and is passed by
   expect(await screen.findByRole("button", { name: s.go })).toBeTruthy();
 });
 
+test("tried first, it stands before the day's games as on Today, done", async () => {
+  at(3);
+  renderApp(<TodaySession backHref="/today" />);
+  await press(t.games.try);
+  await press("end of game");
+  await screen.findByRole("button", { name: s.go });
+  const coins = [...document.querySelectorAll(".g-row-coin [data-state]")];
+  expect(coins.map((coin) => coin.getAttribute("data-state"))).toEqual([
+    "done",
+    "next",
+    "ready",
+    "ready",
+  ]);
+  expect(coins[0].getAttribute("aria-label")).toContain("The right word");
+  // nothing of it is sent: no game was played
+  expect(post).not.toHaveBeenCalled();
+});
+
+test("a first try-out a page opens is news at the end, by its name", async () => {
+  at(8); // the ninth page: the platform is the tenth's
+  renderApp(<TodaySession backHref="/today" />);
+  await press(s.go);
+  for (let game = 0; game < 3; game += 1) {
+    if (game > 0) await press(s.next);
+    await press("end of game");
+  }
+  for (let screen_ = 0; screen_ < 3; screen_ += 1)
+    await press(t.session.continue);
+  expect(
+    await screen.findByText("The platform is now among your games.")
+  ).toBeTruthy();
+});
+
 test("the twelfth page: the thanks, the letter, who joins and what opens", async () => {
   at(11);
   renderApp(<TodaySession backHref="/today" />);

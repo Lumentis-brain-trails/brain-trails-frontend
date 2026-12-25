@@ -94,6 +94,7 @@ section("Copies (npm run story, npm run twins)", (drift) => {
       /art(Types)?\.(test\.)?ts$/.test(rel)
     )
       continue; // the drawings as modules: the app's own way to draw them
+    if (/^src\/story\/(pictures[./]|valleyLayers\.ts$)/.test(rel)) continue; // the same drawings as ready pictures ("differences")
     if (!known.has(rel)) drift(`${rel}: in the app's story, not copied here`);
   }
 });

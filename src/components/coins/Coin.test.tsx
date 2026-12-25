@@ -1,11 +1,21 @@
-/** The six coins: each its own, readable without colour, and none for an unknown game. */
+/** The coins: each its own, readable without colour, and none for an unknown game. */
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 import { TRAIL } from "@/lib/exercises/trail";
 import { Coin, type CoinState, GameScene } from "./Coin";
 import { CoinRow } from "./CoinRow";
 import { GameTile } from "./GameTile";
-import { GAMES, GAME_SLUGS, HUES, hueOf, isGameSlug } from "./games";
+import {
+  GAMES,
+  GAME_SLUGS,
+  HUES,
+  TRIALS,
+  TRIAL_SLUGS,
+  hasCoin,
+  hueOf,
+  isGameSlug,
+} from "./games";
+import { FUTURE_GAMES } from "@/story";
 
 afterEach(cleanup);
 
@@ -18,6 +28,19 @@ test("one colour per game", () => {
   expect(hueOf("cucina")).toBe(HUES.violet);
   expect(isGameSlug("something-new")).toBe(false);
   expect(hueOf("something-new")).toBe(HUES.water);
+});
+
+test("each of the story's first try-outs has a coin in a colour of its own", () => {
+  expect([...TRIAL_SLUGS]).toEqual(FUTURE_GAMES.map((game) => game.slug));
+  const hues = [...Object.values(GAMES), ...Object.values(TRIALS)];
+  expect(new Set(hues.map((coin) => coin.hue)).size).toBe(12);
+  for (const slug of TRIAL_SLUGS) {
+    expect(hasCoin(slug) && !isGameSlug(slug)).toBe(true);
+    const { container, unmount } = render(<Coin slug={slug} state="locked" />);
+    expect(container.querySelector("filter")).toBeTruthy();
+    expect(container.innerHTML).not.toMatch(/NaN|Gradient|<[A-Z]/);
+    unmount();
+  }
 });
 
 test("a state is told by its shape and its words, not only by colour", () => {
@@ -67,4 +90,27 @@ test("a tile is one link with the game's name and what it trains", () => {
   );
   const link = screen.getByRole("link", { name: "The kitchen Memory" });
   expect(link.getAttribute("href")).toBe("/x");
+});
+
+test("a closed tile is no link: a few words to see, the sentence to hear", () => {
+  render(
+    <GameTile
+      slug="binario"
+      title="The platform"
+      tag="From page 10"
+      says="Opens at page 10 of the notebook"
+    />
+  );
+  expect(screen.queryByRole("link")).toBeNull();
+  expect(
+    document.querySelector("[data-state]")!.getAttribute("data-state")
+  ).toBe("locked");
+  expect(
+    screen.getByText("From page 10").closest("[aria-hidden]")
+  ).toBeTruthy();
+  expect(
+    screen
+      .getByText("Opens at page 10 of the notebook")
+      .closest("[aria-hidden]")
+  ).toBeNull();
 });

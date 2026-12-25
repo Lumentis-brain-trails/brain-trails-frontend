@@ -40,9 +40,9 @@ export const GAME_UNLOCKS: readonly { slug: string; atPage: number }[] = [
 
 /**
  * The games the design names that the app's catalogue does not have: each
- * belongs to a page of the first notebook and opens nothing yet. When one is
- * published it gets a line in `GAME_UNLOCKS`; until then its slug is unknown
- * here, and an unknown slug is open.
+ * belongs to a page of the first notebook, and is among the games from that page
+ * on, like the others, as a first try-out. When one is published it moves to
+ * `GAME_UNLOCKS`.
  */
 export const FUTURE_GAMES: readonly {
   /** The name its package will have, and its prototype has (`src/prototypes`). */
@@ -135,9 +135,16 @@ export function futureGameAt(page: number): (typeof FUTURE_GAMES)[number] | null
   return FUTURE_GAMES.find((game) => game.page === page) ?? null;
 }
 
-/** The page a game is there from: 1 for a game the table does not know. */
+/**
+ * The page a game is there from: a published one's in the table, a first try-out's the
+ * page it belongs to, and 1 for a game neither knows.
+ */
 export function gameOpensAt(slug: string): number {
-  return GAME_UNLOCKS.find((game) => game.slug === slug)?.atPage ?? 1;
+  return (
+    GAME_UNLOCKS.find((game) => game.slug === slug)?.atPage ??
+    FUTURE_GAMES.find((game) => game.slug === slug)?.page ??
+    1
+  );
 }
 
 /**
@@ -154,7 +161,8 @@ export function openGames(
 }
 
 /**
- * Everything a story opens, in the order it opens: the games above, the
+ * Everything a story opens, in the order it opens: the games above (the first
+ * try-outs too, each with its page), the
  * companion and whoever the notebooks are written for from the first day, then
  * at each notebook's first page the notebook itself, its trail on the map and
  * the friend the notebook before reached.
@@ -164,7 +172,10 @@ export function unlocksOf(story: Story): Unlock[] {
     { who: story.companion, atPage: 1 },
     { who: story.writesTo, atPage: 1 },
   ];
-  const unlocks: Unlock[] = GAME_UNLOCKS.map((game) => ({ kind: "game", ...game }));
+  const unlocks: Unlock[] = [
+    ...GAME_UNLOCKS,
+    ...FUTURE_GAMES.map(({ slug, page }) => ({ slug, atPage: page })),
+  ].map((game) => ({ kind: "game", ...game }));
   for (const notebook of story.notebooks) {
     const atPage = firstPageOf(notebook.number);
     unlocks.push({ kind: "notebook", atPage, number: notebook.number });

@@ -22,7 +22,7 @@ import {
 } from "@/components/cast/voice";
 import { Coin, type CoinState, GameScene } from "@/components/coins/Coin";
 import { Medal } from "@/components/coins/CoinRow";
-import { GAMES, GAME_SLUGS } from "@/components/coins/games";
+import { GAMES, GAME_SLUGS, TRIAL_SLUGS } from "@/components/coins/games";
 import {
   Backdrop,
   BackPill,
@@ -565,11 +565,11 @@ export function Gallery() {
               </div>
             ))}
             <div className="flex flex-wrap items-center gap-6">
-              {GAME_SLUGS.map((slug) => (
+              {[...GAME_SLUGS, ...TRIAL_SLUGS].map((slug) => (
                 <Coin key={slug} slug={slug} size={48} />
               ))}
               <span className="flex flex-wrap gap-6 grayscale">
-                {GAME_SLUGS.map((slug) => (
+                {[...GAME_SLUGS, ...TRIAL_SLUGS].map((slug) => (
                   <Coin key={slug} slug={slug} size={48} />
                 ))}
               </span>

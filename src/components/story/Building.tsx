@@ -11,11 +11,12 @@
  * says so and offers it, and what is played there is counted nowhere.
  *
  * The same calm page stands in a session (the button skips it and the games follow) and
- * behind its tile among the games (the button goes back). Twin of the phone app's.
+ * behind its tile among the games (nothing to skip: the way back is at the top). Twin of the phone app's.
  */
 import { useLocale, useTranslations } from "next-intl";
 import { Character } from "@/components/cast/Character";
 import type { Who } from "@/components/cast/shapes";
+import { GameCoin } from "@/components/coins/GameCoin";
 import { BigButton, Foot, Panel, Screen } from "@/components/glass";
 import { FocusTitle } from "@/components/moments/Moment";
 import { FreeGame } from "@/components/training/FreeGame";
@@ -29,8 +30,8 @@ export function BuildingMoment({
   game,
   teller,
   place,
-  button,
-  action,
+  above,
+  onSkip,
   onPlay,
 }: {
   game: (typeof FUTURE_GAMES)[number];
@@ -38,9 +39,10 @@ export function BuildingMoment({
   teller: Who;
   /** The page it belongs to: its place and year. */
   place: { page: number; place: string; year: number } | null;
-  /** What the one button says: "Skip" in a session, "Back" from the games. */
-  button: string;
-  action: { href: string } | { onClick: () => void };
+  /** The way out, at the top. */
+  above?: React.ReactNode;
+  /** Passes it by, in a session. */
+  onSkip?: () => void;
   /** Plays the game's prototype, where there is one. */
   onPlay?: () => void;
 }) {
@@ -48,13 +50,17 @@ export function BuildingMoment({
   const locale = storyLocale(useLocale());
   return (
     <Screen horizon={250}>
+      {above}
       <div className="g-moment-figure flex justify-center">
         <Character who={teller} pose="explain" size={200} />
       </div>
       <Panel tone="strong" className="flex flex-col gap-2">
-        <div>
-          <FocusTitle>{game.title[locale]}</FocusTitle>
-          <p className="g-small mt-1 mb-0">{game.area[locale]}</p>
+        <div className="flex items-center gap-3">
+          <GameCoin slug={game.slug} size={72} />
+          <div className="min-w-0">
+            <FocusTitle>{game.title[locale]}</FocusTitle>
+            <p className="g-small mt-1 mb-0">{game.area[locale]}</p>
+          </div>
         </div>
         <b className="g-tag self-start">
           {t(onPlay ? "prototype" : "building")}
@@ -71,9 +77,11 @@ export function BuildingMoment({
             {t("try")}
           </BigButton>
         )}
-        <BigButton kind={onPlay ? "quiet" : undefined} {...action}>
-          {button}
-        </BigButton>
+        {onSkip && (
+          <BigButton kind={onPlay ? "quiet" : undefined} onClick={onSkip}>
+            {t("skip")}
+          </BigButton>
+        )}
       </Foot>
     </Screen>
   );
@@ -85,7 +93,8 @@ export function PrototypeStage({
   onEnd,
 }: {
   slug: string;
-  onEnd: () => void;
+  /** The visit's summary: `left` when the person went away from the pause. */
+  onEnd: (summary: Record<string, unknown>) => void;
 }) {
   const game = FUTURE_GAMES.find((one) => one.slug === slug);
   const version = prototypeVersion(slug);

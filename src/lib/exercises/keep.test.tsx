@@ -7,7 +7,7 @@ import { keepAccount } from "@/lib/whose";
 import { keepLevel, keepRound, reportsSettled } from "./keep";
 import type { RoundIn } from "./rounds";
 import { useReportsRead } from "./useReportsRead";
-import { useRoundsDelivery } from "./useRoundsDelivery";
+import { useDeliveries } from "@/lib/useDeliveries";
 
 const post = vi.fn();
 const put = vi.fn();
@@ -70,7 +70,7 @@ test("what was held goes when the connection is back, and what it changes is rea
   keepRound("cucina", ROUND);
   await reportsSettled();
   const { asked, wrapper } = client();
-  const { unmount } = renderHook(() => useRoundsDelivery(true), { wrapper });
+  const { unmount } = renderHook(() => useDeliveries(true), { wrapper });
   await vi.waitFor(() => expect(post).toHaveBeenCalledTimes(2));
   await deliverRounds();
   expect(roundsHeld()).toBe(1);
@@ -90,7 +90,7 @@ test("outside the person's room nothing is sent", async () => {
   keepRound("cucina", ROUND);
   await reportsSettled();
   const { wrapper } = client();
-  renderHook(() => useRoundsDelivery(false), { wrapper });
+  renderHook(() => useDeliveries(false), { wrapper });
   act(() => void window.dispatchEvent(new Event("online")));
   expect(post).toHaveBeenCalledTimes(1);
 });

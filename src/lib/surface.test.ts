@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { isPlace, placesFor } from "@/components/shell/places";
 import type { Workspace } from "@/lib/workspace";
-import { deskFor, detour, frameOf, surfaceOf } from "./surface";
+import { FIRST, deskFor, detour, frameOf, surfaceOf } from "./surface";
 
 test("who trains has the glass; a clinic at work has the desk", () => {
   expect(surfaceOf({ shell: "app", kind: "personal" })).toBe("glass");
@@ -38,8 +38,16 @@ test("an address of the other room leads to one's own first page", () => {
   expect(detour("/today", null, false)).toBeNull();
   for (const path of ["/clinic", "/patients/p1", "/people"])
     expect(detour(path, "glass", false), path).toBe("/today");
-  // the admin's pages are anybody's who is not a patient (the page asks the role)
-  expect(detour("/admin", "glass", false)).toBeNull();
+  // the admin's pages are an admin's; with the role not known nobody is moved
+  for (const path of ["/admin", "/admin/people/u1"]) {
+    expect(detour(path, "glass", false), path).toBeNull();
+    expect(detour(path, null, false, "user"), path).toBeNull();
+    for (const room of ["glass", "clinic"] as const) {
+      expect(detour(path, room, false, "admin"), path).toBeNull();
+      expect(detour(path, room, false, "user"), path).toBe(FIRST[room]);
+    }
+  }
+  expect(detour("/administration", "glass", false, "user")).toBeNull();
   expect(detour("/account/open-clinic", "glass", false)).toBeNull();
   // a patient has the training pages and no other
   for (const path of ["/patients/p1", "/admin"])

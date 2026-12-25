@@ -169,7 +169,8 @@ test("before the first map the page says when the island comes up, and asks once
 test("where it is off the address leads to Today and says nothing", async () => {
   patient();
   world.answers["landscape/island"] = refusal(404, "not_found");
-  const { container } = renderApp(<IslandPage />);
+  renderApp(<IslandPage />);
   await waitFor(() => expect(replace).toHaveBeenCalledWith("/today"));
-  expect(container).not.toHaveTextContent(/\w/);
+  // the ways out and nothing else
+  expect(screen.getByRole("main")).toHaveTextContent(/^BackToday$/);
 });

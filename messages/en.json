@@ -100,7 +100,8 @@
     "no_subscription": "There is no subscription to change.",
     "subscription_not_cancelled": "Your subscription could not be ended just now, so nothing was deleted. Try again in a moment.",
     "trial_closed": "Here Pro is asked for: open your plan.",
-    "not_asked_here": "Your plan comes from your clinic: ask them."
+    "not_asked_here": "Your plan comes from your clinic: ask them.",
+    "kept_by_clinic": "This person joined through an organisation: their results can be read there."
   },
   "application": {
     "step": "Application",
@@ -2022,7 +2023,8 @@
       "doneTitle": "Well done.",
       "doneText": "Next time it starts where you left off.",
       "done": "Done",
-      "again": "Play again"
+      "again": "Play again",
+      "instructions": "Instructions"
     },
     "session": {
       "closed": "Sessions are not open here yet.",
@@ -2114,7 +2116,9 @@
           "text": "Today's session is there without it."
         }
       },
-      "aboutBand": "With the headband: two short rests first, then the games. About five minutes longer."
+      "aboutBand": "With the headband: two short rests first, then the games. About five minutes longer.",
+      "restStop": "Stop",
+      "restCarryOn": "Carry on resting"
     }
   },
   "frank": {
@@ -3119,7 +3123,8 @@
       "adminApplications": "Applications",
       "adminOrganisations": "Clinics",
       "adminExercises": "Games",
-      "adminPlans": "Plans"
+      "adminPlans": "Plans",
+      "adminPeople": "Signed up"
     },
     "sections": "Sections",
     "you": "You",
@@ -3405,7 +3410,7 @@
     },
     "dashboard": {
       "title": "Overview",
-      "intro": "Participants and input statistics across the prototype.",
+      "intro": "Downloads, sign-ups and use, and the data coming in.",
       "links": {
         "fair": "The stand",
         "protocols": "Catalog locks",
@@ -3414,11 +3419,12 @@
         "organisations": "Organisations",
         "exercises": "Exercises",
         "gallery": "Gallery",
-        "plans": "Pro and Premium"
+        "plans": "Pro and Premium",
+        "people": "Everybody signed up"
       },
       "loadFailed": "Could not load statistics.",
       "stats": {
-        "active": "Active participants",
+        "active": "Open accounts",
         "pending": "Pending review",
         "rejected": "{count, plural, other {# rejected}}",
         "recordings": "Recordings",
@@ -3444,7 +3450,8 @@
         "minutes": "Minutes",
         "lastActivity": "Last activity",
         "allApplications": "All applications"
-      }
+      },
+      "recordingsTitle": "Recordings and accounts"
     },
     "applications": {
       "title": "Applications",
@@ -3788,6 +3795,149 @@
         "done": "{email} has {tier} from now on, with no end date.",
         "undo": "Take it back",
         "undone": "Taken back from {email}."
+      }
+    },
+    "people": {
+      "title": "Everybody who signed up",
+      "intro": "How far each person is and how they use the app, a line each. Here you can only read.",
+      "unavailable": "This page is not open here yet.",
+      "search": "Search by name or email",
+      "searching": "Searching…",
+      "nobody": "Nobody at the moment.",
+      "first": "These are the {n} most recently active of {total} people: search to find the others.",
+      "sum": {
+        "people": "People signed up",
+        "week": "Active in the last 7 days",
+        "month": "Active in the last 28 days",
+        "landscape": "With a brain landscape",
+        "of": "of {n}",
+        "among": "among the {n} most recently active"
+      },
+      "order": {
+        "label": "Order",
+        "active": "Last activity first",
+        "sessions": "Most sessions first",
+        "joined": "Latest sign-up first"
+      },
+      "filter": {
+        "all": "Everybody",
+        "week": "Active this week",
+        "quiet": "Quiet for two weeks or more",
+        "notStarted": "Not started yet",
+        "landscape": "With a landscape"
+      },
+      "head": {
+        "person": "Person",
+        "plan": "Plan",
+        "days": "Last 28 days",
+        "sessions": "Sessions",
+        "games": "Games",
+        "point": "Where they are",
+        "band": "Headband"
+      },
+      "days": {
+        "said": "Active on {n, plural, one {# day} other {# days}} of the last 28, the latest {date}",
+        "none": "Not active in the last 28 days",
+        "count": "{n} of the last 28 days"
+      },
+      "ofClinic": "followed by {name}",
+      "since": "since {date}",
+      "onPlan": "{tier} plan",
+      "inMonth": "{n} in the last 28 days",
+      "rounds": "{n, plural, =0 {none yet} one {# round} other {# rounds}}",
+      "games": "{n, plural, =0 {no game played} one {in # game} other {in # games}}",
+      "minutes": "{n} min",
+      "hasMap": "with a landscape",
+      "noMap": "no landscape yet",
+      "noProgram": "no program",
+      "week": "week {week} of {total}",
+      "mapWaiting": "The landscape is not ready yet: it appears once the recordings with the headband are analysed.",
+      "far": {
+        "title": "How far they are",
+        "story": "In the story",
+        "noStory": "not started",
+        "turned": "{n, plural, =0 {no page turned yet} one {# page turned} other {# pages turned}}",
+        "program": "In the program",
+        "sessions": "Sessions finished",
+        "days": "Days active",
+        "last": "latest:",
+        "games": "Games",
+        "band": "With the headband",
+        "recordings": "{n, plural, =0 {no recording} one {# recording} other {# recordings}}",
+        "map": "landscape of {date}",
+        "share": "{share} of the sessions due so far"
+      },
+      "kept": {
+        "title": "Their results are not ours to read",
+        "text": "This person is followed by {clinic}. Their results and their landscape can be read by the clinic, not by us: here you see only how much they use the app.",
+        "textNoName": "This person joined through an organisation. Their results and their landscape can be read there, not by us."
+      },
+      "weeks": {
+        "title": "Sessions, week by week",
+        "legend": "One block a session. A hollow one was left before its end.",
+        "none": "No session in this period.",
+        "said": "Week from {date}: {done, plural, =0 {none finished} one {# finished} other {# finished}}{left, plural, =0 {} other {, # left before the end}}"
+      },
+      "ofMonth": "{n} in 28 days",
+      "nothingYet": "They have not started yet: their sessions, their games and their landscape will appear here."
+    },
+    "numbers": {
+      "title": "How it is going",
+      "period": "Period",
+      "days": "{n} days",
+      "notYet": "The numbers are not here yet: they come with the server's next update.",
+      "figure": {
+        "downloads": "App downloads",
+        "signups": "Sign-ups",
+        "active_people": "People active",
+        "sessions": "Sessions",
+        "rounds": "Games played"
+      },
+      "more": "{n} more than in the {days} days before",
+      "fewer": "{n} fewer than in the {days} days before",
+      "same": "As many as in the {days} days before",
+      "inAll": "{n} in all",
+      "ofPeople": "Out of {n} accounts",
+      "see": "See who",
+      "who": {
+        "signups": "See who signed up",
+        "active_people": "See who is active"
+      },
+      "downloadsSince": "Downloads are counted only since {date}.",
+      "downloadsNone": "Downloads have only just started to be counted: none so far.",
+      "leftOut": "Administrators' own sessions and games are left out. Days follow Italian time.",
+      "chart": {
+        "signups": "Sign-ups a day",
+        "downloads": "App downloads a day",
+        "active_people": "People active a day"
+      },
+      "count": {
+        "signups": "{n, plural, one {# sign-up} other {# sign-ups}}",
+        "downloads": "{n, plural, one {# download} other {# downloads}}",
+        "active_people": "{n, plural, one {# person} other {# people}}",
+        "sessions": "{n, plural, one {# session} other {# sessions}}",
+        "rounds": "{n, plural, one {# game} other {# games}}"
+      },
+      "onDay": "{date}: {what}",
+      "highest": "Highest day, {said}",
+      "noneInPeriod": "None in these days",
+      "arrows": "The left and right arrows say each day.",
+      "today": "Today",
+      "day": "Day",
+      "asTable": "The same numbers, as a table",
+      "versions": {
+        "title": "Downloads by version",
+        "last": "Last on {date}",
+        "empty": "No download counted yet."
+      },
+      "played": {
+        "title": "Most played games",
+        "people": "{n, plural, one {by # person} other {by # people}}",
+        "empty": "No game played in these days."
+      },
+      "plans": {
+        "title": "People by plan",
+        "now": "As it is today, whatever the period."
       }
     }
   },
@@ -6427,6 +6577,10 @@
       "normal": "Large",
       "large": "Larger",
       "xlarge": "Largest"
+    },
+    "nav": {
+      "home": "Go to Today",
+      "today": "Today"
     }
   },
   "cast": {
@@ -7031,7 +7185,8 @@
       "tryPro": "Try Pro",
       "free": "Start with Free",
       "skip": "Skip",
-      "go": "Go on"
+      "go": "Go on",
+      "skipAll": "Go to the app"
     },
     "questions": {
       "title": "How are you today?",
@@ -7554,9 +7709,9 @@
   },
   "story": {
     "path": {
-      "views": "Map or notebook",
       "notebook": "Notebook {number}: {title}",
       "notebookYears": "Notebook {number}: {title}, {years}",
+      "views": "Map or notebook",
       "map": "Map",
       "book": "Notebook",
       "todayStretch": "Today: {from} → {to}",
@@ -7564,13 +7719,25 @@
       "waitTomorrow": "Today's page is turned. The next one opens tomorrow.",
       "waitMonday": "This week's pages are turned. The next one opens on Monday.",
       "pageOf": "Page {page} of {total}",
-      "allNotebooks": "All the notebooks"
+      "allNotebooks": "The diary of {name}'s life"
     },
     "map": {
       "label": "The map of the valley. {caption}",
       "trodden": "Walked",
       "today": "Today",
-      "unmarked": "Still grass"
+      "unmarked": "Still grass",
+      "larger": "Make the map larger",
+      "smaller": "Make the map smaller",
+      "here": "Back to where you are",
+      "what": "What is this map?",
+      "understood": "I see",
+      "help": {
+        "valley": "It is {name}'s valley. Each time you finish the day's training, {name} walks a stretch of road: here you see how far you have come together.",
+        "roads": "The light trail is the road already walked. The orange one is today's stretch. The dotted one is still to walk.",
+        "page": "With each stretch a page of the diary takes its colour, with a memory of {name}'s. The houses are the friends' you will meet later on.",
+        "hands": "To look closely press +, or spread two fingers. One finger moves the map.",
+        "mouse": "To look closely press +, or hold Ctrl (on a Mac, Cmd) and turn the wheel. Drag the map to move it."
+      }
     },
     "page": {
       "coloured": "Page {page}: {place}, in colour. Open it to read it again.",
@@ -7586,15 +7753,22 @@
       "title": "{place}, {year}",
       "question": "And you?",
       "thought": "Nothing to write down: it is a thought to keep.",
-      "stillPencil": "This page is still in pencil. Its colour comes with its walk."
+      "stillPencil": "This page is still in pencil. Its colour comes with its walk.",
+      "leaf": "Page {page}",
+      "leafSay": "Go to page {page}"
     },
     "notebooks": {
-      "title": "All the notebooks",
+      "title": "The diary of {name}'s life",
       "name": "{title}, {years}",
       "done": "Finished",
       "here": "You are here",
       "later": "Still closed",
-      "laterText": "It opens when the notebook before it is finished."
+      "laterText": "A notebook opens when the one before it is finished.",
+      "about": "{name} writes a life in notebooks. Each training gives one page its colour.",
+      "number": "Notebook {number}",
+      "pages": "The pages",
+      "openOne": "Touch a page in colour to read it again. You are at page {page}.",
+      "allRead": "Touch a page to read it again."
     },
     "today": {
       "page": "Page {page} · {place}, {year}",
@@ -7604,7 +7778,8 @@
       "close": "Close",
       "oneMore": "The next page is ready, if you feel like another walk.",
       "withProgram": "{name}'s story, a page a day, comes with a program.",
-      "ownGame": "This page's own game, {title}, is under construction. Today's tasks are these."
+      "ownGame": "This page's own game, {title}, is under construction. Today's tasks are these.",
+      "trial": "First try-out"
     },
     "session": {
       "continue": "Continue",
@@ -7631,13 +7806,23 @@
       "place": "Its place in the valley: {from} → {to}.",
       "try": "Try it",
       "prototype": "First try-out",
-      "prototypeText": "This is a first try-out of the game: you can play it, and it does not count in your results."
+      "prototypeText": "This is a first try-out of the game: you can play it, and it does not count in your results.",
+      "fromPage": "From page {page}",
+      "fromPageLater": "Notebook {notebook}, page {page}"
     },
     "opening": {
       "picture": "A house in the mountains at first light, one window lit.",
       "setOut": "Let's set out",
       "goOn": "Let's go on",
       "already": "You have already walked this far: your pages are in the notebook, in colour."
+    },
+    "note": {
+      "label": "Your note",
+      "yours": "Only you read it.",
+      "save": "Save the note",
+      "change": "Change it",
+      "waits": "It is saved here. It leaves when the connection is back.",
+      "hint": "Only you read it. If you do not feel like it, just go on."
     }
   },
   "backpack": {

@@ -174,6 +174,6 @@ test("where the statistics are open, each session of a day is a row by its hour,
   await waitFor(() =>
     expect(
       screen.queryAllByRole("link").map((a) => a.getAttribute("href"))
-    ).toEqual(["/account/sessions/sooner", "/account/sessions/later"])
+    ).toEqual(["/today", "/account/sessions/sooner", "/account/sessions/later"])
   );
 });

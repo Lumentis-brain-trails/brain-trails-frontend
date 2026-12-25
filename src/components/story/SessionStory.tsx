@@ -5,18 +5,30 @@
  *
  * Between the games the page of the notebook takes its colour, a part for each game
  * (`WalkPicture`). When the last game is done the page is whole, and the companion tells
- * what the stretch brought back, then the memory, then asks "And you?": a thought to
- * keep, never typed and never stored. On a notebook's last page come the thanks, the
- * letter that answers the notebook, and who joins and what opens. Each is its own calm
- * screen with one thing to press (`StoryEnd`). Twin of the phone app's.
+ * what the stretch brought back, then the memory, then asks "And you?": whoever feels
+ * like it writes a note of their own, which stands beside the page in the diary
+ * (`NoteBox`); nobody has to, and the way on is never held. On a notebook's last page
+ * come the thanks, the letter that answers the notebook, and who joins and what opens.
+ * Each is its own calm screen with one thing to press (`StoryEnd`). Twin of the phone
+ * app's.
  */
 import { useLocale, useTranslations } from "next-intl";
 import { Character } from "@/components/cast/Character";
 import { NAME, WHO, type Who } from "@/components/cast/shapes";
-import { BigButton, Foot, Panel, Saying, Screen } from "@/components/glass";
+import {
+  BackPill,
+  BigButton,
+  Foot,
+  HomePill,
+  Panel,
+  Saying,
+  Screen,
+} from "@/components/glass";
 import { FocusTitle } from "@/components/moments/Moment";
+import { useStoryNotes } from "@/lib/storyNotes";
 import { type Page, storyLocale, trailOf } from "@/story";
 import { type EndStep, type PageWalk, thanksOf } from "@/story/walk";
+import { NoteBox } from "./NoteBox";
 import { PageDrawing } from "./PageDrawing";
 import { Teller } from "./Teller";
 
@@ -79,22 +91,42 @@ export function StoryEnd({
   walk,
   step,
   onNext,
+  onBack,
+  onHome,
 }: {
   walk: PageWalk;
   step: EndStep;
   onNext: () => void;
+  /** The screen before this one; none on the first. */
+  onBack?: () => void;
+  /** Out of the session: it is over and kept already. */
+  onHome: () => void;
 }) {
   const t = useTranslations("story.session");
   const tPage = useTranslations("story.page");
   const locale = storyLocale(useLocale());
   const { page, teller, position } = walk;
   const book = position.book;
+  const notes = useStoryNotes();
   const foot = (
     <Foot>
       <BigButton onClick={onNext}>{t("continue")}</BigButton>
     </Foot>
   );
-  if (!page) return <Screen>{foot}</Screen>;
+  const ways = onBack ? (
+    <BackPill onClick={onBack} home={onHome} />
+  ) : (
+    <div className="flex">
+      <HomePill onClick={onHome} />
+    </div>
+  );
+  if (!page)
+    return (
+      <Screen>
+        {ways}
+        {foot}
+      </Screen>
+    );
   const where = tPage("where", {
     notebook: position.notebook,
     page: position.pageInNotebook,
@@ -104,6 +136,7 @@ export function StoryEnd({
   if (step === "page")
     return (
       <Screen horizon={250}>
+        {ways}
         <PagePicture
           page={page}
           parts={3}
@@ -124,6 +157,7 @@ export function StoryEnd({
   if (step === "memory")
     return (
       <Screen horizon={200}>
+        {ways}
         <Teller who={teller} above={where} title={title} />
         <Panel tone="strong">
           <p className="g-body m-0">{page.memory}</p>
@@ -135,14 +169,22 @@ export function StoryEnd({
   if (step === "question")
     return (
       <Screen horizon={250}>
-        <Figure who={teller} pose="explain" />
+        {ways}
+        {/* smaller beside a field, so that on a phone its button is not under the foot */}
+        <Figure who={teller} pose="explain" size={notes.on ? 130 : undefined} />
         <Panel tone="cream" className="flex flex-col gap-1.5">
           <FocusTitle>{tPage("question")}</FocusTitle>
           <p className="g-body m-0">{page.question}</p>
         </Panel>
-        <Panel className="py-3">
-          <p className="g-small m-0 text-center">{tPage("thought")}</p>
-        </Panel>
+        {notes.on ? (
+          <Panel tone="cream">
+            <NoteBox key={position.page} page={position.page} />
+          </Panel>
+        ) : (
+          <Panel className="py-3">
+            <p className="g-small m-0 text-center">{tPage("thought")}</p>
+          </Panel>
+        )}
         {foot}
       </Screen>
     );
@@ -150,6 +192,7 @@ export function StoryEnd({
   if (step === "thanks" && book?.ending)
     return (
       <Screen horizon={250}>
+        {ways}
         <Figure who={teller} pose="celebrate" />
         <Panel tone="strong" className="flex flex-col gap-1.5">
           <p className="g-small m-0 font-bold">
@@ -167,7 +210,8 @@ export function StoryEnd({
     const { letter } = book.ending;
     return (
       <Screen horizon={200}>
-        <Panel tone="cream" className="mt-6">
+        {ways}
+        <Panel tone="cream">
           <FocusTitle>
             {t("letterFrom", { name: nameOf(letter.from) })}
           </FocusTitle>
@@ -188,6 +232,7 @@ export function StoryEnd({
     const friend = joins.find(isWho);
     return (
       <Screen horizon={250}>
+        {ways}
         {friend && <Figure who={friend} pose="wave" />}
         <Panel tone="strong" className="flex flex-col gap-1.5">
           <FocusTitle>
@@ -232,19 +277,26 @@ export function StoryEnd({
   }
 
   // a step with nothing to tell: the way on is still there
-  return <Screen>{foot}</Screen>;
+  return (
+    <Screen>
+      {ways}
+      {foot}
+    </Screen>
+  );
 }
 
 function Figure({
   who,
   pose,
+  size = 210,
 }: {
   who: Who;
   pose: "explain" | "celebrate" | "wave";
+  size?: number;
 }) {
   return (
     <div className="g-moment-figure flex justify-center">
-      <Character who={who} pose={pose} size={210} />
+      <Character who={who} pose={pose} size={size} />
     </div>
   );
 }

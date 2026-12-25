@@ -57,6 +57,17 @@ describe("the games and the page each opens at", () => {
     expect(openGames(SLUGS, page)).toEqual(open);
   });
 
+  it("opens a first try-out with the page it belongs to", () => {
+    for (const game of FUTURE_GAMES) expect(gameOpensAt(game.slug)).toBe(game.page);
+    expect(
+      unlocksOf(frank).flatMap((unlock) =>
+        unlock.kind === "game" && !SLUGS.includes(unlock.slug)
+          ? [[unlock.slug, unlock.atPage]]
+          : []
+      )
+    ).toEqual(FUTURE_GAMES.map((game) => [game.slug, game.page]));
+  });
+
   it("never hides a game it does not know, nor one already played", () => {
     expect(gameOpensAt("a-new-game")).toBe(1);
     expect(openGames(["a-new-game", "montaggio"], 1)).toEqual(["a-new-game"]);

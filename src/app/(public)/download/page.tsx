@@ -15,6 +15,7 @@ import { SupportContacts } from "@/components/SupportContacts";
 import { ErrorBanner, Field } from "@/components/ui";
 import {
   type AppFile,
+  countDownload,
   download,
   fetchAppFile,
   keyFor,
@@ -64,6 +65,7 @@ export default function DownloadPage() {
       setSaved(url);
       setStep("done");
       save(url, file.name);
+      countDownload(file);
     } catch {
       setProblem("interrupted");
       setStep("idle");

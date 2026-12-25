@@ -56,8 +56,8 @@ test("nothing new: it says so, with the way back to Today", async () => {
   expect(await screen.findByText(t.none)).toBeTruthy();
   expect(screen.getByRole("heading", { level: 1, name: t.title })).toBeTruthy();
   leadsTo(push, en.glass.back, "/today");
-  // nobody's patient and no reminders here: no row that leads nowhere
-  expect(hrefs()).toEqual([]);
+  // nobody's patient and no reminders here: no row that leads nowhere, only Today
+  expect(hrefs()).toEqual(["/today"]);
 });
 
 test("it never says 'nothing new' while it is still asking", async () => {

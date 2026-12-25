@@ -362,6 +362,38 @@ test("at home only the questions marked for it are asked, and they are kept with
   );
 });
 
+test("before anything has started, back is the session's first screen", async () => {
+  features = { context_questionnaire: true };
+  open({ headband: true });
+  await tap(s.go);
+  await heading(en.app.questions.title);
+  await tap(en.glass.back);
+  await tap(s.go);
+  await tap(en.app.questions.skip);
+  await heading(en.app.band.contactTitle);
+  expect(screen.getByRole("link", { name: en.glass.nav.home })).toBeTruthy();
+  await tap(en.glass.back);
+  expect(await screen.findByRole("button", { name: s.go })).toBeTruthy();
+  expect(post).not.toHaveBeenCalled();
+});
+
+test("a rest the person stops ends the session there, and is not asked again", async () => {
+  open({ headband: true });
+  await tap(s.go);
+  await tap(en.app.band.start);
+  await heading(s.rest.open.title);
+  // nothing was done yet: the first rest has a way back, and no "enough for today"
+  expect(screen.getByRole("button", { name: en.glass.back })).toBeTruthy();
+  await tap(s.restGo);
+  await tap(s.restStop);
+  await tap(s.stop);
+  await waitFor(() => expect(finish()).toMatchObject({ aborted: true }));
+  expect(screen.queryByText(s.rest.again.title)).toBeNull();
+  expect(log.filter(([what]) => what === "end")).toEqual([
+    ["end", 0, { ended_by: "user" }],
+  ]);
+});
+
 test("the questions can be skipped, and the session starts all the same", async () => {
   features = { context_questionnaire: true };
   start = { ...BANDED, capture: "none", upload: null, resolved_plan: CHECK };

@@ -13,16 +13,18 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { api } from "@/lib/api";
 import { useErrorMessage } from "@/lib/errorMessage";
 import { useAppConfig } from "@/lib/features";
 import type { MyEnrolment } from "@/lib/schools";
 import { useSignOut } from "@/lib/signOut";
 import { AuthPanel } from "@/components/AuthPanel";
-import { Button, ErrorBanner, Field, Input } from "@/components/ui";
+import { PasswordInput } from "@/components/PasswordInput";
+import { Button, ErrorBanner, Field } from "@/components/ui";
 
 export default function WaitingPage() {
+  const id = useId();
   const t = useTranslations("schools.waiting");
   const errorMessage = useErrorMessage();
   const signOut = useSignOut();
@@ -170,9 +172,9 @@ export default function WaitingPage() {
             {erase.isError && (
               <ErrorBanner message={errorMessage(erase.error)} />
             )}
-            <Field label={t("erase.password")}>
-              <Input
-                type="password"
+            <Field htmlFor={`${id}-password`} label={t("erase.password")}>
+              <PasswordInput
+                id={`${id}-password`}
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

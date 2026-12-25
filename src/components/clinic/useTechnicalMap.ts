@@ -11,17 +11,45 @@ import { useEffect, useMemo } from "react";
 import { api, ApiRequestError } from "@/lib/api";
 import type { LayerSource } from "@/lib/landscapeLayers";
 import type { StimulusSession } from "@/lib/protocol/session";
+import { useResultsSource } from "@/lib/resultsSource";
 import {
   type DayRange,
   type PeriodMap,
   rangeQuery,
   sameMap,
 } from "@/lib/technicalMap";
-import { type SubjectLandscape, useSubjectLandscape } from "@/lib/therapy";
+import {
+  PROGRAM_TITLE,
+  type SubjectLandscape,
+  type Timeline,
+  useSubjectLandscape,
+} from "@/lib/therapy";
 import type { SignalPreview } from "@/lib/types";
 
 /** The seconds of signal around the chosen one, on either side. */
 export const TRACE_HALF_S = 5;
+
+/** What the map needs of a session: its day, its name and the trail it left. */
+export type MapSession = Pick<
+  StimulusSession,
+  "id" | "recording_id" | "started_at" | "title"
+> & { params?: StimulusSession["params"] | null };
+
+/** The longest a timeline goes back, in weeks (the backend caps at a year). */
+const YEAR = 52;
+
+/** The sessions of a timeline, newest first as the list of a patient's sessions comes. */
+export function sessionsOf(timeline: Pick<Timeline, "sessions">): MapSession[] {
+  return timeline.sessions
+    .map(({ id, recording_id, started_at, title }) => ({
+      id,
+      recording_id,
+      started_at,
+      title,
+      params: title === PROGRAM_TITLE ? { program: true } : null,
+    }))
+    .reverse();
+}
 
 export interface MapPeriodData {
   range: DayRange;
@@ -36,14 +64,21 @@ export function useTechnicalMap(
   withLayers: boolean
 ) {
   const client = useQueryClient();
+  const source = useResultsSource();
   const landscape = useSubjectLandscape(subjectId);
   const map = landscape.data;
+  const root = source.path(subjectId);
+  const key = source.key(subjectId);
   const sessions = useQuery({
-    queryKey: ["subject-sessions", subjectId],
-    queryFn: () => api.get<StimulusSession[]>(`subjects/${subjectId}/sessions`),
+    queryKey: ["subject-sessions", key],
+    // an admin has no list of somebody's sessions, only their timeline
+    queryFn: async (): Promise<MapSession[]> =>
+      source.recordings
+        ? api.get<StimulusSession[]>(`${root}/sessions`)
+        : sessionsOf(await api.get<Timeline>(`${root}/timeline?weeks=${YEAR}`)),
   });
-  const a = usePeriod(subjectId, ranges[0], map, withLayers);
-  const b = usePeriod(subjectId, ranges[1], map, withLayers);
+  const a = usePeriod(root, key, ranges[0], map, withLayers);
+  const b = usePeriod(root, key, ranges[1], map, withLayers);
   const answers = [a, b].flatMap((p) => [p.period.data, p.layers.data]);
   const moved =
     map !== undefined &&
@@ -51,9 +86,9 @@ export function useTechnicalMap(
   useEffect(() => {
     if (moved)
       void client.invalidateQueries({
-        queryKey: ["subject-landscape", subjectId],
+        queryKey: ["subject-landscape", key],
       });
-  }, [client, moved, subjectId]);
+  }, [client, moved, key]);
   const shown = ranges.length > 1 ? [a, b] : [a];
   const [dataA, dataB] = [a.period.data, b.period.data];
   const [layersA, layersB] = [a.layers.data, b.layers.data];
@@ -80,7 +115,9 @@ export function useTechnicalMap(
 }
 
 function usePeriod(
-  subjectId: string,
+  /** Where the person's results are asked for, and their name in a query's key. */
+  root: string,
+  key: string,
   range: DayRange | undefined,
   map: SubjectLandscape | undefined,
   withLayers: boolean
@@ -88,17 +125,15 @@ function usePeriod(
   const query = range ? rangeQuery(range) : "";
   const enabled = range !== undefined && map !== undefined;
   const period = useQuery({
-    queryKey: ["subject-landscape-period", subjectId, map?.version, query],
-    queryFn: () =>
-      api.get<PeriodMap>(`subjects/${subjectId}/landscape/period${query}`),
+    queryKey: ["subject-landscape-period", key, map?.version, query],
+    queryFn: () => api.get<PeriodMap>(`${root}/landscape/period${query}`),
     enabled,
     staleTime: 60_000,
     retry: retryUnlessRefused,
   });
   const layers = useQuery({
-    queryKey: ["subject-landscape-layers", subjectId, map?.version, query],
-    queryFn: () =>
-      api.get<LayerSource>(`subjects/${subjectId}/landscape/layers${query}`),
+    queryKey: ["subject-landscape-layers", key, map?.version, query],
+    queryFn: () => api.get<LayerSource>(`${root}/landscape/layers${query}`),
     enabled: enabled && withLayers,
     staleTime: 60_000,
     retry: retryUnlessRefused,

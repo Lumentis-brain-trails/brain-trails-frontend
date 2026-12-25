@@ -3,7 +3,7 @@
   "app": {
     "repository": "Lumentis-brain-trails/brain-trails-app",
     "branch": "feat/first-app",
-    "commit": "13601e50175d67c435c533fda58a3c1fa0028d1c"
+    "commit": "03ece01cfa05474e0aa5ed99d7b9bf9a1b121398"
   },
   "twins": [
     {
@@ -119,6 +119,10 @@
   ],
   "messages": [
     {
+      "app": "native.nav",
+      "web": "glass.nav"
+    },
+    {
       "app": "native.story",
       "web": "story"
     },
@@ -182,9 +186,9 @@
     "reminders": "A notification of the device itself, which a page does not have: here the browser's push (`frank.push`). Everything else on the page has the same words (`app.me.reminders`).",
     "sessions": "The app's own words for a day of \"Your sessions\"; this site's are `app.me.sessions`.",
     "data": "The app's shorter data page (research consent, the privacy note); this site's page has the account's own cards, with their own words.",
-    "play": "Opening a game with no connection: the app has its last answers on the device, a page has nothing to open. A round that could not be sent waits on both (`src/lib/roundOutbox.ts`).",
+    "play": "Opening a game with no connection: the app has its last answers on the device, a page has nothing to open. A round that could not be sent waits on both (`src/lib/roundOutbox.ts`). The heading of the page before a game is `training.play.instructions`.",
     "session": "A session's ending kept on the device with no connection, said in the app; here it is kept as well (`src/lib/sessionOutbox.ts`), and the words are `training.session`.",
-    "band": "The app's simulated headband and its rests that end with a vibration; here the headband is a real one over Web Bluetooth, with its own words (`app.band`)."
+    "band": "The app's simulated headband and its rests that end with a vibration; here the headband is a real one over Web Bluetooth, with its own words (`app.band`). The way out of a rest is `training.session.restStop` and `restCarryOn`."
   },
   "screens": [
     {
@@ -292,6 +296,10 @@
       "web": "/path/notebooks"
     },
     {
+      "app": "story/notebook/[number]",
+      "web": "/path/notebook/[number]"
+    },
+    {
       "app": "story/opening",
       "web": "/path/opening"
     },
@@ -339,6 +347,14 @@
   ],
   "deliberate": [
     {
+      "what": "The valley's map under the hands",
+      "why": "The app moves a picture of the drawing while the hands are on it and draws the shapes when they let go; here the shapes are drawn at every step (the SVG's `viewBox`), since a browser is quick enough and the map is then sharp at every size. A mouse has its own way in: the wheel scrolls the page, and brings the map nearer only with Ctrl or Cmd held or as a trackpad's pinch, and the help says so where there is a mouse (`story.map.help.mouse`, this site's alone)."
+    },
+    {
+      "what": "Resting on after asking to stop",
+      "why": "Written in the rest's result as `interrupted` in both. Here the stop is drawn around the protocol's own block (`components/training/RestStage.tsx`), which a clinic's protocol shows without it: there an operator stops the run."
+    },
+    {
       "what": "The island without a picture of its 3D model",
       "why": "The app draws it flat, from above; this site draws it in 3D with three.js. Kept on purpose: a person's landscape is the 3D model wherever one can be drawn, and never a flat drawing in its place. It is flat only in a browser without WebGL, where the choice is between that and nothing. With a picture both show the picture."
     },
@@ -373,6 +389,10 @@
     {
       "what": "Leaving the page in a game",
       "why": "The app pauses a game when the phone turns to something else; this site when its tab is hidden, not when another window is in front of it: the game may still be in sight."
+    },
+    {
+      "what": "The story's drawings as ready pictures",
+      "why": "The app 0.5.4 shows the pages and the whole valley as pictures made from the same shapes, because a phone was slow to draw the shapes (2.8 s from the map to the notebook, now 0.24). A browser draws them in about 0.1 s, measured on a production build, so this site keeps the shapes at every size."
     }
   ],
   "owed": []

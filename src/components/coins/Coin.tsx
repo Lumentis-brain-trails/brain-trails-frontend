@@ -1,12 +1,20 @@
 /**
- * The six coins (docs/DESIGN.md, "The coins"): an object with a little face, in full
+ * The games' coins (docs/DESIGN.md, "The coins"), the first try-outs' too: an object with a little face, in full
  * colour, on a flat disc in the colour of the ability it trains.
  */
 import { useId } from "react";
 import { cn } from "@/components/ui";
 import { AWNING, OBJECT, WORLD } from "./art";
 import styles from "./coins.module.css";
-import { GAMES, type GameSlug, HUES } from "./games";
+import {
+  type CoinSlug,
+  GAMES,
+  type GameSlug,
+  HUES,
+  coinOf,
+  isGameSlug,
+} from "./games";
+import { TRIAL_OBJECT, TRIAL_WORLD } from "./trialArt";
 
 /**
  * `ready` to play, `done` today, `locked` for later, `next` the one to play now. Never
@@ -36,8 +44,9 @@ function HardShadow({ id, color }: { id: string; color: string }) {
   );
 }
 
-function Thing({ slug, id }: { slug: GameSlug; id: string }) {
-  const { move, place, hue } = GAMES[slug];
+function Thing({ slug, id }: { slug: CoinSlug; id: string }) {
+  const { place, hue } = coinOf(slug);
+  const move = isGameSlug(slug) ? GAMES[slug].move : undefined;
   return (
     <>
       <HardShadow
@@ -47,7 +56,7 @@ function Thing({ slug, id }: { slug: GameSlug; id: string }) {
       <g filter={`url(#${id}s)`}>
         <g transform={`translate(${place[0]} ${place[1]}) scale(${place[2]})`}>
           <g className={cn(styles.object, move && styles[move])}>
-            {OBJECT[slug]}
+            {isGameSlug(slug) ? OBJECT[slug] : TRIAL_OBJECT[slug]}
           </g>
         </g>
       </g>
@@ -72,7 +81,7 @@ export function Coin({
   live = false,
   className,
 }: {
-  slug: GameSlug;
+  slug: CoinSlug;
   state?: CoinState;
   size?: number;
   label?: string;
@@ -81,7 +90,7 @@ export function Coin({
   className?: string;
 }) {
   const id = useSafeId();
-  const hue = HUES[GAMES[slug].hue];
+  const hue = HUES[coinOf(slug).hue];
   return (
     <span
       className={cn(
@@ -112,7 +121,7 @@ export function Coin({
         </clipPath>
         <g clipPath={`url(#${id}c)`}>
           {slug === "banco-del-mercato" && AWNING.coin}
-          {WORLD[slug]}
+          {isGameSlug(slug) ? WORLD[slug] : TRIAL_WORLD[slug]}
         </g>
         <Thing slug={slug} id={id} />
       </svg>

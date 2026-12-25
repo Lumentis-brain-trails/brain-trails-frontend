@@ -14,7 +14,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Who } from "@/components/cast/shapes";
-import { BigButton } from "@/components/glass";
+import { BigButton, Foot, Screen } from "@/components/glass";
 import { useIsland } from "@/components/island/useIsland";
 import { Moment } from "@/components/moments/Moment";
 import type { BrainLandscape } from "@/lib/brainLandscape";
@@ -150,7 +150,16 @@ export function HikeMoment({
 
   // the island's answer is waited for, never the island itself: with none, or with
   // another drawing than the map's, the ground is the map's own
-  if (island.isPending) return null;
+  if (island.isPending)
+    return (
+      <Screen>
+        <Foot>
+          <BigButton kind="quiet" onClick={decline}>
+            {t("offer.no")}
+          </BigButton>
+        </Foot>
+      </Screen>
+    );
   return (
     <HikeStage
       sessionId={sessionId}

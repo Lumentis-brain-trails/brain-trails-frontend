@@ -7,6 +7,8 @@
  * The app on a phone reads the same manifest to say that a newer version is here
  * (`src/lib/update.ts` in brain-trails-app): `name` stays `BrainTrails-<version>.apk`.
  */
+import type { components } from "@/lib/api-types";
+
 const BASE = "/downloads/android/";
 const CHECK_WORD = "lumentis-download";
 const CHECK_COUNTER = 0xffffffff;
@@ -132,4 +134,23 @@ export async function download(
   }
   onProgress(1);
   return new Blob(done, { type: file.type });
+}
+
+/**
+ * Tell the backend that the app was saved, so that it can be counted: which version, and
+ * nothing about who. Sent without the sign-in cookie even when there is one. Nobody waits
+ * for it, and whatever goes wrong (an older backend, no network) is not said to anyone.
+ */
+export function countDownload(file: AppFile): void {
+  const body: components["schemas"]["AppDownloadIn"] = {
+    platform: "android",
+    version: versionOf(file),
+  };
+  void fetch("/api/backend/app-downloads", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+    credentials: "omit",
+    keepalive: true,
+  }).catch(() => undefined);
 }

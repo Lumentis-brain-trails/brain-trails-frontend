@@ -9,6 +9,7 @@ import { useSearchParams } from "next/navigation";
 import { TodaySession } from "@/components/training/TodaySession";
 import { TrailSession } from "@/components/training/TrailSession";
 import { Screen } from "@/components/glass";
+import { WayBack } from "@/components/me/WayBack";
 import { useTrainingScreens, useTrainingView } from "@/lib/programs";
 import { useState } from "react";
 
@@ -23,7 +24,11 @@ export default function TodaySessionPage() {
     else if (view.kind === "free" || view.kind === "waiting") setKind("trail");
     // an error too: the session's own screen says it and lets the person try again
     else if (on === true && view.kind !== "loading") setKind("program");
-    return <Screen>{null}</Screen>;
+    return (
+      <Screen>
+        <WayBack href="/today" />
+      </Screen>
+    );
   }
   return kind === "program" ? (
     <TodaySession backHref="/today" headband={headband} />

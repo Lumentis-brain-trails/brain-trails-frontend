@@ -122,13 +122,24 @@ export function deskFor(
 /**
  * Where an address leads instead, for the room the account is in; null to stay. A patient
  * has the training pages and no other; a person has no clinic page (`deskFor` first:
- * one who works in a clinic is taken there), a clinic no Today.
+ * one who works in a clinic is taken there), a clinic no Today. The admin's pages are an
+ * admin's: anybody else is taken to their own first page, instead of a frame the backend
+ * would leave empty.
  */
 export function detour(
   pathname: string,
   surface: Surface | null,
-  client: boolean
+  client: boolean,
+  /** The account's role; undefined while it is not known, and then nobody is moved. */
+  role?: string
 ): string | null {
+  if (
+    surface !== null &&
+    role !== undefined &&
+    role !== "admin" &&
+    under(pathname, "/admin")
+  )
+    return FIRST[surface];
   if (client && frameOf(pathname, "glass") === "desk") return FIRST.glass;
   if (surface === "glass" && isClinicPath(pathname)) return FIRST.glass;
   if (surface === "clinic") {

@@ -18,6 +18,7 @@ vi.mock("@/components/SupportContacts", () => ({
   SupportContacts: () => null,
 }));
 
+const counted = vi.fn();
 const words = en.public.download;
 const open = () =>
   render(
@@ -32,6 +33,9 @@ beforeEach(() => {
   URL.createObjectURL = vi.fn(() => "blob:app");
   URL.revokeObjectURL = vi.fn();
   vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+  vi.stubGlobal("fetch", counted);
+  // a backend that cannot count it, or no network: nothing of it is ever shown
+  counted.mockRejectedValue(new Error("offline"));
 });
 
 test("asks for the password, says when it is wrong, then saves the file", async () => {
@@ -59,6 +63,20 @@ test("asks for the password, says when it is wrong, then saves the file", async 
   fireEvent.click(screen.getByRole("button", { name: words.submit }));
   expect(await screen.findByText(words.done)).toBeInTheDocument();
   expect(HTMLAnchorElement.prototype.click).toHaveBeenCalledOnce();
+
+  // counted once, by its version, with nothing about who and no sign-in cookie
+  fireEvent.click(screen.getByRole("button", { name: words.again }));
+  expect(HTMLAnchorElement.prototype.click).toHaveBeenCalledTimes(2);
+  expect(counted).toHaveBeenCalledOnce();
+  const [path, sent] = counted.mock.calls[0];
+  expect(path).toBe("/api/backend/app-downloads");
+  expect(JSON.parse(sent.body)).toEqual({
+    platform: "android",
+    version: "0.5.0",
+  });
+  expect(sent.credentials).toBe("omit");
+  expect(screen.getByText(words.done)).toBeInTheDocument();
+  expect(screen.queryByRole("alert")).toBeNull();
 });
 
 test("with nothing published it says so and asks for nothing", async () => {

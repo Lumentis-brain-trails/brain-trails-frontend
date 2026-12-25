@@ -46,6 +46,8 @@ const ALLOWED_PREFIXES = [
   "usage",
   // an error the person met, for whoever has to fix it (`lib/clientErrors.ts`)
   "client-errors",
+  // the public download page: one more copy of the Android app was saved (`lib/download.ts`)
+  "app-downloads",
   // opening an invitation link: what it offers (public) and taking the seat (V4-0001)
   "invitations/",
   // an organisation's patients or participants, their care team, assignments (T3)

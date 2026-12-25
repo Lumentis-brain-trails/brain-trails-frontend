@@ -49,7 +49,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Medal } from "@/components/coins/CoinRow";
-import { BigButton, Notice, Panel, Screen } from "@/components/glass";
+import { BackPill, BigButton, Notice, Panel, Screen } from "@/components/glass";
 import { HikeMoment } from "@/components/hike/HikeMoment";
 import { useHikeOffer } from "@/components/hike/useHikeOffer";
 import { MomentWithFrank } from "@/components/moment/MomentWithFrank";
@@ -62,12 +62,12 @@ import { Moment } from "@/components/moments/Moment";
 import { QuestionsMoment } from "@/components/moments/QuestionsMoment";
 import { BuildingMoment, PrototypeStage } from "@/components/story/Building";
 import { isPrototype } from "@/prototypes";
+import { FUTURE_GAMES, storyLocale } from "@/story";
 import { StoryEnd, WalkPicture } from "@/components/story/SessionStory";
 import { partsAfter } from "@/components/story/art";
 import type { Who } from "@/components/cast/shapes";
 import { useMoved } from "@/components/today/useMoved";
 import { TrailNote } from "@/components/trails/TrailNote";
-import { baselineTaskKind } from "@/components/protocol/kinds/BaselineTask";
 import { exerciseTaskKind } from "@/components/protocol/kinds/ExerciseTask";
 import { api, isSignInLost, stayOnLostSignIn } from "@/lib/api";
 import {
@@ -163,10 +163,10 @@ import {
   reasonFor,
   walkOf,
 } from "@/story/walk";
+import { RestStage } from "./RestStage";
 import { WhatProAdds } from "./WhatProAdds";
 
 const Game = exerciseTaskKind.Renderer;
-const Rest = baselineTaskKind.Renderer;
 
 /**
  * Markers buffered before a batch goes: few, so that what a page still holds when it
@@ -188,7 +188,8 @@ type Phase =
   | { at: "refused"; error: unknown }
   | { at: "playing"; index: number }
   // `again`: `next` is a rest just recorded in vain, to be done once more
-  | { at: "between"; next: number; again?: boolean }
+  // `first`: nothing was done yet, so the way back leaves nothing unfinished
+  | { at: "between"; next: number; again?: boolean; first?: boolean }
   /** After the last game of a session with the headband: the trail to the flag. */
   | { at: "hike" }
   // `band`: a headband's recording is still to go up with it
@@ -361,7 +362,6 @@ export function TodaySession({
   // once the session itself is counted. The monthly round is no walk; where there is no
   // story there is none either.
   const tStory = useTranslations("story.session");
-  const tBuilding = useTranslations("story.games");
   const story = useStory();
   const [walk, setWalk] = useState<PageWalk | null>(null);
   if (
@@ -379,6 +379,8 @@ export function TodaySession({
   const [skipped, setSkipped] = useState(false);
   /** The person is trying that game's prototype, before the session's games. */
   const [trying, setTrying] = useState(false);
+  /** It was played to its end: it stands among the day's games, done, as on Today. */
+  const [tried, setTried] = useState(false);
   // the home read it a moment ago: the first screen is there at once. An ending still
   // held on this device is sent before it is read (`useMyProgram`).
   const program = useMyProgram(!checking);
@@ -761,7 +763,7 @@ export function TodaySession({
         reasonFor(walk, first) !== null;
       if (from > 0 || isRest(plan.steps[0]) || untold) {
         where.current = { stepIndex: from, between: true };
-        setPhase({ at: "between", next: from });
+        setPhase({ at: "between", next: from, first: true });
       } else {
         begin(plan, 0);
       }
@@ -816,6 +818,8 @@ export function TodaySession({
       if (eyes(step) === "open") frank.restEnded();
       const { duration_s } = step.config as { duration_s: number };
       if (
+        // one the person stopped is not asked of them again
+        result.summary.left !== true &&
         !latest.current.lost &&
         repeated.current !== index &&
         restIsPoor(uncovered.current, duration_s)
@@ -874,12 +878,18 @@ export function TodaySession({
   const reading = before && !checking && !program.data && !program.isError;
 
   /** The session's coins, with what is done and what comes next. */
-  const row = (next: number): RowGame[] =>
-    run!.plan.steps.flatMap((step, i) => {
+  const own = tried ? buildingOn(walk) : null;
+  const opened: RowGame[] = own
+    ? [{ slug: own.slug, title: own.title[storyLocale(locale)], state: "done" }]
+    : [];
+  const row = (next: number): RowGame[] => [
+    ...opened,
+    ...run!.plan.steps.flatMap((step, i) => {
       const slug = stepSlug(step);
       const state = i < next ? "done" : i === next ? "next" : "ready";
       return slug ? [{ slug, title: names[i], state } as const] : [];
-    });
+    }),
+  ];
 
   const bandLost = lost && (
     <Notice title={t("bandLostTitle")}>{t("bandLostText")}</Notice>
@@ -916,12 +926,17 @@ export function TodaySession({
         />
       );
 
-    if (phase.at === "questions") return <QuestionsMoment onDone={answered} />;
-    if (phase.at === "asked") return <Wait>{t("starting")}</Wait>;
+    // before the session is opened, back is the screen before and nothing is left behind
+    const toReady = () => setPhase({ at: "ready" });
+    if (phase.at === "questions")
+      return <QuestionsMoment onDone={answered} onBack={toReady} />;
+    if (phase.at === "asked")
+      return <Wait back={backHref}>{t("starting")}</Wait>;
     if (phase.at === "band")
       return (
         <BandMoment
           band={band}
+          onBack={toReady}
           onStart={() => void start()}
           onWithout={() => {
             setWearing(false);
@@ -955,7 +970,7 @@ export function TodaySession({
             onRetry={() => void program.refetch()}
           />
         );
-      if (!program.data) return <Wait>{t("starting")}</Wait>;
+      if (!program.data) return <Wait back={backHref}>{t("starting")}</Wait>;
       const offer = sessionOffer(program.data);
       if (offer.kind === "none" || offer.kind === "not_ready")
         return (
@@ -976,7 +991,10 @@ export function TodaySession({
           <PrototypeStage
             key="prototype"
             slug={building.slug}
-            onEnd={() => setSkipped(true)}
+            onEnd={(summary) => {
+              setTried(summary.left !== true);
+              setSkipped(true);
+            }}
           />
         ) : (
           <BuildingMoment
@@ -988,8 +1006,8 @@ export function TodaySession({
               place: page.place,
               year: page.year,
             }}
-            button={tBuilding("skip")}
-            action={{ onClick: () => setSkipped(true) }}
+            above={<WayBack href={backHref} />}
+            onSkip={() => setSkipped(true)}
             onPlay={
               isPrototype(building.slug) ? () => setTrying(true) : undefined
             }
@@ -1001,6 +1019,7 @@ export function TodaySession({
           picture={picture(0, 1)}
           speech={says(first)}
           offer={offer}
+          opened={opened}
           another={trainedToday(program.data, new Date())}
           backHref={backHref}
           wearing={wearing}
@@ -1020,7 +1039,7 @@ export function TodaySession({
       const rest = isRest(step);
       const ground =
         rest || appearance === "dark" ? "bg-black" : "bg-[#F4EEE3]";
-      const Task = rest ? Rest : Game;
+      const Task = rest ? RestStage : Game;
       return (
         <div
           className={`fixed inset-0 z-50 ${ground}`}
@@ -1113,6 +1132,11 @@ export function TodaySession({
             who="frank"
             headband
             pose="breathe"
+            above={
+              phase.first && (
+                <BackPill onClick={() => stopForToday(next)} home={false} />
+              )
+            }
             title={t(`rest.${eyes(step)}.title`)}
             text={t(`rest.${eyes(step)}.text`)}
           >
@@ -1131,7 +1155,14 @@ export function TodaySession({
             slugs.filter(Boolean).length
           )}
           speech={speech}
-          above={<GameRow games={row(next)} />}
+          above={
+            <>
+              {phase.first && (
+                <BackPill onClick={() => stopForToday(next)} home={false} />
+              )}
+              <GameRow games={row(next)} />
+            </>
+          }
           title={t("pauseTitle")}
           text={t("pauseText", { title: names[next] })}
           extra={
@@ -1223,6 +1254,8 @@ export function TodaySession({
           walk={walk}
           step={closing[told]}
           onNext={() => setTold(told + 1)}
+          onBack={told > 0 ? () => setTold(told - 1) : undefined}
+          onHome={() => router.replace("/today")}
         />
       );
 
@@ -1252,7 +1285,12 @@ export function TodaySession({
                     localized(
                       cards?.find((c) => c.slug === slug)?.title,
                       locale
-                    ) || slug,
+                    ) ||
+                    // a first try-out is not in the catalogue
+                    FUTURE_GAMES.find((game) => game.slug === slug)?.title[
+                      storyLocale(locale)
+                    ] ||
+                    slug,
                 })}
               </Notice>
             ))}
@@ -1328,6 +1366,7 @@ function Intro({
   picture,
   speech,
   offer,
+  opened,
   another,
   backHref,
   wearing,
@@ -1339,6 +1378,8 @@ function Intro({
   /** Why the story asks for the first game, and who says it. */
   speech?: { who: Who; text: string };
   offer: Extract<SessionOffer, { kind: "session" | "extra" }>;
+  /** The page's own game, tried a moment ago: the first of the day's, done. */
+  opened: readonly RowGame[];
   /** A session was already finished today: this one is not "today's session". */
   another: boolean;
   backHref: string;
@@ -1350,7 +1391,16 @@ function Intro({
   const t = useTranslations("training.session");
   const locale = useLocale();
   const more = offer.kind === "extra" || another;
-  const moved = useMoved(offer.kind === "session" ? offer.slots : []);
+  const slots = offer.kind === "session" ? offer.slots : [];
+  const moved = useMoved(slots);
+  const games: RowGame[] = [
+    ...opened,
+    ...slots.map((slot, i) => ({
+      slug: slot.exercise,
+      title: localized(slot.title, locale) || slot.exercise,
+      state: i === 0 ? ("next" as const) : ("ready" as const),
+    })),
+  ];
   return (
     <Moment
       moment="before"
@@ -1366,18 +1416,10 @@ function Intro({
       extra={
         offer.kind === "session" && (
           <Panel className="flex flex-col gap-3">
-            <GameRow
-              games={offer.slots.map((slot, i) => ({
-                slug: slot.exercise,
-                title: localized(slot.title, locale) || slot.exercise,
-                state: i === 0 ? "next" : "ready",
-              }))}
-            />
+            <GameRow games={games} />
             <ol className="g-body m-0 flex list-none flex-col gap-1 p-0 font-bold">
-              {offer.slots.map((slot, i) => (
-                <li key={`${slot.exercise}-${i}`}>
-                  {localized(slot.title, locale) || slot.exercise}
-                </li>
+              {games.map((game, i) => (
+                <li key={`${game.slug}-${i}`}>{game.title}</li>
               ))}
             </ol>
             {moved && <p className="g-small m-0 font-bold">{moved}</p>}
@@ -1437,6 +1479,7 @@ function Refused({
   ) => (
     <Moment
       key={refusal}
+      above={<WayBack href={backHref} />}
       moment="between"
       who="frank"
       pose="explain"
@@ -1544,10 +1587,18 @@ function FreePlay({ backHref }: { backHref: string }) {
 }
 
 /** The app is at work: one line on the landscape. `Announcer` says it to a reader. */
-function Wait({ children }: { children: React.ReactNode }) {
+function Wait({
+  back,
+  children,
+}: {
+  /** Where the way back leads; none while a session is kept: leaving then would hurry it. */
+  back?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <Screen className="justify-center">
-      <Panel tone="strong" className="text-center">
+    <Screen>
+      {back && <WayBack href={back} />}
+      <Panel tone="strong" className="my-auto text-center">
         <p className="g-body m-0" aria-hidden>
           {children}
         </p>

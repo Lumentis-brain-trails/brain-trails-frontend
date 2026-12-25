@@ -26,6 +26,7 @@ import {
 } from "@/components/shell/sections";
 import { SupportContacts } from "@/components/SupportContacts";
 import { BRAND, cn, Icon } from "@/components/ui";
+import { useAppConfig } from "@/lib/features";
 import { useFocusModeOn } from "@/lib/focus";
 import { useMe } from "@/lib/me";
 import { useSignOut } from "@/lib/signOut";
@@ -111,11 +112,12 @@ function Column({
     ? workspaces.find((w) => w.kind === "personal")
     : undefined;
   const admin = me.data?.role === "admin";
+  const features = useAppConfig().data?.features;
   // the admin's pages open out while one of them is on screen; elsewhere one line leads in
   const adminSections = !admin
     ? []
     : pathname === "/admin" || pathname.startsWith("/admin/")
-      ? ADMIN_SECTIONS
+      ? ADMIN_SECTIONS.filter((s) => !s.feature || features?.[s.feature])
       : ADMIN_SECTIONS.slice(0, 1);
   const front = clinic ? FIRST.clinic : FIRST.glass;
   return (
