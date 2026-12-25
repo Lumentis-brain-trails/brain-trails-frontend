@@ -4823,7 +4823,8 @@ export interface paths {
          *
          *     An owner or admin of the same organisation; an owner's, only another owner; never
          *     one's own (that is `POST /auth/mfa/off`, which asks for a code). Audited, and the
-         *     person is told by email. Their password is still asked.
+         *     person is told by email. Their password is still asked, on every device. 403 too for a
+         *     platform admin or another organisation's owner: that reset is the platform's.
          */
         delete: operations["reset_member_workspaces__workspace_id__members__member_id__mfa_delete"];
         options?: never;

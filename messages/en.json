@@ -82,6 +82,7 @@
     "mfa_code_required": "Enter the code from your app.",
     "mfa_code_invalid": "This code is wrong or was already used. Wait for the next one and try again.",
     "mfa_locked": "Too many wrong codes. Try again in a quarter of an hour.",
+    "mfa_unavailable": "The code at sign-in cannot be turned on here yet. Your account stays as it is.",
     "mfa_setup_required": "First add a code to your sign-in.",
     "mfa_already_on": "The code is already on.",
     "mfa_off": "This account has no code yet. Start again from the first step.",

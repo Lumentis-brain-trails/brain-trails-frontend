@@ -82,6 +82,7 @@
     "mfa_code_required": "Inserisci il codice dell'app.",
     "mfa_code_invalid": "Questo codice è sbagliato o già usato. Aspetta il prossimo e riprova.",
     "mfa_locked": "Troppi codici sbagliati. Riprova tra un quarto d'ora.",
+    "mfa_unavailable": "Il codice all'accesso qui non si può ancora attivare. Il tuo account resta com'è.",
     "mfa_setup_required": "Prima aggiungi un codice al tuo accesso.",
     "mfa_already_on": "Il codice è già attivo.",
     "mfa_off": "Questo account non ha ancora un codice. Ricomincia dal primo passo.",
