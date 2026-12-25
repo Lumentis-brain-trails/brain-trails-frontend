@@ -49,7 +49,18 @@
       "token_not_allowed": "Un token di accesso non può creare token. Entra nella console per crearne uno.",
       "lab_unavailable": "Il laboratorio non può ancora leggere questo ambiente: manca la chiave del bucket o il sale.",
       "lab_busy": "Troppe esecuzioni in attesa. Riprova quando una è finita.",
-      "no_run": "Quell'esecuzione non esiste."
+      "no_run": "Quell'esecuzione non esiste.",
+      "archive_unavailable": "L'archivio non può leggere questo ambiente: manca il sale delle chiavi.",
+      "no_recording": "Nessuna registrazione archiviata ha questa chiave qui (le chiavi cambiano per ambiente).",
+      "no_person": "Nessuno nell'archivio di questo ambiente ha questa chiave.",
+      "invalid_cursor": "Quella pagina dell'elenco non esiste più. Riparti dalla prima.",
+      "no_signal": "Questa registrazione non ha un segnale elaborato.",
+      "no_embeddings": "Questa registrazione non ha embedding salvati.",
+      "signals_unavailable": "Questa console non può ancora leggere il bucket di questo ambiente.",
+      "object_too_large": "Questo oggetto è più grande di quanto l'archivio legga.",
+      "unreadable": "L'oggetto salvato non si è potuto leggere.",
+      "out_of_range": "Quel tratto comincia dopo la fine della registrazione.",
+      "too_many_recordings": "Troppe registrazioni per un solo CSV: restringi i filtri."
     },
     "age": {
       "now": "adesso",
@@ -319,7 +330,8 @@
           "oldest": "Il più vecchio in coda: da quanto aspetta un worker il job più vecchio ancora in coda. Qualche minuto dopo un upload è normale; ore vuol dire che nessun worker prende lavoro.",
           "stale": "Claim scaduto: un job in corso con il lock più vecchio di {minutes} minuti. Il suo worker è morto; il prossimo giro lo rimette in coda, o lo fa fallire se ha finito i tentativi.",
           "loop": "Loop di retry: un job preso due o più volte e ancora in coda o in corso - un worker ucciso a metà, più e più volte (memoria esaurita). Dopo {attempts} tentativi il job fallisce.",
-          "failed": "Falliti (24 h): i job finiti in errore nelle ultime 24 ore. Ultimi fallimenti mostra i 20 più recenti con l'errore del worker."
+          "failed": "Falliti (24 h): i job finiti in errore nelle ultime 24 ore. Ultimi fallimenti mostra i 20 più recenti con l'errore del worker.",
+          "alarms": "Allarmi: guardati a ogni aggiornamento del pannello. Il worker è fermo quando un job aspetta da più di un'ora e nessuno è in corso; la coda è in ritardo quando uno è in corso; i messaggi non partono quando il provider ne ha rifiutati nelle ultime 24 ore o sono in ritardo di un'ora."
         }
       },
       "pods": {
@@ -364,7 +376,27 @@
         "failedJobs": "{loops} in loop di retry · {stale} scaduti",
         "restarts": "{oom} per memoria · {pods} pod"
       },
-      "homeCluster": "Pod e log leggono il cluster dell'ambiente di casa ({home}), non {env}."
+      "homeCluster": "Pod e log leggono il cluster dell'ambiente di casa ({home}), non {env}.",
+      "alarms": {
+        "quiet": "Niente da fare: il worker prende i job, la coda è in orario, i messaggi partono.",
+        "unknown": "Questa istantanea è di prima degli allarmi: aggiorna per guardare.",
+        "other": "Allarme nuovo: {key}. Questa pagina non ha ancora le parole per dirlo.",
+        "worker_stopped": {
+          "title": "Il worker è fermo",
+          "what": "Il job più vecchio aspetta da {minutes, plural, one {# minuto} other {# minuti}} (limite {limit}) e nessuno è in corso.",
+          "do": "Guarda qui sotto il pod del worker: lo stato, l'ultimo arresto, il log. Poi riavvialo."
+        },
+        "queue_late": {
+          "title": "La coda è in ritardo",
+          "what": "Il worker lavora, e il job più vecchio aspetta da {minutes, plural, one {# minuto} other {# minuti}} (limite {limit}).",
+          "do": "Se la coda sta calando, aspetta. Se non cala, cerca un loop di retry nell'elenco qui sotto."
+        },
+        "messages_not_leaving": {
+          "title": "I messaggi non partono",
+          "what": "{n, plural, one {# messaggio rifiutato} other {# messaggi rifiutati}} nelle ultime 24 ore, o in ritardo di più di un'ora.",
+          "do": "Guarda prima i log di Resend, poi Redis per le notifiche push."
+        }
+      }
     },
     "betaTesters": {
       "intro": "Chi entra nella beta e chi c'è già. Spostato qui dalle pagine Admin dell'app: ogni decisione è del prodotto, presa con il tuo account del prodotto e registrata nel suo audit log.",
@@ -471,6 +503,12 @@
         "active": "Attiva in una settimana o in un mese: ha finito almeno una sessione in quel periodo.",
         "retained": "Tornata alla settimana N: attiva nella N-esima settimana dopo quella della prima sessione finita (la settimana 0 è quella). La tabella mostra le settimane da 0 a {last}; un trattino è una settimana non ancora arrivata.",
         "weeks": "Le settimane iniziano il lunedì, ora di Roma. Un periodo di N settimane finisce con la settimana in corso, che non è ancora finita.",
+        "tier": "Livello: quello scritto sull'evento d'uso dell'atto quando è avvenuto, mai il livello che la persona ha oggi (non è salvato, e un cambio non deve riscrivere la storia). Una sessione ha il livello di chi l'ha condotta quando l'ha iniziata; un messaggio quello del destinatario quando è stato programmato (email) o inviato (push). Sconosciuto: atti senza livello registrato, di prima dei livelli o con le entitlements spente.",
+        "sessionsPerWeek": "Sessioni per persona a settimana: le sessioni finite di una persona attiva nel periodo, divise per le settimane del periodo in cui aveva un account (conta anche la settimana in corso); il valore del livello è la media delle sue persone. Una persona sta nel livello della sua ultima sessione finita nel periodo.",
+        "weeksActive": "Settimane attive: le settimane del periodo in cui una persona ha finito almeno una sessione; il valore del livello è la media.",
+        "retainedDays": "Tornata al giorno N ({days}): delle persone la cui prima sessione finita in assoluto cade nel periodo ed è di almeno N giorni fa, la quota che ha finito un'altra sessione N o più giorni dopo, per livello di quella prima sessione. Un trattino: nessuno è ancora arrivato a quel giorno.",
+        "message": "Un messaggio è uno di Frank che è partito: un push inviato, o un'email presa in carico dal fornitore, previsto nel periodo e almeno {hours} ore fa, così ognuno ha avuto tutta la sua finestra.",
+        "followed": "Seguito da una sessione: la persona ha iniziato una sessione (con qualunque esito, conducendola o venendo registrata) entro {hours} ore da quando il messaggio era previsto. Lo calcola il report, non viene salvato. Cliccato: il link del messaggio è stato aperto; non c'è nessun pixel di apertura.",
         "verified": "Email verificata: la persona ha confermato il suo indirizzo. Il link parte con l'accettazione, quindi questo passo viene dopo. Gli ambienti che non chiedono la verifica lo lasciano vuoto, e lì il passo vale 0.",
         "accepted": "Accettati: la candidatura alla beta è stata decisa 'accettata'.",
         "sessionsSteps": "L'imbuto conta le persone registrate nel periodo; i passi delle sessioni contano la loro prima e seconda sessione finita, in qualunque momento.",
@@ -482,6 +520,36 @@
         "lastWeek": "settimana del {week}",
         "sessions": "Sessioni finite per settimana",
         "active": "Persone attive per settimana"
+      },
+      "byTier": {
+        "title": "Per livello",
+        "refresh": "Questa istantanea è stata presa prima che si contassero i livelli: aggiornala.",
+        "noSessions": "Nessuno ha finito una sessione in questo periodo.",
+        "tier": "Livello",
+        "people": "Persone",
+        "sessionsPerWeek": "Sessioni per persona a settimana",
+        "weeksActive": "Settimane attive",
+        "retention": "Ritorno al giorno N, per livello della prima sessione",
+        "noFirst": "Nessuno ha finito una prima sessione in questo periodo.",
+        "firstSessions": "Prime sessioni",
+        "dayN": "Giorno {n}",
+        "messages": "Messaggi di Frank seguiti da una sessione, per livello e canale",
+        "noMessages": "Nessun messaggio è partito in questo periodo.",
+        "channel": "Canale",
+        "sent": "Messaggi",
+        "followed": "Seguiti da una sessione",
+        "clicked": "Cliccati"
+      },
+      "tiers": {
+        "all": "Tutti",
+        "free": "Free",
+        "pro": "Pro",
+        "premium": "Premium",
+        "unknown": "Sconosciuto"
+      },
+      "channels": {
+        "email": "Email",
+        "push": "Push"
       }
     },
     "env": {
@@ -1573,6 +1641,164 @@
         }
       },
       "studioTab": "Lumentis Studio"
+    },
+    "eegArchive": {
+      "intro": "Ogni registrazione con consenso alla ricerca dell'ambiente letto, sotto chiavi pseudonimizzate: nessun id, email, nome o data. Apri una registrazione per vederne il segnale grezzo e pulito, i marker, i blocchi e la traccia REVE, o una persona per vederne le registrazioni nel tempo. Sola lettura; aprire una pagina viene registrato.",
+      "filters": {
+        "protocol": "Protocollo",
+        "device": "Fascia",
+        "quality": "Qualità",
+        "reve": "Embedding REVE",
+        "any": "Qualsiasi",
+        "withReve": "Con embedding",
+        "withoutReve": "Senza embedding",
+        "option": "{label} ({recordings})"
+      },
+      "list": {
+        "overview": "{env}: {recordings, plural, one {# registrazione} other {# registrazioni}} di {people, plural, one {# persona} other {# persone}} con consenso alla ricerca.",
+        "noSignals": "Segnali e tracce non si possono ancora leggere qui: manca la chiave del bucket di questo ambiente.",
+        "emptyTitle": "Nessuna registrazione",
+        "emptyText": "Nessuna registrazione con consenso alla ricerca corrisponde a questi filtri.",
+        "more": "Altre registrazioni",
+        "privateProtocol": "Protocollo privato",
+        "noProtocol": "Nessun protocollo",
+        "column": {
+          "key": "Registrazione",
+          "person": "Persona",
+          "month": "Mese",
+          "protocol": "Protocollo",
+          "blocks": "Blocchi",
+          "quality": "Qualità",
+          "derivatives": "Salvati"
+        }
+      },
+      "quality": {
+        "good": "Buona",
+        "usable": "Usabile",
+        "poor": "Scarsa"
+      },
+      "derivative": {
+        "raw": "Segnale grezzo",
+        "clean": "Segnale pulito",
+        "reve": "Embedding REVE",
+        "features": "Potenza per banda",
+        "yes": "salvato",
+        "no": "mancante",
+        "short": {
+          "raw": "grezzo",
+          "clean": "pulito",
+          "reve": "REVE",
+          "features": "feat"
+        }
+      },
+      "recording": {
+        "back": "Tutte le registrazioni",
+        "title": "Registrazione {key}",
+        "person": "Persona",
+        "month": "Mese",
+        "who": "Età · sesso alla nascita",
+        "device": "Fascia",
+        "protocol": "Protocollo",
+        "duration": "Durata",
+        "status": "Stato",
+        "derivatives": "Salvati",
+        "cleaner": "Pulizia",
+        "windows": "Finestre",
+        "windowsValue": "{n} da {window} s ogni {step} s",
+        "superseded": "{n, plural, one {# tentativo} other {# tentativi}} non contati",
+        "quality": "Qualità",
+        "verdict": "Giudizio",
+        "contact": "Buon contatto",
+        "contactOf": "Buon contatto, {channel}",
+        "artefact": "Carico di artefatti",
+        "gaps": "Buchi",
+        "gapsValue": "{n, plural, =0 {nessuno} one {# buco} other {# buchi}}, {seconds} s ({share})",
+        "noSignals": "Questa console non può ancora leggere il bucket di questo ambiente: segnale e traccia non sono mostrati."
+      },
+      "signal": {
+        "title": "Segnale",
+        "raw": "Grezzo (standardizzato)",
+        "clean": "Pulito",
+        "noClean": "Per questa registrazione non è salvato un segnale pulito.",
+        "earlier": "Prima",
+        "later": "Dopo",
+        "span": "{from} – {to} di {total}",
+        "length": "Durata del tratto",
+        "seconds": "{n} s",
+        "jump": "Vai a un blocco",
+        "downsampled": "Sottocampionato: ogni coppia di punti è il campione più basso e il più alto del suo tratto",
+        "samples": "Ogni campione",
+        "markers": "{n, plural, =0 {nessun marker} one {# marker} other {# marker}}",
+        "markersTruncated": "altri marker non disegnati",
+        "aria": "Segnale {title}, una corsia per canale"
+      },
+      "trail": {
+        "title": "Traccia REVE",
+        "colourBy": "Colora per",
+        "byBlock": "Blocco",
+        "byTrial": "Prova",
+        "noLabel": "Senza etichetta",
+        "windows": "Finestre",
+        "thinned": "{drawn} disegnate su {n}",
+        "embedder": "Embedder",
+        "explained": "Varianza dei due assi",
+        "aria": "Le finestre della registrazione sulle prime due componenti principali dei loro embedding"
+      },
+      "person": {
+        "back": "Tutte le registrazioni",
+        "title": "Persona {key}",
+        "ageBand": "Età",
+        "sex": "Sesso alla nascita",
+        "devices": "Fasce",
+        "months": "Mesi",
+        "recordings": "Registrazioni",
+        "day": "Giorno {day}"
+      },
+      "facts": {
+        "title": "Scheda dei dati",
+        "intro": {
+          "recording": "Ogni numero di questa registrazione con unità e significato: per blocco potenza delle bande, comportamento, dinamica e cuore, la sua qualità e cosa è salvato. L'apertura viene registrata.",
+          "person": "Le registrazioni di questa persona nel tempo e come si è mossa ogni misura da una sessione all'altra, blocco per blocco. L'apertura viene registrata."
+        },
+        "show": "Mostra la scheda",
+        "hide": "Nascondi",
+        "copy": "Copia Markdown",
+        "copied": "Copiato",
+        "copyFailed": "Il browser non ha permesso di copiare: scarica il Markdown.",
+        "markdown": "Scarica Markdown",
+        "json": "Scarica JSON",
+        "session": "Sessione {session}, giorno {day} dalla prima registrazione di questa persona.",
+        "sessionUnknown": "Sessione non nota.",
+        "superseded": "{n, plural, one {# tentativo ripetuto escluso} other {# tentativi ripetuti esclusi}}.",
+        "noBlocks": "Nessun blocco analizzato: la scheda contiene solo i metadati della registrazione.",
+        "block": "{index}. {label}",
+        "measure": "Misura",
+        "value": "Valore",
+        "unit": "Unità",
+        "group": {
+          "block": "Blocco",
+          "power": "Potenza delle bande",
+          "reve": "REVE",
+          "behaviour": "Comportamento",
+          "dynamics": "Dinamica (solo questa registrazione)",
+          "heart": "Cuore"
+        },
+        "glossary": "Cosa significano le misure (in inglese)",
+        "notes": "Come leggerla",
+        "span": "{n, plural, one {# registrazione} other {# registrazioni}} in {days, plural, one {# giorno} other {# giorni}}.",
+        "noTrend": "Nessuna misura è stata registrata in due sessioni: ancora nessun andamento.",
+        "sessions": "Sessioni",
+        "first": "Prima",
+        "last": "Ultima",
+        "change": "Variazione",
+        "perWeek": "A settimana"
+      },
+      "csv": {
+        "download": "Scarica CSV",
+        "preparing": "Preparazione…",
+        "dictionary": "Dizionario dei dati",
+        "hint": "Una riga per registrazione e blocco delle registrazioni scelte da questi filtri; lo scaricamento viene registrato."
+      }
     }
   },
   "admin": {

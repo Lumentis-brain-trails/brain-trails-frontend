@@ -142,6 +142,7 @@ export function Field({
   error,
   hint,
   info,
+  htmlFor,
   children,
   className,
 }: {
@@ -150,11 +151,22 @@ export function Field({
   hint?: string;
   /** A longer explanation, kept behind an info button next to the label. */
   info?: string;
+  /**
+   * The `id` of the control, to name it by reference as well as by standing around it.
+   * A control inside its label is named in a browser's own tree, but not by every tool
+   * that reads a page (a password manager, voice control, a reader that looks for
+   * `label[for]`); where that matters, as at sign-in, give the control an `id` and
+   * name it here.
+   */
+  htmlFor?: string;
   children: React.ReactNode;
   className?: string;
 }) {
   const field = (
-    <label className={cn("block", info ? undefined : className)}>
+    <label
+      htmlFor={htmlFor}
+      className={cn("block", info ? undefined : className)}
+    >
       <span
         className={cn(
           "mb-1.5 block text-[13px] font-medium text-ink-2",

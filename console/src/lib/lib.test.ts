@@ -1,6 +1,13 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { appPath, parseAppRef } from "./appRef";
-import { OpsRequestError, ops, query, session } from "./client";
+import {
+  OpsRequestError,
+  filenameOf,
+  ops,
+  opsIn,
+  query,
+  session,
+} from "./client";
 import { ageParts, isStale, tokens } from "./format";
 import { forgetOpenApp, readOpenApps, rememberOpenApp } from "./openApps";
 import { serverEnv } from "./server";
@@ -148,6 +155,44 @@ describe("the browser client", () => {
     expect(calls[1][0]).toBe("/api/ops/apps/worklog/open");
     expect(calls[1][1].body).toBe('{"semver":null}');
     expect(calls[2][1].method).toBe("PUT");
+  });
+
+  test("a file comes as text with its name, read in the environment", async () => {
+    const fetchSpy = vi.fn(
+      async () =>
+        new Response("a,b\n1,2\n", {
+          status: 200,
+          headers: {
+            "content-type": "text/csv",
+            "content-disposition": 'attachment; filename="x-dev.csv"',
+          },
+        })
+    );
+    vi.stubGlobal("fetch", fetchSpy);
+    expect(await opsIn("prod").file("archive/blocks.csv")).toEqual({
+      text: "a,b\n1,2\n",
+      filename: "x-dev.csv",
+    });
+    const [url, init] = (
+      fetchSpy.mock.calls as unknown as [string, RequestInit][]
+    )[0];
+    expect(url).toBe("/api/ops/archive/blocks.csv");
+    expect(init.headers).toEqual({ "X-Ops-Env": "prod" });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({ error: { code: "too_many_recordings" } }),
+            { status: 413 }
+          )
+      )
+    );
+    const error = (await ops.file("archive/blocks.csv").catch((e) => e)) as
+      OpsRequestError | undefined;
+    expect(error?.code).toBe("too_many_recordings");
+    expect(filenameOf('attachment; filename="../x.csv"')).toBeNull();
+    expect(filenameOf(null)).toBeNull();
   });
 
   test("the sign-in steps use the BFF's own routes", async () => {

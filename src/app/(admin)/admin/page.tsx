@@ -86,6 +86,7 @@ export default function AdminDashboardPage() {
   const maxDay = Math.max(1, ...days.map((d) => d.count));
   const pending = s?.users_by_status?.pending ?? 0;
   const organisations = useFeature("workspaces_multi");
+  const exercises = useFeature("exercises");
 
   return (
     <main className="mx-auto max-w-5xl px-6 py-10">
@@ -95,15 +96,14 @@ export default function AdminDashboardPage() {
           <p className="mt-1 text-ink-2">{t("intro")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/admin/fair" className={buttonClass("secondary")}>
-            {t("links.fair")}
+          <Link href="/admin/gallery" className={buttonClass("secondary")}>
+            {t("links.gallery")}
           </Link>
-          <Link href="/admin/protocols" className={buttonClass("secondary")}>
-            {t("links.protocols")}
-          </Link>
-          <Link href="/admin/review" className={buttonClass("secondary")}>
-            {t("links.review")}
-          </Link>
+          {exercises && (
+            <Link href="/admin/exercises" className={buttonClass("secondary")}>
+              {t("links.exercises")}
+            </Link>
+          )}
           {organisations && (
             <Link
               href="/admin/organisations"

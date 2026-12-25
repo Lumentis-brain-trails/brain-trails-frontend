@@ -26,6 +26,7 @@ import { flankerTaskKind } from "./FlankerTask";
 import { heartbeatTaskKind } from "./HeartbeatTask";
 import { nBackTaskKind } from "./NBackTask";
 import { neurofeedbackTaskKind } from "./NeurofeedbackTask";
+import { exerciseTaskKind } from "./ExerciseTask";
 import type { TaskKind } from "@/lib/protocol/types";
 import type { PromptConfig } from "./PromptTask";
 
@@ -47,6 +48,7 @@ export const instructionsTaskKind: TaskKind<PromptConfig> = {
  */
 export function registerBuiltInKinds(): void {
   if (!hasTaskKind(promptTaskKind.name)) registerTaskKind(promptTaskKind);
+  if (!hasTaskKind(exerciseTaskKind.name)) registerTaskKind(exerciseTaskKind);
   if (!hasTaskKind(breathingTaskKind.name)) registerTaskKind(breathingTaskKind);
   if (!hasTaskKind(goNoGoTaskKind.name)) registerTaskKind(goNoGoTaskKind);
   if (!hasTaskKind(imageSequenceTaskKind.name))

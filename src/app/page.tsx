@@ -1,54 +1,56 @@
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { CornerRibbons } from "@/components/CornerRibbons";
+import { Group } from "@/components/cast/Group";
+import { WHO } from "@/components/cast/shapes";
+import { Backdrop, BigButton, GlassRoot } from "@/components/glass";
 import { Logo } from "@/components/Logo";
 import { BRAND } from "@/components/ui";
+import Link from "next/link";
 
 /**
- * Entry screen: one viewport, no scroll. The name, one line about the product,
- * and the two ways in.
- *
- * This is the brand surface and the only page that departs from the monochrome
- * system (docs/DESIGN.md): it commits to a dark ground in both colour schemes so
- * the ribbons read as light, which is what they are.
+ * The entry screen (rebuilt 2026-12-23, boards *App-Inizio* and *Web-Accedi*): the
+ * app's own landscape, the name, one line about what it is, the two ways in, and the five
+ * people who keep company along the path, standing on the first hill.
  */
 export default async function Home() {
   const t = await getTranslations("public");
   return (
-    <main className="relative isolate grid h-[100svh] min-h-[480px] grid-rows-[1fr_auto] overflow-hidden bg-[#04060b] px-4 pt-6 pb-5 text-[#f1f4fa]">
-      <CornerRibbons className="absolute inset-0 -z-10 h-full w-full" />
-
-      <div className="grid content-center justify-items-center gap-8 text-center">
-        <Logo size={132} className="-my-4" />
-        <h1 className="font-display text-[clamp(2.8rem,10vw,5rem)] leading-none font-bold tracking-[-0.035em] text-balance">
-          {BRAND}
-        </h1>
-        <p className="font-display max-w-[34ch] text-[clamp(0.98rem,2.4vw,1.15rem)] leading-relaxed font-light text-[#9ea8bd]">
-          {t("landing.tagline")}
-        </p>
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <Link
-            href="/login"
-            className="pressable font-display inline-flex h-12 items-center rounded-full bg-[#f1f4fa] px-7 text-[15px] font-semibold text-[#05080e] hover:bg-white"
-          >
-            {t("landing.signIn")}
-          </Link>
-          <Link
-            href="/register"
-            className="pressable font-display inline-flex h-12 items-center rounded-full border border-[#2a3346] bg-[rgba(6,9,15,0.5)] px-7 text-[15px] font-semibold text-[#f1f4fa] hover:border-[#8fe6ec]"
-          >
-            {t("landing.createAccount")}
-          </Link>
+    <GlassRoot className="relative isolate flex min-h-[100svh] flex-col overflow-hidden text-ink">
+      <Backdrop fixed horizon={400} sun={{ x: 0.24, y: 0.62, r: 150 }} />
+      <header className="g-on-sky flex h-20 items-center gap-2.5 px-6 md:px-10">
+        <Logo size={44} />
+        <span className="g-heading">{BRAND}</span>
+      </header>
+      <main className="grid flex-1 grid-cols-[minmax(0,1fr)] items-end gap-6 px-6 pb-4 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:px-10">
+        <div className="g-on-sky flex min-w-0 flex-col gap-5 self-start pt-2 md:pt-6">
+          <h1 className="g-title m-0 max-w-[16ch] text-[clamp(2.1rem,5vw,3.2rem)] leading-[1.1]">
+            {t("landing.title")}
+          </h1>
+          {/* three of them fit a phone; all five stand on a wide window */}
+          <div className="flex justify-center md:hidden" aria-hidden>
+            <Group people={WHO.slice(0, 3)} size={190} />
+          </div>
+          <div className="hidden justify-start md:flex" aria-hidden>
+            <Group people={WHO} size={300} />
+          </div>
         </div>
-      </div>
-
-      <div className="font-display flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] tracking-[0.15em] text-[#56607a] uppercase">
+        <div
+          data-tone="strong"
+          className="g-panel flex min-w-0 flex-col gap-4 self-center p-7 sm:p-8"
+        >
+          <p className="g-body m-0">{t("landing.tagline")}</p>
+          <BigButton href="/login">{t("landing.signIn")}</BigButton>
+          <BigButton kind="quiet" href="/register">
+            {t("landing.createAccount")}
+          </BigButton>
+        </div>
+      </main>
+      <footer className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-4 pt-4 pb-5 font-semibold text-(--g-ink) g-small">
         <span>{t("footer.nonClinical")}</span>
         <span aria-hidden>·</span>
-        <Link href="/privacy" className="hover:text-[#9ea8bd]">
+        <Link href="/privacy" className="underline underline-offset-4">
           {t("footer.privacy")}
         </Link>
-      </div>
-    </main>
+      </footer>
+    </GlassRoot>
   );
 }

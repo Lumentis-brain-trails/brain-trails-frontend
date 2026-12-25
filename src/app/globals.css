@@ -151,15 +151,14 @@
   --color-lower-soft: var(--lower-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
+  /* Two faces, one job each (docs/DESIGN.md, "Type"): the sans for everything read or
+     pressed, the serif for titles. The variables come from next/font (app/fonts.ts). */
   --font-sans:
-    -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
-    system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    var(--font-text), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono:
-    ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-  /* brand face: the entry screen and every title (see docs/DESIGN.md) */
-  --font-display:
-    var(--font-manrope), -apple-system, BlinkMacSystemFont, system-ui,
-    "Helvetica Neue", sans-serif;
+    var(--font-code), ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas,
+    monospace;
+  --font-display: var(--font-title), Georgia, "Times New Roman", serif;
   --radius-control: 12px;
   --radius-card: 18px;
   --radius-sheet: 22px;
@@ -186,54 +185,49 @@ body {
 }
 
 /* ---- typography ramp --------------------------------------------------- */
-/* Titles speak in the brand face; everything you read at length stays on the system
-   face, which ships optical sizing and tracking tables. */
+/* Titles speak in the serif, at its one weight; figures and everything read at length
+   stay on the sans. The serif needs no tightening: it is drawn for its own spacing. */
 .type-display,
 .type-title,
-.type-heading,
-.type-figure {
+.type-heading {
   font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0;
 }
 .type-display {
   font-size: clamp(2.5rem, 6vw, 4.5rem);
-  line-height: 1.02;
-  letter-spacing: -0.03em;
-  font-weight: 700;
+  line-height: 1.05;
 }
 .type-title {
   font-size: clamp(1.75rem, 3vw, 2.25rem);
-  line-height: 1.1;
-  letter-spacing: -0.022em;
-  font-weight: 700;
+  line-height: 1.15;
 }
 .type-heading {
   font-size: 1.25rem;
   line-height: 1.25;
-  letter-spacing: -0.015em;
-  font-weight: 600;
 }
 .type-figure {
   font-size: 1.75rem;
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .type-subhead {
   font-size: 1.0625rem;
   line-height: 1.35;
-  letter-spacing: -0.008em;
+  letter-spacing: 0;
   font-weight: 600;
 }
 .type-body-lg {
   font-size: 1.1875rem;
   line-height: 1.45;
-  letter-spacing: -0.006em;
+  letter-spacing: 0;
 }
 .type-caption {
   font-size: 0.8125rem;
   line-height: 1.35;
-  letter-spacing: 0.002em;
+  letter-spacing: 0;
 }
 .type-eyebrow {
   font-size: 0.75rem;
@@ -461,5 +455,20 @@ html[data-focus] .app-main {
 @media (prefers-reduced-motion: reduce) {
   .learning-right {
     animation: none;
+  }
+}
+
+/* a page with a sheet meant for paper (the spare codes of a sign-in) prints that alone */
+@media print {
+  body:has([data-print-only]) * {
+    visibility: hidden;
+  }
+  body:has([data-print-only]) [data-print-only],
+  body:has([data-print-only]) [data-print-only] * {
+    visibility: visible;
+  }
+  [data-print-only] {
+    position: absolute;
+    inset: 0 0 auto;
   }
 }

@@ -8,7 +8,7 @@ export default async function NotFound() {
     <main className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
       <p className="type-eyebrow text-ink-3">404</p>
       <h1 className="type-title mt-3">{t("title")}</h1>
-      <Link href="/home" className={buttonClass("ghost", "md", "mt-8")}>
+      <Link href="/today" className={buttonClass("ghost", "md", "mt-8")}>
         {t("home")}
       </Link>
     </main>

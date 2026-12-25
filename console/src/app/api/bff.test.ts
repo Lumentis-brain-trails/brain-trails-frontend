@@ -137,6 +137,31 @@ describe("the bt-ops proxy", () => {
     expect(call(1).init.method).toBe("POST");
   });
 
+  test("reads the EEG archive with the environment and its paging, never writes it", async () => {
+    jar.set("bto_session", "ops-token");
+    replies.push({ body: [], headers: { "X-Next-Cursor": "next-page" } });
+    const res = await opsProxy.GET(
+      new NextRequest("http://c/api/ops/archive/recordings?has_reve=true", {
+        headers: { "x-ops-env": "prod" },
+      }),
+      ctx(["archive", "recordings"])
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get("x-next-cursor")).toBe("next-page");
+    expect(call(0).url).toBe(
+      "http://localhost:8100/ops/v1/archive/recordings?has_reve=true"
+    );
+    expect(call(0).init.headers["X-Ops-Env"]).toBe("prod");
+    for (const method of ["POST", "PUT", "DELETE"] as const) {
+      const refused = await opsProxy[method](
+        new NextRequest("http://c/api/ops/archive/recordings", { method }),
+        ctx(["archive", "recordings"])
+      );
+      expect(refused.status).toBe(403);
+    }
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
   test("reaches Health's log route with its query", async () => {
     jar.set("bto_session", "ops-token");
     const res = await opsProxy.GET(

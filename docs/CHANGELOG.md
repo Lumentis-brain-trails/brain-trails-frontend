@@ -2,6 +2,75 @@
 
 ## Unreleased
 
+- **A sign-in that lasts.** "Keep me signed in", on by default at the sign-in page and at
+  an invitation: the server renews the sign-in by itself, and only the backend saying it is
+  over asks for the password again. A failing network signs nobody out.
+- **Fixed**: rounds and sessions not sent yet stay their player's. When a sign-in ran out
+  and somebody else signed in on the same browser, they used to be sent as the new
+  person's; now they wait for whoever played them.
+- **Fixed**: after a sign-in, only a page of this site is opened (`src/lib/safePath.ts`). A
+  link to the sign-in page could name another site's address to go on to.
+- **A forgotten password**: a line at the sign-in page, `/forgot` to ask for the link and
+  `/reset`, the page the email opens, for the website and for the phone app alike. Whom to
+  call is said there and at the registration too, where the deployment gives somebody.
+- The person's room behaves as the phone app does, screen by screen (`docs/APP-PARITY.md`,
+  "Screen by screen"). The way back goes where one came from; the browser's Back opens a
+  game's pause instead of losing the round, and does not break a session. "Your sessions"
+  is a panel for each day with the games as coins. Reminders have the time in large, with
+  Earlier and Later. A game stands at the level the server keeps, up to seven. A round
+  that could not be sent goes later, and a page that breaks says so in its place. On a
+  game's page its figure is drawn whole, and the lunch, whose bar empties, no longer says
+  there is no clock.
+- The person's room wears the Lumentis palette, as the phone app does (`docs/DESIGN.md`,
+  "The palette"; the values are the phone app's `docs/PALETTE.md`). The logo's blues are
+  what is read and pressed, its orange is "here" and "yours", cream is the paper. There
+  is **no red** any more: a problem is told by an amber mark and its words in ink,
+  something new by an amber dot, and a test holds the palette to it. **One landscape**
+  stands behind every screen and changes with the hour, three times a day: morning and
+  day, a soft sunset, the night. No page has a sky of its own. In "Text and light" the
+  light is now By the hour, Day, Sunset or Night; whoever had chosen Day or Evening
+  keeps the day or the night. The only thing drawn on the hills is a small flag on the
+  highest one. **One typeface** in the person's room and on the entry screens, Atkinson
+  Hyperlegible Next in two weights and four sizes: a title is larger and bold, no longer
+  a serif. The clinic's desk and the admin's pages are as they were.
+- **Today** is rebuilt as in the phone app: the date and the greeting at the top with a
+  bell at the right, whoever comes along standing on the land beside a real speech
+  balloon, and the day's session as one card that starts it when pressed (the separate
+  start button is gone); the week under it. The same card stands at the head of the
+  path. Behind the bell, **Notifications** (`/notices`): the clinic's message while it
+  is news, the monthly round when it is ready, and the ways to the messages and to the
+  reminders' settings. Every other day the balloon tells something about the app itself
+  (why trails, what the headband hears, what a plan adds), never about a plan the
+  person is already on, and never about a plan to a clinic's patient.
+- The path's stages are rows in one panel, the six games stand two across on the room's
+  paper (each coin is the only thing in its game's colour), and the areas of "how it is
+  going" are rows in one panel with the monthly round's two buttons side by side, so
+  that these pages are read on a phone without scrolling at the usual text size.
+- "Why trails" (`/account/trails`, from a row in Me): six cards, read one at a time, on
+  how the brain's pathways are like mountain trails - clear where they are walked, closed
+  by brambles where nobody passes, kept open by a little practice often - each with its
+  own picture, and a last one on what is known and what is still being studied. A
+  sentence from the trail is said in a session's pauses, between two games and at its
+  end. "Your sessions" now lists every day played: a session left early after a game and
+  a game played on its own are days too.
+- The app was rebuilt in two rooms (backend ADR V6-0005). The person who trains has the
+  glass look and its places whatever their tier; a clinic at work has the desk
+  (`DeskShell`, the design's clinic boards: warm paper, one quiet column with its day, its
+  patients and its people, four numbers above the list). The rail of the first product is
+  gone, and every page it led to is retired (`src/lib/retired.ts`): protocols and their
+  builder, media, recordings, neurometrics, the old neurofeedback and landscape pages, the
+  remote console, learning, school, the transfer import. Their code stays; the middleware
+  sends each address to the first page and no screen links to them. A laboratory and a
+  school can no longer be chosen or asked for. The entry screen, sign-in, registration and
+  the privacy note stand on the app's landscape, and the admin's pages on the desk.
+- One set of type for the whole app (`docs/DESIGN.md`, "Type"): Source Serif 4 for
+  titles and Atkinson Hyperlegible Next for everything read or pressed, in the person's
+  room, at the clinic's desk, on the entry screens and on the admin's pages. Manrope and
+  the system face are gone; a code is set in Atkinson Hyperlegible Mono. Each room has
+  its weights (two for the person, three at the desk) and the desk has nothing under
+  13 px. The landscape no longer carries the dotted trail: it ran behind panels and
+  beside words, where a dot reads as part of a letter.
+
 - The app speaks Italian, all of it (backend ADR V3-0018). The language follows the
   browser on a first visit and can be switched between English and Italiano from the
   account page and from the footer of the entry screens; it applies at once, without a

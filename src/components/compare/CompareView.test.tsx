@@ -16,6 +16,12 @@ import type { WireEvent } from "@/lib/protocol/marker";
 import type { Analysis } from "@/lib/types";
 import { CompareView, defaultPair } from "./CompareView";
 
+const edition = vi.fn((): string | null => null);
+vi.mock("@/lib/workspace", async (orig) => ({
+  ...(await orig<typeof import("@/lib/workspace")>()),
+  useEdition: () => edition(),
+}));
+
 /**
  * The selection endpoint, faked: the stored row's numbers, except that leaving a label
  * out halves alpha and makes every remaining trial right - enough to see a column follow
@@ -313,6 +319,14 @@ describe("CompareView", () => {
     ).toBeInTheDocument();
     // every task row of the baseline says so: five task rows, five "not a task"
     expect(column("Left block").getAllByText("Not a task")).toHaveLength(5);
+  });
+
+  test("in a clinic nobody is put beside the average person", () => {
+    edition.mockReturnValue("therapy");
+    renderView();
+    edition.mockReturnValue(null);
+    expect(column("Right block").getByText("82%")).toBeInTheDocument();
+    expect(screen.queryByText(/average person/i)).toBeNull();
   });
 
   test("the higher block on a row is blue, the lower yellow, equal ones neither", () => {

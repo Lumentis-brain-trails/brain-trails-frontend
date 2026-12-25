@@ -5,6 +5,8 @@ import {
   THEME_BOOT_SCRIPT,
   themeBootScript,
   THEME_STORAGE_KEY,
+  forgetTheme,
+  pinTheme,
   readTheme,
   setTheme,
   trailColorscale,
@@ -66,6 +68,15 @@ describe("boot script", () => {
   });
 });
 
+test("a site with an appearance of its own goes back to it, not to the system's", () => {
+  stubMatchMedia(false);
+  new Function(themeBootScript("dark"))();
+  pinTheme("light");
+  expect(document.documentElement.dataset.theme).toBe("light");
+  pinTheme(null);
+  expect(document.documentElement.dataset.theme).toBe("dark");
+});
+
 describe("useTheme", () => {
   test("reads light when the document carries no theme", () => {
     expect(readTheme()).toBe("light");
@@ -96,6 +107,36 @@ describe("useTheme", () => {
 
     unmount();
     expect(media.listeners.size).toBe(0);
+  });
+});
+
+describe("holding and forgetting", () => {
+  test("forgetting the choice follows the system again", () => {
+    stubMatchMedia(true);
+    setTheme("light");
+    expect(readTheme()).toBe("light");
+    forgetTheme();
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
+    expect(readTheme()).toBe("dark");
+  });
+
+  test("a room holds the document at its appearance, and gives the choice back", async () => {
+    const media = stubMatchMedia(false);
+    const { result, unmount } = renderHook(() => useTheme());
+    setTheme("light");
+    act(() => pinTheme("dark"));
+    await settle();
+    expect(result.current).toBe("dark");
+    // held: neither the system nor forgetting the choice moves it
+    act(() => forgetTheme());
+    act(() => media.flip(false));
+    await settle();
+    expect(result.current).toBe("dark");
+    // the stored choice was never touched by the hold itself
+    act(() => pinTheme(null));
+    await settle();
+    expect(result.current).toBe("light");
+    unmount();
   });
 });
 

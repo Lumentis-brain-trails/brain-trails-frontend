@@ -1,6 +1,7 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useLayoutEffect, useSyncExternalStore } from "react";
+import { THEME_STORAGE_KEY, type ThemeName } from "./themeBoot";
 
 /**
  * Appearance (light or dark) and the palette canvas-based charts need.
@@ -10,8 +11,6 @@ import { useSyncExternalStore } from "react";
  * setting), `setTheme` flips it and remembers the choice. Until the user picks one,
  * the page keeps following the system setting live.
  */
-import { THEME_STORAGE_KEY, type ThemeName } from "./themeBoot";
-
 export {
   THEME_BOOT_SCRIPT,
   THEME_STORAGE_KEY,
@@ -44,6 +43,55 @@ export function setTheme(theme: ThemeName): void {
   }
 }
 
+let pinned: ThemeName | null = null;
+
+/**
+ * Forget the explicit choice: the page follows the system setting again, as it did
+ * before anybody chose.
+ */
+export function forgetTheme(): void {
+  try {
+    window.localStorage.removeItem(THEME_STORAGE_KEY);
+  } catch {
+    // nothing was kept
+  }
+  if (pinned === null)
+    document.documentElement.dataset.theme = preferredTheme();
+}
+
+/**
+ * Hold the whole document at one appearance, or let it go (`null`: back to what the
+ * person chose, else the system's). The stored choice is never touched.
+ */
+export function pinTheme(theme: ThemeName | null): void {
+  pinned = theme;
+  document.documentElement.dataset.theme = theme ?? preferredTheme();
+}
+
+/**
+ * What the person chose, else the site's own fixed appearance where it has one (the
+ * console: `themeBootScript`), else the system's.
+ */
+function preferredTheme(): ThemeName {
+  const fixed = document.documentElement.dataset.themeDefault;
+  if (fixed === "light" || fixed === "dark") return storedTheme() ?? fixed;
+  const system = window.matchMedia?.("(prefers-color-scheme: dark)").matches;
+  return storedTheme() ?? (system ? "dark" : "light");
+}
+
+/**
+ * Hold the whole document at one appearance while the caller is mounted: the clinic's
+ * pages are light, prints included (plan V6, sprint 5), and the charts read the
+ * document's appearance, not a subtree's. The person's own choice is left as it is and
+ * comes back when the caller goes.
+ */
+export function usePinnedTheme(theme: ThemeName): void {
+  useLayoutEffect(() => {
+    pinTheme(theme);
+    return () => pinTheme(null);
+  }, [theme]);
+}
+
 /**
  * Notify `onChange` whenever the applied appearance changes, from any source: the
  * toggle, another component, or the system setting while no choice is stored.
@@ -57,7 +105,7 @@ export function subscribeTheme(onChange: () => void): () => void {
   const mq = window.matchMedia?.("(prefers-color-scheme: dark)");
   const followSystem = () => {
     const root = document.documentElement;
-    if (storedTheme() === null && !root.dataset.themeDefault)
+    if (pinned === null && storedTheme() === null && !root.dataset.themeDefault)
       root.dataset.theme = mq?.matches ? "dark" : "light";
   };
   mq?.addEventListener("change", followSystem);

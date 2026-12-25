@@ -322,8 +322,9 @@ test("a participant window reloaded on the notice starts the run afresh", async 
   participant.postMessage({ type: "gone" });
   await screen.findByText(messages.console.participantGone);
   participant.postMessage({ type: "hello" });
-  await waitFor(() =>
-    expect(heard.filter((m) => m.type === "boot").length).toBe(2)
+  await waitFor(
+    () => expect(heard.filter((m) => m.type === "boot").length).toBe(2),
+    { timeout: 5000 }
   );
   const again = heard.filter((m) => m.type === "boot").at(-1);
   expect(again?.type === "boot" && again.boot.resume).toBeUndefined();

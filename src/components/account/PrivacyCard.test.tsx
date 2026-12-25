@@ -6,6 +6,7 @@ import { afterEach, expect, test } from "vitest";
 import it from "../../../messages/it.json";
 import { IntlEn } from "@/i18n/testing";
 import { type ConsentData, PrivacyCard } from "./PrivacyCard";
+import { formatLongDate } from "@/lib/format";
 
 afterEach(() => cleanup());
 
@@ -52,7 +53,7 @@ test("what was agreed to is shown with its date and version", () => {
       </IntlEn>
     )
   );
-  const date = new Date(consent.core_at).toLocaleDateString("en");
+  const date = formatLongDate(consent.core_at, "en");
   expect(screen.getByText(`Agreed on ${date} · version 2026-09`)).toBeTruthy();
   expect(screen.getByText(/^Optional\./)).toBeTruthy();
 });
@@ -71,7 +72,7 @@ test("a given research consent says when, and how to take it back", () => {
       </IntlEn>
     )
   );
-  const date = new Date(given.research_at).toLocaleDateString("en");
+  const date = formatLongDate(given.research_at, "en");
   expect(
     screen.getByText(
       new RegExp(`^Agreed on ${date} · version 2026-09\\. Untick to withdraw`)
@@ -97,7 +98,7 @@ test("in Italian the same sentence carries the same two links, dated the Italian
       .getByRole("link", { name: "privacy@lumentis.ca" })
       .getAttribute("href")
   ).toBe("mailto:privacy@lumentis.ca");
-  const date = new Date(consent.core_at).toLocaleDateString("it");
+  const date = formatLongDate(consent.core_at, "it");
   expect(
     screen.getByText(`Consenso dato il ${date} · versione 2026-09`)
   ).toBeTruthy();

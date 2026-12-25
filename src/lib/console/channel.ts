@@ -152,15 +152,31 @@ function defaultOpen(name: string): ChannelLike | null {
 /**
  * The commands arriving on `channel`, as the runner's port. A command that does not
  * parse is dropped: the runner must never act on something it cannot log faithfully.
+ *
+ * It listens from the moment it is made, and keeps what arrives until somebody
+ * subscribes: the runner subscribes in an effect, a moment after the boot put it on
+ * screen, and a command sent in that moment would be lost.
  */
 export function commandPortFrom(channel: ConsoleChannel): CommandPort {
+  const listeners = new Set<(command: OperatorCommand) => void>();
+  let early: OperatorCommand[] = [];
+  channel.subscribe((message) => {
+    if (message.type !== "command") return;
+    const parsed = operatorCommandSchema.safeParse(message.command);
+    if (!parsed.success) return;
+    if (listeners.size === 0) early.push(parsed.data);
+    else for (const listener of [...listeners]) listener(parsed.data);
+  });
   return {
-    subscribe: (listener) =>
-      channel.subscribe((message) => {
-        if (message.type !== "command") return;
-        const parsed = operatorCommandSchema.safeParse(message.command);
-        if (parsed.success) listener(parsed.data);
-      }),
+    subscribe(listener) {
+      listeners.add(listener);
+      const waiting = early;
+      early = [];
+      for (const command of waiting) listener(command);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
   };
 }
 
