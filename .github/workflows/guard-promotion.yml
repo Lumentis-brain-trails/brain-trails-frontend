@@ -4,6 +4,11 @@
 #       merged by the owner. Never dev (it is beta plus every open pull request, rebuilt by
 #       `integrate`: merging it would take them all in at once) and never main.
 # main: only beta, or a hotfix/*. Promotions are merged with a merge commit.
+#
+# The job starts only when the branches are wrong, so it can fail. On every other pull
+# request it is skipped: a skipped job costs no runner minute, and the merge guard
+# (`.claude/hooks/guard-git.py`) counts a skipped check as green. It still runs on every
+# push, so the check sits on each new head and a wrong pair is never hidden by a push.
 name: guard-promotion
 on:
   pull_request:
@@ -11,6 +16,9 @@ on:
     types: [opened, reopened, synchronize, edited]
 jobs:
   guard:
+    if: >-
+      (github.base_ref == 'beta' && (github.head_ref == 'dev' || github.head_ref == 'main'))
+      || (github.base_ref == 'main' && github.head_ref != 'beta' && !startsWith(github.head_ref, 'hotfix/'))
     runs-on: ubuntu-latest
     steps:
       - name: Check the source branch
