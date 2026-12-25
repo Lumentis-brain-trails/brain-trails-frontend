@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **An admin gives Pro or Premium by email** on `/admin/plans`, with no request and no end
+  date; also to whoever is on the 30-day trial. The one just given can be taken back.
 - **Pro and Premium are asked for** where the backend says so (flag `tier_requests`, beta): a
   button under each plan above one's own on _Your plan_. An admin answers on
   `/admin/plans`, and the admin page shows how many wait. The 30-day trial is not offered

@@ -3777,7 +3777,18 @@
       },
       "line": "Asks for {asked}, has {current} · {date}",
       "approve": "Accept",
-      "reject": "Decline"
+      "reject": "Decline",
+      "give": {
+        "title": "Give a plan",
+        "intro": "To anybody with an account, without a request and with no end date. A trial that is running does not get in the way.",
+        "email": "Email",
+        "tier": "Plan",
+        "submit": "Give {tier}",
+        "unknown": "No account has this email.",
+        "done": "{email} has {tier} from now on, with no end date.",
+        "undo": "Take it back",
+        "undone": "Taken back from {email}."
+      }
     }
   },
   "official": {

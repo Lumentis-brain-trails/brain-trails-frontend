@@ -44,7 +44,11 @@ beforeEach(() => {
   get.mockReset();
   post.mockReset();
   get.mockImplementation(async (path: string) =>
-    path.includes("status=pending") ? waiting : []
+    path === "admin/users"
+      ? [{ id: "u9", email: "Trial@example.com" }]
+      : path.includes("status=pending")
+        ? waiting
+        : []
   );
 });
 afterEach(cleanup);
@@ -84,6 +88,35 @@ test.each([
     expect(await screen.findByText("No requests waiting.")).toBeInTheDocument();
   }
 );
+
+test("a plan is given by email, without a request, and can be taken back", async () => {
+  post.mockResolvedValue({ id: "g1" });
+  open();
+  const give = await screen.findByRole("button", { name: "Give Pro" });
+  const email = screen.getByLabelText("Email");
+  fireEvent.change(email, { target: { value: "nobody@example.com" } });
+  expect(
+    await screen.findByText("No account has this email.")
+  ).toBeInTheDocument();
+  expect(give).toBeDisabled();
+  fireEvent.change(email, { target: { value: " trial@example.com" } });
+  await waitFor(() => expect(give).toBeEnabled());
+  fireEvent.click(give);
+  expect(
+    await screen.findByText(/Trial@example.com has Pro from now on/)
+  ).toBeInTheDocument();
+  expect(post).toHaveBeenCalledWith("admin/users/u9/entitlements", {
+    tier: "pro",
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Take it back" }));
+  expect(
+    await screen.findByText("Taken back from Trial@example.com.")
+  ).toBeInTheDocument();
+  expect(post).toHaveBeenLastCalledWith(
+    "admin/entitlements/g1/revoke",
+    undefined
+  );
+});
 
 test("what was answered is listed, with nothing left to press", async () => {
   get.mockImplementation(async (path: string) =>
