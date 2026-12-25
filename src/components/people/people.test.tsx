@@ -227,19 +227,6 @@ test("the list: who, their days in words, how far they are, and nobody's judgeme
   expect(screen.getByText(/the 3 most recently active of 40/)).toBeTruthy();
 });
 
-test("rows that do not say how far somebody is: no column that would guess it", async () => {
-  rows = rows.map((row) => ({
-    ...row,
-    program: undefined,
-    finished: undefined,
-    companion: undefined,
-  }));
-  show(<AdminPeoplePage />);
-  await screen.findByRole("link", { name: "Ada Bianchi" });
-  expect(screen.queryByText(t.head.point)).toBeNull();
-  expect(screen.queryByText(t.noProgram)).toBeNull();
-});
-
 test("filters, order and search", async () => {
   show(<AdminPeoplePage />);
   await screen.findByRole("link", { name: "Ada Bianchi" });

@@ -18,19 +18,13 @@ import { type Story, type StoryProgress, progressOf, storyFor } from "@/story";
 
 type Schemas = components["schemas"];
 
-/** One person's own page: the row, their program and what their story counts from. */
+/** One person's own page. */
 export type Person = Schemas["PersonOut"];
 
-/**
- * A line of the list. The backend's rows do not say how far somebody is in the story or
- * the program (only `Person` does); the list has that column as soon as they do.
- */
-export type PersonRow = Schemas["PersonRow"] &
-  Partial<Pick<Person, "program" | "finished" | "companion">>;
+/** A line of the list: the same things as their page, for everybody at once. */
+export type PersonRow = Schemas["PersonRow"];
 
-export type People = Omit<Schemas["PeopleOut"], "people"> & {
-  people: PersonRow[];
-};
+export type People = Schemas["PeopleOut"];
 
 /** The most rows the backend gives at once: beyond them, one searches. */
 export const PEOPLE_LIMIT = 500;
@@ -164,7 +158,7 @@ export function activeStrip(
 /**
  * The page of the story a person stands at, by the rules their own screens follow
  * (`progressOf`), told by whoever they chose. Null where there is no story: no program
- * and no program session ever finished, or an answer that does not say (the list's).
+ * and no program session ever finished.
  *
  * The days are counted in the reader's time zone, the person's not being known here: a
  * session around midnight can put the page one off from what they see.
@@ -174,8 +168,8 @@ export function storyPoint(
   locale: string,
   now: Date = new Date()
 ): { story: Story; progress: StoryProgress } | null {
-  if (!p.finished || (!p.program && p.finished.length === 0)) return null;
-  const story = storyFor(p.companion ?? "frank", locale);
+  if (!p.program && p.finished.length === 0) return null;
+  const story = storyFor(p.companion, locale);
   return {
     story,
     progress: progressOf(story, {

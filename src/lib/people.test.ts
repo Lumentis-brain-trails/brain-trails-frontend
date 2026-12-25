@@ -33,6 +33,9 @@ function person(more: Partial<PersonRow> = {}): PersonRow {
     eeg_minutes: 0,
     landscape: null,
     open: true,
+    companion: "frank",
+    program: null,
+    finished: [],
     ...more,
   };
 }
@@ -111,8 +114,8 @@ test("the page of the story comes from the finished sessions, in the teller's wo
     adherence: 1,
   };
   const at = (more: Partial<PersonRow>) => storyPoint(person(more), "en", NOW);
-  // nothing to tell it from, or no story at all
-  expect(at({ program })).toBeNull();
+  // no story at all
+
   expect(at({ program: null, finished: [] })).toBeNull();
   // on a program and at the start
   expect(at({ program, finished: [] })?.progress.here).toMatchObject({

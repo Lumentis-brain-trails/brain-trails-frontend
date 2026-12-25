@@ -9306,11 +9306,7 @@ export interface components {
         };
         /**
          * PersonOut
-         * @description One person's page: the row, who keeps them company, their program, their story.
-         *
-         *     `companion` is Frank until they choose another. `program` is null when they never opened
-         *     one. `finished` holds when each session their story counts ended, oldest first: the
-         *     `finished` of the apps' `progressOf`, which works out the page from it.
+         * @description One person's page: today exactly their row in the list.
          */
         PersonOut: {
             /** Active Days */
@@ -9390,16 +9386,28 @@ export interface components {
          *     finished session or a round, in the person's time zone, oldest first. `rounds` are the
          *     rounds of games kept for them, in a session or alone; `games_played` the distinct
          *     games. `open` says whether their timeline and map can be opened here.
+         *
+         *     How far they are is said for everybody, `open` or not. `companion` is Frank until they
+         *     choose another. `program` is null when they never opened one. `finished` holds when
+         *     each session their story counts ended, oldest first: the `finished` of the apps'
+         *     `progressOf`, which works out the page from it.
          */
         PersonRow: {
             /** Active Days */
             active_days: string[];
             /** Clinic */
             clinic: string | null;
+            /**
+             * Companion
+             * @enum {string}
+             */
+            companion: "frank" | "maria" | "paolo" | "rosa" | "laura";
             /** Eeg Minutes */
             eeg_minutes: number;
             /** Email */
             email: string;
+            /** Finished */
+            finished: string[];
             /** Games Played */
             games_played: number;
             landscape: components["schemas"]["PersonLandscape"] | null;
@@ -9414,6 +9422,7 @@ export interface components {
             name: string | null;
             /** Open */
             open: boolean;
+            program: components["schemas"]["PersonProgram"] | null;
             /** Recordings */
             recordings: number;
             /** Rounds */

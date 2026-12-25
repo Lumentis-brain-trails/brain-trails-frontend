@@ -37,6 +37,9 @@ import {
 import { ActiveDays } from "./ActiveDays";
 import { useTierName } from "./useTierName";
 
+/** On a phone the table is moved sideways, and whose row it is stays in sight. */
+const STAYS = "max-sm:sticky max-sm:left-0 max-sm:z-1";
+
 /** Typing is let settle before the backend is asked. */
 const TYPING_MS = 250;
 
@@ -61,9 +64,6 @@ export function PeopleList() {
     rows.filter((p) => matches(p, filter)),
     order
   );
-
-  // how far each one is: only where the backend's rows say it
-  const points = rows.some((p) => p.finished !== undefined);
 
   if (everybody.isError)
     return <ErrorBanner message={errorMessage(everybody.error)} />;
@@ -142,21 +142,23 @@ export function PeopleList() {
         <ErrorBanner message={errorMessage(found.error)} />
       ) : (
         <Card inset className="relative overflow-x-auto">
-          <table className="c-table min-w-[800px] [&_:is(td,th)]:px-2!">
+          <table className="c-table min-w-[900px] [&_:is(td,th)]:px-2!">
             <thead>
               <tr>
-                <th scope="col">{t("head.person")}</th>
+                <th scope="col" className={STAYS}>
+                  {t("head.person")}
+                </th>
                 <th scope="col">{t("head.days")}</th>
                 <th scope="col">{t("head.sessions")}</th>
                 <th scope="col">{t("head.games")}</th>
-                {points && <th scope="col">{t("head.point")}</th>}
+                <th scope="col">{t("head.point")}</th>
                 <th scope="col">{t("head.band")}</th>
                 <th scope="col">{t("head.plan")}</th>
               </tr>
             </thead>
             <tbody>
               {shown.map((p) => (
-                <Row key={p.user_id} person={p} points={points} />
+                <Row key={p.user_id} person={p} />
               ))}
             </tbody>
           </table>
@@ -176,13 +178,13 @@ export function PeopleList() {
   );
 }
 
-function Row({ person: p, points }: { person: PersonRow; points: boolean }) {
+function Row({ person: p }: { person: PersonRow }) {
   const t = useTranslations("admin.people");
   const tierName = useTierName();
   const locale = useFormatLocale();
   return (
     <tr className="relative">
-      <td className="max-w-36 sm:max-w-52">
+      <td className={cn(STAYS, "max-w-36 max-sm:bg-surface sm:max-w-52")}>
         <Link
           href={`/admin/people/${p.user_id}`}
           className="block truncate font-semibold text-ink after:absolute after:inset-0 hover:underline"
@@ -214,11 +216,9 @@ function Row({ person: p, points }: { person: PersonRow; points: boolean }) {
           <Under>{t("games", { n: p.games_played })}</Under>
         )}
       </td>
-      {points && (
-        <td>
-          <Point person={p} />
-        </td>
-      )}
+      <td>
+        <Point person={p} />
+      </td>
       <td className="whitespace-nowrap">
         {t("minutes", { n: Math.round(p.eeg_minutes) })}
         <Under>{p.landscape ? t("hasMap") : t("noMap")}</Under>
