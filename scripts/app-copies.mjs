@@ -51,6 +51,16 @@ const WHO_IS_HERE = [
       "const setAccountHere = (account: string) =>\n  keepAccount({ account, open: false });",
   ],
 ];
+/** A drawing in `react-native-svg`'s tags, which are the browser's with a capital. */
+const PLAIN_SVG = [
+  ['import { Circle, Ellipse, G, Path, Rect } from "react-native-svg";\n', ""],
+  ...["Circle", "Ellipse", "G", "Path", "Rect"].flatMap((tag) => [
+    [`<${tag} `, `<${tag.toLowerCase()} `],
+    [`<${tag}\n`, `<${tag.toLowerCase()}\n`],
+    [`<${tag}>`, `<${tag.toLowerCase()}>`],
+    [`</${tag}>`, `</${tag.toLowerCase()}>`],
+  ]),
+];
 export const TWINS = [
   ["src/lib/islandPicture.ts", "src/lib/islandPicture.ts", "copy"],
   // the island from above as shapes: the walk's ground where there is no picture
@@ -64,6 +74,13 @@ export const TWINS = [
     "src/lib/storyNotes.test.ts",
     "test",
     WHO_IS_HERE,
+  ],
+  // the coins of the games that are first try-outs
+  [
+    "src/components/coins/trialArt.tsx",
+    "src/components/coins/trialArt.tsx",
+    "copy",
+    PLAIN_SVG,
   ],
   // how the valley's map is moved and enlarged, as numbers
   ["src/components/story/zoom.ts", "src/features/story/zoom.ts", "copy"],

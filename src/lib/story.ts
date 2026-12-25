@@ -267,6 +267,11 @@ export function useStory(): StoryView {
   const locale = useLocale();
   const story = useMemo(() => storyFor(companion, locale), [companion, locale]);
   const known = past.data;
+  const slots = view.kind === "program" ? view.program.today?.slots : undefined;
+  const asked = useMemo(
+    () => (slots ?? []).map((slot) => slot.exercise),
+    [slots]
+  );
   // the present is read again whenever the sessions are: a page turned is seen at once
   const read = past.dataUpdatedAt;
   useEffect(() => {
@@ -276,9 +281,12 @@ export function useStory(): StoryView {
   const progress = useMemo(() => {
     if (!known) return null;
     const now = new Date(Math.max(at, read));
+    // what the day asks for is never closed in the list of games beside it: a program
+    // that does not follow the pages (a clinic's) may ask for a game before its page
     const played = new Set([
       ...known.played,
       ...(rounds ?? []).map((r) => r.slug),
+      ...asked,
     ]);
     return {
       now,
@@ -290,7 +298,7 @@ export function useStory(): StoryView {
         played: [...played],
       }),
     };
-  }, [story, known, at, read, cards, rounds]);
+  }, [story, known, at, read, cards, rounds, asked]);
 
   if (screens === null) return { kind: "loading" };
   // off, or an account or a plan that could never be read: no story, and nobody waits

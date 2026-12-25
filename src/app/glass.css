@@ -308,6 +308,8 @@
         auto-fit,
         minmax(max(30%, min(100%, calc(150px * var(--g-scale)))), 1fr)
       );
+      /* every row as high as the highest: the cards are all of one size */
+      grid-auto-rows: 1fr;
       gap: 10px;
     }
     .g-game-scene {
@@ -1714,6 +1716,10 @@
       padding: 12px 8px;
       text-align: center;
       text-decoration: none;
+    }
+    /* its border is inside, so that its coin stands on the line of the others */
+    .g-tile.g-tile-outline {
+      padding: 10px 6px;
     }
 
     /* sheet */

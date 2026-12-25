@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **The day's games are the page's**, as in the phone app 0.5.3: on a page of the story
+  whose own game is still a first try-out, that game is the first coin on Today, is
+  explained first under "Why these tasks", and once tried stands first in the session too.
+- **A first try-out opens with its page**, like every other game: before it stands in
+  outline, and the end of the session that reaches its page names it. What today's session
+  asks for is never shown closed.
+- **Six new coins**, one for each try-out, on Today, among the games and on its own page.
+- **The games' cards are all of one size**, in the order the story opens them, the coins on
+  one line and the badges on another; a closed one says "From page 8".
 - **The diary of the companion's life is a place of its own**, as in the phone app 0.5.2:
   notebooks with their covers on a desk, ruled pages held by rings, the drawing taped on,
   and the page before and after. On a wide window the companion's page and the person's

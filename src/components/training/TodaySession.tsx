@@ -62,6 +62,7 @@ import { Moment } from "@/components/moments/Moment";
 import { QuestionsMoment } from "@/components/moments/QuestionsMoment";
 import { BuildingMoment, PrototypeStage } from "@/components/story/Building";
 import { isPrototype } from "@/prototypes";
+import { FUTURE_GAMES, storyLocale } from "@/story";
 import { StoryEnd, WalkPicture } from "@/components/story/SessionStory";
 import { partsAfter } from "@/components/story/art";
 import type { Who } from "@/components/cast/shapes";
@@ -378,6 +379,8 @@ export function TodaySession({
   const [skipped, setSkipped] = useState(false);
   /** The person is trying that game's prototype, before the session's games. */
   const [trying, setTrying] = useState(false);
+  /** It was played to its end: it stands among the day's games, done, as on Today. */
+  const [tried, setTried] = useState(false);
   // the home read it a moment ago: the first screen is there at once. An ending still
   // held on this device is sent before it is read (`useMyProgram`).
   const program = useMyProgram(!checking);
@@ -875,12 +878,18 @@ export function TodaySession({
   const reading = before && !checking && !program.data && !program.isError;
 
   /** The session's coins, with what is done and what comes next. */
-  const row = (next: number): RowGame[] =>
-    run!.plan.steps.flatMap((step, i) => {
+  const own = tried ? buildingOn(walk) : null;
+  const opened: RowGame[] = own
+    ? [{ slug: own.slug, title: own.title[storyLocale(locale)], state: "done" }]
+    : [];
+  const row = (next: number): RowGame[] => [
+    ...opened,
+    ...run!.plan.steps.flatMap((step, i) => {
       const slug = stepSlug(step);
       const state = i < next ? "done" : i === next ? "next" : "ready";
       return slug ? [{ slug, title: names[i], state } as const] : [];
-    });
+    }),
+  ];
 
   const bandLost = lost && (
     <Notice title={t("bandLostTitle")}>{t("bandLostText")}</Notice>
@@ -982,7 +991,10 @@ export function TodaySession({
           <PrototypeStage
             key="prototype"
             slug={building.slug}
-            onEnd={() => setSkipped(true)}
+            onEnd={(summary) => {
+              setTried(summary.left !== true);
+              setSkipped(true);
+            }}
           />
         ) : (
           <BuildingMoment
@@ -1007,6 +1019,7 @@ export function TodaySession({
           picture={picture(0, 1)}
           speech={says(first)}
           offer={offer}
+          opened={opened}
           another={trainedToday(program.data, new Date())}
           backHref={backHref}
           wearing={wearing}
@@ -1272,7 +1285,12 @@ export function TodaySession({
                     localized(
                       cards?.find((c) => c.slug === slug)?.title,
                       locale
-                    ) || slug,
+                    ) ||
+                    // a first try-out is not in the catalogue
+                    FUTURE_GAMES.find((game) => game.slug === slug)?.title[
+                      storyLocale(locale)
+                    ] ||
+                    slug,
                 })}
               </Notice>
             ))}
@@ -1348,6 +1366,7 @@ function Intro({
   picture,
   speech,
   offer,
+  opened,
   another,
   backHref,
   wearing,
@@ -1359,6 +1378,8 @@ function Intro({
   /** Why the story asks for the first game, and who says it. */
   speech?: { who: Who; text: string };
   offer: Extract<SessionOffer, { kind: "session" | "extra" }>;
+  /** The page's own game, tried a moment ago: the first of the day's, done. */
+  opened: readonly RowGame[];
   /** A session was already finished today: this one is not "today's session". */
   another: boolean;
   backHref: string;
@@ -1370,7 +1391,16 @@ function Intro({
   const t = useTranslations("training.session");
   const locale = useLocale();
   const more = offer.kind === "extra" || another;
-  const moved = useMoved(offer.kind === "session" ? offer.slots : []);
+  const slots = offer.kind === "session" ? offer.slots : [];
+  const moved = useMoved(slots);
+  const games: RowGame[] = [
+    ...opened,
+    ...slots.map((slot, i) => ({
+      slug: slot.exercise,
+      title: localized(slot.title, locale) || slot.exercise,
+      state: i === 0 ? ("next" as const) : ("ready" as const),
+    })),
+  ];
   return (
     <Moment
       moment="before"
@@ -1386,18 +1416,10 @@ function Intro({
       extra={
         offer.kind === "session" && (
           <Panel className="flex flex-col gap-3">
-            <GameRow
-              games={offer.slots.map((slot, i) => ({
-                slug: slot.exercise,
-                title: localized(slot.title, locale) || slot.exercise,
-                state: i === 0 ? "next" : "ready",
-              }))}
-            />
+            <GameRow games={games} />
             <ol className="g-body m-0 flex list-none flex-col gap-1 p-0 font-bold">
-              {offer.slots.map((slot, i) => (
-                <li key={`${slot.exercise}-${i}`}>
-                  {localized(slot.title, locale) || slot.exercise}
-                </li>
+              {games.map((game, i) => (
+                <li key={`${game.slug}-${i}`}>{game.title}</li>
               ))}
             </ol>
             {moved && <p className="g-small m-0 font-bold">{moved}</p>}

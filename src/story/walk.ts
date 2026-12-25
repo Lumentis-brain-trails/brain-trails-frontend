@@ -8,7 +8,14 @@
  */
 import type { Who } from "@/components/cast/shapes";
 import type { StoryView } from "@/lib/story";
-import { type Page, type Position, type Story, type Unlock, futureGameAt } from "@/story";
+import {
+  type Page,
+  type Position,
+  type Story,
+  type Unlock,
+  FUTURE_GAMES,
+  futureGameAt,
+} from "@/story";
 
 export interface PageWalk {
   story: Story;
@@ -32,7 +39,11 @@ export interface PageWalk {
 /** The walk a session opened now would be. */
 export function walkOf(view: Extract<StoryView, { kind: "story" }>): PageWalk {
   const { story, progress, teller } = view;
-  const waiting = new Set(progress.games.waiting.map((game) => game.slug));
+  // a first try-out is no game of the catalogue: its page is always the first of it
+  const waiting = new Set([
+    ...progress.games.waiting.map((game) => game.slug),
+    ...FUTURE_GAMES.map((game) => game.slug),
+  ]);
   return {
     story,
     teller,

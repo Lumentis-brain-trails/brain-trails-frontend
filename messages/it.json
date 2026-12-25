@@ -7718,7 +7718,8 @@
       "close": "Chiudi",
       "oneMore": "La prossima pagina è pronta, se hai voglia di un'altra camminata.",
       "withProgram": "La storia di {name}, una pagina al giorno, arriva con un programma.",
-      "ownGame": "Il gioco di questa pagina, {title}, è in costruzione. I compiti di oggi sono questi."
+      "ownGame": "Il gioco di questa pagina, {title}, è in costruzione. I compiti di oggi sono questi.",
+      "trial": "In prova"
     },
     "session": {
       "continue": "Avanti",
@@ -7745,7 +7746,9 @@
       "place": "Il suo posto nella valle: {from} → {to}.",
       "try": "Provalo",
       "prototype": "Prima prova",
-      "prototypeText": "È una prima prova del gioco: si gioca, e non conta nei tuoi risultati."
+      "prototypeText": "È una prima prova del gioco: si gioca, e non conta nei tuoi risultati.",
+      "fromPage": "Dalla pagina {page}",
+      "fromPageLater": "Quaderno {notebook}, pagina {page}"
     },
     "opening": {
       "picture": "Una casa in montagna alle prime luci, con una finestra accesa.",

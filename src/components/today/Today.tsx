@@ -81,6 +81,7 @@ import {
   trailToday,
 } from "@/lib/today";
 import { useWelcome } from "@/lib/welcome";
+import { isPrototype } from "@/prototypes";
 import { futureGameAt, storyLocale, tasksFor } from "@/story";
 import { Assigned, useAssigned } from "./Assigned";
 import { SessionCard } from "./SessionCard";
@@ -451,9 +452,21 @@ function StoryDay({
   const { story, progress, teller } = view;
   const turns = progress.pace.turnsPage;
   const page = turns ? progress.here.content : null;
-  const games = today.slots.map((slot, i) => ({
+  const planned = today.slots.map((slot) => ({
     slug: slot.exercise,
     title: localized(slot.title, locale) || slot.exercise,
+  }));
+  // The page's own game, where it is still a first try-out: the session opens with it, so
+  // it stands first among the day's games, as the page tells it.
+  const own = page ? futureGameAt(progress.here.page) : null;
+  const trial = own && isPrototype(own.slug) ? own : null;
+  const games = [
+    ...(trial
+      ? [{ slug: trial.slug, title: trial.title[storyLocale(locale)] }]
+      : []),
+    ...planned,
+  ].map((game, i) => ({
+    ...game,
     state: i === 0 ? ("next" as const) : ("ready" as const),
   }));
   const moved = useMoved(today.slots);
@@ -518,7 +531,7 @@ function StoryDay({
       {children}
       {why && page && walk && (
         <Sheet title={tStory("whyTitle", walk)} onClose={() => setWhy(false)}>
-          <Tasks view={view} games={games} />
+          <Tasks view={view} games={planned} own={own} />
         </Sheet>
       )}
     </Page>
@@ -528,30 +541,46 @@ function StoryDay({
 /**
  * Why each of the day's games is on the walk: the page's own reason where it planned the
  * game, else the story's reason for it; a game the story has never met is named and
- * nothing is made up for it.
+ * nothing is made up for it. The page's own game comes first where it can be tried; one
+ * that cannot yet is a line above them.
  */
 function Tasks({
   view,
   games,
+  own,
 }: {
   view: StoryNow;
+  /** The games the program gives. */
   games: readonly { slug: string; title: string }[];
+  /** The page's own game in the design, where the catalogue does not have it yet. */
+  own: ReturnType<typeof futureGameAt>;
 }) {
   const t = useTranslations("story.today");
   const locale = storyLocale(useLocale());
   const { here } = view.progress;
-  // the page's own game in the design, where it is one still being built
-  const building = futureGameAt(here.page);
-  const tasks = tasksFor(
+  const trial = own && isPrototype(own.slug) ? own : null;
+  const tasks: {
+    slug: string;
+    title: string;
+    reason: string | null;
+    note?: string;
+  }[] = tasksFor(
     view.story,
     here.content,
     games.map((game) => game.slug)
-  );
+  ).map((task, i) => ({ ...task, title: games[i].title }));
+  if (trial)
+    tasks.unshift({
+      slug: trial.slug,
+      title: trial.title[locale],
+      reason: trial.what[locale],
+      note: t("trial"),
+    });
   return (
     <>
-      {building && (
+      {own && !trial && (
         <p className="g-small mt-0 mb-3.5">
-          {t("ownGame", { title: building.title[locale] })}
+          {t("ownGame", { title: own.title[locale] })}
         </p>
       )}
       <ul className="m-0 flex list-none flex-col gap-3.5 p-0">
@@ -559,7 +588,8 @@ function Tasks({
           <li key={`${task.slug}-${i}`} className="flex items-start gap-3">
             <GameCoin slug={task.slug} size={48} />
             <div className="min-w-0 flex-1">
-              <b className="g-body block">{games[i].title}</b>
+              <b className="g-body block">{task.title}</b>
+              {task.note && <b className="g-small block">{task.note}</b>}
               {task.reason && <p className="g-small m-0">{task.reason}</p>}
             </div>
           </li>

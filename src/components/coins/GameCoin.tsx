@@ -1,10 +1,10 @@
 /**
- * The coin of any exercise: its own for the six picture-book games, a plain disc for an
- * exercise that has none (an older package, one still to be drawn).
+ * The coin of any exercise: its own for the six picture-book games and the first
+ * try-outs, a plain disc for an exercise that has none (an older package, a new one).
  */
 import { GlassIcon, IconDisc } from "@/components/glass";
 import { Coin, type CoinState } from "./Coin";
-import { isGameSlug } from "./games";
+import { hasCoin } from "./games";
 
 export function GameCoin({
   slug,
@@ -18,7 +18,7 @@ export function GameCoin({
   ring?: boolean;
   live?: boolean;
 }) {
-  if (isGameSlug(slug)) return <Coin slug={slug} size={size} {...rest} />;
+  if (hasCoin(slug)) return <Coin slug={slug} size={size} {...rest} />;
   return (
     <span
       className="inline-flex flex-none items-center justify-center"

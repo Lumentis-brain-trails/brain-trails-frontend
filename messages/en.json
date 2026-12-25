@@ -7718,7 +7718,8 @@
       "close": "Close",
       "oneMore": "The next page is ready, if you feel like another walk.",
       "withProgram": "{name}'s story, a page a day, comes with a program.",
-      "ownGame": "This page's own game, {title}, is under construction. Today's tasks are these."
+      "ownGame": "This page's own game, {title}, is under construction. Today's tasks are these.",
+      "trial": "First try-out"
     },
     "session": {
       "continue": "Continue",
@@ -7745,7 +7746,9 @@
       "place": "Its place in the valley: {from} → {to}.",
       "try": "Try it",
       "prototype": "First try-out",
-      "prototypeText": "This is a first try-out of the game: you can play it, and it does not count in your results."
+      "prototypeText": "This is a first try-out of the game: you can play it, and it does not count in your results.",
+      "fromPage": "From page {page}",
+      "fromPageLater": "Notebook {notebook}, page {page}"
     },
     "opening": {
       "picture": "A house in the mountains at first light, one window lit.",

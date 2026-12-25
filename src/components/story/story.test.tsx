@@ -21,7 +21,7 @@ import { Today } from "@/components/today/Today";
 import { ExercisePlay } from "@/components/training/ExercisePlay";
 import { resetStoryClockForTests } from "@/lib/story";
 import { resetPinnedWorkspace } from "@/lib/workspace";
-import { storyFor } from "@/story";
+import { futureGameAt, storyFor } from "@/story";
 import {
   CARDS,
   PROGRAM,
@@ -279,6 +279,27 @@ describe("Today", () => {
     expect(within(sheet).getByText(story.tasks.attraversamento)).toBeTruthy();
   });
 
+  test("on a page whose own game is a first try-out, that game is the day's first", async () => {
+    world = storyWorld(3, NOW);
+    renderApp(<Today />);
+    const card = await start();
+    const coins = within(card).getAllByRole("img", { hidden: true });
+    expect(coins.map((coin) => coin.getAttribute("aria-label"))).toEqual([
+      "The right word, the next one",
+      "The crossing",
+      "The kitchen",
+    ]);
+    fireEvent.click(screen.getByRole("button", { name: t.today.why }));
+    const first = within(screen.getByRole("dialog")).getAllByRole(
+      "listitem"
+    )[0];
+    expect(first.textContent).toContain("The right word");
+    expect(first.textContent).toContain(t.today.trial);
+    expect(first.textContent).toContain(futureGameAt(4)!.what.en);
+    // nothing is "under construction" about a game that can be tried
+    expect(screen.queryByText(/is under construction/)).toBeNull();
+  });
+
   test("after the day's page, says when the next one opens, with the page in colour", async () => {
     world = storyWorld(5, NOW, 0);
     world.answers["me/program"] = {
@@ -328,22 +349,62 @@ describe("Today", () => {
 });
 
 describe("the games", () => {
-  test("one not open yet is in outline with its page; the six to come are named", async () => {
+  /** The tiles as they stand, by name; a closed one is no link. */
+  const tiles = () =>
+    [...document.querySelectorAll(".g-tiles > li")].map((tile) => ({
+      name: tile.querySelector(".g-body")!.textContent,
+      href: tile.querySelector("a")?.getAttribute("href") ?? null,
+      coin: tile.querySelector("[data-state]")!.getAttribute("data-state"),
+    }));
+
+  test("stand in the order the pages open them, the try-outs among the others", async () => {
     renderApp(<GamesPage />);
-    expect(
-      await screen.findByText("Opens at page 8 of the notebook")
-    ).toBeTruthy();
-    expect(screen.getByText("Opens at page 9 of the notebook")).toBeTruthy();
-    // at page 5 the roundabout is open; the two others are not links
-    expect(screen.getByRole("link", { name: /The roundabout/ })).toBeTruthy();
-    expect(screen.queryByRole("link", { name: /Lunch/ })).toBeNull();
-    // the six still to be made, each with its try-out today
-    const building = screen.getAllByRole("link", {
-      name: new RegExp(t.games.prototype),
-    });
-    expect(building.map((a) => a.getAttribute("href"))).toEqual(
-      [1, 4, 7, 10, 11, 12].map((n) => `/path/building/${n}`)
+    // at page 5: the lunch, the assembly and the try-outs of the pages to come are closed
+    const closed = await screen.findByText("Opens at page 8 of the notebook");
+    expect(closed.classList.contains("sr-only")).toBe(true);
+    // what is seen is short, and not said twice
+    expect(screen.getByText("From page 8").getAttribute("aria-hidden")).toBe(
+      "true"
     );
+    const all = tiles();
+    expect(all.map((tile) => tile.name)).toEqual([
+      "The crossing",
+      "The market stall",
+      "The kitchen",
+      "The station clock",
+      "The right word",
+      "The roundabout",
+      "Remember to…",
+      "Lunch",
+      "Assembly",
+      "The platform",
+      "The feast in the square",
+      "The other door",
+    ]);
+    expect(
+      all.filter((tile) => tile.href === null).map((tile) => tile.name)
+    ).toEqual(all.slice(6).map((tile) => tile.name));
+    expect(all.map((tile) => tile.coin === "locked")).toEqual(
+      all.map((tile) => tile.href === null)
+    );
+    // an open try-out says what it is, and leads to its own page
+    expect(
+      screen
+        .getAllByRole("link", { name: new RegExp(t.games.prototype) })
+        .map((a) => a.getAttribute("href"))
+    ).toEqual(["/path/building/1", "/path/building/4"]);
+  });
+
+  test("what today's session asks for is never closed", async () => {
+    const slot = PROGRAM.today.slots[0];
+    world.answers["me/program"] = {
+      ...PROGRAM,
+      organisation: null,
+      today: { ...PROGRAM.today, slots: [{ ...slot, exercise: "montaggio" }] },
+    };
+    renderApp(<GamesPage />);
+    expect(await screen.findByRole("link", { name: /Assembly/ })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: /Lunch/ })).toBeNull();
   });
 
   test("a game already played is open whatever the page", async () => {

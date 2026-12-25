@@ -3,7 +3,7 @@
 Two looks live side by side, and a page wears one of them:
 
 - **The glass look** is the app of the person who trains: one painted landscape in the
-  Lumentis palette, panels of cream glass, five people, six coins. Its own section is at
+  Lumentis palette, panels of cream glass, five people, a coin for each game. Its own section is at
   the end of this page.
 - **The quiet look**, everything until then, stays for the entry and sign-in pages, the
   recordings and trails, the class areas, the admin pages and the console. A clinic's
@@ -470,8 +470,12 @@ One per game: an object with a small face, in full colour, on a flat disc in the
 of what it trains, with a hard-edged shadow. They stay apart at 48 px and in grey. The
 same drawing opened up (`GameScene`) is the top of the game's page. The games themselves
 keep their own look. A coin is the only thing in a game's own colour: on the games'
-page each stands on a tile of the room's paper (`GameTile`), two across, so that the
-six are all in sight; a tick or a padlock on a coin is in the palette's navy and ink.
+page each stands on a tile of the room's paper (`GameTile`), two across on a phone; a tick
+or a padlock on a coin is in the palette's navy and ink. The tiles are all as high as the
+highest, with the coins on one line at the top and the badges on one line at the bottom,
+in the order the story opens the games; one not open yet is in outline, with "From page
+8" where the level would be. The story's first try-outs have a coin each too
+(`coins/trialArt.tsx`, copied from the phone app), in six more colours.
 
 ### The pictures of "Why trails"
 

@@ -116,7 +116,10 @@ describe("a session as a walk of the story", () => {
   test("a game a page opens is news only to who has not played it", () => {
     expect(gamesOpened(walkOf(viewAt(3)))).toEqual(["rotonda-amici"]);
     expect(gamesOpened(walkOf(viewAt(3, { played: ["rotonda-amici"] })))).toEqual([]);
-    expect(gamesOpened(walkOf(viewAt(8)))).toEqual([]);
+    // a first try-out opens with its own page, like the others
+    expect(gamesOpened(walkOf(viewAt(8)))).toEqual(["binario"]);
+    expect(gamesOpened(walkOf(viewAt(7)))).toEqual(["montaggio"]);
+    expect(gamesOpened(walkOf(viewAt(1)))).toEqual([]);
   });
 
   test("the pages whose own game is still being built say which", () => {

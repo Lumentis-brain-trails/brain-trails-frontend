@@ -19,6 +19,22 @@ export function isGameSlug(slug: string): slug is GameSlug {
   return (GAME_SLUGS as readonly string[]).includes(slug);
 }
 
+/** The story's games that are first try-outs: they have a coin too, and no level. */
+export const TRIAL_SLUGS = [
+  "orologio",
+  "parola-giusta",
+  "ricordati",
+  "binario",
+  "festa-in-piazza",
+  "altra-porta",
+] as const;
+export type TrialSlug = (typeof TRIAL_SLUGS)[number];
+export type CoinSlug = GameSlug | TrialSlug;
+
+export function hasCoin(slug: string): slug is CoinSlug {
+  return isGameSlug(slug) || (TRIAL_SLUGS as readonly string[]).includes(slug);
+}
+
 /** One colour per ability, in four flat tones and two papers, with the ink that reads. */
 export interface Hue {
   main: string;
@@ -89,6 +105,60 @@ export const HUES = {
     ink: "#084038",
     on: "#FFFFFF",
   },
+  sky: {
+    main: "#83A7E3",
+    dark: "#2F4A86",
+    light: "#CFE0F8",
+    shade: "#5F86CB",
+    tint: "#DCE8FA",
+    ink: "#26407A",
+    on: "#17302C",
+  },
+  clay: {
+    main: "#DE9A6E",
+    dark: "#7A3F1C",
+    light: "#F6D6BF",
+    shade: "#C27B4E",
+    tint: "#F8E2D2",
+    ink: "#6B3514",
+    on: "#17302C",
+  },
+  dawn: {
+    main: "#F6B3A6",
+    dark: "#8C3F4A",
+    light: "#FDE0D9",
+    shade: "#E58F86",
+    tint: "#FBE1DB",
+    ink: "#74303B",
+    on: "#17302C",
+  },
+  mint: {
+    main: "#97D6BE",
+    dark: "#22604D",
+    light: "#D5F0E5",
+    shade: "#69B699",
+    tint: "#DAF1E7",
+    ink: "#1A5242",
+    on: "#17302C",
+  },
+  plum: {
+    main: "#B67BB0",
+    dark: "#532552",
+    light: "#E9CDE6",
+    shade: "#965B90",
+    tint: "#EFDCED",
+    ink: "#4F214E",
+    on: "#17302C",
+  },
+  sand: {
+    main: "#E8CF9E",
+    dark: "#77572A",
+    light: "#F8ECD2",
+    shade: "#CFAE72",
+    tint: "#F6EAD0",
+    ink: "#624519",
+    on: "#17302C",
+  },
 } as const satisfies Record<string, Hue>;
 export type HueName = keyof typeof HUES;
 
@@ -135,6 +205,20 @@ export const GAMES: Record<GameSlug, Game> = {
   },
 };
 
+/** The try-outs' coins: a colour each, and where the object sits. */
+export const TRIALS: Record<TrialSlug, Pick<Game, "hue" | "place">> = {
+  orologio: { hue: "sky", place: [4, 6, 0.95] },
+  "parola-giusta": { hue: "clay", place: [4, 6, 0.95] },
+  ricordati: { hue: "dawn", place: [3, 4, 0.96] },
+  binario: { hue: "mint", place: [6, 10, 0.92] },
+  "festa-in-piazza": { hue: "plum", place: [10, 8, 0.89] },
+  "altra-porta": { hue: "sand", place: [12, 10, 0.88] },
+};
+
+/** The colour and the place of any coin. */
+export const coinOf = (slug: CoinSlug): Pick<Game, "hue" | "place"> =>
+  isGameSlug(slug) ? GAMES[slug] : TRIALS[slug];
+
 /** The colour of a game, its own or the water's for one the look does not know. */
 export const hueOf = (slug: string): Hue =>
-  HUES[isGameSlug(slug) ? GAMES[slug].hue : "water"];
+  HUES[hasCoin(slug) ? coinOf(slug).hue : "water"];

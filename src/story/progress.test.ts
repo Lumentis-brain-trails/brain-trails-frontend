@@ -590,6 +590,7 @@ describe("where the person is", () => {
       "game attraversamento",
       "game banco-del-mercato",
       "game cucina",
+      "game orologio",
     ]);
     expect(progress.games.waiting).toEqual([
       { slug: "montaggio", atPage: 9 },

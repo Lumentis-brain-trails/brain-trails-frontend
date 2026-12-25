@@ -68,7 +68,10 @@ export function SessionCard({
             <GlassIcon name="play" size="1.1em" />
           </span>
         </span>
-        <GameRow games={games} size={compact ? 56 : 72} />
+        <GameRow
+          games={games}
+          size={compact ? 56 : games.length > 3 ? 62 : 72}
+        />
         {moved ? (
           <span className="g-small block text-center font-bold" aria-hidden>
             {moved}

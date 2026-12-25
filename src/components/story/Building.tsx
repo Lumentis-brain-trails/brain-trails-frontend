@@ -16,6 +16,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { Character } from "@/components/cast/Character";
 import type { Who } from "@/components/cast/shapes";
+import { GameCoin } from "@/components/coins/GameCoin";
 import { BigButton, Foot, Panel, Screen } from "@/components/glass";
 import { FocusTitle } from "@/components/moments/Moment";
 import { FreeGame } from "@/components/training/FreeGame";
@@ -54,9 +55,12 @@ export function BuildingMoment({
         <Character who={teller} pose="explain" size={200} />
       </div>
       <Panel tone="strong" className="flex flex-col gap-2">
-        <div>
-          <FocusTitle>{game.title[locale]}</FocusTitle>
-          <p className="g-small mt-1 mb-0">{game.area[locale]}</p>
+        <div className="flex items-center gap-3">
+          <GameCoin slug={game.slug} size={72} />
+          <div className="min-w-0">
+            <FocusTitle>{game.title[locale]}</FocusTitle>
+            <p className="g-small mt-1 mb-0">{game.area[locale]}</p>
+          </div>
         </div>
         <b className="g-tag self-start">
           {t(onPlay ? "prototype" : "building")}
@@ -89,7 +93,8 @@ export function PrototypeStage({
   onEnd,
 }: {
   slug: string;
-  onEnd: () => void;
+  /** The visit's summary: `left` when the person went away from the pause. */
+  onEnd: (summary: Record<string, unknown>) => void;
 }) {
   const game = FUTURE_GAMES.find((one) => one.slug === slug);
   const version = prototypeVersion(slug);
