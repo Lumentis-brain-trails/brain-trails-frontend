@@ -162,7 +162,9 @@ export function Coin({
 
 /**
  * The coin's own world opened up: the picture at the top of a game's page, with the
- * object alive in it. It fills its (positioned) parent and is always decoration.
+ * object alive in it. It fills its (positioned) parent and is always decoration. The
+ * world is cut where it must be; the object is always whole, in the room that neither
+ * the way back nor the panel below covers (`.g-game-figure`).
  */
 export function GameScene({
   slug,
@@ -172,25 +174,37 @@ export function GameScene({
   className?: string;
 }) {
   const id = useSafeId();
-  const { hue, page } = GAMES[slug];
+  const { hue } = GAMES[slug];
   const top = 216.6 - 222;
   return (
-    <svg
-      aria-hidden
-      className={cn("absolute inset-0 h-full w-full", styles.live, className)}
-      viewBox="0 0 240 216.6"
-      preserveAspectRatio="xMidYMax slice"
-    >
-      <rect x="-400" y="-400" width="1040" height="640" fill={HUES[hue].main} />
-      <g transform={`translate(0 ${top})`}>
-        {slug === "banco-del-mercato" && AWNING.page}
-        {WORLD[slug]}
-      </g>
-      <g
-        transform={`translate(${28 + page[0]} ${top + page[1] + 4}) scale(0.78)`}
+    <div aria-hidden className={cn("absolute inset-0", styles.live, className)}>
+      <svg
+        className="absolute inset-0 h-full w-full"
+        viewBox="0 0 240 216.6"
+        preserveAspectRatio="xMidYMax slice"
       >
-        <Thing slug={slug} id={id} />
-      </g>
-    </svg>
+        <rect
+          x="-400"
+          y="-400"
+          width="1040"
+          height="640"
+          fill={HUES[hue].main}
+        />
+        <g transform={`translate(0 ${top})`}>
+          {slug === "banco-del-mercato" && AWNING.page}
+          {WORLD[slug]}
+        </g>
+      </svg>
+      <div className="g-game-figure">
+        <svg
+          className="block h-full w-full"
+          viewBox="14 24 212 206"
+          preserveAspectRatio="xMidYMax meet"
+          overflow="visible"
+        >
+          <Thing slug={slug} id={id} />
+        </svg>
+      </div>
+    </div>
   );
 }

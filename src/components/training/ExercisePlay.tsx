@@ -215,7 +215,8 @@ function GamePage({
             tGames(`how.${slug}.c`),
           ]}
         />
-        <p className="g-small mt-4 mb-0">{t("calm")}</p>
+        {/* the lunch has a bar that empties: "no clock" would not be true of it */}
+        {slug !== "pranzo" && <p className="g-small mt-4 mb-0">{t("calm")}</p>}
       </Panel>
       <Speech who={host}>
         {tCast(line.key)} <Listen line={line.key} />

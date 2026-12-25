@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 import { TRAIL } from "@/lib/exercises/trail";
-import { Coin, type CoinState } from "./Coin";
+import { Coin, type CoinState, GameScene } from "./Coin";
 import { CoinRow } from "./CoinRow";
 import { GameTile } from "./GameTile";
 import { GAMES, GAME_SLUGS, HUES, hueOf, isGameSlug } from "./games";
@@ -46,6 +46,19 @@ test("no two drawings on a page share an id", () => {
   const ids = [...container.querySelectorAll("[id]")].map((e) => e.id);
   expect(ids).toHaveLength(6);
   expect(new Set(ids).size).toBe(6);
+});
+
+test("on its page a game's figure is a drawing of its own, never cut with the world", () => {
+  for (const slug of GAME_SLUGS) {
+    const { container, unmount } = render(<GameScene slug={slug} />);
+    const [world, figure] = container.querySelectorAll("svg");
+    expect(world.getAttribute("preserveAspectRatio")).toBe("xMidYMax slice");
+    expect(world.querySelector("filter")).toBeNull();
+    expect(figure.getAttribute("preserveAspectRatio")).toBe("xMidYMax meet");
+    expect(figure.querySelector("filter")).toBeTruthy();
+    expect(figure.closest(".g-game-figure")).toBeTruthy();
+    unmount();
+  }
 });
 
 test("a tile is one link with the game's name and what it trains", () => {

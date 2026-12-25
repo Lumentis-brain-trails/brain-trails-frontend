@@ -7,7 +7,9 @@
   game's pause instead of losing the round, and does not break a session. "Your sessions"
   is a panel for each day with the games as coins. Reminders have the time in large, with
   Earlier and Later. A game stands at the level the server keeps, up to seven. A round
-  that could not be sent goes later, and a page that breaks says so in its place.
+  that could not be sent goes later, and a page that breaks says so in its place. On a
+  game's page its figure is drawn whole, and the lunch, whose bar empties, no longer says
+  there is no clock.
 - The person's room wears the Lumentis palette, as the phone app does (`docs/DESIGN.md`,
   "The palette"; the values are the phone app's `docs/PALETTE.md`). The logo's blues are
   what is read and pressed, its orange is "here" and "yours", cream is the paper. There

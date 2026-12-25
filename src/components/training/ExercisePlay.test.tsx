@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, expect, test, vi } from "vitest";
 import messages from "../../../messages/en.json";
+import { GAME_SLUGS } from "@/components/coins/games";
 import { ExercisePlay } from "./ExercisePlay";
 import { leadsTo } from "@/test/leads";
 
@@ -75,6 +76,18 @@ function renderPlay(props: Partial<Parameters<typeof ExercisePlay>[0]> = {}) {
     </NextIntlClientProvider>
   );
 }
+
+test("every game says there is no clock, but the lunch, whose bar empties", async () => {
+  for (const slug of GAME_SLUGS) {
+    get.mockResolvedValue({ ...DETAIL, slug });
+    renderPlay({ slug });
+    expect(await screen.findByRole("heading", { level: 1 })).toBeTruthy();
+    expect(screen.queryAllByText(messages.training.play.calm)).toHaveLength(
+      slug === "pranzo" ? 0 : 1
+    );
+    cleanup();
+  }
+});
 
 test("one button starts the round; the end says well done and leads home", async () => {
   get.mockResolvedValue(DETAIL);

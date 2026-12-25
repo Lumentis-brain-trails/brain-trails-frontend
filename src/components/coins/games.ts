@@ -99,8 +99,6 @@ export interface Game {
   move?: "bob" | "roll" | "hop" | "sway";
   /** Where the object sits on the coin: x, y, scale. */
   place: readonly [number, number, number];
-  /** How the object is nudged on the game's page. */
-  page: readonly [number, number];
 }
 
 export const GAMES: Record<GameSlug, Game> = {
@@ -109,36 +107,31 @@ export const GAMES: Record<GameSlug, Game> = {
     host: "paolo",
     move: "bob",
     place: [4, 8, 0.94],
-    page: [-4, 18],
   },
   "rotonda-amici": {
     hue: "water",
     host: "laura",
     move: "roll",
     place: [5, 8, 0.95],
-    page: [0, 14],
   },
   "banco-del-mercato": {
     hue: "leaf",
     host: "maria",
     move: "hop",
     place: [5, 6, 0.95],
-    page: [0, 26],
   },
   cucina: {
     hue: "violet",
     host: "frank",
     move: "sway",
     place: [9, 4, 0.93],
-    page: [2, 8],
   },
-  pranzo: { hue: "sun", host: "paolo", place: [4, 2, 0.97], page: [0, 12] },
+  pranzo: { hue: "sun", host: "paolo", place: [4, 2, 0.97] },
   montaggio: {
     hue: "pine",
     host: "rosa",
     move: "hop",
     place: [5, 2, 0.96],
-    page: [0, 16],
   },
 };
 
