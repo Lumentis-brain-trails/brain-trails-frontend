@@ -2962,7 +2962,52 @@
         "back": "Indietro"
       },
       "show": "Mostra",
-      "hide": "Nascondi"
+      "hide": "Nascondi",
+      "keep": "Mantieni l'accesso",
+      "keepHint": "Non su un computer che usano anche altre persone.",
+      "forgot": "Hai dimenticato la password?"
+    },
+    "forgot": {
+      "title": "Hai dimenticato la password?",
+      "text": "Scrivi l'indirizzo email del tuo account. Ti mandiamo un link per scegliere una nuova password.",
+      "email": "Email",
+      "submit": "Mandami il link",
+      "sending": "Invio in corso…",
+      "tooMany": "Troppe richieste per ora. Aspetta un po' e riprova.",
+      "back": "Torna all'accesso",
+      "sent": {
+        "title": "Ora guarda la tua email.",
+        "text": "Se {email} ha un account, un nostro messaggio è in arrivo.",
+        "open": "Apri il messaggio e tocca il link che contiene.",
+        "choose": "Scegli una nuova password nella pagina che si apre.",
+        "signIn": "Accedi con quella: qui, o nell'app sul telefono.",
+        "hour": "Il link vale per un'ora.",
+        "nothing": "Dopo qualche minuto non c'è niente? Guarda anche nella cartella dello spam. Se questo indirizzo non ha un account non arriva niente: prova con quello che hai usato per registrarti.",
+        "again": "Riprova"
+      }
+    },
+    "reset": {
+      "title": "Scegli una nuova password.",
+      "password": "Nuova password",
+      "tooShort": "Troppo corta: scrivi almeno {min} caratteri.",
+      "passwordRefused": "Questa password non si può usare. Scegline un'altra.",
+      "submit": "Salva la nuova password",
+      "saving": "Salvataggio…",
+      "askAgain": "Mandami un nuovo link",
+      "done": {
+        "title": "La nuova password è salvata.",
+        "phone": "Se usi l'app sul telefono, torna nell'app e accedi con la nuova password.",
+        "site": "Se usi il sito, accedi qui.",
+        "signIn": "Accedi"
+      },
+      "refused": {
+        "title": "Questo link non vale più.",
+        "text": "Ogni link vale una volta sola, per un'ora. Chiedine uno nuovo e aprilo appena arriva."
+      },
+      "missing": {
+        "title": "Apri il link nell'email.",
+        "text": "Questa pagina si apre dal messaggio che ti abbiamo mandato. Se non lo hai più, chiedine uno nuovo."
+      }
     },
     "pending": {
       "approved": {

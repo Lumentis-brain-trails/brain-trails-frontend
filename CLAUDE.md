@@ -81,6 +81,18 @@ npm run e2e                              # Playwright; needs the local backend (
 - Keep `@emnapi/*` exact devDependencies (Linux `npm ci` needs them).
 - Conventional Commits; PR title becomes the squash commit.
 
+## Signing in, staying signed in, a forgotten password (backend V6-0011)
+
+`src/lib/session.ts` is the one place that writes the two cookies: `bt_token` (access,
+about two hours) and `bt_refresh`, there only with "Keep me signed in" (on by default at
+`/login` and `/join`). `src/middleware.ts` renews before a page, the BFF proxy before a call
+or once after a 401 `unauthorized`; only `refresh_invalid` signs out, and trouble in the
+renewal answers 503 `network`, never a 401. `docs/ARCHITECTURE.md` has the whole of it.
+`/forgot` asks for the link and `/reset?token=...` is what the email opens, on any phone and
+for whoever uses the app too: the token moves from the address to the tab's
+`sessionStorage` (`src/lib/linkToken.ts`, shared with `/join`), and the page is sent with
+`Referrer-Policy: no-referrer`. Nothing on it may ask another site for anything.
+
 ## The remote console (backend plan V4, sprint T5)
 
 Behind `console_remote` + `live`. `src/app/(app)/live/[session]` is a carer's console

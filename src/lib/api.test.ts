@@ -191,7 +191,25 @@ describe("api client", () => {
     const spy = mockFetch(200, { status: "ok" });
     await api.login("a@b.it", "pw-long-enough");
     expect(spy.mock.calls[0][0]).toBe("/api/auth/login");
+    expect(JSON.parse(spy.mock.calls[0][1].body)).toEqual({
+      email: "a@b.it",
+      password: "pw-long-enough",
+    });
     await api.logout();
     expect(spy.mock.calls[1][0]).toBe("/api/auth/logout");
+  });
+
+  test("a sign-in that lasts and a second factor are asked for by name", async () => {
+    const spy = mockFetch(200, { status: "ok" });
+    await api.login("a@b.it", "pw-long-enough", {
+      code: "123456",
+      keepSignedIn: true,
+    });
+    expect(JSON.parse(spy.mock.calls[0][1].body)).toEqual({
+      email: "a@b.it",
+      password: "pw-long-enough",
+      code: "123456",
+      keep_signed_in: true,
+    });
   });
 });

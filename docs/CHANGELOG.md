@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **A sign-in that lasts.** "Keep me signed in", on by default at the sign-in page and at
+  an invitation: the server renews the sign-in by itself, and only the backend saying it is
+  over asks for the password again. A failing network signs nobody out.
+- **A forgotten password**: a line at the sign-in page, `/forgot` to ask for the link and
+  `/reset`, the page the email opens, for the website and for the phone app alike. Whom to
+  call is said there and at the registration too, where the deployment gives somebody.
 - The person's room behaves as the phone app does, screen by screen (`docs/APP-PARITY.md`,
   "Screen by screen"). The way back goes where one came from; the browser's Back opens a
   game's pause instead of losing the round, and does not break a session. "Your sessions"

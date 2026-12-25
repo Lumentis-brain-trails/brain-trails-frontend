@@ -14,6 +14,8 @@ const ROOT = path.resolve(__dirname, "../../..");
 const FILES = [
   "src/app/(public)/login/page.tsx",
   "src/app/(public)/register/page.tsx",
+  "src/app/(public)/forgot/page.tsx",
+  "src/app/(public)/reset/page.tsx",
   "src/app/(door)/join/page.tsx",
   "src/components/account/SecondFactor.tsx",
 ];

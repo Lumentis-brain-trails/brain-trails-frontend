@@ -16,8 +16,9 @@ export class ApiRequestError extends Error {
 
 /**
  * A 401 `unauthorized` from the BFF means the session is gone, not that the call was
- * wrong: the `bt_token` cookie outlived its 115 minutes (the backend then answers
- * "missing bearer token") or the JWT no longer verifies. Other 401s, such as
+ * wrong: the access token ran out and nothing renews it, because the person did not ask
+ * to stay signed in or the backend says that sign-in is over (`src/lib/session.ts`; a
+ * renewal that could not be asked is a 503, never this). Other 401s, such as
  * `invalid_credentials` for a wrong password, are the caller's to show.
  */
 function isSessionLost(path: string, status: number, error: ApiError): boolean {
@@ -184,6 +185,17 @@ function write<T>(
   );
 }
 
+/** What a sign-in may carry besides the address and the password. */
+export interface SignInOptions {
+  /** The second factor's, asked for with a 401 `mfa_code_required`. */
+  code?: string;
+  /**
+   * Stay signed in on this browser: the server keeps a second cookie that renews the
+   * first (`src/lib/session.ts`). Without it the sign-in ends with the access token.
+   */
+  keepSignedIn?: boolean;
+}
+
 /** A page of a list, as the backend pages every list (`X-Next-Cursor`). */
 export interface Page<T> {
   items: T[];
@@ -206,11 +218,19 @@ export const api = {
     write<T>("PUT", path, body, options),
   patch: <T>(path: string, body?: unknown, options?: WriteOptions) =>
     write<T>("PATCH", path, body, options),
-  /** `code` is the second factor's, asked for with a 401 `mfa_code_required`. */
-  login: (email: string, password: string, code?: string) =>
+  login: (
+    email: string,
+    password: string,
+    { code, keepSignedIn = false }: SignInOptions = {}
+  ) =>
     request<{ status: string }>("/api/auth/login", {
       method: "POST",
-      body: JSON.stringify({ email, password, ...(code ? { code } : {}) }),
+      body: JSON.stringify({
+        email,
+        password,
+        ...(code ? { code } : {}),
+        ...(keepSignedIn ? { keep_signed_in: true } : {}),
+      }),
     }),
   delete: <T>(path: string, body?: unknown, options?: WriteOptions) =>
     write<T>("DELETE", path, body, options),

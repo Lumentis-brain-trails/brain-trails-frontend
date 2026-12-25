@@ -232,6 +232,7 @@ function ClientJoin({
 }) {
   const t = useTranslations("join");
   const tRegister = useTranslations("public.register");
+  const tLogin = useTranslations("public.login");
   const tAccept = useTranslations("app.accept");
   const errorMessage = useErrorMessage();
   const locale = useFormatLocale();
@@ -240,6 +241,7 @@ function ClientJoin({
   const [password, setPassword] = useState("");
   const [adult, setAdult] = useState(false);
   const [consent, setConsent] = useState(false);
+  const [keep, setKeep] = useState(true); // as on the sign-in page
   // the token stays in this tab's storage, never in a URL (`src/lib/joinToken.ts`)
   const here = "/join";
   const register = useMutation({
@@ -254,7 +256,7 @@ function ClientJoin({
       });
       // a new account, made here: its first Today opens the welcome
       expectWelcome(offer.email);
-      await api.login(offer.email, password);
+      await api.login(offer.email, password, { keepSignedIn: keep });
     },
     onSuccess: () => {
       forgetJoinToken();
@@ -395,6 +397,14 @@ function ClientJoin({
                   title={tRegister("consent.coreTick")}
                   checked={consent}
                   onChange={setConsent}
+                />
+              </Rows>
+              <Rows label={tLogin("keep")}>
+                <SwitchRow
+                  title={tLogin("keep")}
+                  hint={tLogin("keepHint")}
+                  checked={keep}
+                  onChange={setKeep}
                 />
               </Rows>
               <BigButton

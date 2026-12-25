@@ -12,6 +12,7 @@ import { useErrorMessage } from "@/lib/errorMessage";
 import { type AccountForm, accountSchema } from "@/lib/schemas";
 import { useValidationMessage } from "@/lib/validationMessage";
 import { AuthPanel } from "@/components/AuthPanel";
+import { PasswordInput } from "@/components/PasswordInput";
 import { SupportContacts } from "@/components/SupportContacts";
 import { Button, ErrorBanner, Field, Input } from "@/components/ui";
 
@@ -30,7 +31,9 @@ function LoginForm() {
   // the phone, or one of the spare codes for who does not have it at hand
   const [asking, setAsking] = useState<"app" | "spare" | null>(null);
   const [code, setCode] = useState("");
-  const [shown, setShown] = useState(false);
+  // on unless they say otherwise: a password asked again every two hours is what makes
+  // somebody stop coming (the backend gives whoever sees other people's data one day)
+  const [keep, setKeep] = useState(true);
   const form = useForm<AccountForm>({ resolver: zodResolver(accountSchema) });
   // each field is named by reference too (`Field`'s `htmlFor`): the password's label
   // was found by a browser and by nothing else that read the page
@@ -51,11 +54,10 @@ function LoginForm() {
   async function onSubmit(values: AccountForm) {
     setError(null);
     try {
-      await api.login(
-        values.email,
-        values.password,
-        asking ? code.trim() : undefined
-      );
+      await api.login(values.email, values.password, {
+        code: asking ? code.trim() : undefined,
+        keepSignedIn: keep,
+      });
       // a session that expired never signed out: nothing of it may show to this one
       queryClient.clear();
       router.push(params.get("from") ?? "/today");
@@ -129,26 +131,24 @@ function LoginForm() {
                 htmlFor={`${id}-password`}
                 error={fieldError(form.formState.errors.password?.message)}
               >
-                <span className="relative block">
-                  <Input
-                    id={`${id}-password`}
-                    type={shown ? "text" : "password"}
-                    autoComplete="current-password"
-                    autoCapitalize="none"
-                    spellCheck={false}
-                    className="pr-24"
-                    {...form.register("password")}
-                  />
-                  {/* typed blind on a tablet, a long password is seldom right */}
-                  <button
-                    type="button"
-                    onClick={() => setShown((s) => !s)}
-                    className="absolute inset-y-0 right-0 min-w-20 px-4 text-[15px] font-semibold text-ink"
-                  >
-                    {t(shown ? "hide" : "show")}
-                  </button>
-                </span>
+                <PasswordInput
+                  id={`${id}-password`}
+                  autoComplete="current-password"
+                  {...form.register("password")}
+                />
               </Field>
+              <label className="flex cursor-pointer items-start gap-3">
+                <input
+                  type="checkbox"
+                  checked={keep}
+                  onChange={(e) => setKeep(e.target.checked)}
+                  className="mt-0.5 h-6 w-6 flex-none accent-(--accent)"
+                />
+                <span className="text-[15px]">
+                  <span className="block font-semibold">{t("keep")}</span>
+                  <span className="block text-ink-2">{t("keepHint")}</span>
+                </span>
+              </label>
             </>
           )}
           <Button
@@ -162,6 +162,14 @@ function LoginForm() {
           >
             {form.formState.isSubmitting ? t("submitting") : t("submit")}
           </Button>
+          {!asking && (
+            <Link
+              href="/forgot"
+              className="flex min-h-11 items-center justify-center text-center text-[16px] font-semibold text-ink underline underline-offset-4"
+            >
+              {t("forgot")}
+            </Link>
+          )}
         </form>
       </AuthPanel>
       {!asking && (

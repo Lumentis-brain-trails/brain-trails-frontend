@@ -42,6 +42,7 @@ import { useTaxonomies } from "@/lib/taxonomies";
 import { useValidationMessage } from "@/lib/validationMessage";
 import { expectWelcome } from "@/lib/welcome";
 import { AuthPanel } from "@/components/AuthPanel";
+import { SupportContacts } from "@/components/SupportContacts";
 import { ListField } from "@/components/form/ListField";
 import {
   type AccountForm,
@@ -579,6 +580,7 @@ export default function RegisterPage() {
           </div>
         )}
       </AuthPanel>
+      <SupportContacts className="mt-7 flex flex-col items-center text-center" />
     </main>
   );
 }

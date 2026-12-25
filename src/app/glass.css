@@ -1738,6 +1738,10 @@
 [data-skin="glass"] .g-cards .type-caption {
   font-size: calc(17px * var(--g-scale));
 }
+/* what is wrong with an answer stands where its hint stood, and no colour says so */
+[data-skin="glass"] .g-cards label [role="alert"] {
+  font-weight: 700;
+}
 /* five answers in a row leave no room for their words at this size */
 [data-skin="glass"] .g-cards .grid-cols-5 {
   grid-template-columns: repeat(

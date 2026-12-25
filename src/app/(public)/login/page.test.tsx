@@ -42,11 +42,10 @@ test("without a second factor, the password is enough", async () => {
   login.mockResolvedValue({ status: "ok" });
   await signIn();
   await waitFor(() => expect(push).toHaveBeenCalledWith("/today"));
-  expect(login).toHaveBeenCalledWith(
-    "ada@example.com",
-    "correct horse",
-    undefined
-  );
+  expect(login).toHaveBeenCalledWith("ada@example.com", "correct horse", {
+    code: undefined,
+    keepSignedIn: true,
+  });
 });
 
 test("the address and the password are each named by a label that points at them", async () => {
@@ -76,11 +75,10 @@ test("the code is asked on the same page and goes with the password", async () =
   fireEvent.change(field, { target: { value: "123 456" } });
   fireEvent.click(screen.getByRole("button", { name: words.submit }));
   expect(await screen.findByText(en.auth.status.mfa_code_invalid)).toBeTruthy();
-  expect(login).toHaveBeenLastCalledWith(
-    "ada@example.com",
-    "correct horse",
-    "123 456"
-  );
+  expect(login).toHaveBeenLastCalledWith("ada@example.com", "correct horse", {
+    code: "123 456",
+    keepSignedIn: true,
+  });
   expect((field as HTMLInputElement).value).toBe("");
 
   // no phone at hand: a spare code in the same place
@@ -126,4 +124,33 @@ test("the password can be read while it is written, and hidden again", async () 
   expect(field.type).toBe("text");
   fireEvent.click(screen.getByRole("button", { name: en.public.login.hide }));
   expect(field.type).toBe("password");
+});
+
+test("on a computer other people use, the sign-in is not kept", async () => {
+  login.mockResolvedValue({ status: "ok" });
+  renderApp(<LoginPage />);
+  const keep = await screen.findByRole("checkbox", {
+    name: new RegExp(words.keep),
+  });
+  expect((keep as HTMLInputElement).checked).toBe(true);
+  fireEvent.click(keep);
+  fireEvent.change(screen.getByLabelText(words.email), {
+    target: { value: "ada@example.com" },
+  });
+  fireEvent.change(screen.getByLabelText(words.password), {
+    target: { value: "correct horse" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: words.submit }));
+  await waitFor(() =>
+    expect(login).toHaveBeenCalledWith("ada@example.com", "correct horse", {
+      code: undefined,
+      keepSignedIn: false,
+    })
+  );
+});
+
+test("whoever forgot the password finds the way", async () => {
+  renderApp(<LoginPage />);
+  const link = await screen.findByRole("link", { name: words.forgot });
+  expect(link.getAttribute("href")).toBe("/forgot");
 });

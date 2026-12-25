@@ -21,6 +21,16 @@ export const SECURITY_HEADERS = [
   { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
 ];
 
+/**
+ * For `/reset`, whose address holds a token when the email opens it: no `Referer` to
+ * anybody, this site included, and no copy kept or listed anywhere. After the general
+ * ones in `headers()`: of two values for one header Next sends the last.
+ */
+export const LINK_PAGE_HEADERS = [
+  { key: "Referrer-Policy", value: "no-referrer" },
+  { key: "X-Robots-Tag", value: "noindex" },
+];
+
 /** For `headers()` in next.config: every path. */
 export async function securityHeaderRoutes() {
   return [{ source: "/:path*", headers: SECURITY_HEADERS }];

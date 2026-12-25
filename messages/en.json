@@ -2962,7 +2962,52 @@
         "back": "Back"
       },
       "show": "Show",
-      "hide": "Hide"
+      "hide": "Hide",
+      "keep": "Keep me signed in",
+      "keepHint": "Not on a computer that other people use.",
+      "forgot": "Forgot your password?"
+    },
+    "forgot": {
+      "title": "Forgot your password?",
+      "text": "Write the email address of your account. We will send you a link to choose a new password.",
+      "email": "Email",
+      "submit": "Send me the link",
+      "sending": "Sending…",
+      "tooMany": "Too many requests for now. Wait a while, then try again.",
+      "back": "Back to sign in",
+      "sent": {
+        "title": "Now look at your email.",
+        "text": "If {email} has an account, a message from us is on its way.",
+        "open": "Open the message and tap the link in it.",
+        "choose": "Choose a new password on the page that opens.",
+        "signIn": "Sign in with it: here, or in the app on your phone.",
+        "hour": "The link works for one hour.",
+        "nothing": "Nothing after a few minutes? Look in the spam folder too. Nothing arrives if this address has no account: try the one you signed up with.",
+        "again": "Try again"
+      }
+    },
+    "reset": {
+      "title": "Choose a new password.",
+      "password": "New password",
+      "tooShort": "Too short: write at least {min} characters.",
+      "passwordRefused": "This password cannot be used. Choose another one.",
+      "submit": "Save the new password",
+      "saving": "Saving…",
+      "askAgain": "Send me a new link",
+      "done": {
+        "title": "Your new password is saved.",
+        "phone": "If you use the app on your phone, go back to it and sign in with the new password.",
+        "site": "If you use the website, sign in here.",
+        "signIn": "Sign in"
+      },
+      "refused": {
+        "title": "This link no longer works.",
+        "text": "Each link works once, for one hour. Ask for a new one and open it as soon as it arrives."
+      },
+      "missing": {
+        "title": "Open the link in the email.",
+        "text": "This page opens from the message we sent you. If you no longer have it, ask for a new one."
+      }
     },
     "pending": {
       "approved": {

@@ -14,7 +14,15 @@ import { ToastProvider } from "@/components/Toast";
  * Its own component, rendering nothing: reading the pathname in `Providers` would
  * re-render the whole tree on every navigation.
  */
-const WAY_IN = ["/login", "/register", "/pending", "/verify", "/join"];
+const WAY_IN = [
+  "/login",
+  "/register",
+  "/pending",
+  "/verify",
+  "/join",
+  "/forgot",
+  "/reset",
+];
 const isWayIn = (pathname: string) => WAY_IN.includes(pathname);
 
 function NavigationRecorder() {
