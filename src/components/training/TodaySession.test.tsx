@@ -359,8 +359,12 @@ const announced = () => screen.getByRole("status").textContent;
 const shown = (text: string) =>
   screen.queryAllByText(text).filter((el) => el.getAttribute("role") === null);
 /** Whether the screen's message, once there, is what holds the focus. */
-const holdsFocus = async (name: string) =>
-  (await heading(name)) === document.activeElement;
+const holdsFocus = async (name: string) => {
+  const title = await heading(name);
+  // given by an effect, which on a busy machine runs a moment after the title is there
+  await waitFor(() => expect(title).toBe(document.activeElement));
+  return true;
+};
 /** The person stopped: said to be fine, and closed by them, never by itself. */
 async function saidEnough() {
   expect(await heading(s.enoughTitle)).toBeTruthy();
