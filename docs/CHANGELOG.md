@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The Android app on `/download` is 0.5.4** (it was 0.5.1), with the same password.
 - **The admin's first page opens with the numbers**: the app's downloads, sign-ups, people
   active, sessions and games over the last 7, 30 or 90 days, against as many days before;
   sign-ups, downloads and people active a day as bars (and as a table); downloads by
