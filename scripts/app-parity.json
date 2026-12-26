@@ -3,7 +3,7 @@
   "app": {
     "repository": "Lumentis-brain-trails/brain-trails-app",
     "branch": "feat/first-app",
-    "commit": "899d6afde59e8bd381ae7007441b0924c010c820"
+    "commit": "1eee8e29e898177f308d864b0cd9c3ecebe2c56b"
   },
   "twins": [
     {
@@ -177,6 +177,7 @@
     }
   ],
   "appOnlyMessages": {
+    "leftRecording": "The name of a headband recording the app was closed on before it went up, and sends at its next opening. A closed page keeps no recording: this site sends it before the page is left.",
     "signIn": "The app's own sign-in screen; here it is the entry page (`public.login`, `auth.status`), with the same sentences for a wrong password, a wrong code and an account that is not open yet.",
     "signedOut": "The app's own screen for a sign-in that ran out; here whoever is signed out meets the sign-in page.",
     "forgot": "The app's own screen for asking the link; here it is `public.forgot`, with the same steps. The page the link opens is this site's alone (`/reset`), for both.",
