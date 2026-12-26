@@ -196,11 +196,3 @@ export function sessionSummary(
 ): Record<string, Record<string, unknown>> {
   return Object.fromEntries(results.map((r) => [r.stepId, r.summary]));
 }
-
-/**
- * Whether any exercise of the run was really played to its end: it reported the level
- * it ended on. A step that could not be opened, timed out or was left reports none.
- */
-export function playedSomething(results: readonly TaskResult[]): boolean {
-  return results.some((r) => typeof r.summary.level === "number");
-}

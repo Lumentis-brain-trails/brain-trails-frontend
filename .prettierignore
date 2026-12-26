@@ -23,6 +23,8 @@ src/story
 src/lib/islandPicture.ts
 src/components/coins/trialArt.tsx
 src/lib/roundOutbox.ts
+src/lib/sessionPlace.ts
+src/lib/sessionPlace.test.ts
 src/lib/storyNotes.ts
 src/lib/storyNotes.test.ts
 src/components/story/zoom.ts

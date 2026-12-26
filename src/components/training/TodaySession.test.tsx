@@ -96,6 +96,14 @@ vi.mock("@/components/protocol/kinds/ExerciseTask", () => ({
           </button>
           <button
             type="button"
+            onClick={() =>
+              ctx.emit({ label: "round_result", kind: "stimulus", meta: {} })
+            }
+          >
+            round over
+          </button>
+          <button
+            type="button"
             onClick={() => end({ d_prime: 2.1, level: endLevel })}
           >
             end of round
@@ -1690,4 +1698,163 @@ test("a page that goes mid-session lets go of it too", async () => {
   view.unmount();
   await tick();
   expect(stay.held).toBe(0);
+});
+
+/** The session's first game, then out of it: today's session was interrupted. */
+async function interrupted() {
+  const view = renderToday();
+  await go();
+  click("end of round");
+  await heading(s.pauseTitle);
+  click(s.stop);
+  await saidEnough();
+  expect(screen.getByText(s.enoughLater)).toBeTruthy();
+  view.unmount();
+  await tick();
+  post.mockClear();
+  seen.length = 0;
+}
+const RESUMED =
+  "What you already did is kept: you carry on from here. About 7 minutes to go.";
+const played = () => seen.map((ctx) => ctx.stepId);
+
+test("an interrupted session goes on from the game it had reached, and finishing the rest finishes the day", async () => {
+  await interrupted();
+  renderToday();
+  // said on the first screen: what was done is kept, and how much is left
+  expect(await screen.findByText(RESUMED)).toBeTruthy();
+  expect(screen.queryByText("About 9 minutes.")).toBeNull();
+  await go();
+  expect(played()).toEqual(["2-post-office"]);
+  click("end of round");
+  await heading(s.doneTitle);
+  expect(finishes()).toEqual([
+    {
+      summary: {
+        "1-garden-gate": { skipped: "played_earlier" },
+        "2-post-office": {
+          exercise: "post-office@0.2.0",
+          d_prime: 2.1,
+          level: 3,
+        },
+      },
+      aborted: false,
+    },
+  ]);
+  // nothing on the timeline for what was not played again
+  expect(
+    events()
+      .filter((e) => e.type === "block_start")
+      .map((e) => e.payload.block_id)
+  ).toEqual(["2-post-office"]);
+});
+
+test("a game left half way is played again from its start; one whose round was over is not", async () => {
+  const half = renderToday();
+  await go();
+  click("a trial");
+  click("leave the game");
+  await saidEnough();
+  // nothing was played to its end: there is no place to come back to
+  expect(screen.queryByText(s.enoughLater)).toBeNull();
+  half.unmount();
+  await tick();
+
+  const over = renderToday();
+  await go();
+  expect(played().at(-1)).toBe("1-garden-gate");
+  click("round over");
+  click("leave the game");
+  await saidEnough();
+  over.unmount();
+  await tick();
+
+  renderToday();
+  await screen.findByText(RESUMED);
+  await go();
+  expect(played().at(-1)).toBe("2-post-office");
+});
+
+test("the page gone in the middle of a game: the next session starts from that game", async () => {
+  const view = renderToday();
+  await go();
+  click("end of round");
+  await heading(s.pauseTitle);
+  click(s.next);
+  view.unmount();
+  await tick();
+  expect(finishes()).toMatchObject([{ aborted: true }]);
+  seen.length = 0;
+  renderToday();
+  await screen.findByText(RESUMED);
+  await go();
+  expect(played()).toEqual(["2-post-office"]);
+});
+
+test("leaving after the last game's round leaves nothing undone: the day is finished", async () => {
+  const view = renderToday();
+  await go();
+  click("end of round");
+  await heading(s.pauseTitle);
+  click(s.next);
+  click("round over");
+  click("leave the game");
+  await heading(s.doneTitle);
+  expect(finishes()).toMatchObject([{ aborted: false }]);
+  expect(events().at(-1)!.type).toBe("session_end");
+  view.unmount();
+  await tick();
+  // and the session after it is whole
+  renderToday();
+  expect(await screen.findByText("About 9 minutes.")).toBeTruthy();
+});
+
+test("the page gone after the last game's round finishes the day too", async () => {
+  const view = renderToday();
+  await go();
+  click("end of round");
+  await heading(s.pauseTitle);
+  click(s.next);
+  click("round over");
+  view.unmount();
+  await tick();
+  expect(finishes()).toMatchObject([{ aborted: false }]);
+  expect(events().at(-1)!.type).toBe("session_end");
+});
+
+test("an interrupted session does not outlive its day, nor a session finished elsewhere", async () => {
+  await interrupted();
+  backend({ program: { ...PROGRAM, sessions_done: 5 } });
+  const other = renderToday();
+  expect(await screen.findByText("About 9 minutes.")).toBeTruthy();
+  other.unmount();
+
+  backend();
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(Date.now() + 24 * 3600 * 1000);
+  renderToday();
+  expect(await screen.findByText("About 9 minutes.")).toBeTruthy();
+  await go();
+  expect(played()).toEqual(["1-garden-gate"]);
+});
+
+test("one more session, interrupted, says where it goes on from before it does", async () => {
+  const more = { program: WEEK_DONE, start: [{ ...STARTED, extra: true }] };
+  backend(more);
+  const view = renderToday();
+  await go();
+  click("end of round");
+  await heading(s.pauseTitle);
+  click(s.stop);
+  await saidEnough();
+  view.unmount();
+  await tick();
+  seen.length = 0;
+  backend(more);
+  renderToday();
+  await tap(s.go);
+  await heading(s.pauseTitle);
+  expect(seen).toHaveLength(0);
+  click(s.next);
+  await screen.findByText("playing 2-post-office");
 });

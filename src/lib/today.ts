@@ -21,6 +21,7 @@ import {
   sessionOffer,
   trainedToday,
 } from "@/lib/programs";
+import { stepsDone } from "@/lib/sessionPlace";
 
 /** The week's one goal. `days` counts days played, `sessions` a program's sessions. */
 export interface Goal {
@@ -29,11 +30,18 @@ export interface Goal {
   total: number;
 }
 
+export type SlotState = "done" | "next" | "ready";
+
 export type Today =
   /** The program's session is there to start. `band`: what the headband waits for. */
   | {
       kind: "session";
       slots: ProgramSlot[];
+      /** How each of `slots` stands: played already, the one to play now, still to come. */
+      states: SlotState[];
+      /** It was interrupted today: it goes on from the first game not played yet. */
+      resumed: boolean;
+      /** About how long the games still to play take. */
       minutes: number;
       band: BandOffer;
       goal: Goal;
@@ -63,8 +71,29 @@ export function bandOffer(bar: HeadbandBar | null | undefined): BandOffer {
     : null;
 }
 
-/** The day of a person with a program. */
-export function programToday(program: MyProgram, now: Date): Today {
+/** How a session stands with the games of `done` played: each slot, and what is left. */
+export function toPlay(slots: readonly ProgramSlot[], done: readonly string[]) {
+  const played = stepsDone(
+    slots.map((slot, i) => ({ id: String(i), slug: slot.exercise })),
+    done
+  );
+  const left = slots.filter((_, i) => !played.has(String(i)));
+  const states = slots.map((slot, i): SlotState =>
+    played.has(String(i)) ? "done" : slot === left[0] ? "next" : "ready"
+  );
+  const minutes = left.reduce((total, slot) => total + slot.minutes, 0);
+  return { states, resumed: played.size > 0, minutes: Math.max(1, minutes) };
+}
+
+/**
+ * The day of a person with a program. `done`: the games of today's session already
+ * played before it was interrupted (`useGamesDone`).
+ */
+export function programToday(
+  program: MyProgram,
+  now: Date,
+  done: readonly string[] = []
+): Today {
   const goal: Goal = {
     of: "sessions",
     done: program.rhythm.done,
@@ -75,7 +104,7 @@ export function programToday(program: MyProgram, now: Date): Today {
     return {
       kind: "session",
       slots: offer.slots,
-      minutes: offer.minutes,
+      ...toPlay(offer.slots, done),
       band: bandOffer(program.headband),
       goal,
     };
