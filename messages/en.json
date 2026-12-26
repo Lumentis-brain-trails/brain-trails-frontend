@@ -2036,6 +2036,7 @@
       "anotherText": "You have already done a session today. This one is extra: play it only if you feel like it.",
       "about": "About {minutes, plural, one {# minute} other {# minutes}}.",
       "go": "Let's go",
+      "resumeText": "What you already did is kept: you carry on from here. About {minutes, plural, one {# minute} other {# minutes}} to go.",
       "pauseTitle": "Take a moment.",
       "pauseText": "Next comes {title}. Carry on when you are ready.",
       "next": "Next",
@@ -2091,6 +2092,7 @@
       "unsavedBand": "What you did is still here. Try again in a moment. If you leave now your games are kept, but the headband's recording is not.",
       "enoughTitle": "That is enough for today",
       "enoughText": "What you did is kept.",
+      "enoughLater": "If you feel like going on later today, you start from here.",
       "close": "Close",
       "stamp": "Today's stamp",
       "again": "See you at the next session.",
@@ -6847,6 +6849,7 @@
       "start": "Start today's session",
       "play": "Play",
       "goOn": "Carry on",
+      "resume": "Carry on from where you were.",
       "done": {
         "title": "Today is done",
         "text": "See you next time."

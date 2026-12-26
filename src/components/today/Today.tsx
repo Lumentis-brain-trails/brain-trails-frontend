@@ -71,6 +71,7 @@ import {
   useTrainingScreens,
   useTrainingView,
 } from "@/lib/programs";
+import { useGamesDone } from "@/lib/sessionPlace";
 import { type PackSent, packShown } from "@/lib/streak";
 import { type StoryView, useStory, useStoryOpening } from "@/lib/story";
 import {
@@ -296,7 +297,8 @@ function ProgramDay({
   const locale = useLocale();
   const dates = useFormatLocale();
   const [now] = useState(() => new Date());
-  const today = programToday(program, now);
+  // a session interrupted today goes on from where it was
+  const today = programToday(program, now, useGamesDone(program, now));
   // the monthly round does not decide what Today shows: asking for it here is safe
   const going = useProgress().data;
   const round = going?.check?.due === true;
@@ -346,12 +348,12 @@ function ProgramDay({
           compact={more}
           title={t("session")}
           note={t("minutes", { minutes: today.minutes })}
-          label={t("start")}
-          moved={moved}
+          label={t(today.resumed ? "goOn" : "start")}
+          moved={today.resumed ? t("resume") : moved}
           games={today.slots.map((slot, i) => ({
             slug: slot.exercise,
             title: localized(slot.title, locale) || slot.exercise,
-            state: i === 0 ? "next" : "ready",
+            state: today.states[i],
           }))}
           foot={today.band !== null ? <Band offer={today.band} /> : undefined}
         />
@@ -452,23 +454,28 @@ function StoryDay({
   const { story, progress, teller } = view;
   const turns = progress.pace.turnsPage;
   const page = turns ? progress.here.content : null;
-  const planned = today.slots.map((slot) => ({
+  const planned = today.slots.map((slot, i) => ({
     slug: slot.exercise,
     title: localized(slot.title, locale) || slot.exercise,
+    state: today.states[i],
   }));
   // The page's own game, where it is still a first try-out: the session opens with it, so
   // it stands first among the day's games, as the page tells it.
   const own = page ? futureGameAt(progress.here.page) : null;
   const trial = own && isPrototype(own.slug) ? own : null;
-  const games = [
-    ...(trial
-      ? [{ slug: trial.slug, title: trial.title[storyLocale(locale)] }]
-      : []),
-    ...planned,
-  ].map((game, i) => ({
-    ...game,
-    state: i === 0 ? ("next" as const) : ("ready" as const),
-  }));
+  const games = trial
+    ? [
+        // passed by hand before the first game, so before anything was interrupted
+        {
+          slug: trial.slug,
+          title: trial.title[storyLocale(locale)],
+          state: today.resumed ? ("done" as const) : ("next" as const),
+        },
+        ...planned.map((game) =>
+          today.resumed ? game : { ...game, state: "ready" as const }
+        ),
+      ]
+    : planned;
   const moved = useMoved(today.slots);
   const [why, setWhy] = useState(false);
   // the brambles on the day somebody comes back, the page's own line, or why no page
@@ -506,8 +513,8 @@ function StoryDay({
         title={walk ? tStory("walk", walk) : t("session")}
         // how long it takes is said when the session opens: here the page has the room
         note={page ? undefined : t("minutes", { minutes: today.minutes })}
-        label={t("start")}
-        moved={moved}
+        label={t(today.resumed ? "goOn" : "start")}
+        moved={today.resumed ? t("resume") : moved}
         games={games}
         foot={
           page || band ? (
