@@ -312,6 +312,10 @@ describe("Today", () => {
     expect(
       screen.getByRole("img", { name: `${pages[4].place}, in colour` })
     ).toBeTruthy();
+    // and it opens from here, to be read again
+    expect(
+      screen.getByRole("link", { name: t.today.open }).getAttribute("href")
+    ).toBe("/path/page/5");
   });
 
   test("a week or more away: the brambles, said kindly", async () => {

@@ -370,6 +370,8 @@ function ProgramDay({
         news={news}
         plan={plan}
         backpack={backpack}
+        // the page of the day and one more session have the room
+        figure={story.kind === "story" ? 120 : undefined}
       >
         {story.kind === "story" ? (
           <StoryDone view={story} kind={today.kind} />
@@ -384,6 +386,7 @@ function ProgramDay({
           <BigButton kind="quiet" href="/today/session">
             {t("more")}
           </BigButton>
+          {today.band !== null && <Band offer={today.band} />}
           <BigButton kind="quiet" icon="games" href="/exercises">
             {t("anyGame")}
           </BigButton>
@@ -608,8 +611,9 @@ function Tasks({
 
 /**
  * The day done, as the story tells it: the page coloured today in the medal's place, and
- * when the next one opens. A page that can still turn (the week's sessions are done and
- * its pages are not) is offered, never asked for.
+ * when the next one opens. The page opens from here, by its drawing or by the row under
+ * it, as it does from the notebook. A page that can still turn (the week's sessions are
+ * done and its pages are not) is offered, never asked for.
  */
 function StoryDone({
   view,
@@ -623,7 +627,9 @@ function StoryDone({
   const tPage = useTranslations("story.page");
   const tPath = useTranslations("story.path");
   const waits = view.progress.pace.waitsFor;
-  const turned = view.progress.turnedToday?.content;
+  const position = view.progress.turnedToday;
+  const turned = position?.content;
+  const href = `/path/page/${position?.page}`;
   return (
     <DoneCard
       title={t(`${kind}.title`)}
@@ -634,12 +640,23 @@ function StoryDone({
       }
       picture={
         turned && (
-          <PageDrawing
-            drawing={turned.drawing}
-            parts={3}
-            label={tPage("drawnColour", { place: turned.place })}
-            className="w-[104px] flex-none"
-          />
+          // the row under it is the link the keyboard stops at
+          <Link href={href} tabIndex={-1} className="pressable flex-none">
+            <PageDrawing
+              drawing={turned.drawing}
+              parts={3}
+              label={tPage("drawnColour", { place: turned.place })}
+              className="w-[128px]"
+            />
+          </Link>
+        )
+      }
+      foot={
+        turned && (
+          <Link href={href} className="g-band pressable">
+            <b className="g-body min-w-0 flex-1">{tStory("open")}</b>
+            <GlassIcon name="next" size={22} className="g-band-next" />
+          </Link>
         )
       }
     />
@@ -651,20 +668,24 @@ function DoneCard({
   title,
   text,
   picture,
+  foot,
   children,
 }: {
   title: string;
   text: string;
   /** Instead of the stamp: the page of the notebook coloured today. */
   picture?: React.ReactNode;
+  /** A row under the words: the way to that page. */
+  foot?: React.ReactNode;
   children?: React.ReactNode;
 }) {
   return (
     <Panel className="flex items-center gap-4">
       {picture || <Medal size={84} />}
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1">
         <h2 className="g-heading m-0">{title}</h2>
         <span className="g-small">{text}</span>
+        {foot}
         {children}
       </div>
     </Panel>

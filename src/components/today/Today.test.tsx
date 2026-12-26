@@ -247,6 +247,25 @@ test("today done, the week done, the day before: said, with games to play if one
   }
 });
 
+test("once today or the week is done, one more session may have the headband too", async () => {
+  for (const over of [
+    { trained_today: true },
+    { today: null, week_complete: true },
+  ]) {
+    world.answers["me/program"] = { ...PROGRAM, ...over, headband: null };
+    const view = renderApp(<Today />);
+    const offer = await screen.findByRole("link", { name: t.band.offer });
+    expect(offer.getAttribute("href")).toBe("/today/session?headband=1");
+    expect(link(t.more)?.getAttribute("href")).toBe("/today/session");
+    view.unmount();
+  }
+  // whoever may not use it is told nothing about it
+  world.answers["me/program"] = { ...PROGRAM, trained_today: true };
+  renderApp(<Today />);
+  await screen.findByText(t.done.title);
+  expect(document.querySelector(".g-band")).toBeNull();
+});
+
 test("a patient: the session first, what the clinic assigned under it, the carer's message behind the bell", async () => {
   world = patientWorld();
   world.features.assignments = true;
