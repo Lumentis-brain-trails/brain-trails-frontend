@@ -3,7 +3,7 @@
 import { useMutation } from "@tanstack/react-query";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { ErrorBanner, Spinner, buttonClass } from "@/components/ui";
 import { AuthFrame } from "@console/components/AuthFrame";
 import { CodeForm } from "@console/components/CodeForm";
@@ -20,7 +20,14 @@ export default function EnrollPage() {
   const errorText = useErrorText();
   const enroll = useMutation({ mutationFn: session.enroll });
   const { mutate } = enroll;
-  useEffect(() => mutate(), [mutate]);
+  // Each call replaces the secret, so ask once: React's dev double effect would otherwise
+  // race two secrets and show a QR code the server no longer accepts.
+  const asked = useRef(false);
+  useEffect(() => {
+    if (asked.current) return;
+    asked.current = true;
+    mutate();
+  }, [mutate]);
 
   return (
     <AuthFrame title={t("enrollTitle")}>
