@@ -35,6 +35,10 @@
  * the week's sessions, and the levels of the games played to their end are kept) and
  * says goodbye without a well done. So does walking away from this screen, in silence.
  *
+ * A session that was interrupted, in any of those ways, goes on from where it was for
+ * the rest of the day (`lib/sessionPlace.ts`): the next start passes over the games
+ * already played, and finishing the others finishes the day.
+ *
  * A session is never lost without a word. Its ending is written on this device before
  * it is sent (`sessionOutbox`): a save that fails says so and can be tried again; one
  * that could not be sent (no connection, a sign-in that ran out, the page closed or
@@ -100,7 +104,6 @@ import {
   UnplayableSessionError,
   isMeasurement,
   isRest,
-  playedSomething,
   sessionPlan,
   sessionSummary,
   startCheck,
@@ -151,8 +154,17 @@ import {
   settleBefore,
   within,
 } from "@/lib/sessionOutbox";
+import {
+  forgetPlace,
+  gamesDone,
+  keepPlace,
+  sessionOf,
+  stepsDone,
+  useGamesDone,
+} from "@/lib/sessionPlace";
 import { useStory } from "@/lib/story";
 import { useTheme } from "@/lib/theme";
+import { toPlay } from "@/lib/today";
 import { useWakeLock } from "@/lib/wakeLock";
 import { accountHere } from "@/lib/whose";
 import {
@@ -217,6 +229,10 @@ interface Run {
   plan: ProtocolDefinition;
   slots: ProgramSlot[];
   kind: Kind;
+  /** The day's session as its place is kept; null for the monthly check. */
+  place: string | null;
+  /** The steps played today before the session was interrupted, by id. */
+  earlier: ReadonlySet<string>;
   /** Where the headband's files go; null for a session without one. */
   upload: NonNullable<ProgramSessionStart["upload"]> | null;
   /** The clock of the headband; null without one, or when no signal came. */
@@ -302,6 +318,13 @@ function eventPoster(): (path: string, body: unknown) => Promise<unknown> {
   };
 }
 
+/** Whether a game of the run is still to be played after step `index`. */
+const moreAfter = (run: Run, index: number): boolean =>
+  run.plan.steps.some(
+    (step, i) =>
+      i > index && stepSlug(step) !== null && !run.earlier.has(step.id)
+  );
+
 /** An ending as the outbox keeps it, with the events no batch has delivered yet. */
 function heldOf(
   run: Run,
@@ -384,6 +407,9 @@ export function TodaySession({
   // the home read it a moment ago: the first screen is there at once. An ending still
   // held on this device is sent before it is read (`useMyProgram`).
   const program = useMyProgram(!checking);
+  const [openedAt] = useState(() => new Date());
+  // what was played today before the session was interrupted
+  const before = useGamesDone(checking ? null : program.data, openedAt);
   const band = useHeadband();
   const [wearing, setWearing] = useState(headband && !checking);
   const asks = useContextEnabled() && !checking;
@@ -443,6 +469,12 @@ export function TodaySession({
   );
   const companion = useCompanion();
   const results = useRef<TaskResult[]>([]);
+  /** The games played, by slug: today's before this start, then this run's own. */
+  const played = useRef<readonly string[]>([]);
+  /** The step whose round was played to its end, whatever the person does after it. */
+  const roundOver = useRef<number | null>(null);
+  /** No game is left to play: from here on, stopping leaves nothing undone. */
+  const allPlayed = useRef(false);
   const ending = useRef<Ending | null>(null);
   // The session from its start until its ending has reached the server (or was handed
   // to the outbox as this screen went): what a page going away must not drop.
@@ -476,10 +508,11 @@ export function TodaySession({
       const at = where.current;
       if (at && !at.between)
         log.current?.endStep(at.stepIndex, { ended_by: "user" });
-      if (at) log.current?.abort(at);
+      if (at && allPlayed.current) log.current?.end();
+      else if (at) log.current?.abort(at);
       return {
         summary: sessionSummary(results.current),
-        aborted: true,
+        aborted: !allPlayed.current,
         left: true,
         progress: {},
       };
@@ -500,7 +533,7 @@ export function TodaySession({
           holdEnding({
             ...heldOf(session, {
               summary: sessionSummary(results.current),
-              aborted: true,
+              aborted: !allPlayed.current,
               progress: {},
             }),
             live: true,
@@ -660,7 +693,7 @@ export function TodaySession({
     ending.current = {
       summary: sessionSummary(results.current),
       // a session in which no exercise could be played to its end is not one done
-      aborted: left || !playedSomething(results.current),
+      aborted: left || played.current.length === 0,
       left,
       progress: {},
       recorded: live.current?.upload ? band.stop() : null,
@@ -720,6 +753,17 @@ export function TodaySession({
           started.id,
           sessionContext(answers.current.answers, answers.current.at)
         ).catch(() => undefined);
+      const now = new Date();
+      const place = checking ? null : sessionOf(program.data);
+      const earlier = stepsDone(
+        plan.steps.map((step) => ({
+          id: step.id,
+          // a measurement round is done anew: it is not that game's own
+          slug: isMeasurement(step) ? null : stepSlug(step),
+        })),
+        gamesDone(place, now)
+      );
+      played.current = earlier.size > 0 ? gamesDone(place, now) : [];
       const next: Run = {
         id: started.id,
         account,
@@ -733,6 +777,8 @@ export function TodaySession({
             : another
               ? "another"
               : "today",
+        place,
+        earlier,
         upload,
         anchor,
         sink: createSessionSink(started.id, {
@@ -748,24 +794,21 @@ export function TodaySession({
       setRun(next);
       // No signal came: a rest would record nothing, so the rests are left out from the
       // start and the games begin, as the phone app does.
-      let from = 0;
-      if (upload && anchor === null)
-        while (from < plan.steps.length - 1 && isRest(plan.steps[from]))
-          leaveOut(plan.steps[from++]);
+      const from = passOver(next, 0, upload !== null && anchor === null);
       // a rest is told before it begins; the first game, already chosen, is there at
-      // once, unless the first screen could not say why the story asks for it (one more
-      // session: only its start names its games)
+      // once, unless the first screen could not say why the story asks for it, or that
+      // the session goes on from it (one more session: only its start names its games)
       const first = stepSlug(plan.steps[from]);
       const untold =
         !checking &&
         program.data?.today === null &&
         first !== null &&
-        reasonFor(walk, first) !== null;
-      if (from > 0 || isRest(plan.steps[0]) || untold) {
+        (earlier.size > 0 || reasonFor(walk, first) !== null);
+      if (isRest(plan.steps[0]) || untold) {
         where.current = { stepIndex: from, between: true };
         setPhase({ at: "between", next: from, first: true });
       } else {
-        begin(plan, 0);
+        begin(plan, from);
       }
     } catch (error) {
       // whatever went wrong after the tap, "starting" never stays on screen
@@ -787,28 +830,43 @@ export function TodaySession({
   };
   const carryOn = (index: number) => begin(run!.plan, index);
 
-  /** A rest nothing would be recorded in: passed over, and said to be. */
-  const leaveOut = (step: ProtocolStep) => {
-    results.current = [
-      ...results.current,
-      {
-        stepId: step.id,
-        taskKind: "baseline",
-        summary: { skipped: "headband_lost" },
-      },
-    ];
+  /**
+   * The first step from `from` on that is still to be done. What is passed over is said
+   * in the summary: a game played before the session was interrupted, and with the
+   * headband lost the rests, which are recorded or they are nothing.
+   */
+  const passOver = (session: Run, from: number, noBand: boolean): number => {
+    const { steps } = session.plan;
+    let next = from;
+    for (; next < steps.length; next += 1) {
+      const step = steps[next];
+      const skipped = session.earlier.has(step.id)
+        ? "played_earlier"
+        : noBand && isRest(step)
+          ? "headband_lost"
+          : null;
+      if (!skipped) break;
+      results.current = [
+        ...results.current,
+        { stepId: step.id, taskKind: step.kind, summary: { skipped } },
+      ];
+    }
+    return next;
   };
 
-  /**
-   * The step after `index` that can still be done: a rest is recorded or it is nothing,
-   * so with the headband lost the ones still to come are left out, and said to be.
-   */
-  const following = (index: number): number => {
-    let next = index + 1;
-    const steps = run!.plan.steps;
-    while (latest.current.lost && next < steps.length && isRest(steps[next]))
-      leaveOut(steps[next++]);
-    return next;
+  /** The step after `index` that is still to be done. */
+  const following = (index: number): number =>
+    passOver(run!, index + 1, latest.current.lost);
+
+  /** The game of step `index` was played: said once, by its round or by its end. */
+  const gamePlayed = (index: number) => {
+    const session = run!;
+    const slug = stepSlug(session.plan.steps[index]);
+    // a measurement round counts as its game's, for a day that goes on without it
+    if (slug) played.current = [...played.current, slug];
+    if (!moreAfter(session, index)) allPlayed.current = true;
+    // where the session stands, for whatever interrupts it from here on
+    else if (session.place) keepPlace(session.place, played.current);
   };
 
   const completeStep = (index: number, result: TaskResult) => {
@@ -833,8 +891,13 @@ export function TodaySession({
       }
     }
     results.current = [...results.current, result];
-    // a round that ended goes on; one the person left from its pause stops the session
-    const left = result.summary.left === true;
+    if (typeof result.summary.level === "number" && roundOver.current !== index)
+      gamePlayed(index);
+    // a round that ended goes on; one the person left from its pause stops the session,
+    // unless it was the last game's and its round was over: the day is done
+    const left =
+      result.summary.left === true &&
+      (roundOver.current !== index || moreAfter(run, index));
     log.current.endStep(index, left ? { ended_by: "user" } : {});
     if (left) {
       log.current.abort({ stepIndex: index });
@@ -842,6 +905,7 @@ export function TodaySession({
     }
     const next = following(index);
     if (next >= run.plan.steps.length) {
+      if (run.place) forgetPlace(run.place);
       // the plan is done; with the headband still on, the trail to the flag is offered
       // before the session closes
       if (hike && !latest.current.lost) {
@@ -874,19 +938,21 @@ export function TodaySession({
 
   // the program is being read: the first time, or again after "Try again" (asking
   // again puts a failed read back to waiting, so the screen shows it is trying)
-  const before = phase.at === "ready" || phase.at === "starting";
-  const reading = before && !checking && !program.data && !program.isError;
+  const unopened = phase.at === "ready" || phase.at === "starting";
+  const reading = unopened && !checking && !program.data && !program.isError;
 
   /** The session's coins, with what is done and what comes next. */
   const own = tried ? buildingOn(walk) : null;
-  const opened: RowGame[] = own
+  const trial: RowGame[] = own
     ? [{ slug: own.slug, title: own.title[storyLocale(locale)], state: "done" }]
     : [];
+  const isBehind = (index: number, next: number) =>
+    index < next || run!.earlier.has(run!.plan.steps[index].id);
   const row = (next: number): RowGame[] => [
-    ...opened,
+    ...trial,
     ...run!.plan.steps.flatMap((step, i) => {
       const slug = stepSlug(step);
-      const state = i < next ? "done" : i === next ? "next" : "ready";
+      const state = isBehind(i, next) ? "done" : i === next ? "next" : "ready";
       return slug ? [{ slug, title: names[i], state } as const] : [];
     }),
   ];
@@ -945,7 +1011,7 @@ export function TodaySession({
         />
       );
 
-    if (before && checking)
+    if (unopened && checking)
       return (
         <Moment
           moment="before"
@@ -959,7 +1025,7 @@ export function TodaySession({
         </Moment>
       );
 
-    if (before) {
+    if (unopened) {
       // a program read before stays the one shown, even if asking again just failed
       if (!program.data && program.isError)
         return (
@@ -983,8 +1049,12 @@ export function TodaySession({
       // The page's own game in the design, where it is one still being built: it has its
       // place before the games, said plainly, and the person passes it by hand. Nothing
       // of it is written on the session's timeline or sent: no game was played.
+      // A session that goes on from where it was passed it already.
       const building = buildingOn(walk);
-      if (building && walk && page && !skipped && phase.at === "ready")
+      const slots = offer.kind === "session" ? offer.slots : [];
+      const left = toPlay(slots, before);
+      const ready = phase.at === "ready" && !skipped && !left.resumed;
+      if (building && walk && page && ready)
         // its prototype, where there is one, is played here and then passed like the
         // card: no step of the plan, no marker, no round
         return trying ? (
@@ -1013,13 +1083,15 @@ export function TodaySession({
             }
           />
         );
-      const first = offer.kind === "session" ? offer.slots[0].exercise : null;
+      const first = slots[left.states.indexOf("next")]?.exercise ?? null;
+      const behind = left.states.filter((state) => state === "done").length;
       return (
         <Intro
-          picture={picture(0, 1)}
+          picture={picture(behind, Math.max(1, slots.length))}
           speech={says(first)}
           offer={offer}
-          opened={opened}
+          left={left}
+          trial={trial}
           another={trainedToday(program.data, new Date())}
           backHref={backHref}
           wearing={wearing}
@@ -1055,9 +1127,13 @@ export function TodaySession({
             stepId={step.id}
             phase={step.phase ?? step.id}
             seed={hash32(run.seed, step.id)}
-            emit={(draft, atHostMs) =>
-              log.current?.emit(index, draft, atHostMs)
-            }
+            emit={(draft, atHostMs) => {
+              log.current?.emit(index, draft, atHostMs);
+              if (draft.label !== "round_result" || roundOver.current === index)
+                return;
+              roundOver.current = index;
+              gamePlayed(index);
+            }}
             onComplete={(result) => completeStep(index, result)}
             reducedMotion={reducedMotion}
             appearance={appearance}
@@ -1151,7 +1227,7 @@ export function TodaySession({
           key={`between-${next}`}
           moment="between"
           picture={picture(
-            slugs.slice(0, next).filter(Boolean).length,
+            slugs.filter((slug, i) => slug && isBehind(i, next)).length,
             slugs.filter(Boolean).length
           )}
           speech={speech}
@@ -1238,6 +1314,11 @@ export function TodaySession({
           moment="enough"
           title={t("enoughTitle")}
           text={t("enoughText")}
+          extra={
+            gamesDone(run.place, new Date()).length > 0 && (
+              <Notice>{t("enoughLater")}</Notice>
+            )
+          }
         >
           <BackButton href={backHref}>{t("close")}</BackButton>
         </Moment>
@@ -1366,7 +1447,8 @@ function Intro({
   picture,
   speech,
   offer,
-  opened,
+  left,
+  trial,
   another,
   backHref,
   wearing,
@@ -1378,8 +1460,10 @@ function Intro({
   /** Why the story asks for the first game, and who says it. */
   speech?: { who: Who; text: string };
   offer: Extract<SessionOffer, { kind: "session" | "extra" }>;
+  /** How its games stand: some were played already when it was interrupted today. */
+  left: ReturnType<typeof toPlay>;
   /** The page's own game, tried a moment ago: the first of the day's, done. */
-  opened: readonly RowGame[];
+  trial: readonly RowGame[];
   /** A session was already finished today: this one is not "today's session". */
   another: boolean;
   backHref: string;
@@ -1394,11 +1478,11 @@ function Intro({
   const slots = offer.kind === "session" ? offer.slots : [];
   const moved = useMoved(slots);
   const games: RowGame[] = [
-    ...opened,
+    ...trial,
     ...slots.map((slot, i) => ({
       slug: slot.exercise,
       title: localized(slot.title, locale) || slot.exercise,
-      state: i === 0 ? ("next" as const) : ("ready" as const),
+      state: left.states[i],
     })),
   ];
   return (
@@ -1411,7 +1495,9 @@ function Intro({
       text={
         more
           ? t(offer.kind === "extra" ? "extraText" : "anotherText")
-          : undefined
+          : left.resumed
+            ? t("resumeText", { minutes: left.minutes })
+            : undefined
       }
       extra={
         offer.kind === "session" && (
@@ -1422,10 +1508,14 @@ function Intro({
                 <li key={`${game.slug}-${i}`}>{game.title}</li>
               ))}
             </ol>
-            {moved && <p className="g-small m-0 font-bold">{moved}</p>}
-            <p className="g-small m-0">
-              {t("about", { minutes: offer.minutes })}
-            </p>
+            {moved && !left.resumed && (
+              <p className="g-small m-0 font-bold">{moved}</p>
+            )}
+            {(more || !left.resumed) && (
+              <p className="g-small m-0">
+                {t("about", { minutes: left.minutes })}
+              </p>
+            )}
             {wearing && <p className="g-small m-0">{t("aboutBand")}</p>}
           </Panel>
         )

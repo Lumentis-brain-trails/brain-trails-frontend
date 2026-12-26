@@ -44,6 +44,7 @@ import {
 import { useExerciseRounds } from "@/lib/exercises/rounds";
 import { formatDay } from "@/lib/format";
 import { type Stage, stages } from "@/lib/path";
+import { useGamesDone } from "@/lib/sessionPlace";
 import { programToday } from "@/lib/today";
 import {
   type MyProgram,
@@ -124,17 +125,18 @@ function TodayOnPath({ program }: { program: MyProgram }) {
   const t = useTranslations("app.today");
   const locale = useLocale();
   const [now] = useState(() => new Date());
-  const today = programToday(program, now);
+  const today = programToday(program, now, useGamesDone(program, now));
   if (today.kind !== "session") return null;
   return (
     <SessionCard
       title={t("session")}
       note={t("minutes", { minutes: today.minutes })}
-      label={t("start")}
+      label={t(today.resumed ? "goOn" : "start")}
+      moved={today.resumed ? t("resume") : undefined}
       games={today.slots.map((slot, i) => ({
         slug: slot.exercise,
         title: localized(slot.title, locale) || slot.exercise,
-        state: i === 0 ? "next" : "ready",
+        state: today.states[i],
       }))}
     />
   );

@@ -8,8 +8,8 @@
  * case the previous session simply expired.
  *
  * Signing out also forgets what this device was keeping for the account that leaves: the
- * endings of training sessions, the rounds and the notes still to be sent
- * (`sessionOutbox`, `roundOutbox`, `storyNotes`), an invitation half opened, a clinic's list put off for later, and the
+ * endings of training sessions, where an interrupted one stood, the rounds and the notes still to be sent
+ * (`sessionOutbox`, `sessionPlace`, `roundOutbox`, `storyNotes`), an invitation half opened, a clinic's list put off for later, and the
  * messages this browser was asked to show. A sign-in that merely ran out does not:
  * signing in again is what delivers them. They are kept under that account's id
  * (`src/lib/whose.ts`), so they go when the same person is back and never in the name of
@@ -25,6 +25,7 @@ import { unsubscribePush } from "@/lib/frankMessages";
 import { forgetJoinToken } from "@/lib/joinToken";
 import { clearRoundOutbox } from "@/lib/roundOutbox";
 import { clearOutbox } from "@/lib/sessionOutbox";
+import { clearPlaces } from "@/lib/sessionPlace";
 import { clearNotes } from "@/lib/storyNotes";
 
 /** How long signing out waits for this browser's messages to be turned off. */
@@ -58,6 +59,7 @@ export function useSignOut(): (to?: string) => Promise<void> {
       } finally {
         queryClient.clear();
         clearOutbox();
+        clearPlaces();
         clearRoundOutbox();
         clearNotes();
         forgetPutOff();

@@ -2,7 +2,6 @@ import { afterEach, expect, test, vi } from "vitest";
 import { ApiRequestError } from "@/lib/api";
 import {
   UnplayableSessionError,
-  playedSomething,
   sessionPlan,
   sessionSummary,
   startRefusal,
@@ -177,7 +176,4 @@ test("the summary is each step's own by id; played means a round reached its end
     "1-garden-gate": { exercise: "garden-gate@0.2.0", d_prime: 2.1, level: 3 },
     "2-post-office": { exercise: "post-office@0.2.0", left: true },
   });
-  expect(playedSomething(results)).toBe(true);
-  expect(playedSomething(results.slice(1))).toBe(false);
-  expect(playedSomething([])).toBe(false);
 });

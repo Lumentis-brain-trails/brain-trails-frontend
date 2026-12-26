@@ -16,6 +16,7 @@ import {
   renderApp,
 } from "@/test/person";
 import { ABOUT_ALL, aboutToday } from "@/lib/about";
+import { keepPlace, sessionOf } from "@/lib/sessionPlace";
 import { resetPinnedWorkspace } from "@/lib/workspace";
 import { Today } from "./Today";
 
@@ -117,6 +118,18 @@ test("with a program: its session is the one goal, never beside the trail's game
   expect(screen.getByText("1 of 3 sessions")).toBeTruthy();
   // the headband is Premium's here, and nothing is said about it
   expect(document.body.textContent).not.toMatch(/headband|premium/i);
+});
+
+test("a session interrupted today is carried on from its next game, not started again", async () => {
+  world.tier = "pro";
+  world.answers["me/program"] = PROGRAM;
+  const [first, second] = PROGRAM.today.slots;
+  keepPlace(sessionOf(PROGRAM)!, [first.exercise]);
+  renderApp(<Today />);
+  const card = await screen.findByRole("link", { name: t.goOn });
+  expect(card.textContent).toContain(t.resume);
+  expect(screen.queryByRole("link", { name: t.start })).toBeNull();
+  expect(screen.getByText(`${second.minutes} minutes`)).toBeTruthy();
 });
 
 test("a game whose level moved is said in one kind line, and nothing when none did", async () => {

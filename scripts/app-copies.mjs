@@ -75,6 +75,14 @@ export const TWINS = [
     "test",
     WHO_IS_HERE,
   ],
+  // where an interrupted session of the day goes on from
+  ["src/lib/sessionPlace.ts", "src/lib/sessionPlace.ts", "copy"],
+  [
+    "src/lib/sessionPlace.test.ts",
+    "src/lib/sessionPlace.test.ts",
+    "test",
+    WHO_IS_HERE,
+  ],
   // the coins of the games that are first try-outs
   [
     "src/components/coins/trialArt.tsx",

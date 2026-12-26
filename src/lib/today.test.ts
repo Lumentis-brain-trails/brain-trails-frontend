@@ -24,6 +24,24 @@ test("with a program: its session, its games, its week as the one goal", () => {
   ).toEqual(["attraversamento", "cucina"]);
 });
 
+test("a session interrupted today goes on from the first game not played", () => {
+  const whole = programToday(program(), NOW);
+  expect(whole).toMatchObject({ resumed: false });
+  const slugs =
+    whole.kind === "session" ? whole.slots.map((s) => s.exercise) : [];
+  expect(programToday(program(), NOW, slugs.slice(0, 1))).toMatchObject({
+    resumed: true,
+    states: ["done", "next"],
+    minutes: 5,
+  });
+  // nothing left to play: the session is another by now, and is whole
+  expect(programToday(program(), NOW, slugs)).toMatchObject({
+    resumed: false,
+    states: ["next", "ready"],
+    minutes: 9,
+  });
+});
+
 test("a day already done, and a week done, ask for nothing more", () => {
   expect(programToday(program({ trained_today: true }), NOW)).toMatchObject({
     kind: "done",
