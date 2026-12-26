@@ -2036,6 +2036,7 @@
       "anotherText": "Oggi hai già fatto una sessione. Questa è in più: giocala solo se ti va.",
       "about": "Circa {minutes, plural, one {# minuto} other {# minuti}}.",
       "go": "Andiamo",
+      "resumeText": "Quello che hai già fatto resta: si continua da qui. {minutes, plural, one {Manca circa # minuto} other {Mancano circa # minuti}}.",
       "pauseTitle": "Prenditi un momento.",
       "pauseText": "Poi viene {title}. Continua quando vuoi.",
       "next": "Avanti",
@@ -2091,6 +2092,7 @@
       "unsavedBand": "Quello che hai fatto è ancora qui. Riprova tra un momento. Se esci ora i giochi restano, ma la registrazione della fascia no.",
       "enoughTitle": "Per oggi va bene così",
       "enoughText": "Quello che hai fatto resta.",
+      "enoughLater": "Se più tardi hai voglia di continuare, si riparte da qui.",
       "close": "Chiudi",
       "stamp": "Il timbro di oggi",
       "again": "Ci vediamo alla prossima sessione.",
@@ -6849,6 +6851,7 @@
       "start": "Inizia la sessione",
       "play": "Gioca",
       "goOn": "Continua",
+      "resume": "Continua dal punto in cui eri.",
       "done": {
         "title": "Per oggi è fatto",
         "text": "Alla prossima."
