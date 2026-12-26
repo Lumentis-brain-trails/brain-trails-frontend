@@ -47,9 +47,9 @@ export type Today =
       goal: Goal;
     }
   /** Today is done; another session may be played, never asked for. */
-  | { kind: "done"; more: boolean; goal: Goal }
+  | { kind: "done"; more: boolean; band: BandOffer; goal: Goal }
   /** The week is complete; the same. */
-  | { kind: "week_done"; more: boolean; goal: Goal }
+  | { kind: "week_done"; more: boolean; band: BandOffer; goal: Goal }
   /** The path starts on a day still to come. */
   | { kind: "upcoming"; startsOn: string }
   /** The path asks for nothing now. */
@@ -100,16 +100,19 @@ export function programToday(
     total: program.rhythm.due,
   };
   const offer = sessionOffer(program);
+  // the headband goes with every session, one more on the same day included
+  const band = bandOffer(program.headband);
   if (offer.kind === "session" && !trainedToday(program, now))
     return {
       kind: "session",
       slots: offer.slots,
       ...toPlay(offer.slots, done),
-      band: bandOffer(program.headband),
+      band,
       goal,
     };
-  if (offer.kind === "session") return { kind: "done", more: true, goal };
-  if (offer.kind === "extra") return { kind: "week_done", more: true, goal };
+  if (offer.kind === "session") return { kind: "done", more: true, band, goal };
+  if (offer.kind === "extra")
+    return { kind: "week_done", more: true, band, goal };
   if (offer.kind === "not_ready") return { kind: "not_ready" };
   if (program.stage === "upcoming")
     return { kind: "upcoming", startsOn: program.starts_on };

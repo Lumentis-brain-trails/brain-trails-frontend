@@ -59,6 +59,21 @@ test("a day already done, and a week done, ask for nothing more", () => {
   ).toMatchObject({ kind: "week_done", goal: { done: 3, total: 3 } });
 });
 
+test("the headband goes with one more session too, on a day or a week already done", () => {
+  const done = { trained_today: true };
+  const week = { today: null, week_complete: true };
+  for (const over of [done, week]) {
+    expect(
+      programToday(program({ ...over, headband: null }), NOW)
+    ).toMatchObject({
+      band: "offered",
+    });
+    expect(
+      programToday(program({ ...over, headband: "tier_required" }), NOW)
+    ).toMatchObject({ band: null });
+  }
+});
+
 test("the day before the start says when; between two periods it is a rest", () => {
   expect(
     programToday(
