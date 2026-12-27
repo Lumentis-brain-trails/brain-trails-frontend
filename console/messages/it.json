@@ -1240,6 +1240,13 @@
         "runShortcut": "Esegui l'esperimento (Ctrl/Cmd + Invio)",
         "tabsLabel": "Sezioni dello studio",
         "runFailed": "L'esecuzione non è riuscita: {error}",
+        "readyBadge": "Pronta · {steps, plural, one {# passo} other {# passi}}",
+        "issuesBadge": "{n, plural, one {# problema} other {# problemi}}",
+        "runActiveBanner": "Esecuzione della pipeline su {env} — aggiornamento automatico fino al completamento…",
+        "runFinishedBanner": "Esecuzione completata — figure, tabelle statistiche e bozza dell'articolo sono pronte.",
+        "viewFigures": "Vedi figure",
+        "viewTables": "Vedi tabelle",
+        "viewPaper": "Bozza articolo",
         "variant": "Variante",
         "copied": "Copiato",
         "close": "Chiudi",
@@ -1271,6 +1278,34 @@
         "compass": {
           "title": "Bussola delle pipeline",
           "intro": "Tre domande portano a una pipeline che puoi eseguire così com'è, con il motivo di ogni passo.",
+          "starters": {
+            "title": "Pipeline di ricerca pronte all'uso",
+            "subtitle": "Scegli un flusso validato per aprirlo sulla tela o eseguirlo subito — ogni blocco resta modificabile.",
+            "open": "Apri nella pipeline",
+            "runNow": "Carica ed esegui",
+            "items": {
+              "resting_biomarkers": {
+                "title": "Biomarcatori a riposo",
+                "desc": "Pendenza aperiodica 1/f, picco alfa individuale (iAPF), asimmetria alfa frontale e covariate nei modelli misti."
+              },
+              "ab_condition_test": {
+                "title": "Confronta due condizioni (A contro B)",
+                "desc": "Filtro artefatti, marcatori spettrali, test di ipotesi aggregati per persona con FDR e modelli misti."
+              },
+              "erp_frontal_n2": {
+                "title": "Potenziali evento-correlati (N2 / ERN)",
+                "desc": "Pulizia delicata 0,5–40 Hz a orecchie collegate, epoche corrette per linea di base e statistiche su picco e latenza."
+              },
+              "landscape_dynamics": {
+                "title": "Paesaggio cerebrale e stati dinamici",
+                "desc": "Embedding REVE, PCA per persona, copertura CkNN con percolazione, stati dinamici predittivi e NeuroMetrics."
+              },
+              "foundation_benchmark": {
+                "title": "Modelli di base contro bande classiche",
+                "desc": "Confronta REVE, LUNA, LaBraM e potenza di banda classica nella decodifica tra partecipanti."
+              }
+            }
+          },
           "q1": "1. Cosa vuoi misurare?",
           "q2": "2. Quali dati?",
           "q3": "3. Quale disegno?",
@@ -1300,6 +1335,12 @@
             "title": "Architetto AI delle pipeline",
             "ownModel": "Impostazioni del tuo modello",
             "placeholder": "Descrivi il tuo studio, per esempio: il theta frontale aumenta durante il go/no-go rispetto al riposo?",
+            "examplesLabel": "Prova un esempio:",
+            "examples": {
+              "e1": "Confronta pendenza 1/f e asimmetria alfa frontale tra riposo e go/no-go controllando per il sonno",
+              "e2": "Confronta REVE contro LaBraM e random forest nella decodifica tra partecipanti",
+              "e3": "Misura la sincronia di fase wPLI in theta e alfa tra gli elettrodi con correzione FDR"
+            },
             "instant": "Proponi una pipeline",
             "askOwn": "Chiedi a {model}",
             "subscriptionTitle": "Usa il tuo abbonamento a una chat",
@@ -1406,6 +1447,78 @@
           "inputs": "Ingressi",
           "noSources": "Nessun passo precedente può alimentare questo.",
           "remove": "Rimuovi il passo",
+          "nextSteps": "Aggiungi passo successivo",
+          "dataNode": {
+            "title": "Origine dati",
+            "archive": "Archivio EEG · {env}",
+            "dataset": "Dataset collegato",
+            "records": "{n} registrazioni",
+            "editCohort": "Modifica coorte e dati"
+          },
+          "questionBar": {
+            "mode": "Domanda",
+            "ab": "Confronta A contro B",
+            "explore": "Esplora tutto",
+            "labelBy": "Etichetta per",
+            "condA": "A",
+            "condB": "B",
+            "unit": "Unità",
+            "unitBlock": "Blocco di registrazione",
+            "unitPerson": "Persona × etichetta",
+            "sources": {
+              "block_kind": "Tipo di blocco",
+              "block_label": "Etichetta del blocco",
+              "trial": "Marcatore di prova"
+            }
+          },
+          "toolbar": {
+            "zoomOut": "−",
+            "zoomIn": "+",
+            "zoomReset": "Reimposta zoom",
+            "duplicate": "Duplica",
+            "presets": "Preset di pulizia…"
+          },
+          "presets": {
+            "brain_trails": "Standard Brain Trails (1–45 Hz + battiti + ASR)",
+            "reve_published": "REVE pubblicato (0,5–95 Hz, rif. medio)",
+            "erp_gentle": "ERP delicato (0,5–40 Hz, orecchie collegate, no ASR)",
+            "minimal": "Minimale (solo 1–45 Hz + notch 50/60 Hz)",
+            "strict_asr": "Pulizia artefatti rigorosa (ASR 8 DS + tutti i flag)"
+          },
+          "foundation": {
+            "groupTitle": "Modelli neurali di base",
+            "storedNote": "Legge embedding precalcolati — i passi di pulizia sopra non ricalcolano ancora il modello dal vivo.",
+            "mismatchNote": "Banda diversa dal pre-addestramento: {detail}.",
+            "applyReve": "Usa preset REVE"
+          },
+          "inspectorTabs": {
+            "essentials": "Essenziali",
+            "advanced": "Avanzate ({n})",
+            "guide": "Guida"
+          },
+          "stepNames": {
+            "preprocess": "Pulizia segnale",
+            "quality_gate": "Filtro artefatti",
+            "encode": "Codificatore neurale",
+            "join": "Unisci codifiche",
+            "spectral_neuro": "Spettro e 1/f",
+            "connectivity": "Sincronia di fase",
+            "erp": "ERP per prova",
+            "classical": "Potenza di banda",
+            "reduce": "Riduci spazio",
+            "graph": "Mappa di stato",
+            "percolation": "Percolazione δ",
+            "neurometrics": "NeuroMetrics",
+            "navigation": "Campo di navigazione",
+            "nf_target": "Obiettivo NF",
+            "dynamic_states": "Stati dinamici",
+            "reliability": "Affidabilità",
+            "growth": "Crescita mappa",
+            "redraw": "Ridisegno mappa",
+            "classify": "Decodifica A vs B",
+            "stats": "Test di ipotesi",
+            "mixed_model": "Modello misto"
+          },
           "categories": {
             "clean": "Pulizia",
             "describe": "Descrizione",
@@ -1499,6 +1612,35 @@
         },
         "figures": {
           "exportSvg": "Esporta SVG",
+          "exportPng": "Esporta PNG 3×",
+          "journalTheme": "Sfondo bianco",
+          "darkTheme": "Sfondo scuro",
+          "kpi": {
+            "people": "Partecipanti",
+            "recordings": "{n, plural, one {# registrazione} other {# registrazioni}}",
+            "windows": "Finestre analizzate",
+            "topFinding": "Contrasto più forte",
+            "bestAuc": "Miglior AUC di decodifica",
+            "none": "—"
+          },
+          "chordTitle": "Rete di sincronia sullo scalpo · {metric} · {band} · {label}",
+          "rocTitle": "Curve ROC in validazione incrociata e controlli nulli",
+          "rocCaption": "Curve continue: ROC fuori campione; diagonale tratteggiata: caso 0,50. Le barre nulle verificano l'assenza di perdite temporali.",
+          "fpr": "Tasso di falsi positivi",
+          "tpr": "Tasso di veri positivi",
+          "impTitle": "Caratteristiche principali nella decodifica · {step} ({classifier})",
+          "impCaption": "Contributo normalizzato delle caratteristiche nelle pieghe fuori campione.",
+          "corrTitle": "Mappa di correlazione ({method})",
+          "corrCaption": "Scala divergente da −1 a +1; gli asterischi indicano FDR q < .05 (*), < .01 (**), < .001 (***).",
+          "probe": {
+            "title": "Sonda interattiva dei parametri",
+            "intro": "Varia un parametro su più valori riutilizzando i calcoli a monte, poi scorri il cursore e fissa il valore scelto.",
+            "target": "Parametro",
+            "stops": "Valori della sonda (separati da virgole)",
+            "run": "Avvia sonda",
+            "pin": "Fissa {value} nella pipeline",
+            "stopLabel": "Punto {index}: {param} = {value}"
+          },
           "measure": "Misura",
           "units": "{n} unità · {columns} misure",
           "raincloudTitle": "{measure} per condizione",
@@ -1541,6 +1683,10 @@
           "copyLatex": "Copia LaTeX",
           "copyApa": "Copia Markdown APA",
           "downloadCsv": "Scarica CSV",
+          "searchPlaceholder": "Filtra misure…",
+          "sigOnly": "Solo significativi (q < .05)",
+          "corrTitle": "Matrice di correlazione e correlazione parziale",
+          "corrEmpty": "Questa esecuzione non ha una matrice di correlazione da modello misto.",
           "hypothesisTitle": "Test di ipotesi",
           "hypothesisEmpty": "Questa esecuzione non ha un passo di statistica.",
           "lmmTitle": "Modelli lineari misti",
@@ -1575,7 +1721,14 @@
             "bacc": "Accuratezza bilanciata",
             "f1": "F1",
             "shuffled": "Nullo rimescolato",
-            "timeOnly": "Nullo solo tempo"
+            "timeOnly": "Nullo solo tempo",
+            "varA": "Variabile A",
+            "varB": "Variabile B",
+            "r": "r",
+            "person": "Persona",
+            "session": "Sessione",
+            "block": "Blocco",
+            "label": "Etichetta"
           }
         },
         "community": {
@@ -1626,7 +1779,10 @@
           "title": "I tuoi esperimenti",
           "new": "Nuovo esperimento",
           "close": "Chiudi",
-          "where": "Salvati in questo browser.",
+          "where": "Sincronizzati con il tuo account Brain Trails (con copia locale nel browser).",
+          "saving": "Salvataggio…",
+          "cloudBadge": "Sincronizzato",
+          "localBadge": "Locale",
           "empty": "Ancora niente di salvato. Premi Salva (Ctrl+S) per tenere quello che stai costruendo.",
           "untitled": "Esperimento senza nome",
           "meta": "{when} · {steps, plural, one {# passo} other {# passi}}",

@@ -1148,11 +1148,20 @@ export interface PositionedEdge {
   my: number;
 }
 
+export interface SourceNodeLayout {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 export interface DagLayout {
   nodes: PositionedNode[];
   edges: PositionedEdge[];
   width: number;
   height: number;
+  sourceNode?: SourceNodeLayout;
+  sourceEdges?: PositionedEdge[];
 }
 
 const NODE_W = 208;
@@ -1163,9 +1172,29 @@ const PAD_X = 36;
 const PAD_Y = 36;
 
 /** Compute deterministic left-to-right topological node positions and smooth cubic Bezier wires. */
-export function layoutDag(steps: readonly Step[]): DagLayout {
+export function layoutDag(
+  steps: readonly Step[],
+  options?: { withSource?: boolean }
+): DagLayout {
+  const withSource = options?.withSource === true;
   if (steps.length === 0) {
-    return { nodes: [], edges: [], width: 640, height: 320 };
+    return {
+      nodes: [],
+      edges: [],
+      width: 640,
+      height: 320,
+      ...(withSource
+        ? {
+            sourceNode: {
+              x: PAD_X,
+              y: Math.round((320 - NODE_H) / 2),
+              width: NODE_W,
+              height: NODE_H,
+            },
+            sourceEdges: [],
+          }
+        : {}),
+    };
   }
   const ordered = sortTopologically(steps);
   const depth = new Map<string, number>();
@@ -1188,13 +1217,15 @@ export function layoutDag(steps: readonly Step[]): DagLayout {
     1,
     ...Array.from(columns.values()).map((col) => col.length)
   );
+  const colShift = withSource ? 1 : 0;
+  const totalCols = maxCol + 1 + colShift;
   const totalHeight = Math.max(
     320,
     PAD_Y * 2 + maxRows * NODE_H + (maxRows - 1) * ROW_GAP
   );
   const totalWidth = Math.max(
     680,
-    PAD_X * 2 + (maxCol + 1) * NODE_W + maxCol * COL_GAP
+    PAD_X * 2 + totalCols * NODE_W + Math.max(0, totalCols - 1) * COL_GAP
   );
 
   const nodes: PositionedNode[] = [];
@@ -1205,12 +1236,12 @@ export function layoutDag(steps: readonly Step[]): DagLayout {
     const colHeight =
       colSteps.length * NODE_H + Math.max(0, colSteps.length - 1) * ROW_GAP;
     const startY = Math.round((totalHeight - colHeight) / 2);
-    const x = PAD_X + c * (NODE_W + COL_GAP);
+    const x = PAD_X + (c + colShift) * (NODE_W + COL_GAP);
     colSteps.forEach((step, r) => {
       const y = startY + r * (NODE_H + ROW_GAP);
       const pos: PositionedNode = {
         step,
-        column: c,
+        column: c + colShift,
         row: r,
         x,
         y,
@@ -1252,6 +1283,50 @@ export function layoutDag(steps: readonly Step[]): DagLayout {
         my: (y1 + y2) / 2,
       });
     });
+  }
+
+  if (withSource) {
+    const sourceNode: SourceNodeLayout = {
+      x: PAD_X,
+      y: Math.round((totalHeight - NODE_H) / 2),
+      width: NODE_W,
+      height: NODE_H,
+    };
+    const sourceEdges: PositionedEdge[] = [];
+    for (const s of ordered) {
+      if (inputsOf(s).length > 0) continue;
+      const dst = nodeMap.get(s.id);
+      if (!dst) continue;
+      const x1 = sourceNode.x + sourceNode.width;
+      const y1 = sourceNode.y + sourceNode.height / 2;
+      const x2 = dst.x;
+      const y2 = dst.y + dst.height / 2;
+      const dx = Math.max(44, (x2 - x1) * 0.52);
+      const portType: PortType =
+        s.kind === "preprocess" ? "signal" : "features";
+      sourceEdges.push({
+        id: `__data__->${s.id}`,
+        fromId: "__data__",
+        toId: s.id,
+        portType,
+        color: PORT_COLORS[portType],
+        pathD: `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`,
+        x1,
+        y1,
+        x2,
+        y2,
+        mx: (x1 + x2) / 2,
+        my: (y1 + y2) / 2,
+      });
+    }
+    return {
+      nodes,
+      edges,
+      width: totalWidth,
+      height: totalHeight,
+      sourceNode,
+      sourceEdges,
+    };
   }
 
   return { nodes, edges, width: totalWidth, height: totalHeight };
@@ -1405,3 +1480,487 @@ export function stepSummary(step: Step): string {
       return "";
   }
 }
+
+/** Primary 1-3 "Essentials" settings per step kind; remaining parameters fold under "Advanced". */
+export const ESSENTIAL_PARAMS: Partial<Record<StepKind, readonly string[]>> = {
+  preprocess: ["low_hz", "high_hz", "notch_hz", "blink_correction"],
+  quality_gate: ["reject"],
+  encode: ["model"],
+  connectivity: ["metric", "bands"],
+  erp: ["event_type", "win_start_ms", "win_end_ms", "polarity"],
+  reduce: ["method", "scope", "variance"],
+  graph: ["method", "k", "scale"],
+  percolation: ["share", "k"],
+  neurometrics: ["fit"],
+  navigation: ["target", "lam"],
+  nf_target: ["score", "alpha"],
+  dynamic_states: ["start", "lag", "target"],
+  reliability: ["piece_s", "measures"],
+  growth: ["k_growth"],
+  redraw: ["delta_rule", "encoding"],
+  classify: ["classifier", "validation"],
+  stats: ["test", "correction", "alpha"],
+  mixed_model: ["include_session", "covariates", "correlation"],
+};
+
+/** Partition a step's editable `[key, value]` entries into `essentials` and `advanced`. */
+export function splitStepParams(
+  kind: StepKind,
+  entries: readonly [string, unknown][]
+): { essentials: [string, unknown][]; advanced: [string, unknown][] } {
+  const ess = ESSENTIAL_PARAMS[kind];
+  if (!ess) return { essentials: [...entries], advanced: [] };
+  const set = new Set(ess);
+  return {
+    essentials: entries.filter(([k]) => set.has(k)),
+    advanced: entries.filter(([k]) => !set.has(k)),
+  };
+}
+
+/** Duplicate an existing step with a collision-free ID and identical inputs/settings. */
+export function duplicateStepInDag(
+  steps: readonly Step[],
+  id: string
+): { steps: Step[]; step: Step | null } {
+  const idx = steps.findIndex((s) => s.id === id);
+  if (idx < 0) return { steps: [...steps], step: null };
+  const orig = steps[idx];
+  const copyId = nextStepId(steps, orig.kind);
+  const copy = { ...structuredClone(orig), id: copyId } as Step;
+  const next = [...steps.slice(0, idx + 1), copy, ...steps.slice(idx + 1)];
+  return { steps: next, step: copy };
+}
+
+export interface FoundationModelCard {
+  id: (typeof ENCODE_MODELS)[number];
+  name: string;
+  family: string;
+  licence: string;
+  pretrainLowHz: number;
+  pretrainHighHz: number;
+  windowS: number;
+}
+
+/** Pretrained Brain Foundation Models exposed directly in the Describe lane (STUDIO_REDESIGN_PROPOSAL §2). */
+export const FOUNDATION_MODELS: readonly FoundationModelCard[] = [
+  {
+    id: "petrus",
+    name: "REVE (Petrus)",
+    family: "4D Spatial-Temporal Transformer",
+    licence: "Research / Gated HF",
+    pretrainLowHz: 0.5,
+    pretrainHighHz: 99.5,
+    windowS: 10,
+  },
+  {
+    id: "luna-base",
+    name: "LUNA Base",
+    family: "Channel-Agnostic Neural Encoder",
+    licence: "Apache-2.0",
+    pretrainLowHz: 0.5,
+    pretrainHighHz: 45,
+    windowS: 4,
+  },
+  {
+    id: "labram-base",
+    name: "LaBraM Base",
+    family: "Large Brain Model (Vector-Quantized)",
+    licence: "CC-BY-NC-4.0",
+    pretrainLowHz: 0.1,
+    pretrainHighHz: 75,
+    windowS: 4,
+  },
+  {
+    id: "cbramod",
+    name: "CBraMod",
+    family: "Criss-Cross Brain Foundation Model",
+    licence: "Apache-2.0",
+    pretrainLowHz: 0.3,
+    pretrainHighHz: 75,
+    windowS: 4,
+  },
+  {
+    id: "mind-base",
+    name: "MIND-EEG Base",
+    family: "Masked Multi-Scale Neural Decoder",
+    licence: "MIT",
+    pretrainLowHz: 0.5,
+    pretrainHighHz: 45,
+    windowS: 4,
+  },
+  {
+    id: "ubm-base",
+    name: "Universal Brain (Base)",
+    family: "Meta Universal Brain Model",
+    licence: "CC-BY-NC-4.0",
+    pretrainLowHz: 0.5,
+    pretrainHighHz: 45,
+    windowS: 4,
+  },
+];
+
+/** Drop an `encode` step pre-configured to a specific Brain Foundation Model. */
+export function addFoundationModelToDag(
+  steps: readonly Step[],
+  modelId: FoundationModelCard["id"]
+): { steps: Step[]; step: Step } {
+  const base = createStep(steps, "encode");
+  const step = { ...base, model: modelId } as Step;
+  return { steps: [...steps, step], step };
+}
+
+export interface FoundationWarning {
+  model: FoundationModelCard;
+  mismatches: string[];
+}
+
+/**
+ * Non-blocking foundation-model advisory (`STUDIO_REDESIGN_PROPOSAL.md` §1):
+ * warns when stored embeddings do not receive live `preprocess` changes and lists any
+ * bandpass mismatch between a `preprocess` step and the model's pretraining preset.
+ */
+export function foundationModelAdvisory(
+  steps: readonly Step[],
+  step: Step
+): FoundationWarning | null {
+  if (step.kind !== "encode") return null;
+  const rawModel = String(step.model ?? "").replace(/~random$/, "");
+  const card = FOUNDATION_MODELS.find((m) => m.id === rawModel);
+  if (!card) return null;
+  const mismatches: string[] = [];
+  const prep = steps.find((s) => s.kind === "preprocess");
+  if (prep && prep.kind === "preprocess") {
+    const lo = Number(prep.low_hz ?? 1);
+    const hi = Number(prep.high_hz ?? 45);
+    const targetHi = Math.min(card.pretrainHighHz, 95);
+    if (
+      Math.abs(lo - card.pretrainLowHz) > 0.25 ||
+      Math.abs(hi - targetHi) > 2.0
+    ) {
+      mismatches.push(
+        `${lo}–${hi} Hz vs ${card.name} (${card.pretrainLowHz}–${targetHi} Hz)`
+      );
+    }
+  }
+  return { model: card, mismatches };
+}
+
+export type CleaningPresetId =
+  "brain_trails" | "reve_published" | "erp_gentle" | "minimal" | "strict_asr";
+
+export const CLEANING_PRESET_IDS: readonly CleaningPresetId[] = [
+  "brain_trails",
+  "reve_published",
+  "erp_gentle",
+  "minimal",
+  "strict_asr",
+];
+
+/** Apply an official one-click preprocessing preset (`STUDIO_REDESIGN_PROPOSAL.md` §1 & §4). */
+export function applyCleaningPreset(
+  steps: readonly Step[],
+  preset: CleaningPresetId
+): { steps: Step[]; stepId: string } {
+  const configs: Record<
+    CleaningPresetId,
+    Omit<Extract<Step, { kind: "preprocess" }>, "id" | "kind">
+  > = {
+    brain_trails: {
+      low_hz: 1.0,
+      high_hz: 45.0,
+      notch_hz: "both",
+      reference: "native",
+      blink_correction: true,
+      asr: true,
+      asr_cutoff: 12.0,
+      reject_flags: ["contact", "gap"],
+    },
+    reve_published: {
+      low_hz: 0.5,
+      high_hz: 95.0,
+      notch_hz: "both",
+      reference: "average",
+      blink_correction: false,
+      asr: false,
+      asr_cutoff: 15.0,
+      reject_flags: ["contact", "gap"],
+    },
+    erp_gentle: {
+      low_hz: 0.5,
+      high_hz: 40.0,
+      notch_hz: "both",
+      reference: "linked_ears",
+      blink_correction: true,
+      asr: false,
+      asr_cutoff: 12.0,
+      reject_flags: ["contact", "gap"],
+    },
+    minimal: {
+      low_hz: 1.0,
+      high_hz: 45.0,
+      notch_hz: "both",
+      reference: "native",
+      blink_correction: false,
+      asr: false,
+      asr_cutoff: 12.0,
+      reject_flags: ["contact", "gap"],
+    },
+    strict_asr: {
+      low_hz: 1.0,
+      high_hz: 45.0,
+      notch_hz: "both",
+      reference: "average",
+      blink_correction: true,
+      asr: true,
+      asr_cutoff: 8.0,
+      reject_flags: [
+        "contact",
+        "gap",
+        "eye_movement",
+        "muscle_jaw",
+        "muscle_forehead",
+        "motion",
+      ],
+    },
+  };
+  const cfg = configs[preset];
+  const existing = steps.find((s) => s.kind === "preprocess");
+  if (existing) {
+    return {
+      steps: updateStepInDag(
+        steps,
+        existing.id,
+        cfg as Record<string, unknown>
+      ),
+      stepId: existing.id,
+    };
+  }
+  const id = nextStepId(steps, "preprocess");
+  const created: Step = { id, kind: "preprocess", ...cfg };
+  return { steps: [created, ...steps], stepId: id };
+}
+
+export type StarterId =
+  | "resting_biomarkers"
+  | "ab_condition_test"
+  | "erp_frontal_n2"
+  | "landscape_dynamics"
+  | "foundation_benchmark";
+
+export interface StarterTemplate {
+  id: StarterId;
+  lanes: readonly StepCategory[];
+  build: () => LabGraphExperiment;
+}
+
+/** Five visual starter pipelines for the Studio Start Launchpad (`STUDIO_REDESIGN_PROPOSAL.md` §4). */
+export const STARTER_PIPELINES: readonly StarterTemplate[] = [
+  {
+    id: "resting_biomarkers",
+    lanes: ["clean", "describe", "test"],
+    build: () => ({
+      ...defaultExperiment(),
+      title: "Resting-State Biomarkers (1/f, iAPF & Asymmetry)",
+      question: {
+        kind: "explore",
+        label: "block_kind",
+        min_days: 5,
+        max_days: 30,
+      },
+      steps: [
+        { id: "bands", kind: "encode", model: "band_power" },
+        {
+          id: "gate",
+          kind: "quality_gate",
+          input: "bands",
+          reject: [
+            "contact",
+            "gap",
+            "eye_movement",
+            "muscle_jaw",
+            "muscle_forehead",
+            "motion",
+          ],
+        },
+        { id: "spec", kind: "spectral_neuro", input: "gate" },
+        {
+          id: "lmm",
+          kind: "mixed_model",
+          input: ["spec"],
+          include_session: true,
+          covariates: ["sleep", "fatigue", "stress", "focus"],
+          correlation: "pearson",
+        },
+      ],
+    }),
+  },
+  {
+    id: "ab_condition_test",
+    lanes: ["clean", "describe", "test"],
+    build: () => ({
+      ...defaultExperiment(),
+      title: "Compare Two Conditions (A vs B + FDR Statistics)",
+    }),
+  },
+  {
+    id: "erp_frontal_n2",
+    lanes: ["clean", "describe", "test"],
+    build: () => ({
+      ...defaultExperiment(),
+      title: "Event-Related Potentials (Frontal N2 / ERN)",
+      question: { kind: "explore", label: "trial", min_days: 5, max_days: 30 },
+      steps: [
+        {
+          id: "prep",
+          kind: "preprocess",
+          low_hz: 0.5,
+          high_hz: 40.0,
+          notch_hz: "both",
+          reference: "linked_ears",
+          blink_correction: true,
+          asr: false,
+          asr_cutoff: 12.0,
+          reject_flags: ["contact", "gap"],
+        },
+        {
+          id: "erp",
+          kind: "erp",
+          input: "prep",
+          event_type: "stimulus",
+          tmin_ms: -200,
+          tmax_ms: 800,
+          win_start_ms: 200,
+          win_end_ms: 350,
+          polarity: "negative",
+          reject_uv: 120,
+        },
+        {
+          id: "stats",
+          kind: "stats",
+          input: ["erp"],
+          test: "auto",
+          correction: "fdr_bh",
+          alpha: 0.05,
+          permutations: 2000,
+        },
+      ],
+    }),
+  },
+  {
+    id: "landscape_dynamics",
+    lanes: ["describe", "map", "dynamics", "test"],
+    build: () => ({
+      ...defaultExperiment(),
+      title: "Brain Landscape & Dynamic States (CkNN)",
+      steps: [
+        { id: "enc", kind: "encode", model: "petrus" },
+        {
+          id: "gate",
+          kind: "quality_gate",
+          input: "enc",
+          reject: ["contact", "gap", "motion"],
+        },
+        {
+          id: "red",
+          kind: "reduce",
+          input: "gate",
+          scope: "person",
+          variance: 0.9,
+          method: "pca",
+          perplexity: 30,
+        },
+        {
+          id: "map",
+          kind: "graph",
+          input: "red",
+          method: "cknn",
+          epsilon: null,
+          delta: null,
+          k: 12,
+          scale: 1.0,
+          delta_from: "percolation",
+          k_scope: "recording",
+          k_per_windows: 480,
+          k_exclude_overlap: 4,
+          density_power: 1,
+        },
+        {
+          id: "dyn",
+          kind: "dynamic_states",
+          input: "map",
+          start: "travel",
+          travel_scale: 1,
+          clusters: 6,
+          memory: false,
+          rounds: 2,
+          lag: 4,
+          graph_lag: 1,
+          horizon: 8,
+          target: "exit",
+          merge: true,
+        },
+        {
+          id: "nm",
+          kind: "neurometrics",
+          input: "map",
+          measures: [
+            "entropy",
+            "recurrence",
+            "diameter",
+            "stretching",
+            "occupancy_entropy",
+            "surprisal",
+          ],
+          fit: "full",
+        },
+        {
+          id: "stats",
+          kind: "stats",
+          input: ["nm"],
+          test: "auto",
+          correction: "fdr_bh",
+          alpha: 0.05,
+          permutations: 2000,
+        },
+      ],
+    }),
+  },
+  {
+    id: "foundation_benchmark",
+    lanes: ["describe", "clean", "test"],
+    build: () => ({
+      ...defaultExperiment(),
+      title: "Foundation Models vs Classical Bands Decoding",
+      steps: [
+        {
+          id: "enc",
+          kind: "encode",
+          model: "petrus",
+          sweep: {
+            model: ["petrus", "band_power", "luna-base", "labram-base"],
+          },
+        },
+        {
+          id: "gate",
+          kind: "quality_gate",
+          input: "enc",
+          reject: [
+            "contact",
+            "gap",
+            "eye_movement",
+            "muscle_jaw",
+            "muscle_forehead",
+            "motion",
+          ],
+        },
+        {
+          id: "clf",
+          kind: "classify",
+          input: "gate",
+          classifier: "logistic",
+          validation: ["new_person", "personalized"],
+        },
+      ],
+    }),
+  },
+];

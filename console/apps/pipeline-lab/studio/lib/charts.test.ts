@@ -20,6 +20,10 @@ import {
   runValue,
   travelCurves,
   ribbonPath,
+  rocCurves,
+  featureImportances,
+  correlationGrid,
+  headChordArcs,
   sequentialColor,
   topographies,
 } from "./charts";
@@ -352,5 +356,74 @@ describe("state graph", () => {
     expect(Math.sign(there.d.split(" ")[5] as unknown as number)).not.toBe(
       Math.sign(back.d.split(" ")[5] as unknown as number)
     );
+  });
+
+  test("extracts ROC curves, feature importances, correlations, and Muse head chord arcs", () => {
+    const rich = {
+      scores: [
+        {
+          name: "clf.auc_new_person",
+          value: 0.91,
+          detail: {
+            classifier: "svm_rbf",
+            ci_low: 0.84,
+            ci_high: 0.97,
+            balanced_accuracy: 0.88,
+            f1: 0.87,
+            roc: { fpr: [0, 0.2, 1], tpr: [0, 0.85, 1] },
+            confusion: { tn: 22, fp: 3, fn: 4, tp: 21 },
+            top_features: [
+              { feature: "spec.alpha", importance: 0.52 },
+              { feature: "spec.aperiodic_exponent", importance: 0.31 },
+            ],
+          },
+        },
+        { name: "clf.auc_shuffled_new_person", value: 0.51, detail: {} },
+      ],
+      mixed_models: {
+        correlation_method: "partial",
+        correlations: {
+          variables: ["spec.alpha", "spec.faa", "sleep"],
+          pairs: [
+            {
+              var_a: "spec.alpha",
+              var_b: "spec.faa",
+              n: 24,
+              r: 0.62,
+              p_value: 0.001,
+              q_fdr: 0.003,
+            },
+          ],
+        },
+      },
+    } as unknown as LabVariant;
+
+    const rocs = rocCurves(rich);
+    expect(rocs).toHaveLength(1);
+    expect(rocs[0].auc).toBe(0.91);
+    expect(rocs[0].confusion?.tp).toBe(21);
+    expect(rocs[0].shuffledNull).toBe(0.51);
+
+    const imps = featureImportances(rich);
+    expect(imps[0].items[0].feature).toBe("spec.alpha");
+
+    const corr = correlationGrid(rich);
+    expect(corr?.method).toBe("partial");
+    expect(corr?.pairs[0].r).toBe(0.62);
+
+    const chords = headChordArcs(
+      ["TP9", "AF7", "AF8", "TP10"],
+      [
+        [1, 0.4, 0.2, 0.7],
+        [0.4, 1, 0.8, 0.3],
+        [0.2, 0.8, 1, 0.5],
+        [0.7, 0.3, 0.5, 1],
+      ],
+      120,
+      120,
+      80
+    );
+    expect(chords).toHaveLength(6);
+    expect(chords.at(-1)?.weight).toBe(0.8);
   });
 });

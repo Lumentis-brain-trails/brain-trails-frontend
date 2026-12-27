@@ -3,8 +3,10 @@ import { defaultExperiment } from "./dag";
 import {
   EXPERIMENTS_KEY,
   deleteExperiment,
+  fromServerExperiments,
   isDirty,
   listExperiments,
+  mergeSavedExperiments,
   saveExperiment,
 } from "./experiments";
 
@@ -62,4 +64,26 @@ test("a changed experiment is dirty, an equal one is not", () => {
   expect(isDirty(e, defaultExperiment())).toBe(false);
   expect(isDirty({ ...e, title: "x" }, e)).toBe(true);
   expect(e.title).toBe("");
+});
+
+test("merges server-saved experiments with unsynced local drafts", () => {
+  const s = memory();
+  const localDraft = saveExperiment(
+    s,
+    null,
+    { ...defaultExperiment(), title: "Local Draft" },
+    new Date("2026-12-26T09:00:00Z"),
+    () => "local-1"
+  );
+  const serverRow = {
+    id: "srv-1",
+    title: "Account Study",
+    config: defaultExperiment() as unknown as Record<string, unknown>,
+    created_at: "2026-12-26T08:00:00Z",
+    updated_at: "2026-12-26T10:00:00Z",
+  };
+  const converted = fromServerExperiments([serverRow]);
+  expect(converted[0].synced).toBe(true);
+  const merged = mergeSavedExperiments([serverRow], [localDraft]);
+  expect(merged.map((m) => m.id)).toEqual(["srv-1", "local-1"]);
 });

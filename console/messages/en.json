@@ -1240,6 +1240,13 @@
         "runShortcut": "Run the experiment (Ctrl/Cmd + Enter)",
         "tabsLabel": "Studio sections",
         "runFailed": "The run failed: {error}",
+        "readyBadge": "Ready · {steps, plural, one {# step} other {# steps}}",
+        "issuesBadge": "{n, plural, one {# issue} other {# issues}}",
+        "runActiveBanner": "Executing pipeline on {env} — refreshing automatically until complete…",
+        "runFinishedBanner": "Run complete — your publication figures, statistical tables, and manuscript draft are ready.",
+        "viewFigures": "View figures",
+        "viewTables": "View tables",
+        "viewPaper": "Draft paper",
         "variant": "Variant",
         "copied": "Copied",
         "close": "Close",
@@ -1271,6 +1278,34 @@
         "compass": {
           "title": "Pipeline compass",
           "intro": "Three questions lead to a pipeline you can run as it is, with the reason for every step.",
+          "starters": {
+            "title": "Quick-start research pipelines",
+            "subtitle": "Pick a validated workflow to open on the canvas or run immediately — every box stays editable.",
+            "open": "Open on canvas",
+            "runNow": "Load & run",
+            "items": {
+              "resting_biomarkers": {
+                "title": "Resting-state biomarkers",
+                "desc": "1/f aperiodic slope, individual alpha peak (iAPF), frontal alpha asymmetry, and mixed-model covariates."
+              },
+              "ab_condition_test": {
+                "title": "Compare two conditions (A vs B)",
+                "desc": "Artefact quality gating, spectral neuro-markers, person-aggregated hypothesis tests with FDR, and mixed models."
+              },
+              "erp_frontal_n2": {
+                "title": "Event-related potentials (N2 / ERN)",
+                "desc": "Gentle 0.5–40 Hz linked-ears preprocessing, baseline-corrected stimulus epochs, and peak/latency statistics."
+              },
+              "landscape_dynamics": {
+                "title": "Brain landscape & dynamic states",
+                "desc": "REVE embeddings, person-PCA, CkNN percolation state cover, predictive dynamic states, and NeuroMetrics."
+              },
+              "foundation_benchmark": {
+                "title": "Foundation models vs classical bands",
+                "desc": "Sweeps REVE, LUNA, LaBraM, and classical log band power under leak-free cross-subject decoding."
+              }
+            }
+          },
           "q1": "1. What do you want to measure?",
           "q2": "2. Which data?",
           "q3": "3. Which design?",
@@ -1300,6 +1335,12 @@
             "title": "AI pipeline architect",
             "ownModel": "Own model settings",
             "placeholder": "Describe your study, e.g. does frontal theta rise during go/no-go compared with rest?",
+            "examplesLabel": "Try an example:",
+            "examples": {
+              "e1": "Compare 1/f slope and frontal alpha asymmetry between baseline and go/no-go controlling for sleep",
+              "e2": "Benchmark REVE vs LaBraM and random forest decoding across participants",
+              "e3": "Measure theta and alpha wPLI phase synchrony across electrodes with permutation FDR"
+            },
             "instant": "Propose a pipeline",
             "askOwn": "Ask {model}",
             "subscriptionTitle": "Use your own chat subscription",
@@ -1406,6 +1447,78 @@
           "inputs": "Inputs",
           "noSources": "No earlier step can feed this one.",
           "remove": "Remove step",
+          "nextSteps": "Add next step",
+          "dataNode": {
+            "title": "Data source",
+            "archive": "EEG Archive · {env}",
+            "dataset": "Connected dataset",
+            "records": "{n} recordings",
+            "editCohort": "Edit cohort & data"
+          },
+          "questionBar": {
+            "mode": "Question",
+            "ab": "Compare A vs B",
+            "explore": "Explore all",
+            "labelBy": "Label by",
+            "condA": "A",
+            "condB": "B",
+            "unit": "Unit",
+            "unitBlock": "Recording block",
+            "unitPerson": "Person × label",
+            "sources": {
+              "block_kind": "Block kind",
+              "block_label": "Block label",
+              "trial": "Trial marker"
+            }
+          },
+          "toolbar": {
+            "zoomOut": "−",
+            "zoomIn": "+",
+            "zoomReset": "Reset zoom",
+            "duplicate": "Duplicate",
+            "presets": "Cleaning preset…"
+          },
+          "presets": {
+            "brain_trails": "Brain Trails standard (1–45 Hz + blink + ASR)",
+            "reve_published": "REVE published (0.5–95 Hz, average ref)",
+            "erp_gentle": "ERP gentle (0.5–40 Hz, linked ears, no ASR)",
+            "minimal": "Minimal (1–45 Hz + 50/60 Hz notch only)",
+            "strict_asr": "Strict artefact cleaning (ASR 8 SD + all flags)"
+          },
+          "foundation": {
+            "groupTitle": "Brain foundation models",
+            "storedNote": "Reads stored embeddings — upstream live cleaning steps do not re-embed on the fly yet.",
+            "mismatchNote": "Bandpass differs from pretraining: {detail}.",
+            "applyReve": "Match REVE preset"
+          },
+          "inspectorTabs": {
+            "essentials": "Essentials",
+            "advanced": "Advanced ({n})",
+            "guide": "Guide"
+          },
+          "stepNames": {
+            "preprocess": "Clean signal",
+            "quality_gate": "Artefact gate",
+            "encode": "Neural encoder",
+            "join": "Combine features",
+            "spectral_neuro": "Spectrum & 1/f",
+            "connectivity": "Phase synchrony",
+            "erp": "Trial ERPs",
+            "classical": "Band powers",
+            "reduce": "Reduce space",
+            "graph": "State landscape",
+            "percolation": "Percolation δ",
+            "neurometrics": "NeuroMetrics",
+            "navigation": "Navigation field",
+            "nf_target": "NF target",
+            "dynamic_states": "Dynamic states",
+            "reliability": "Reliability",
+            "growth": "Map growth",
+            "redraw": "Map redraw",
+            "classify": "Decode A vs B",
+            "stats": "Hypothesis tests",
+            "mixed_model": "Mixed model"
+          },
           "categories": {
             "clean": "Clean",
             "describe": "Describe",
@@ -1499,6 +1612,35 @@
         },
         "figures": {
           "exportSvg": "Export SVG",
+          "exportPng": "Export 3× PNG",
+          "journalTheme": "Journal white",
+          "darkTheme": "Studio dark",
+          "kpi": {
+            "people": "Participants",
+            "recordings": "{n, plural, one {# recording} other {# recordings}}",
+            "windows": "Analysis windows",
+            "topFinding": "Strongest contrast",
+            "bestAuc": "Best decoding AUC",
+            "none": "—"
+          },
+          "chordTitle": "Head synchrony network · {metric} · {band} · {label}",
+          "rocTitle": "Cross-validated ROC curves & null benchmarks",
+          "rocCaption": "Solid curves: out-of-fold ROC; dashed diagonal: 0.50 chance. Null bars verify absence of block-order or timing leakage.",
+          "fpr": "False positive rate",
+          "tpr": "True positive rate",
+          "impTitle": "Top decoding features · {step} ({classifier})",
+          "impCaption": "Normalized feature attribution across held-out participant folds.",
+          "corrTitle": "Correlation heatmap ({method})",
+          "corrCaption": "Blue-to-rose diverging correlation (−1 to +1); stars mark FDR q < .05 (*), < .01 (**), < .001 (***).",
+          "probe": {
+            "title": "Interactive parameter probe",
+            "intro": "Sweep one parameter across multiple stops while reusing upstream features, then slide smoothly and pin your chosen value.",
+            "target": "Parameter",
+            "stops": "Stop values (comma-separated)",
+            "run": "Run probe",
+            "pin": "Pin {value} to pipeline",
+            "stopLabel": "Stop {index}: {param} = {value}"
+          },
           "measure": "Measure",
           "units": "{n} units · {columns} measures",
           "raincloudTitle": "{measure} by condition",
@@ -1541,6 +1683,10 @@
           "copyLatex": "Copy LaTeX",
           "copyApa": "Copy APA Markdown",
           "downloadCsv": "Download CSV",
+          "searchPlaceholder": "Filter measures…",
+          "sigOnly": "Significant only (q < .05)",
+          "corrTitle": "Correlation & partial-correlation matrix",
+          "corrEmpty": "This run has no mixed-model correlation matrix.",
           "hypothesisTitle": "Hypothesis tests",
           "hypothesisEmpty": "This run has no statistics step.",
           "lmmTitle": "Linear mixed models",
@@ -1575,7 +1721,14 @@
             "bacc": "Balanced accuracy",
             "f1": "F1",
             "shuffled": "Shuffled null",
-            "timeOnly": "Time-only null"
+            "timeOnly": "Time-only null",
+            "varA": "Variable A",
+            "varB": "Variable B",
+            "r": "r",
+            "person": "Person",
+            "session": "Session",
+            "block": "Block",
+            "label": "Label"
           }
         },
         "community": {
@@ -1626,7 +1779,10 @@
           "title": "Your experiments",
           "new": "New experiment",
           "close": "Close",
-          "where": "Saved in this browser.",
+          "where": "Synced to your Brain Trails account (and backed up in this browser).",
+          "saving": "Saving…",
+          "cloudBadge": "Synced",
+          "localBadge": "Local",
           "empty": "Nothing saved yet. Press Save (Ctrl+S) to keep what you're building.",
           "untitled": "Untitled experiment",
           "meta": "{when} · {steps, plural, one {# step} other {# steps}}",
