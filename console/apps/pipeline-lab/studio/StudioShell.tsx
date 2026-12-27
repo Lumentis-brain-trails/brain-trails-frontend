@@ -2,11 +2,17 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button, ErrorBanner, Select, Spinner, cn } from "@/components/ui";
 import { useErrorText } from "@console/components/useErrorText";
 import type { DatasetOut } from "./lib/types";
-import { STUDIO_TABS, runIsActive, type StudioTab } from "./lib/studio";
+import { validateDag } from "./lib/dag";
+import {
+  STUDIO_TABS,
+  graphResultOf,
+  runIsActive,
+  type StudioTab,
+} from "./lib/studio";
 import { CohortTab } from "./CohortTab";
 import { CommunityTab } from "./CommunityTab";
 import { CompassTab } from "./CompassTab";
@@ -24,18 +30,20 @@ const TAB_BODY: Record<StudioTab, () => React.ReactNode> = {
   community: () => <CommunityTab />,
 };
 
-/** A small status pill for a run: queued, running, done or failed. */
+/** Status pill for a run: queued, running, done or failed. */
 export function RunStatusPill({ status }: { status: string }) {
   const t = useTranslations("console.pipelineLab.studio.status");
   const known = ["queued", "running", "done", "failed"].includes(status);
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-medium",
-        status === "done" && "bg-emerald-500/15 text-emerald-300",
-        status === "failed" && "bg-rose-500/15 text-rose-300",
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[12px] font-medium",
+        status === "done" &&
+          "border-emerald-500/30 bg-emerald-500/15 text-emerald-400",
+        status === "failed" &&
+          "border-rose-500/30 bg-rose-500/15 text-rose-400",
         (status === "queued" || status === "running") &&
-          "bg-surface-3 text-ink-2"
+          "border-sky-500/30 bg-sky-500/15 text-sky-300"
       )}
     >
       {(status === "queued" || status === "running") && (
@@ -53,9 +61,9 @@ function HistoryDrawer({ onClose }: { onClose: () => void }) {
   return (
     <aside
       aria-label={t("title")}
-      className="fixed inset-y-0 right-0 z-40 flex w-full max-w-sm flex-col border-l border-hairline bg-surface/95 shadow-2xl backdrop-blur"
+      className="fixed inset-y-0 right-0 z-40 flex w-full max-w-sm flex-col border-l border-hairline-strong bg-surface/95 shadow-2xl backdrop-blur-xl"
     >
-      <div className="flex items-center justify-between border-b border-hairline px-4 py-3">
+      <div className="flex items-center justify-between border-b border-hairline px-4 py-3.5">
         <h2 className="text-sm font-semibold">{t("title")}</h2>
         <Button variant="ghost" size="sm" onClick={onClose}>
           {t("close")}
@@ -79,8 +87,8 @@ function HistoryDrawer({ onClose }: { onClose: () => void }) {
                 onClose();
               }}
               className={cn(
-                "w-full px-4 py-3 text-left hover:bg-surface-2",
-                r.id === runId && "bg-surface-3"
+                "w-full px-4 py-3 text-left transition-colors hover:bg-surface-2",
+                r.id === runId && "bg-surface-3/70"
               )}
             >
               <div className="flex items-center justify-between gap-2">
@@ -101,16 +109,16 @@ function HistoryDrawer({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** Saved experiments: open one to keep working, start a new one, or delete one. */
+/** Account-synced saved experiments drawer. */
 function ExperimentsDrawer({ onClose }: { onClose: () => void }) {
   const t = useTranslations("console.pipelineLab.studio.experiments");
   const { saved, savedId, openExperiment, removeSaved } = useStudio();
   return (
     <aside
       aria-label={t("title")}
-      className="fixed inset-y-0 right-0 z-40 flex w-full max-w-sm flex-col border-l border-hairline bg-surface shadow-2xl"
+      className="fixed inset-y-0 right-0 z-40 flex w-full max-w-sm flex-col border-l border-hairline-strong bg-surface/95 shadow-2xl backdrop-blur-xl"
     >
-      <div className="flex items-center justify-between gap-2 border-b border-hairline px-4 py-3">
+      <div className="flex items-center justify-between gap-2 border-b border-hairline px-4 py-3.5">
         <h2 className="text-sm font-semibold">{t("title")}</h2>
         <div className="flex gap-2">
           <Button
@@ -128,7 +136,7 @@ function ExperimentsDrawer({ onClose }: { onClose: () => void }) {
         </div>
       </div>
       <p className="px-4 pt-3 text-[12px] text-ink-3">{t("where")}</p>
-      <ul className="flex-1 overflow-y-auto">
+      <ul className="flex-1 overflow-y-auto pt-2">
         {saved.length === 0 && (
           <li className="px-4 py-6 text-sm text-ink-2">{t("empty")}</li>
         )}
@@ -136,7 +144,7 @@ function ExperimentsDrawer({ onClose }: { onClose: () => void }) {
           <li
             key={e.id}
             className={cn(
-              "flex items-center gap-2 border-b border-hairline px-4 py-3",
+              "flex items-center gap-2 border-b border-hairline px-4 py-3 transition-colors hover:bg-surface-2/60",
               e.id === savedId && "bg-surface-2"
             )}
           >
@@ -148,10 +156,15 @@ function ExperimentsDrawer({ onClose }: { onClose: () => void }) {
                 onClose();
               }}
             >
-              <span className="block truncate text-sm font-medium">
-                {e.title || t("untitled")}
-              </span>
-              <span className="block text-[12px] text-ink-3">
+              <div className="flex items-center gap-2">
+                <span className="truncate text-sm font-medium">
+                  {e.title || t("untitled")}
+                </span>
+                <span className="shrink-0 rounded-full border border-hairline px-2 py-0.5 text-[10px] text-ink-3">
+                  {e.synced ? t("cloudBadge") : t("localBadge")}
+                </span>
+              </div>
+              <span className="mt-0.5 block text-[12px] text-ink-3">
                 {t("meta", {
                   when: new Date(e.updatedAt).toLocaleString(),
                   steps: e.experiment.steps.length,
@@ -175,8 +188,8 @@ function ExperimentsDrawer({ onClose }: { onClose: () => void }) {
 }
 
 /**
- * The Research Studio: an IDE-like header (environment, dataset, history, Run) over six
- * workspace tabs. Ctrl/Cmd+Enter runs the current experiment from anywhere in the studio.
+ * Lumentis Studio IDE shell: header bar with account-synced draft status, DAG readiness
+ * indicator, dataset switcher, live execution ribbon, and six workspace tabs.
  */
 export function StudioShell() {
   const t = useTranslations("console.pipelineLab.studio");
@@ -194,6 +207,7 @@ export function StudioShell() {
     submitError,
     dirty,
     savedId,
+    saving,
     save,
   } = useStudio();
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -205,11 +219,19 @@ export function StudioShell() {
     enabled: env !== null,
   });
 
+  const issues = useMemo(
+    () => validateDag(experiment.steps, experiment.question?.kind ?? "explore"),
+    [experiment.steps, experiment.question?.kind]
+  );
+
+  const active = runIsActive(run);
+  const result = graphResultOf(run);
+
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
         event.preventDefault();
-        if (!submitting) submit();
+        if (!submitting && issues.length === 0) submit();
       }
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
         event.preventDefault();
@@ -218,15 +240,18 @@ export function StudioShell() {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [submit, submitting, save]);
+  }, [submit, submitting, save, issues.length]);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col bg-surface text-ink">
-      <header className="bg-surface">
-        <div className="flex flex-wrap items-center gap-3 px-4 py-3 md:px-6">
-          <div className="mr-auto flex min-w-0 flex-col">
-            <span className="font-display bg-[linear-gradient(90deg,var(--trail-a),var(--trail-b)_33%,var(--trail-c)_66%,var(--trail-d))] bg-clip-text text-2xl leading-tight font-bold tracking-tight text-transparent">
+    <div className="flex min-h-0 flex-1 flex-col bg-canvas text-ink">
+      <header className="border-b border-hairline bg-surface/90 backdrop-blur-md">
+        <div className="flex flex-wrap items-center gap-2.5 px-4 py-3 md:px-6">
+          <div className="mr-auto flex min-w-0 items-center gap-3">
+            <span className="font-display shrink-0 bg-[linear-gradient(90deg,var(--trail-a),var(--trail-b)_33%,var(--trail-c)_66%,var(--trail-d))] bg-clip-text text-xl leading-tight font-bold tracking-tight text-transparent md:text-2xl">
               {t("eyebrow")}
+            </span>
+            <span aria-hidden className="text-hairline-strong">
+              /
             </span>
             <div className="flex min-w-0 items-center gap-2">
               <input
@@ -236,26 +261,57 @@ export function StudioShell() {
                 onChange={(e) =>
                   setExperiment({ ...experiment, title: e.target.value })
                 }
-                className="min-w-0 flex-1 rounded-md bg-transparent px-1 py-0.5 text-[14px] text-ink-2 outline-none placeholder:text-ink-3 hover:bg-surface-2 focus:bg-surface-2 focus:text-ink"
+                className="w-44 rounded-lg border border-transparent bg-transparent px-2 py-1 text-[14px] font-medium text-ink outline-none placeholder:text-ink-3 hover:border-hairline hover:bg-surface-2 focus:border-hairline-strong focus:bg-surface-2 sm:w-64 md:w-80"
               />
               <span
                 className={cn(
-                  "shrink-0 text-[12px]",
-                  dirty ? "text-[var(--trail-a)]" : "text-ink-3"
+                  "shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium",
+                  saving
+                    ? "bg-surface-2 text-ink-2"
+                    : dirty
+                      ? "bg-amber-500/15 text-amber-400"
+                      : savedId
+                        ? "bg-emerald-500/12 text-emerald-400"
+                        : "text-ink-3"
                 )}
               >
-                {dirty
-                  ? t("experiments.unsaved")
-                  : savedId
-                    ? t("experiments.saved")
-                    : null}
+                {saving
+                  ? t("experiments.saving")
+                  : dirty
+                    ? t("experiments.unsaved")
+                    : savedId
+                      ? t("experiments.saved")
+                      : null}
               </span>
             </div>
           </div>
-          <label className="flex items-center gap-2 text-[12px] text-ink-2">
-            <span>{t("dataset")}</span>
+
+          <button
+            type="button"
+            onClick={() => setTab("canvas")}
+            className={cn(
+              "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[12px] font-medium transition-colors",
+              issues.length === 0
+                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/15"
+                : "border-amber-500/40 bg-amber-500/15 text-amber-300 hover:bg-amber-500/20"
+            )}
+          >
+            <span
+              aria-hidden
+              className={cn(
+                "h-1.5 w-1.5 rounded-full",
+                issues.length === 0 ? "bg-emerald-400" : "bg-amber-400"
+              )}
+            />
+            {issues.length === 0
+              ? t("readyBadge", { steps: experiment.steps.length })
+              : t("issuesBadge", { n: issues.length })}
+          </button>
+
+          <label className="flex items-center gap-1.5 text-[12px] text-ink-2">
+            <span className="hidden lg:inline">{t("dataset")}</span>
             <Select
-              className="h-8 w-48 text-[13px]"
+              className="h-8 w-44 text-[12px]"
               value={experiment.dataset_id ?? ""}
               onChange={(e) =>
                 setExperiment({
@@ -272,6 +328,7 @@ export function StudioShell() {
               ))}
             </Select>
           </label>
+
           <Button
             variant="secondary"
             size="sm"
@@ -283,7 +340,7 @@ export function StudioShell() {
             variant="secondary"
             size="sm"
             onClick={save}
-            disabled={!dirty && savedId !== null}
+            disabled={(!dirty && savedId !== null) || saving}
             title={t("experiments.saveShortcut")}
           >
             {t("experiments.save")}
@@ -299,41 +356,105 @@ export function StudioShell() {
           <Button
             size="sm"
             onClick={submit}
-            disabled={submitting || env === null || runIsActive(run)}
+            disabled={submitting || env === null || active || issues.length > 0}
             title={t("runShortcut")}
+            className="shadow-sm"
           >
-            {submitting ? <Spinner /> : null}
+            {submitting || active ? <Spinner /> : null}
             {t("run")}
           </Button>
         </div>
+
         <nav
           role="tablist"
           aria-label={t("tabsLabel")}
           className="flex gap-1 overflow-x-auto px-4 md:px-6"
         >
-          {STUDIO_TABS.map((id) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={tab === id}
-              onClick={() => setTab(id)}
-              className={cn(
-                "border-b-2 px-3 py-2 text-[13px] font-medium whitespace-nowrap",
-                tab === id
-                  ? "border-ink text-ink"
-                  : "border-transparent text-ink-2 hover:text-ink"
-              )}
-            >
-              {t(`tabs.${id}`)}
-            </button>
-          ))}
+          {STUDIO_TABS.map((id) => {
+            const selected = tab === id;
+            const hasDot =
+              (id === "figures" || id === "tables") && result !== null;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => setTab(id)}
+                className={cn(
+                  "relative inline-flex items-center gap-1.5 border-b-2 px-3.5 py-2.5 text-[13px] font-medium whitespace-nowrap transition-colors",
+                  selected
+                    ? "border-[var(--trail-b)] text-ink"
+                    : "border-transparent text-ink-2 hover:border-hairline-strong hover:text-ink"
+                )}
+              >
+                {t(`tabs.${id}`)}
+                {id === "canvas" && (
+                  <span className="rounded-full bg-surface-3 px-1.5 py-0.2 text-[10px] tabular-nums text-ink-2">
+                    {experiment.steps.length}
+                  </span>
+                )}
+                {hasDot && (
+                  <span
+                    aria-hidden
+                    className="h-1.5 w-1.5 rounded-full bg-emerald-400"
+                  />
+                )}
+              </button>
+            );
+          })}
         </nav>
       </header>
+
       <div
         aria-hidden
-        className="h-0.5 bg-[linear-gradient(90deg,var(--trail-a),var(--trail-b)_33%,var(--trail-c)_66%,var(--trail-d))] opacity-70"
+        className={cn(
+          "h-0.5 bg-[linear-gradient(90deg,var(--trail-a),var(--trail-b)_33%,var(--trail-c)_66%,var(--trail-d))]",
+          active ? "animate-pulse opacity-100" : "opacity-75"
+        )}
       />
+
+      {active && (
+        <div className="flex items-center justify-between gap-3 border-b border-sky-500/20 bg-sky-500/10 px-4 py-2 text-[13px] text-sky-200 md:px-6">
+          <div className="flex items-center gap-2">
+            <Spinner className="h-3.5 w-3.5" />
+            <span>{t("runActiveBanner", { env: env ?? "—" })}</span>
+          </div>
+          {run && <RunStatusPill status={run.status} />}
+        </div>
+      )}
+
+      {run?.status === "done" && tab !== "figures" && tab !== "tables" && (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-500/25 bg-emerald-500/10 px-4 py-2 text-[13px] md:px-6">
+          <span className="font-medium text-emerald-300">
+            {t("runFinishedBanner")}
+          </span>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => setTab("figures")}
+            >
+              {t("viewFigures")}
+            </Button>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => setTab("tables")}
+            >
+              {t("viewTables")}
+            </Button>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => setTab("community")}
+            >
+              {t("viewPaper")}
+            </Button>
+          </div>
+        </div>
+      )}
+
       {submitError ? (
         <div className="px-4 pt-4 md:px-6">
           <ErrorBanner message={errorText(submitError)} />
@@ -346,7 +467,7 @@ export function StudioShell() {
       )}
       <main
         role="tabpanel"
-        className="min-h-0 flex-1 overflow-auto px-4 py-6 md:px-6"
+        className="min-h-0 flex-1 overflow-auto px-4 py-5 md:px-6"
       >
         {TAB_BODY[tab]()}
       </main>

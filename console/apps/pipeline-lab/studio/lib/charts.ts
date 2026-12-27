@@ -498,3 +498,217 @@ export function bowedArrow(
     angle,
   };
 }
+
+// --- Decoding ROC, Feature Importances, Correlations & Head Synchrony Chords ---
+
+export interface RocSeries {
+  name: string;
+  scheme: "new_person" | "personalized";
+  classifier: string;
+  auc: number;
+  ciLow: number | null;
+  ciHigh: number | null;
+  balancedAccuracy: number | null;
+  f1: number | null;
+  shuffledNull: number | null;
+  timeOnlyNull: number | null;
+  fpr: number[];
+  tpr: number[];
+  confusion: { tn: number; fp: number; fn: number; tp: number } | null;
+}
+
+/** Extract out-of-fold ROC curves, confusion matrices, and null baselines from `classify` scores. */
+export function rocCurves(variant: LabVariant): RocSeries[] {
+  const byName = new Map(variant.scores.map((s) => [s.name, s]));
+  const out: RocSeries[] = [];
+  for (const sc of variant.scores) {
+    if (
+      typeof sc.value !== "number" ||
+      (!sc.name.endsWith(".auc_new_person") &&
+        !sc.name.endsWith(".auc_personalized"))
+    ) {
+      continue;
+    }
+    const prefix = sc.name.split(".")[0];
+    const scheme = sc.name.endsWith("new_person")
+      ? "new_person"
+      : "personalized";
+    const det = (sc.detail ?? {}) as Record<string, unknown>;
+    const roc = det.roc as { fpr?: unknown; tpr?: unknown } | undefined;
+    const fpr = Array.isArray(roc?.fpr)
+      ? roc.fpr.filter((x): x is number => typeof x === "number")
+      : [0, 1];
+    const tpr = Array.isArray(roc?.tpr)
+      ? roc.tpr.filter((x): x is number => typeof x === "number")
+      : [0, 1];
+    const cmRaw = det.confusion as
+      { tn?: number; fp?: number; fn?: number; tp?: number } | undefined;
+    const confusion =
+      cmRaw &&
+      typeof cmRaw.tp === "number" &&
+      typeof cmRaw.tn === "number" &&
+      typeof cmRaw.fp === "number" &&
+      typeof cmRaw.fn === "number"
+        ? { tn: cmRaw.tn, fp: cmRaw.fp, fn: cmRaw.fn, tp: cmRaw.tp }
+        : null;
+    out.push({
+      name: sc.name,
+      scheme,
+      classifier: String(det.classifier ?? "logistic"),
+      auc: sc.value,
+      ciLow: typeof det.ci_low === "number" ? det.ci_low : null,
+      ciHigh: typeof det.ci_high === "number" ? det.ci_high : null,
+      balancedAccuracy:
+        typeof det.balanced_accuracy === "number"
+          ? det.balanced_accuracy
+          : null,
+      f1: typeof det.f1 === "number" ? det.f1 : null,
+      shuffledNull:
+        byName.get(`${prefix}.auc_shuffled_${scheme}`)?.value ?? null,
+      timeOnlyNull:
+        byName.get(`${prefix}.auc_time_only_${scheme}`)?.value ?? null,
+      fpr: fpr.length >= 2 ? fpr : [0, 1],
+      tpr: tpr.length >= 2 ? tpr : [0, 1],
+      confusion,
+    });
+  }
+  return out;
+}
+
+export interface FeatureImportanceItem {
+  feature: string;
+  importance: number;
+}
+
+/** Extract normalized top feature importances from `classify` step diagnostics. */
+export function featureImportances(
+  variant: LabVariant
+): { step: string; classifier: string; items: FeatureImportanceItem[] }[] {
+  const out: {
+    step: string;
+    classifier: string;
+    items: FeatureImportanceItem[];
+  }[] = [];
+  for (const sc of variant.scores) {
+    if (!sc.name.endsWith(".auc_new_person")) continue;
+    const det = (sc.detail ?? {}) as Record<string, unknown>;
+    if (!Array.isArray(det.top_features) || det.top_features.length === 0)
+      continue;
+    const items = det.top_features
+      .map((f) => {
+        const rec = f as { feature?: unknown; importance?: unknown };
+        return {
+          feature: String(rec.feature ?? ""),
+          importance: Number(rec.importance ?? 0),
+        };
+      })
+      .filter(
+        (f) => f.feature && Number.isFinite(f.importance) && f.importance > 0
+      );
+    if (items.length > 0) {
+      out.push({
+        step: sc.name.split(".")[0],
+        classifier: String(det.classifier ?? "logistic"),
+        items,
+      });
+    }
+  }
+  return out;
+}
+
+export interface CorrelationPair {
+  var_a: string;
+  var_b: string;
+  n: number;
+  r: number;
+  p_value: number;
+  q_fdr: number | null;
+}
+
+export interface CorrelationGrid {
+  method: string;
+  variables: string[];
+  pairs: CorrelationPair[];
+}
+
+/** Extract Pearson / Spearman / Partial correlation matrix from `mixed_models`. */
+export function correlationGrid(variant: LabVariant): CorrelationGrid | null {
+  const lmm = variant.mixed_models as
+    | {
+        correlation_method?: string;
+        correlations?: {
+          variables?: string[];
+          pairs?: CorrelationPair[];
+        };
+      }
+    | null
+    | undefined;
+  const vars = lmm?.correlations?.variables ?? [];
+  const pairs = (lmm?.correlations?.pairs ?? []).filter(
+    (p) => typeof p.r === "number" && Number.isFinite(p.r)
+  );
+  if (vars.length < 2 || pairs.length === 0) return null;
+  return {
+    method: String(lmm?.correlation_method ?? "pearson"),
+    variables: vars,
+    pairs,
+  };
+}
+
+export interface ChordArc {
+  chA: string;
+  chB: string;
+  weight: number;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  d: string;
+}
+
+/** Build quadratic Bezier chords connecting 4-sensor Muse head positions weighted by synchrony. */
+export function headChordArcs(
+  channels: readonly string[],
+  matrix: readonly (readonly number[])[],
+  cx: number,
+  cy: number,
+  radius: number
+): ChordArc[] {
+  const arcs: ChordArc[] = [];
+  for (let i = 0; i < channels.length; i++) {
+    for (let j = i + 1; j < channels.length; j++) {
+      const w = matrix[i]?.[j];
+      const posA = MUSE_POSITIONS[channels[i]];
+      const posB = MUSE_POSITIONS[channels[j]];
+      if (
+        typeof w !== "number" ||
+        !Number.isFinite(w) ||
+        !posA ||
+        !posB ||
+        w <= 0
+      ) {
+        continue;
+      }
+      const x1 = cx + posA.x * radius;
+      const y1 = cy + posA.y * radius;
+      const x2 = cx + posB.x * radius;
+      const y2 = cy + posB.y * radius;
+      // Pull control point gently toward the scalp center so chords curve naturally
+      const mx = (x1 + x2) / 2;
+      const my = (y1 + y2) / 2;
+      const qx = mx * 0.65 + cx * 0.35;
+      const qy = my * 0.65 + cy * 0.35;
+      arcs.push({
+        chA: channels[i],
+        chB: channels[j],
+        weight: Math.max(0, Math.min(1, w)),
+        x1,
+        y1,
+        x2,
+        y2,
+        d: `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${qx.toFixed(1)} ${qy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`,
+      });
+    }
+  }
+  return arcs.sort((a, b) => a.weight - b.weight);
+}

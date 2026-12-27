@@ -1,9 +1,12 @@
 import { describe, expect, test } from "vitest";
 import type { LabVariant } from "./types";
 import {
+  extractCorrelationRows,
   extractDecodingRows,
   extractMixedModelRows,
   extractPairwiseRows,
+  formatCorrelationExports,
+  formatDecodingExports,
   formatHypothesisExports,
   formatMixedModelExports,
   formatUnitsCsv,
@@ -105,6 +108,31 @@ describe("Publication table formatters", () => {
     const dec = extractDecodingRows([mockVariant]);
     expect(dec[0].classifier).toBe("svm_rbf");
     expect(dec[0].shuffled_null).toBe(0.498);
+    const decExp = formatDecodingExports(dec);
+    expect(decExp.latex).toContain("Shuffled Null");
+
+    const corrVariant = {
+      ...mockVariant,
+      mixed_models: {
+        correlations: {
+          pairs: [
+            {
+              var_a: "spec.alpha",
+              var_b: "sleep",
+              n: 20,
+              r: 0.54,
+              p_value: 0.008,
+              q_fdr: 0.02,
+            },
+          ],
+        },
+      },
+    } as unknown as LabVariant;
+    const corrRows = extractCorrelationRows(corrVariant);
+    expect(corrRows).toHaveLength(1);
+    expect(formatCorrelationExports(corrRows, "partial").markdown).toContain(
+      "`spec.alpha`"
+    );
 
     const unitsCsv = formatUnitsCsv(mockVariant);
     expect(unitsCsv).toContain("person,session,block,label,spec.alpha");

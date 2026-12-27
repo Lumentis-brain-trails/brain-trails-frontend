@@ -103,9 +103,15 @@ function TemplateCard({ template }: { template: TemplateOut }) {
     },
   });
   const error = star.error ?? fork.error ?? share.error;
+  const tplSteps = Array.isArray(
+    (template.config as { steps?: { id?: string; kind?: string }[] })?.steps
+  )
+    ? ((template.config as { steps: { id: string; kind: string }[] }).steps ??
+      [])
+    : [];
 
   return (
-    <li className="rounded-xl border border-hairline p-4">
+    <li className="rounded-xl border border-hairline bg-surface p-4 transition-colors hover:border-hairline-strong">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="text-sm font-semibold">{template.title}</div>
@@ -118,6 +124,18 @@ function TemplateCard({ template }: { template: TemplateOut }) {
           </div>
           {template.description && (
             <p className="mt-2 text-[13px] text-ink">{template.description}</p>
+          )}
+          {tplSteps.length > 0 && (
+            <div className="mt-2 flex flex-wrap items-center gap-1 font-mono text-[11px] text-ink-2">
+              {tplSteps.slice(0, 6).map((s, idx) => (
+                <span
+                  key={`${s.id}-${idx}`}
+                  className="rounded bg-surface-2 px-1.5 py-0.5"
+                >
+                  {s.kind}
+                </span>
+              ))}
+            </div>
           )}
           <div className="mt-2 flex flex-wrap gap-1">
             {template.tags.map((tag) => (
@@ -314,7 +332,19 @@ function ManuscriptStudio() {
       {m && (
         <div className="space-y-5">
           <p className="text-[12px] text-ink-2">{m.style_description}</p>
-          <article className="max-w-none">
+          {facts.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {facts.slice(0, 8).map((f) => (
+                <span
+                  key={f.label}
+                  className="rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] text-emerald-300"
+                >
+                  {`${f.label}: ${f.value}`}
+                </span>
+              ))}
+            </div>
+          )}
+          <article className="max-w-none rounded-xl border border-hairline bg-surface p-4">
             <ReactMarkdown remarkPlugins={[remarkGfm]} components={MD}>
               {m.methods_markdown}
             </ReactMarkdown>

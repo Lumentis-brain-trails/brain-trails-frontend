@@ -1,10 +1,9 @@
 /**
- * The Studio's saved experiments: what someone was building, kept in this browser so
- * they can pick it up again (Andrea, 2026-12-24). A saved experiment may be half built
- * - the backend's templates validate a whole graph, so they can't hold one - and is
- * not shared; a server-side store can replace this behind the same functions.
+ * The Studio's saved experiments: synced with the researcher's `bt-ops` account
+ * (`/ops/v1/lab/experiments`, backend #295) and mirrored in browser `localStorage` so
+ * drafts survive offline sessions and older local-only drafts are preserved.
  */
-import type { LabGraphExperiment } from "./types";
+import type { LabGraphExperiment, SavedExperimentOut } from "./types";
 
 /** One saved experiment, newest `updatedAt` first in `listExperiments`. */
 export interface SavedExperiment {
@@ -13,6 +12,8 @@ export interface SavedExperiment {
   experiment: LabGraphExperiment;
   /** ISO time of the last save. */
   updatedAt: string;
+  /** True when backed by a row on `bt-ops` (`/lab/experiments`). */
+  synced?: boolean;
 }
 
 /** The storage key; the suffix is bumped if the shape ever changes. */
@@ -50,34 +51,70 @@ function write(storage: Storage | null, all: SavedExperiment[]): void {
   storage?.setItem(EXPERIMENTS_KEY, JSON.stringify(all));
 }
 
-/** Every saved experiment, the most recently saved first. */
+/** Every locally cached experiment, most recently saved first. */
 export function listExperiments(storage: Storage | null): SavedExperiment[] {
   return read(storage).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
+/** Convert account-stored `/lab/experiments` rows into `SavedExperiment` items. */
+export function fromServerExperiments(
+  rows: readonly SavedExperimentOut[]
+): SavedExperiment[] {
+  const out: SavedExperiment[] = [];
+  for (const r of rows) {
+    if (!r.config || typeof r.config !== "object") continue;
+    const cfg = r.config as unknown as LabGraphExperiment;
+    if (!Array.isArray(cfg.steps)) continue;
+    out.push({
+      id: r.id,
+      title: r.title || cfg.title || "",
+      experiment: { ...cfg, title: r.title || cfg.title || "" },
+      updatedAt: r.updated_at,
+      synced: true,
+    });
+  }
+  return out.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+}
+
+/** Merge account-saved experiments with any unsynced local-only drafts, newest first. */
+export function mergeSavedExperiments(
+  serverRows: readonly SavedExperimentOut[] | undefined,
+  localRows: readonly SavedExperiment[]
+): SavedExperiment[] {
+  if (!serverRows) return [...localRows];
+  const remote = fromServerExperiments(serverRows);
+  const remoteIds = new Set(remote.map((r) => r.id));
+  const localOnly = localRows.filter((l) => !l.synced && !remoteIds.has(l.id));
+  return [...remote, ...localOnly].sort((a, b) =>
+    b.updatedAt.localeCompare(a.updatedAt)
+  );
+}
+
 /**
- * Saves `experiment` under `id` (a new id when null) and returns the saved entry. Its
- * title is the experiment's own, so the list and the header always agree.
+ * Saves `experiment` in local storage under `id` (a new id when null) and returns the
+ * saved entry. When `synced` is true, records that the ID exists on `bt-ops`.
  */
 export function saveExperiment(
   storage: Storage | null,
   id: string | null,
   experiment: LabGraphExperiment,
   now: Date = new Date(),
-  newId: () => string = () => crypto.randomUUID()
+  newId: () => string = () => crypto.randomUUID(),
+  synced = false
 ): SavedExperiment {
   const entry: SavedExperiment = {
     id: id ?? newId(),
     title: experiment.title ?? "",
     experiment,
     updatedAt: now.toISOString(),
+    ...(synced ? { synced: true } : {}),
   };
   const rest = read(storage).filter((e) => e.id !== entry.id);
   write(storage, [entry, ...rest]);
   return entry;
 }
 
-/** Removes the experiment `id`; a missing one is not an error. */
+/** Removes the experiment `id` from local storage; a missing one is not an error. */
 export function deleteExperiment(storage: Storage | null, id: string): void {
   write(
     storage,

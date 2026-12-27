@@ -19,10 +19,14 @@ import {
   pairedPersonMeans,
   ribbonPath,
   sequentialColor,
+  headChordArcs,
   type ConnectivityMatrix,
+  type CorrelationGrid,
   type ErpWave,
+  type FeatureImportanceItem,
   type PercolationCurve,
   type PsdCurve,
+  type RocSeries,
   type Topography,
   type TravelCurve,
 } from "./lib/charts";
@@ -39,9 +43,9 @@ const PALETTE = [
   "#a78bfa",
   "#fb7185",
 ];
-const INK = "#cbd5e1";
-const MUTED = "#64748b";
-const GRID = "rgba(148,163,184,0.15)";
+const INK = "var(--ink)";
+const MUTED = "var(--ink-3)";
+const GRID = "var(--hairline)";
 
 /** Y axis gridlines with tick labels at nice values. */
 function YAxis({
@@ -202,7 +206,7 @@ export function Raincloud({
                   width={10}
                   y={sy(stats.q3)}
                   height={Math.max(1, sy(stats.q1) - sy(stats.q3))}
-                  fill="#0f172a"
+                  fill="var(--surface)"
                   stroke={color}
                 />
                 <line
@@ -1128,7 +1132,7 @@ export function StateGraphChart({
             fill={INK}
             fontSize={11}
             textAnchor="middle"
-            stroke="#0b1020"
+            stroke="var(--surface)"
             strokeWidth={3}
             paintOrder="stroke"
           >
@@ -1136,6 +1140,452 @@ export function StateGraphChart({
           </text>
         </g>
       ))}
+    </svg>
+  );
+}
+
+/**
+ * Side-by-side 4-electrode Muse Head Synchrony Network (weighted quadratic Bezier chords)
+ * and annotated channel-by-channel connectivity heatmap.
+ */
+export function HeadConnectivityChart({
+  svgRef,
+  matrix,
+}: {
+  svgRef: SvgRef;
+  matrix: ConnectivityMatrix;
+}) {
+  const W = 680;
+  const H = 300;
+  const cx = 155;
+  const cy = 155;
+  const R = 98;
+  const chords = headChordArcs(matrix.channels, matrix.matrix, cx, cy, R);
+  const cell = 52;
+  const offX = 390;
+  const offY = 58;
+
+  return (
+    <svg
+      ref={svgRef}
+      width={W}
+      height={H}
+      viewBox={`0 0 ${W} ${H}`}
+      role="img"
+      aria-label={`${matrix.metric} ${matrix.band}`}
+    >
+      {/* Left: Anatomical 4-Sensor Muse Scalp Chord Network */}
+      <circle
+        cx={cx}
+        cy={cy}
+        r={R}
+        fill="none"
+        stroke={INK}
+        strokeOpacity={0.35}
+        strokeWidth={1.5}
+      />
+      <path
+        d={`M${cx - 12},${cy - R + 2}L${cx},${cy - R - 14}L${cx + 12},${cy - R + 2}`}
+        fill="none"
+        stroke={INK}
+        strokeOpacity={0.5}
+        strokeWidth={1.5}
+      />
+      {chords.map((arc) => (
+        <g key={`${arc.chA}-${arc.chB}`}>
+          <path
+            d={arc.d}
+            fill="none"
+            stroke={sequentialColor(arc.weight)}
+            strokeWidth={1.2 + arc.weight * 6}
+            strokeOpacity={0.3 + arc.weight * 0.65}
+            strokeLinecap="round"
+          />
+        </g>
+      ))}
+      {matrix.channels.map((ch) => {
+        const pos = MUSE_POSITIONS[ch];
+        if (!pos) return null;
+        const ex = cx + pos.x * R;
+        const ey = cy + pos.y * R;
+        return (
+          <g key={ch}>
+            <circle
+              cx={ex}
+              cy={ey}
+              r={18}
+              fill="var(--surface)"
+              stroke={PALETTE[0]}
+              strokeWidth={2}
+            />
+            <text
+              x={ex}
+              y={ey + 4}
+              fill={INK}
+              fontSize={11}
+              fontWeight={700}
+              textAnchor="middle"
+            >
+              {ch}
+            </text>
+          </g>
+        );
+      })}
+
+      {/* Right: Channel x Channel Synchrony Matrix */}
+      {matrix.channels.map((ch, i) => (
+        <g key={`lbl-${ch}`}>
+          <text
+            x={offX - 8}
+            y={offY + i * cell + cell / 2 + 4}
+            fill={INK}
+            fontSize={11}
+            textAnchor="end"
+          >
+            {ch}
+          </text>
+          <text
+            x={offX + i * cell + cell / 2}
+            y={offY - 10}
+            fill={INK}
+            fontSize={11}
+            textAnchor="middle"
+          >
+            {ch}
+          </text>
+        </g>
+      ))}
+      {matrix.matrix.map((row, i) =>
+        row.map((v, j) => (
+          <g key={`${i}-${j}`}>
+            <rect
+              x={offX + j * cell}
+              y={offY + i * cell}
+              width={cell - 3}
+              height={cell - 3}
+              rx={5}
+              fill={i === j ? "var(--surface-2)" : sequentialColor(v)}
+            />
+            {i !== j && (
+              <text
+                x={offX + j * cell + (cell - 3) / 2}
+                y={offY + i * cell + (cell - 3) / 2 + 4}
+                fill={v > 0.58 ? "#0f172a" : "#f8fafc"}
+                fontSize={11}
+                fontWeight={600}
+                textAnchor="middle"
+              >
+                {v.toFixed(2)}
+              </text>
+            )}
+          </g>
+        ))
+      )}
+    </svg>
+  );
+}
+
+/**
+ * Cross-validated ROC curves (FPR vs TPR), confusion matrix (`TP/FP/FN/TN`), and
+ * Neural vs Block-Shuffled vs Time-Only Null AUC comparison bars.
+ */
+export function RocAndNullChart({
+  svgRef,
+  series,
+  xLabel,
+  yLabel,
+}: {
+  svgRef: SvgRef;
+  series: RocSeries[];
+  xLabel: string;
+  yLabel: string;
+}) {
+  const W = 740;
+  const H = 340;
+  const m = { l: 56, t: 32, b: 48 };
+  const plotSize = H - m.t - m.b;
+  const sx = linearScale([0, 1], [m.l, m.l + plotSize]);
+  const sy = linearScale([0, 1], [m.t + plotSize, m.t]);
+  const primary = series[0];
+
+  return (
+    <svg
+      ref={svgRef}
+      width={W}
+      height={H}
+      viewBox={`0 0 ${W} ${H}`}
+      role="img"
+      aria-label="ROC"
+    >
+      <YAxis
+        ticks={[0, 0.25, 0.5, 0.75, 1]}
+        sy={sy}
+        x0={m.l}
+        x1={m.l + plotSize}
+      />
+      <XAxis
+        ticks={[0, 0.25, 0.5, 0.75, 1]}
+        sx={sx}
+        y={m.t + plotSize}
+        label={xLabel}
+        mid={m.l + plotSize / 2}
+      />
+      <YTitle label={yLabel} h={H} />
+
+      {/* Chance diagonal */}
+      <line
+        x1={sx(0)}
+        y1={sy(0)}
+        x2={sx(1)}
+        y2={sy(1)}
+        stroke={MUTED}
+        strokeDasharray="5 4"
+      />
+
+      {series.map((s, idx) => {
+        const color = PALETTE[idx % PALETTE.length];
+        const areaD = `${linePath(s.fpr, s.tpr, sx, sy)} L${sx(1).toFixed(1)},${sy(0).toFixed(1)} L${sx(0).toFixed(1)},${sy(0).toFixed(1)} Z`;
+        return (
+          <g key={s.name}>
+            {idx === 0 && <path d={areaD} fill={color} fillOpacity={0.14} />}
+            <path
+              d={linePath(s.fpr, s.tpr, sx, sy)}
+              fill="none"
+              stroke={color}
+              strokeWidth={2.4}
+            />
+          </g>
+        );
+      })}
+
+      {/* Right column: Null Benchmark Bars & Confusion Matrix */}
+      {primary && (
+        <g transform={`translate(${m.l + plotSize + 44}, ${m.t})`}>
+          <text x={0} y={12} fill={INK} fontSize={12} fontWeight={700}>
+            {`${primary.scheme} · ${primary.classifier} (AUC = ${primary.auc.toFixed(3)})`}
+          </text>
+          {(
+            [
+              ["Neural", primary.auc, PALETTE[0]],
+              ["Shuffled null", primary.shuffledNull ?? 0.5, MUTED],
+              ["Time-only null", primary.timeOnlyNull ?? 0.5, PALETTE[3]],
+            ] as const
+          ).map(([lbl, val, col], i) => {
+            const bw = Math.max(2, Math.min(1, val) * 190);
+            const y = 28 + i * 28;
+            return (
+              <g key={lbl} transform={`translate(0,${y})`}>
+                <text x={0} y={13} fill={MUTED} fontSize={11}>
+                  {lbl}
+                </text>
+                <rect
+                  x={92}
+                  y={2}
+                  width={bw}
+                  height={14}
+                  rx={4}
+                  fill={col}
+                  fillOpacity={0.85}
+                />
+                <text x={98 + bw} y={13} fill={INK} fontSize={11}>
+                  {val.toFixed(3)}
+                </text>
+              </g>
+            );
+          })}
+
+          {primary.confusion && (
+            <g transform="translate(0, 130)">
+              <text x={0} y={10} fill={INK} fontSize={11.5} fontWeight={600}>
+                {`Confusion Matrix · Bal. Acc ${(primary.balancedAccuracy ?? 0).toFixed(2)} · F1 ${(primary.f1 ?? 0).toFixed(2)}`}
+              </text>
+              {(
+                [
+                  [0, 0, "TN", primary.confusion.tn, true],
+                  [1, 0, "FP", primary.confusion.fp, false],
+                  [0, 1, "FN", primary.confusion.fn, false],
+                  [1, 1, "TP", primary.confusion.tp, true],
+                ] as const
+              ).map(([cxIdx, cyIdx, tag, count, diag]) => (
+                <g
+                  key={tag}
+                  transform={`translate(${cxIdx * 116}, ${22 + cyIdx * 48})`}
+                >
+                  <rect
+                    width={108}
+                    height={42}
+                    rx={7}
+                    fill={
+                      diag ? "rgba(52,211,153,0.16)" : "rgba(248,113,113,0.13)"
+                    }
+                    stroke={diag ? "#34d399" : "#f87171"}
+                    strokeOpacity={0.45}
+                  />
+                  <text x={12} y={17} fill={MUTED} fontSize={10}>
+                    {tag}
+                  </text>
+                  <text
+                    x={96}
+                    y={28}
+                    fill={INK}
+                    fontSize={15}
+                    fontWeight={700}
+                    textAnchor="end"
+                  >
+                    {count}
+                  </text>
+                </g>
+              ))}
+            </g>
+          )}
+        </g>
+      )}
+    </svg>
+  );
+}
+
+/** Ranked horizontal bar chart of top decoding feature importances. */
+export function FeatureImportanceChart({
+  svgRef,
+  items,
+}: {
+  svgRef: SvgRef;
+  items: FeatureImportanceItem[];
+}) {
+  const shown = items.slice(0, 15);
+  const W = 720;
+  const rowH = 26;
+  const m = { l: 210, r: 72, t: 14, b: 14 };
+  const H = m.t + m.b + shown.length * rowH;
+  const maxImp = Math.max(1e-6, ...shown.map((x) => x.importance));
+  const sx = linearScale([0, maxImp], [m.l, W - m.r]);
+
+  return (
+    <svg ref={svgRef} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img">
+      {shown.map((item, i) => (
+        <g key={item.feature} transform={`translate(0, ${m.t + i * rowH})`}>
+          <text
+            x={m.l - 10}
+            y={rowH / 2 + 4}
+            fill={INK}
+            fontSize={11}
+            fontFamily="monospace"
+            textAnchor="end"
+          >
+            {item.feature.length > 26
+              ? `${item.feature.slice(0, 25)}…`
+              : item.feature}
+          </text>
+          <rect
+            x={m.l}
+            y={5}
+            width={Math.max(3, sx(item.importance) - m.l)}
+            height={rowH - 10}
+            rx={4}
+            fill={PALETTE[0]}
+            fillOpacity={0.85}
+          />
+          <text
+            x={sx(item.importance) + 8}
+            y={rowH / 2 + 4}
+            fill={INK}
+            fontSize={11}
+          >
+            {`${(item.importance * 100).toFixed(1)}%`}
+          </text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+/** Diverging correlation / partial-correlation matrix heatmap with FDR stars. */
+export function CorrelationMatrixChart({
+  svgRef,
+  grid,
+}: {
+  svgRef: SvgRef;
+  grid: CorrelationGrid;
+}) {
+  const vars = grid.variables.slice(0, 10);
+  const n = vars.length;
+  const cell = 54;
+  const offL = 148;
+  const offT = 96;
+  const W = offL + n * cell + 24;
+  const H = offT + n * cell + 24;
+  const lookup = new Map<string, { r: number; stars: string }>();
+  for (const p of grid.pairs) {
+    const q = p.q_fdr ?? p.p_value;
+    const stars = q < 0.001 ? "***" : q < 0.01 ? "**" : q < 0.05 ? "*" : "";
+    lookup.set(`${p.var_a}|${p.var_b}`, { r: p.r, stars });
+    lookup.set(`${p.var_b}|${p.var_a}`, { r: p.r, stars });
+  }
+
+  return (
+    <svg ref={svgRef} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img">
+      {vars.map((v, i) => (
+        <g key={v}>
+          <text
+            x={offL - 8}
+            y={offT + i * cell + cell / 2 + 4}
+            fill={INK}
+            fontSize={10.5}
+            fontFamily="monospace"
+            textAnchor="end"
+          >
+            {v.length > 18 ? `${v.slice(0, 17)}…` : v}
+          </text>
+          <text
+            x={offL + i * cell + cell / 2}
+            y={offT - 10}
+            fill={INK}
+            fontSize={10.5}
+            fontFamily="monospace"
+            transform={`rotate(-35 ${offL + i * cell + cell / 2} ${offT - 10})`}
+            textAnchor="start"
+          >
+            {v.length > 16 ? `${v.slice(0, 15)}…` : v}
+          </text>
+        </g>
+      ))}
+      {vars.map((va, i) =>
+        vars.map((vb, j) => {
+          const hit = lookup.get(`${va}|${vb}`);
+          const r = i === j ? 1 : (hit?.r ?? null);
+          return (
+            <g key={`${va}-${vb}`}>
+              <rect
+                x={offL + j * cell}
+                y={offT + i * cell}
+                width={cell - 3}
+                height={cell - 3}
+                rx={5}
+                fill={
+                  i === j
+                    ? "var(--surface-2)"
+                    : r !== null
+                      ? divergingColor(r)
+                      : "transparent"
+                }
+                stroke="var(--hairline)"
+              />
+              {i !== j && r !== null && (
+                <text
+                  x={offL + j * cell + (cell - 3) / 2}
+                  y={offT + i * cell + (cell - 3) / 2 + 4}
+                  fill={Math.abs(r) > 0.55 ? "#0f172a" : "#f8fafc"}
+                  fontSize={10}
+                  fontWeight={600}
+                  textAnchor="middle"
+                >
+                  {`${r.toFixed(2)}${hit?.stars ?? ""}`}
+                </text>
+              )}
+            </g>
+          );
+        })
+      )}
     </svg>
   );
 }

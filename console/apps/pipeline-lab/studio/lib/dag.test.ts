@@ -17,6 +17,12 @@ import {
   recommendedNextKinds,
   removeStepFromDag,
   sortTopologically,
+  splitStepParams,
+  duplicateStepInDag,
+  addFoundationModelToDag,
+  foundationModelAdvisory,
+  applyCleaningPreset,
+  STARTER_PIPELINES,
   updateStepInDag,
   validateDag,
   type Step,
@@ -124,5 +130,43 @@ describe("palette lanes", () => {
     expect(STEP_META.encode.category).toBe("describe");
     expect(STEP_META.dynamic_states.category).toBe("dynamics");
     expect(STEP_META.stats.category).toBe("test");
+  });
+
+  test("supports source-root layout, 3-tier param split, BFM warnings, presets, duplication & starters", () => {
+    const exp = defaultExperiment();
+    const withSrc = layoutDag(exp.steps, { withSource: true });
+    expect(withSrc.sourceNode).toBeDefined();
+    expect(withSrc.sourceEdges?.length).toBe(1);
+    expect(withSrc.sourceEdges?.[0].toId).toBe("bands");
+
+    const prep = createStep([], "preprocess");
+    const split = splitStepParams(
+      "preprocess",
+      Object.entries(prep).filter(([k]) => k !== "id" && k !== "kind")
+    );
+    expect(split.essentials.map(([k]) => k)).toContain("low_hz");
+    expect(split.advanced.map(([k]) => k)).toContain("asr_cutoff");
+
+    const bfm = addFoundationModelToDag([prep], "petrus");
+    const adv = foundationModelAdvisory(bfm.steps, bfm.step);
+    expect(adv?.model.name).toContain("REVE");
+    expect(adv?.mismatches.length).toBe(1);
+
+    // Applying REVE published preset clears the bandpass mismatch
+    const matched = applyCleaningPreset(bfm.steps, "reve_published");
+    expect(
+      foundationModelAdvisory(matched.steps, bfm.step)?.mismatches
+    ).toEqual([]);
+
+    const dup = duplicateStepInDag(exp.steps, "spec");
+    expect(dup.step?.id).toBe("spec2");
+    expect(dup.steps.length).toBe(exp.steps.length + 1);
+
+    for (const starter of STARTER_PIPELINES) {
+      const built = starter.build();
+      expect(
+        validateDag(built.steps, built.question?.kind ?? "explore")
+      ).toEqual([]);
+    }
   });
 });

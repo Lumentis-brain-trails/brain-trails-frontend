@@ -8,8 +8,12 @@ export type {
   LabGraphExperiment,
   LabGraphResult,
   LabOptions,
+  LabPin,
+  LabProbe,
+  LabProbeResult,
   LabRun,
   LabRunItem,
+  LabStop,
   LabVariant,
   OpsClient,
   Schemas,
@@ -24,3 +28,5 @@ export type TemplateCreateIn = Schemas["TemplateCreateIn"];
 export type DatasetOut = Schemas["DatasetOut"];
 export type DatasetCreateIn = Schemas["DatasetCreateIn"];
 export type LabStateGraph = Schemas["LabStateGraphOut"];
+export type SavedExperimentIn = Schemas["SavedExperimentIn"];
+export type SavedExperimentOut = Schemas["SavedExperimentOut"];

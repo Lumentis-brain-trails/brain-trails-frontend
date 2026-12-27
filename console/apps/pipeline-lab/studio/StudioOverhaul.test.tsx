@@ -1,0 +1,457 @@
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useState } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { IntlEn } from "@console/i18n/testing";
+import { StudioStateProvider, type StudioState } from "./StudioContext";
+import { StudioShell } from "./StudioShell";
+import { defaultExperiment } from "./lib/dag";
+import type { StudioTab } from "./lib/studio";
+import type {
+  LabGraphExperiment,
+  LabGraphResult,
+  LabOptions,
+  LabRun,
+  OpsClient,
+} from "./lib/types";
+
+function makeClient(): OpsClient {
+  return {
+    get: vi.fn((path: string) => {
+      if (path.startsWith("lab/datasets"))
+        return Promise.resolve({ items: [] }) as never;
+      if (path.startsWith("lab/catalog"))
+        return Promise.resolve({ methods: [] }) as never;
+      if (path.startsWith("lab/blueprints"))
+        return Promise.resolve({ items: [] }) as never;
+      return Promise.resolve({}) as never;
+    }),
+    post: vi.fn(() => Promise.resolve({}) as never),
+    put: vi.fn(() => Promise.resolve({}) as never),
+    delete: vi.fn(() => Promise.resolve({}) as never),
+    page: vi.fn(
+      () => Promise.resolve({ items: [], next_cursor: null }) as never
+    ),
+    file: vi.fn(() => Promise.resolve(new Blob()) as never),
+  };
+}
+
+const MOCK_OPTIONS = {
+  available: true,
+  research_recordings: 24,
+  research_people: 8,
+  protocol_ids: [{ value: "p1", count: 24 }],
+  block_kinds: [
+    { value: "baseline", count: 24 },
+    { value: "gonogo", count: 24 },
+    { value: "rest", count: 12 },
+  ],
+  block_labels: [
+    { value: "Eyes Closed", count: 12 },
+    { value: "Go/No-Go", count: 12 },
+  ],
+  trial_labels: [
+    { value: "go", count: 120 },
+    { value: "nogo", count: 40 },
+  ],
+  devices: [{ value: "muse2", count: 24 }],
+  age_bands: [{ value: "25-34", count: 8 }],
+  sexes: [
+    { value: "F", count: 4 },
+    { value: "M", count: 4 },
+  ],
+  context_items: ["sleep_hours", "stress_level"],
+  embedders: ["petrus", "luna-base", "labram-base", "band_power"],
+  measures: ["entropy", "recurrence"],
+  max_recordings_cap: 500,
+} as unknown as LabOptions;
+
+const RICH_RESULT = {
+  version: 2,
+  unit: "recording_block",
+  summary: {
+    n_recordings: 24,
+    n_people: 8,
+    n_windows: 1440,
+    embedder: "petrus:1",
+    dim: 512,
+    reduced_dim: 8,
+    date_first: null,
+    date_last: null,
+    data_fingerprint: "abc12345",
+    skipped: {},
+    labels: [
+      { label: "baseline", windows: 720, people: 8 },
+      { label: "gonogo", windows: 720, people: 8 },
+    ],
+  },
+  timing: { load: 0.4, encode: 1.1 },
+  variants: [
+    {
+      name: "Primary",
+      overrides: {},
+      columns: [
+        { name: "spec.alpha", step: "spec", value: "alpha" },
+        { name: "spec.aperiodic", step: "spec", value: "aperiodic" },
+      ],
+      rows: [
+        {
+          person: "p01",
+          session: 1,
+          block: 1,
+          label: "baseline",
+          n_windows: 45,
+          values: [1.42, 1.68],
+        },
+        {
+          person: "p01",
+          session: 1,
+          block: 2,
+          label: "gonogo",
+          n_windows: 45,
+          values: [0.94, 1.31],
+        },
+        {
+          person: "p02",
+          session: 1,
+          block: 1,
+          label: "baseline",
+          n_windows: 45,
+          values: [1.38, 1.61],
+        },
+        {
+          person: "p02",
+          session: 1,
+          block: 2,
+          label: "gonogo",
+          n_windows: 45,
+          values: [0.89, 1.25],
+        },
+      ],
+      observations: [],
+      warnings: [],
+      graphs: [],
+      scores: [
+        {
+          name: "clf.auc_new_person",
+          value: 0.842,
+          detail: {
+            classifier: "logistic",
+            ci_low: 0.78,
+            ci_high: 0.9,
+            balanced_accuracy: 0.82,
+            f1: 0.81,
+            roc: {
+              fpr: [0, 0.15, 0.35, 1],
+              tpr: [0, 0.72, 0.89, 1],
+            },
+            confusion: { tn: 19, fp: 4, fn: 5, tp: 20 },
+            top_features: [
+              { feature: "spec.alpha", importance: 0.91 },
+              { feature: "spec.aperiodic", importance: 0.64 },
+            ],
+          },
+        },
+        { name: "clf.auc_shuffled_new_person", value: 0.512, detail: {} },
+        { name: "clf.auc_time_only_new_person", value: 0.498, detail: {} },
+      ],
+      statistics: {
+        pairwise: [
+          {
+            measure: "spec.alpha",
+            test: "paired_t",
+            label_a: "baseline",
+            label_b: "gonogo",
+            n_a: 8,
+            n_b: 8,
+            n_paired: 8,
+            mean_a: 1.4,
+            sd_a: 0.08,
+            mean_b: 0.915,
+            sd_b: 0.07,
+            difference: 0.485,
+            ci_low: 0.22,
+            ci_high: 0.75,
+            statistic: 4.18,
+            df: 7,
+            p_value: 0.0041,
+            p_adjusted: 0.0082,
+            significant: true,
+            effect_name: "cohens_dz",
+            effect_size: 1.48,
+          },
+          {
+            measure: "noise_metric",
+            test: "paired_t",
+            label_a: "baseline",
+            label_b: "gonogo",
+            n_a: 8,
+            n_b: 8,
+            n_paired: 8,
+            mean_a: 0.5,
+            sd_a: 0.12,
+            mean_b: 0.49,
+            sd_b: 0.11,
+            difference: 0.01,
+            ci_low: -0.18,
+            ci_high: 0.2,
+            statistic: 0.31,
+            df: 7,
+            p_value: 0.76,
+            p_adjusted: 0.76,
+            significant: false,
+            effect_name: "cohens_dz",
+            effect_size: 0.11,
+          },
+        ],
+      },
+      mixed_models: {
+        models: [],
+        correlation_method: "pearson",
+        correlations: {
+          variables: ["spec.alpha", "spec.aperiodic"],
+          pairs: [
+            {
+              var_a: "spec.alpha",
+              var_b: "spec.aperiodic",
+              n: 16,
+              r: 0.74,
+              p_value: 0.004,
+              q_fdr: 0.008,
+            },
+          ],
+        },
+      },
+      connectivities: [
+        {
+          label: "baseline",
+          band: "alpha",
+          metric: "wpli",
+          n_windows: 720,
+          channels: ["TP9", "AF7", "AF8", "TP10"],
+          matrix: [
+            [1, 0.42, 0.31, 0.55],
+            [0.42, 1, 0.68, 0.29],
+            [0.31, 0.68, 1, 0.47],
+            [0.55, 0.29, 0.47, 1],
+          ],
+        },
+      ],
+    },
+  ],
+  samples: [],
+} as unknown as LabGraphResult;
+
+function Harness({
+  initialTab = "compass",
+  initialRun,
+}: {
+  initialTab?: StudioTab;
+  initialRun?: LabRun;
+}) {
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: { queries: { retry: false } },
+      })
+  );
+  const [experiment, setExperiment] = useState<LabGraphExperiment>(() =>
+    defaultExperiment()
+  );
+  const [tab, setTab] = useState<StudioTab>(initialTab);
+  const [client] = useState(() => makeClient());
+
+  const state: StudioState = {
+    env: "beta",
+    client,
+    options: MOCK_OPTIONS,
+    experiment,
+    setExperiment,
+    tab,
+    setTab,
+    runId: initialRun?.id ?? null,
+    setRunId: vi.fn(),
+    run: initialRun,
+    runs: initialRun
+      ? [
+          {
+            id: initialRun.id,
+            title: initialRun.title,
+            status: initialRun.status,
+            created_at: initialRun.created_at,
+            created_by_email: "researcher@braintrails.online",
+          } as never,
+        ]
+      : [],
+    submit: vi.fn(),
+    submitting: false,
+    submitError: null,
+    savedId: "exp-server-1",
+    savedOnServer: true,
+    saving: false,
+    dirty: false,
+    save: vi.fn(),
+    openExperiment: vi.fn(),
+    saved: [],
+    removeSaved: vi.fn(),
+  };
+
+  return (
+    <IntlEn>
+      <QueryClientProvider client={queryClient}>
+        <StudioStateProvider value={state}>
+          <StudioShell />
+        </StudioStateProvider>
+      </QueryClientProvider>
+    </IntlEn>
+  );
+}
+
+afterEach(() => {
+  cleanup();
+});
+
+describe("Lumentis Studio UI & functional overhaul", () => {
+  it("renders Quick-Start research pipelines on Compass and opens one directly onto the Canvas", () => {
+    render(<Harness initialTab="compass" />);
+
+    expect(
+      screen.getByText("Quick-start research pipelines")
+    ).toBeInTheDocument();
+    expect(screen.getByText("Resting-state biomarkers")).toBeInTheDocument();
+    expect(
+      screen.getByText("Foundation models vs classical bands")
+    ).toBeInTheDocument();
+    // Readiness badge & account sync indicator in StudioShell header
+    expect(screen.getByText(/Ready · \d+ steps/)).toBeInTheDocument();
+    expect(screen.getByText("Saved")).toBeInTheDocument();
+
+    const openButtons = screen.getAllByRole("button", {
+      name: "Open on canvas",
+    });
+    fireEvent.click(openButtons[0]!);
+
+    // Switches to Pipeline Canvas with visible Data Source root node & BFM palette
+    expect(screen.getByText("Data source")).toBeInTheDocument();
+    expect(screen.getByText("Brain foundation models")).toBeInTheDocument();
+  });
+
+  it("exposes visible Data Source root, Inline Question Bar, BFM mismatch advisory + REVE preset, and 3-tier Inspector", () => {
+    render(<Harness initialTab="canvas" />);
+
+    // Visible Data Source root card on the DAG canvas
+    expect(screen.getByText("Data source")).toBeInTheDocument();
+    expect(screen.getByText("24 recordings")).toBeInTheDocument();
+
+    // Inline Question Bar allows switching mode or conditions without wiping steps
+    expect(screen.getByText("Question")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("Compare A vs B")).toBeInTheDocument();
+
+    // 3-tier Inspector tabs (Essentials / Advanced / Guide)
+    expect(
+      screen.getByRole("button", { name: "Essentials" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Advanced \(\d+\)/ })
+    ).toBeInTheDocument();
+
+    // Apply Brain Trails 1-45 Hz cleaning preset first, then add REVE (Petrus) BFM card -> triggers bandpass advisory
+    const presetSelect = screen.getByLabelText("Cleaning preset…");
+    fireEvent.change(presetSelect, { target: { value: "brain_trails" } });
+
+    const bfmCard = screen.getByRole("button", { name: /REVE \(Petrus\)/i });
+    fireEvent.click(bfmCard);
+
+    expect(
+      screen.getByText(/Bandpass differs from pretraining:/i)
+    ).toBeInTheDocument();
+
+    // Clicking "Match REVE preset" updates upstream preprocess to 0.5-95 Hz and resolves the mismatch!
+    fireEvent.click(screen.getByRole("button", { name: "Match REVE preset" }));
+    expect(
+      screen.queryByText(/Bandpass differs from pretraining:/i)
+    ).not.toBeInTheDocument();
+  });
+
+  it("renders complete publication Visualizations (KPIs, Head Chord, ROC & Null, Feature Importance, Correlation Heatmap, Probe)", () => {
+    const doneRun = {
+      id: "run-done-1",
+      title: "Resting vs Go/No-Go",
+      status: "done",
+      created_at: "2026-12-26T12:00:00Z",
+      created_by_email: "researcher@braintrails.online",
+      config: defaultExperiment(),
+      result: RICH_RESULT,
+    } as unknown as LabRun;
+
+    render(<Harness initialTab="figures" initialRun={doneRun} />);
+
+    // Executive KPI strip
+    expect(screen.getByText("Participants")).toBeInTheDocument();
+    expect(screen.getByText("1,440")).toBeInTheDocument();
+    expect(screen.getAllByText("0.842").length).toBeGreaterThan(0);
+
+    // Newly built publication figures
+    expect(
+      screen.getByText(/Head synchrony network · wpli · alpha/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Cross-validated ROC curves & null benchmarks")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Top decoding features · clf/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Correlation heatmap (pearson)")
+    ).toBeInTheDocument();
+
+    // Studio Dark / Journal White toggle and 3x PNG export buttons on every figure card
+    const darkButtons = screen.getAllByRole("button", { name: "Studio dark" });
+    expect(darkButtons.length).toBeGreaterThan(0);
+    fireEvent.click(darkButtons[0]!);
+    expect(
+      screen.getAllByRole("button", { name: "Journal white" }).length
+    ).toBeGreaterThan(0);
+    expect(
+      screen.getAllByRole("button", { name: "Export 3× PNG" }).length
+    ).toBeGreaterThan(0);
+  });
+
+  it("filters Hypothesis tables by significance and renders Correlation Matrix, Decoding exports, and Unit Data Explorer", () => {
+    const doneRun = {
+      id: "run-done-1",
+      title: "Resting vs Go/No-Go",
+      status: "done",
+      created_at: "2026-12-26T12:00:00Z",
+      created_by_email: "researcher@braintrails.online",
+      config: defaultExperiment(),
+      result: RICH_RESULT,
+    } as unknown as LabRun;
+
+    render(<Harness initialTab="tables" initialRun={doneRun} />);
+
+    const hypHeading = screen.getByText("Hypothesis tests");
+    const hypSection = hypHeading.closest("section")!;
+    expect(within(hypSection).getByText("spec.alpha")).toBeInTheDocument();
+    expect(within(hypSection).getByText("noise_metric")).toBeInTheDocument();
+
+    // Toggle "Significant only (q < .05)" -> hides noise_metric while keeping spec.alpha
+    fireEvent.click(screen.getByLabelText("Significant only (q < .05)"));
+    expect(within(hypSection).getByText("spec.alpha")).toBeInTheDocument();
+    expect(
+      within(hypSection).queryByText("noise_metric")
+    ).not.toBeInTheDocument();
+
+    // Correlation Matrix table & Pseudonymised Unit Data Explorer
+    expect(
+      screen.getByText("Correlation & partial-correlation matrix")
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("p01").length).toBe(2);
+  });
+});

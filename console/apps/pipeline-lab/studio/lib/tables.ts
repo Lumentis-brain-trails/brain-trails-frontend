@@ -336,3 +336,119 @@ export function formatUnitsCsv(variant: LabVariant): string {
   );
   return [header, ...lines].join("\n");
 }
+
+export interface CorrelationStatRow {
+  var_a: string;
+  var_b: string;
+  n: number;
+  r: number;
+  p_value: number;
+  q_fdr: number | null;
+}
+
+/** Extract correlation / partial-correlation pairs from `mixed_models`. */
+export function extractCorrelationRows(
+  variant: LabVariant
+): CorrelationStatRow[] {
+  const lmm = variant.mixed_models as
+    { correlations?: { pairs?: CorrelationStatRow[] } } | null | undefined;
+  return Array.isArray(lmm?.correlations?.pairs) ? lmm.correlations.pairs : [];
+}
+
+/** Format correlation pairs as APA Markdown, CSV, and LaTeX `booktabs`. */
+export function formatCorrelationExports(
+  rows: readonly CorrelationStatRow[],
+  method = "pearson"
+): { markdown: string; csv: string; latex: string } {
+  const mdHeader =
+    "| Variable A | Variable B | n | r | p | q (FDR) |\n" +
+    "| :--- | :--- | :---: | :---: | :---: | :---: |";
+  const mdBody = rows.map(
+    (r) =>
+      `| \`${r.var_a}\` | \`${r.var_b}\` | ${r.n} | ${fmtNum(r.r)} | ${fmtP(r.p_value)} | ${fmtP(r.q_fdr)}${sigStars(r.q_fdr)} |`
+  );
+  const csvLines = [
+    "var_a,var_b,n,r,p_value,q_fdr",
+    ...rows.map((r) =>
+      [r.var_a, r.var_b, r.n, r.r, r.p_value, r.q_fdr].map(csvCell).join(",")
+    ),
+  ];
+  const texRows = rows.map(
+    (r) =>
+      `    ${texEscape(r.var_a)} & ${texEscape(r.var_b)} & ${r.n} & ${fmtNum(r.r)} & ${texEscape(fmtP(r.p_value))} & ${texEscape(fmtP(r.q_fdr))} \\\\`
+  );
+  const latex = [
+    "\\begin{table}[htbp]",
+    "  \\centering",
+    `  \\caption{${texEscape(`Bivariate/partial (${method}) correlation matrix across EEG measures and covariates.`)}}`,
+    "  \\begin{tabular}{llrrrr}",
+    "    \\toprule",
+    "    Variable A & Variable B & $n$ & $r$ & $p$ & $q_{\\text{FDR}}$ \\\\",
+    "    \\midrule",
+    ...texRows,
+    "    \\bottomrule",
+    "  \\end{tabular}",
+    "\\end{table}",
+  ].join("\n");
+  return {
+    markdown: [mdHeader, ...mdBody].join("\n"),
+    csv: csvLines.join("\n"),
+    latex,
+  };
+}
+
+/** Format Multi-Classifier Decoding benchmarks as APA Markdown, CSV, and LaTeX `booktabs`. */
+export function formatDecodingExports(rows: readonly DecodingBenchmarkRow[]): {
+  markdown: string;
+  csv: string;
+  latex: string;
+} {
+  const mdHeader =
+    "| Variant | Scheme | Classifier | ROC-AUC | 95% CI | Bal. Acc | F1 | Shuffled Null | Time Null |\n" +
+    "| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |";
+  const mdBody = rows.map(
+    (r) =>
+      `| ${r.variant} | ${r.metric} | \`${r.classifier}\` | ${fmtNum(r.auc)} | [${fmtNum(r.ci_low)}, ${fmtNum(r.ci_high)}] | ${fmtNum(r.balanced_accuracy)} | ${fmtNum(r.f1)} | ${fmtNum(r.shuffled_null)} | ${fmtNum(r.time_only_null)} |`
+  );
+  const csvLines = [
+    "variant,scheme,classifier,auc,ci_low,ci_high,balanced_accuracy,f1,shuffled_null,time_only_null",
+    ...rows.map((r) =>
+      [
+        r.variant,
+        r.metric,
+        r.classifier,
+        r.auc,
+        r.ci_low,
+        r.ci_high,
+        r.balanced_accuracy,
+        r.f1,
+        r.shuffled_null,
+        r.time_only_null,
+      ]
+        .map(csvCell)
+        .join(",")
+    ),
+  ];
+  const texRows = rows.map(
+    (r) =>
+      `    ${texEscape(r.variant)} & ${texEscape(r.metric)} & ${texEscape(r.classifier)} & ${fmtNum(r.auc)} & ${fmtNum(r.balanced_accuracy)} & ${fmtNum(r.f1)} & ${fmtNum(r.shuffled_null)} \\\\`
+  );
+  const latex = [
+    "\\begin{table}[htbp]",
+    "  \\centering",
+    "  \\caption{Cross-validated neural decoding benchmark and leak-free null checks.}",
+    "  \\begin{tabular}{lllrrrr}",
+    "    \\toprule",
+    "    Variant & Scheme & Classifier & AUC & Bal. Acc & F1 & Shuffled Null \\\\",
+    "    \\midrule",
+    ...texRows,
+    "    \\bottomrule",
+    "  \\end{tabular}",
+    "\\end{table}",
+  ].join("\n");
+  return {
+    markdown: [mdHeader, ...mdBody].join("\n"),
+    csv: csvLines.join("\n"),
+    latex,
+  };
+}
