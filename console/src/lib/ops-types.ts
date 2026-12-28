@@ -3402,17 +3402,20 @@ export interface components {
         };
         /**
          * LabEncodeStep
-         * @description The windows as vectors, from one encoding.
+         * @description The windows as vectors, from stored archives or live upstream signal/windows.
          *
-         *     `petrus` is our encoder (the stored REVE embeddings today), `band_power` the log10
-         *     power table (5 bands x 4 channels), `alpha` its alpha columns. Any other value names
-         *     a model of the zoo (`pipeline.embedders.zoo`), read from what its `zoo_embed` jobs
-         *     stored; `<id>~random` is the same model with random weights, its control. A run
-         *     inherits the licences of every model it reads (`LabGraphExperimentIn.licence`).
+         *     `petrus` is our encoder (REVE), `band_power` the log10 power table (5 bands x 4
+         *     channels), `alpha` its alpha columns. Any other value names a model of the zoo
+         *     (`pipeline.embedders.zoo`); `<id>~random` is the same model with random weights, its
+         *     control. When `input` is None, precomputed vectors are read from storage; when `input`
+         *     names an upstream `window` or `preprocess` step, windows are encoded live from that
+         *     custom-cleaned signal. A run inherits the licences of every model it reads.
          */
         LabEncodeStep: {
             /** Id */
             id: string;
+            /** Input */
+            input?: string | null;
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -3427,6 +3430,55 @@ export interface components {
             sweep?: {
                 [key: string]: unknown[];
             };
+        };
+        /**
+         * LabEpochStep
+         * @description Explicit event-locked epoch segmentation around timeline markers (`Cut` lane).
+         *
+         *     Cuts `[tmin_ms, tmax_ms]` epochs around `event_type`, optionally subtracts the
+         *     pre-event baseline `[tmin_ms, 0] ms`, and rejects peak-to-peak excursions above
+         *     `reject_uv` before passing the epoch bundle to `erp`.
+         */
+        LabEpochStep: {
+            /**
+             * Baseline Correction
+             * @default true
+             */
+            baseline_correction: boolean;
+            /**
+             * Event Type
+             * @default stimulus
+             * @enum {string}
+             */
+            event_type: "stimulus" | "outcome" | "response" | "artefact_mark" | "any";
+            /** Id */
+            id: string;
+            /** Input */
+            input: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "epoch";
+            /**
+             * Reject Uv
+             * @default 120
+             */
+            reject_uv: number;
+            /** Sweep */
+            sweep?: {
+                [key: string]: unknown[];
+            };
+            /**
+             * Tmax Ms
+             * @default 800
+             */
+            tmax_ms: number;
+            /**
+             * Tmin Ms
+             * @default -200
+             */
+            tmin_ms: number;
         };
         /**
          * LabErpStep
@@ -3540,7 +3592,7 @@ export interface components {
                 [key: string]: "output" | "observe" | "off";
             };
             /** Steps */
-            steps: (components["schemas"]["LabEncodeStep"] | components["schemas"]["LabJoinStep"] | components["schemas"]["LabReduceStep"] | components["schemas"]["LabGraphStep"] | components["schemas"]["LabNeuroStep"] | components["schemas"]["LabClassicalStep"] | components["schemas"]["LabClassifyStep"] | components["schemas"]["LabNfTargetStep"] | components["schemas"]["LabNavigationStep"] | components["schemas"]["LabPercolationStep"] | components["schemas"]["LabReliabilityStep"] | components["schemas"]["LabGrowthStep"] | components["schemas"]["LabRedrawStep"] | components["schemas"]["LabDynamicStatesStep"] | components["schemas"]["LabQualityGateStep"] | components["schemas"]["LabPreprocessStep"] | components["schemas"]["LabSpectralNeuroStep"] | components["schemas"]["LabConnectivityStep"] | components["schemas"]["LabErpStep"] | components["schemas"]["LabStatsStep"] | components["schemas"]["LabMixedModelStep"])[];
+            steps: (components["schemas"]["LabEncodeStep"] | components["schemas"]["LabJoinStep"] | components["schemas"]["LabReduceStep"] | components["schemas"]["LabGraphStep"] | components["schemas"]["LabNeuroStep"] | components["schemas"]["LabClassicalStep"] | components["schemas"]["LabClassifyStep"] | components["schemas"]["LabNfTargetStep"] | components["schemas"]["LabNavigationStep"] | components["schemas"]["LabPercolationStep"] | components["schemas"]["LabReliabilityStep"] | components["schemas"]["LabGrowthStep"] | components["schemas"]["LabRedrawStep"] | components["schemas"]["LabDynamicStatesStep"] | components["schemas"]["LabQualityGateStep"] | components["schemas"]["LabPreprocessStep"] | components["schemas"]["LabWindowStep"] | components["schemas"]["LabEpochStep"] | components["schemas"]["LabSpectralNeuroStep"] | components["schemas"]["LabConnectivityStep"] | components["schemas"]["LabErpStep"] | components["schemas"]["LabStatsStep"] | components["schemas"]["LabMixedModelStep"])[];
             /**
              * Title
              * @default
@@ -4981,6 +5033,38 @@ export interface components {
             view: components["schemas"]["LabMeasuresViewOut"] | null;
             /** Warnings */
             warnings?: string[];
+        };
+        /**
+         * LabWindowStep
+         * @description Explicit sliding-window segmentation of a continuous preprocessed signal (`Cut` lane).
+         *
+         *     Centres windows of `window_s` seconds on the recording's analysis grid and optionally
+         *     subsamples at `step_s` cadence while preserving row alignment with `Frame.cloud`.
+         */
+        LabWindowStep: {
+            /** Id */
+            id: string;
+            /** Input */
+            input: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "window";
+            /**
+             * Step S
+             * @default 1
+             */
+            step_s: number;
+            /** Sweep */
+            sweep?: {
+                [key: string]: unknown[];
+            };
+            /**
+             * Window S
+             * @default 4
+             */
+            window_s: number;
         };
         /**
          * LabelCount

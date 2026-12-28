@@ -394,7 +394,11 @@ export function DagCanvasTab() {
                             key={fm.id}
                             type="button"
                             onClick={() => {
-                              const res = addFoundationModelToDag(steps, fm.id);
+                              const res = addFoundationModelToDag(
+                                steps,
+                                fm.id,
+                                selected?.id
+                              );
                               setSteps(res.steps);
                               setSelectedId(res.step.id);
                             }}
@@ -727,16 +731,34 @@ export function DagCanvasTab() {
 
             {/* Foundation-model non-blocking advisory card */}
             {advisory && (
-              <div className="space-y-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-[12px]">
+              <div
+                className={cn(
+                  "space-y-2 rounded-xl border p-3 text-[12px]",
+                  advisory.live && advisory.mismatches.length === 0
+                    ? "border-emerald-500/30 bg-emerald-500/10"
+                    : "border-amber-500/30 bg-amber-500/10"
+                )}
+              >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-amber-300">
+                  <span
+                    className={cn(
+                      "font-semibold",
+                      advisory.live && advisory.mismatches.length === 0
+                        ? "text-emerald-300"
+                        : "text-amber-300"
+                    )}
+                  >
                     {advisory.model.name}
                   </span>
-                  <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10.5px] text-amber-200">
+                  <span className="rounded bg-surface-3 px-1.5 py-0.5 text-[10.5px] text-ink-2">
                     {advisory.model.licence}
                   </span>
                 </div>
-                <p className="text-ink-2">{t("foundation.storedNote")}</p>
+                <p className="text-ink-2">
+                  {advisory.live
+                    ? t("foundation.liveNote")
+                    : t("foundation.storedNote")}
+                </p>
                 {advisory.mismatches.map((m) => (
                   <p key={m} className="font-medium text-amber-200">
                     {t("foundation.mismatchNote", { detail: m })}

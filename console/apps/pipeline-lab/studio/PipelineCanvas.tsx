@@ -25,6 +25,7 @@ export const STEP_DRAG_TYPE = "application/x-lumentis-step";
 /** Each lane's colour along the Lumentis warm-to-cool trail ramp. */
 export const CATEGORY_TINT: Record<StepCategory, string> = {
   clean: "var(--trail-a)",
+  cut: "color-mix(in srgb, var(--trail-a) 55%, var(--trail-b))",
   describe: "var(--trail-b)",
   map: "color-mix(in srgb, var(--trail-b) 45%, var(--trail-c))",
   dynamics: "var(--trail-c)",

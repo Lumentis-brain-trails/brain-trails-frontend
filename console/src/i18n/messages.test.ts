@@ -53,14 +53,14 @@ test("Italian has exactly the English keys", () => {
 });
 
 test("every message takes the same arguments in both languages and formats", () => {
+  const translators = [
+    ["en", createTranslator({ locale: "en", messages: read("en") })],
+    ["it", createTranslator({ locale: "it", messages: read("it") })],
+  ] as const;
   for (const [key, message] of Object.entries(en)) {
     expect(args(it[key]), key).toEqual(args(message));
     const values = Object.fromEntries(args(message).map((a) => [a, 2]));
-    for (const [locale, catalogue] of [
-      ["en", read("en")],
-      ["it", read("it")],
-    ] as const) {
-      const t = createTranslator({ locale, messages: catalogue });
+    for (const [locale, t] of translators) {
       expect(
         () => t(key as never, values as never),
         `${locale} ${key}`

@@ -1487,7 +1487,8 @@
           },
           "foundation": {
             "groupTitle": "Brain foundation models",
-            "storedNote": "Reads stored embeddings — upstream live cleaning steps do not re-embed on the fly yet.",
+            "liveNote": "Live re-embedding active — encodes your upstream cleaned & cut signal.",
+            "storedNote": "Reads stored embeddings — wire an upstream Cut or Clean step to re-embed live.",
             "mismatchNote": "Bandpass differs from pretraining: {detail}.",
             "applyReve": "Match REVE preset"
           },
@@ -1499,6 +1500,8 @@
           "stepNames": {
             "preprocess": "Clean signal",
             "quality_gate": "Artefact gate",
+            "window": "Sliding windows",
+            "epoch": "Event epochs",
             "encode": "Neural encoder",
             "join": "Combine features",
             "spectral_neuro": "Spectrum & 1/f",
@@ -1521,6 +1524,7 @@
           },
           "categories": {
             "clean": "Clean",
+            "cut": "Cut",
             "describe": "Describe",
             "map": "Map",
             "dynamics": "Dynamics",
@@ -1589,6 +1593,8 @@
           "kinds": {
             "preprocess": "Filters, notch, reference, blink correction and ASR on the raw signal",
             "quality_gate": "Leaves out windows flagged for contact, gaps, eye movement, muscle or motion",
+            "window": "Cuts continuous cleaned EEG into sliding windows of configurable length and step",
+            "epoch": "Slices time-locked trials around timeline markers with baseline subtraction",
             "encode": "Windows as vectors: Petrus, band power or a model of the zoo",
             "join": "Puts two to four encodings side by side",
             "spectral_neuro": "1/f slope, alpha peak, asymmetry and band ratios",

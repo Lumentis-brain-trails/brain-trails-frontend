@@ -11,17 +11,26 @@ export type Step = LabGraphExperiment["steps"][number];
 export type StepKind = Step["kind"];
 
 /** Data type carried along a wire between two pipeline steps. */
-export type PortType = "signal" | "features" | "reduced" | "graph" | "measures";
+export type PortType =
+  | "signal"
+  | "windows"
+  | "epochs"
+  | "features"
+  | "reduced"
+  | "graph"
+  | "measures";
 
 /**
  * The lane a step sits in: the question it answers about the data, read left to right
- * (Studio redesign, Andrea 2026-12-24). Data and Cut join when their steps exist.
+ * (Studio redesign, Andrea 2026-12-24).
  */
-export type StepCategory = "clean" | "describe" | "map" | "dynamics" | "test";
+export type StepCategory =
+  "clean" | "cut" | "describe" | "map" | "dynamics" | "test";
 
 /** The lanes in reading order, as the palette lists them. */
 export const CATEGORIES: readonly StepCategory[] = [
   "clean",
+  "cut",
   "describe",
   "map",
   "dynamics",
@@ -67,11 +76,31 @@ export const STEP_META: Record<StepKind, StepMeta> = {
     sweepable: [],
     probeable: [],
   },
+  window: {
+    kind: "window",
+    category: "cut",
+    produces: "windows",
+    accepts: ["signal"],
+    multiInput: false,
+    shortPrefix: "win",
+    sweepable: ["window_s", "step_s"],
+    probeable: [],
+  },
+  epoch: {
+    kind: "epoch",
+    category: "cut",
+    produces: "epochs",
+    accepts: ["signal"],
+    multiInput: false,
+    shortPrefix: "ep",
+    sweepable: ["tmin_ms", "tmax_ms", "reject_uv"],
+    probeable: ["reject_uv"],
+  },
   encode: {
     kind: "encode",
     category: "describe",
     produces: "features",
-    accepts: [],
+    accepts: ["windows", "signal"],
     multiInput: false,
     shortPrefix: "enc",
     sweepable: ["model"],
@@ -91,7 +120,7 @@ export const STEP_META: Record<StepKind, StepMeta> = {
     kind: "spectral_neuro",
     category: "describe",
     produces: "features",
-    accepts: ["signal", "features"],
+    accepts: ["windows", "signal", "features"],
     multiInput: false,
     shortPrefix: "spec",
     sweepable: [],
@@ -101,7 +130,7 @@ export const STEP_META: Record<StepKind, StepMeta> = {
     kind: "connectivity",
     category: "describe",
     produces: "features",
-    accepts: ["signal"],
+    accepts: ["windows", "signal"],
     multiInput: false,
     shortPrefix: "conn",
     sweepable: ["metric"],
@@ -111,7 +140,7 @@ export const STEP_META: Record<StepKind, StepMeta> = {
     kind: "erp",
     category: "describe",
     produces: "measures",
-    accepts: ["signal"],
+    accepts: ["epochs", "signal"],
     multiInput: false,
     shortPrefix: "erp",
     sweepable: ["polarity"],
@@ -279,8 +308,10 @@ export const STEP_META: Record<StepKind, StepMeta> = {
 
 export const ALL_STEP_KINDS: readonly StepKind[] = [
   "preprocess",
-  "encode",
   "quality_gate",
+  "window",
+  "epoch",
+  "encode",
   "spectral_neuro",
   "connectivity",
   "erp",
@@ -312,6 +343,7 @@ export const ENCODE_MODELS = [
   "ubm-small",
   "ubm-base",
   "mind-base",
+  "petrus~random",
   "luna-base~random",
   "labram-base~random",
   "cbramod~random",
@@ -416,6 +448,23 @@ export const PARAM_SPECS: Partial<Record<StepKind, Record<string, ParamSpec>>> =
       reject_flags: { type: "multi", options: FLAG_REASONS },
     },
     quality_gate: { reject: { type: "multi", options: FLAG_REASONS } },
+    window: {
+      window_s: num(1, 30),
+      step_s: num(0.25, 10),
+    },
+    epoch: {
+      event_type: oneOf(
+        "stimulus",
+        "outcome",
+        "response",
+        "artefact_mark",
+        "any"
+      ),
+      tmin_ms: num(-1000, 0),
+      tmax_ms: num(100, 2000),
+      baseline_correction: BOOL,
+      reject_uv: num(20, 1000),
+    },
     encode: { model: oneOf(...ENCODE_MODELS) },
     reduce: {
       scope: oneOf("run", "person", "recording"),
@@ -531,6 +580,8 @@ export const MAX_VARIANTS = 6;
 /** Visual hex color for each port data type on the DAG canvas. */
 export const PORT_COLORS: Record<PortType, string> = {
   signal: "var(--trail-a)",
+  windows: "color-mix(in srgb, var(--trail-a) 55%, var(--trail-b))",
+  epochs: "color-mix(in srgb, var(--trail-a) 40%, var(--trail-d))",
   features: "var(--trail-b)",
   reduced: "color-mix(in srgb, var(--trail-b) 45%, var(--trail-c))",
   graph: "var(--trail-c)",
@@ -539,8 +590,12 @@ export const PORT_COLORS: Record<PortType, string> = {
 
 /** Extract upstream input step IDs for any step kind. */
 export function inputsOf(step: Step): string[] {
-  if (!("input" in step) || step.input === undefined) return [];
-  return Array.isArray(step.input) ? [...step.input] : [step.input];
+  if (!("input" in step) || step.input === undefined || step.input === null) {
+    return [];
+  }
+  if (Array.isArray(step.input)) return [...step.input];
+  if (step.kind === "encode" && step.input === "") return [];
+  return [step.input];
 }
 
 /** Check whether `sourceKind` can feed into `targetKind`. */
@@ -570,7 +625,11 @@ export function recommendedNextKinds(step: Step): StepKind[] {
   const k = step.kind;
   switch (k) {
     case "preprocess":
-      return ["spectral_neuro", "connectivity", "erp"];
+      return ["window", "epoch", "spectral_neuro", "connectivity", "erp"];
+    case "window":
+      return ["encode", "spectral_neuro", "connectivity"];
+    case "epoch":
+      return ["erp"];
     case "encode":
       return ["quality_gate", "spectral_neuro", "classify", "reduce"];
     case "quality_gate":
@@ -663,8 +722,32 @@ export function createStep(
           "motion",
         ],
       };
+    case "window":
+      return {
+        id,
+        kind: "window",
+        input: chosen,
+        window_s: 4.0,
+        step_s: 1.0,
+      };
+    case "epoch":
+      return {
+        id,
+        kind: "epoch",
+        input: chosen,
+        event_type: "stimulus",
+        tmin_ms: -200,
+        tmax_ms: 800,
+        baseline_correction: true,
+        reject_uv: 120,
+      };
     case "encode":
-      return { id, kind: "encode", model: "band_power" };
+      return {
+        id,
+        kind: "encode",
+        ...(chosen ? { input: chosen } : {}),
+        model: "band_power",
+      };
     case "join":
       return {
         id,
@@ -902,18 +985,29 @@ export function disconnectStepsInDag(
     if (Array.isArray(s.input)) {
       return { ...s, input: s.input.filter((x) => x !== sourceId) } as Step;
     }
-    return s.input === sourceId ? ({ ...s, input: "" } as Step) : s;
+    if (s.input === sourceId) {
+      return {
+        ...s,
+        input: s.kind === "encode" ? null : "",
+      } as Step;
+    }
+    return s;
   });
 }
 
-/** Remove step `id` and clean multi-input arrays referencing it. */
+/** Remove step `id` and clean references pointing to it. */
 export function removeStepFromDag(steps: readonly Step[], id: string): Step[] {
   return steps
     .filter((s) => s.id !== id)
     .map((s) => {
-      if (!("input" in s) || s.input === undefined) return s;
+      if (!("input" in s) || s.input === undefined || s.input === null) {
+        return s;
+      }
       if (Array.isArray(s.input)) {
         return { ...s, input: s.input.filter((x) => x !== id) } as Step;
+      }
+      if (s.kind === "encode" && s.input === id) {
+        return { ...s, input: null } as Step;
       }
       return s;
     });
@@ -1053,6 +1147,7 @@ export function validateDag(
       });
     } else if (
       meta.accepts.length > 0 &&
+      step.kind !== "encode" &&
       step.kind !== "stats" &&
       step.kind !== "mixed_model" &&
       (inps.length === 0 || inps.some((i) => !i))
@@ -1451,9 +1546,13 @@ export function stepSummary(step: Step): string {
       .join(" · ");
   switch (step.kind) {
     case "encode":
-      return pick("model");
+      return r.input ? `${r.model} · live` : pick("model");
     case "preprocess":
       return `${r.low_hz}-${r.high_hz} Hz`;
+    case "window":
+      return `${r.window_s} s · step ${r.step_s} s`;
+    case "epoch":
+      return `${r.event_type} · ${r.tmin_ms}..${r.tmax_ms} ms`;
     case "reduce":
       return pick("method", "scope");
     case "graph":
@@ -1485,6 +1584,8 @@ export function stepSummary(step: Step): string {
 export const ESSENTIAL_PARAMS: Partial<Record<StepKind, readonly string[]>> = {
   preprocess: ["low_hz", "high_hz", "notch_hz", "blink_correction"],
   quality_gate: ["reject"],
+  window: ["window_s", "step_s"],
+  epoch: ["event_type", "tmin_ms", "tmax_ms", "reject_uv"],
   encode: ["model"],
   connectivity: ["metric", "bands"],
   erp: ["event_type", "win_start_ms", "win_end_ms", "polarity"],
@@ -1556,10 +1657,10 @@ export const FOUNDATION_MODELS: readonly FoundationModelCard[] = [
     id: "luna-base",
     name: "LUNA Base",
     family: "Channel-Agnostic Neural Encoder",
-    licence: "Apache-2.0",
-    pretrainLowHz: 0.5,
-    pretrainHighHz: 45,
-    windowS: 4,
+    licence: "CC-BY-ND-4.0",
+    pretrainLowHz: 0.1,
+    pretrainHighHz: 75,
+    windowS: 5,
   },
   {
     id: "labram-base",
@@ -1599,25 +1700,27 @@ export const FOUNDATION_MODELS: readonly FoundationModelCard[] = [
   },
 ];
 
-/** Drop an `encode` step pre-configured to a specific Brain Foundation Model. */
+/** Drop an `encode` step pre-configured to a specific Brain Foundation Model, auto-wiring upstream Cut/Clean if present. */
 export function addFoundationModelToDag(
   steps: readonly Step[],
-  modelId: FoundationModelCard["id"]
+  modelId: FoundationModelCard["id"],
+  preferredSourceId?: string
 ): { steps: Step[]; step: Step } {
-  const base = createStep(steps, "encode");
+  const base = createStep(steps, "encode", preferredSourceId);
   const step = { ...base, model: modelId } as Step;
   return { steps: [...steps, step], step };
 }
 
 export interface FoundationWarning {
   model: FoundationModelCard;
+  live: boolean;
   mismatches: string[];
 }
 
 /**
  * Non-blocking foundation-model advisory (`STUDIO_REDESIGN_PROPOSAL.md` §1):
- * warns when stored embeddings do not receive live `preprocess` changes and lists any
- * bandpass mismatch between a `preprocess` step and the model's pretraining preset.
+ * reports whether `step` encodes live from an upstream `window`/`preprocess` node or reads
+ * stored embeddings, and checks upstream bandpass + window duration against pretraining.
  */
 export function foundationModelAdvisory(
   steps: readonly Step[],
@@ -1627,6 +1730,7 @@ export function foundationModelAdvisory(
   const rawModel = String(step.model ?? "").replace(/~random$/, "");
   const card = FOUNDATION_MODELS.find((m) => m.id === rawModel);
   if (!card) return null;
+  const live = inputsOf(step).length > 0;
   const mismatches: string[] = [];
   const prep = steps.find((s) => s.kind === "preprocess");
   if (prep && prep.kind === "preprocess") {
@@ -1642,7 +1746,14 @@ export function foundationModelAdvisory(
       );
     }
   }
-  return { model: card, mismatches };
+  const win = steps.find((s) => s.kind === "window");
+  if (win && win.kind === "window") {
+    const ws = Number(win.window_s ?? 4);
+    if (Math.abs(ws - card.windowS) > 0.25) {
+      mismatches.push(`${ws} s vs ${card.name} (${card.windowS} s)`);
+    }
+  }
+  return { model: card, live, mismatches };
 }
 
 export type CleaningPresetId =
@@ -1725,19 +1836,28 @@ export function applyCleaningPreset(
   };
   const cfg = configs[preset];
   const existing = steps.find((s) => s.kind === "preprocess");
+  let nextSteps: Step[];
+  let stepId: string;
   if (existing) {
-    return {
-      steps: updateStepInDag(
-        steps,
-        existing.id,
-        cfg as Record<string, unknown>
-      ),
-      stepId: existing.id,
-    };
+    nextSteps = updateStepInDag(
+      steps,
+      existing.id,
+      cfg as Record<string, unknown>
+    );
+    stepId = existing.id;
+  } else {
+    const id = nextStepId(steps, "preprocess");
+    const created: Step = { id, kind: "preprocess", ...cfg };
+    nextSteps = [created, ...steps];
+    stepId = id;
   }
-  const id = nextStepId(steps, "preprocess");
-  const created: Step = { id, kind: "preprocess", ...cfg };
-  return { steps: [created, ...steps], stepId: id };
+  if (preset === "reve_published") {
+    const win = nextSteps.find((s) => s.kind === "window");
+    if (win) {
+      nextSteps = updateStepInDag(nextSteps, win.id, { window_s: 10.0 });
+    }
+  }
+  return { steps: nextSteps, stepId };
 }
 
 export type StarterId =

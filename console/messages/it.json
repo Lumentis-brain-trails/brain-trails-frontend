@@ -1487,7 +1487,8 @@
           },
           "foundation": {
             "groupTitle": "Modelli neurali di base",
-            "storedNote": "Legge embedding precalcolati — i passi di pulizia sopra non ricalcolano ancora il modello dal vivo.",
+            "liveNote": "Ricalcolo dal vivo attivo — codifica il segnale pulito e segmentato dai passi sopra.",
+            "storedNote": "Legge embedding precalcolati — collega un passo Taglio o Pulizia sopra per ricalcolare dal vivo.",
             "mismatchNote": "Banda diversa dal pre-addestramento: {detail}.",
             "applyReve": "Usa preset REVE"
           },
@@ -1499,6 +1500,8 @@
           "stepNames": {
             "preprocess": "Pulizia segnale",
             "quality_gate": "Filtro artefatti",
+            "window": "Finestre mobili",
+            "epoch": "Epoche su eventi",
             "encode": "Codificatore neurale",
             "join": "Unisci codifiche",
             "spectral_neuro": "Spettro e 1/f",
@@ -1521,6 +1524,7 @@
           },
           "categories": {
             "clean": "Pulizia",
+            "cut": "Taglio",
             "describe": "Descrizione",
             "map": "Mappa",
             "dynamics": "Dinamica",
@@ -1589,6 +1593,8 @@
           "kinds": {
             "preprocess": "Filtri, notch, riferimento, correzione dei battiti di ciglia e ASR sul segnale grezzo",
             "quality_gate": "Esclude le finestre segnate per contatto, buchi, movimenti degli occhi, muscoli o movimento",
+            "window": "Taglia il segnale continuo pulito in finestre mobili di durata e passo configurabili",
+            "epoch": "Estrae epoche sincronizzate ai marcatori con sottrazione della linea di base",
             "encode": "Le finestre come vettori: Petrus, potenza di banda o un modello dello zoo",
             "join": "Mette fianco a fianco da due a quattro codifiche",
             "spectral_neuro": "Pendenza 1/f, picco alfa, asimmetria e rapporti tra bande",

@@ -361,18 +361,23 @@ describe("Lumentis Studio UI & functional overhaul", () => {
       screen.getByRole("button", { name: /Advanced \(\d+\)/ })
     ).toBeInTheDocument();
 
-    // Apply Brain Trails 1-45 Hz cleaning preset first, then add REVE (Petrus) BFM card -> triggers bandpass advisory
+    // Apply Brain Trails 1-45 Hz cleaning preset first -> opens Cut lane recommendation ("Sliding windows")
     const presetSelect = screen.getByLabelText("Cleaning preset…");
     fireEvent.change(presetSelect, { target: { value: "brain_trails" } });
 
+    expect(screen.getByText("Cut")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("palette-window"));
+
+    // Add REVE (Petrus) BFM card -> auto-wires live to `win` & triggers bandpass + 10 s window advisory!
     const bfmCard = screen.getByRole("button", { name: /REVE \(Petrus\)/i });
     fireEvent.click(bfmCard);
 
+    expect(screen.getByText(/Live re-embedding active/i)).toBeInTheDocument();
     expect(
-      screen.getByText(/Bandpass differs from pretraining:/i)
-    ).toBeInTheDocument();
+      screen.getAllByText(/Bandpass differs from pretraining:/i).length
+    ).toBe(2);
 
-    // Clicking "Match REVE preset" updates upstream preprocess to 0.5-95 Hz and resolves the mismatch!
+    // Clicking "Match REVE preset" updates upstream preprocess to 0.5-95 Hz & window to 10 s, resolving all mismatches!
     fireEvent.click(screen.getByRole("button", { name: "Match REVE preset" }));
     expect(
       screen.queryByText(/Bandpass differs from pretraining:/i)
