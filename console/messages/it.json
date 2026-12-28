@@ -1278,6 +1278,23 @@
         "compass": {
           "title": "Bussola delle pipeline",
           "intro": "Tre domande portano a una pipeline che puoi eseguire così com'è, con il motivo di ogni passo.",
+          "hero": {
+            "badge": "Laboratorio Neurale Lumentis",
+            "title": "Progetta la tua prossima scoperta EEG",
+            "subtitle": "Racconta al co-pilota di ricerca cosa vuoi esplorare — rispondi con pulsanti rapidi e guarda prendere forma una pipeline neuroscientifica validata.",
+            "start": "Inizia un esperimento",
+            "browseStarters": "Modelli rapidi",
+            "blankCanvas": "Apri tela vuota",
+            "backToStart": "Ricomincia",
+            "copilotTitle": "Co-Pilota Esperimenti",
+            "copilotBadge": "Guidato · {provider}",
+            "thinking": "Elaborazione…",
+            "customPlaceholder": "Oppure scrivi una domanda, condizione o vincolo personalizzato…",
+            "send": "Invia",
+            "readyTitle": "La tua pipeline è pronta",
+            "openCanvas": "Apri nella tela",
+            "runNow": "Esegui esperimento ora"
+          },
           "starters": {
             "title": "Pipeline di ricerca pronte all'uso",
             "subtitle": "Scegli un flusso validato per aprirlo sulla tela o eseguirlo subito — ogni blocco resta modificabile.",
@@ -1372,6 +1389,9 @@
         "cohort": {
           "filtersTitle": "Coorte",
           "counts": "{recordings, plural, one {# registrazione di ricerca} other {# registrazioni di ricerca}} da {people, plural, one {# persona} other {# persone}}",
+          "totalHint": "({total} totali in questo ambiente)",
+          "internalHint": "Trovate {total} registrazioni EEG su {env}, ma 0 hanno ancora il consenso alla ricerca. Includi le registrazioni interne di test per eseguire esperimenti.",
+          "includeInternal": "Includi registrazioni di test interne",
           "any": "Qualsiasi",
           "archiveTitle": "Anteprima dell'archivio EEG",
           "archiveEmpty": "Nessuna registrazione con consenso alla ricerca corrisponde.",
@@ -1475,6 +1495,7 @@
             "zoomOut": "−",
             "zoomIn": "+",
             "zoomReset": "Reimposta zoom",
+            "resetLayout": "Auto-disposizione",
             "duplicate": "Duplica",
             "presets": "Preset di pulizia…"
           },

@@ -22,6 +22,8 @@ export type {
 export type CatalogOut = Schemas["CatalogOut"];
 export type ArchitectIn = Schemas["ArchitectIn"];
 export type ArchitectOut = Schemas["ArchitectOut"];
+export type BrainstormIn = Schemas["BrainstormIn"];
+export type BrainstormOut = Schemas["BrainstormOut"];
 export type ManuscriptOut = Schemas["ManuscriptOut"];
 export type TemplateOut = Schemas["TemplateOut"];
 export type TemplateCreateIn = Schemas["TemplateCreateIn"];

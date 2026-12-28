@@ -243,8 +243,36 @@ export function StudioShell() {
   }, [submit, submitting, save, issues.length]);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col bg-canvas text-ink">
-      <header className="border-b border-hairline bg-surface/90 backdrop-blur-md">
+    <div className="relative flex min-h-0 flex-1 flex-col overflow-x-clip bg-canvas text-ink">
+      {/* Ambient dreamy sci-fi aurora orbs (Brain Trails blurred-blob aesthetic) */}
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 -z-0 overflow-hidden"
+      >
+        <div
+          className="studio-orb-a absolute -top-32 -left-24 h-[30rem] w-[30rem] rounded-full opacity-20 blur-[110px]"
+          style={{
+            background:
+              "radial-gradient(circle, var(--trail-b) 0%, transparent 70%)",
+          }}
+        />
+        <div
+          className="studio-orb-b absolute top-1/4 -right-32 h-[34rem] w-[34rem] rounded-full opacity-18 blur-[120px]"
+          style={{
+            background:
+              "radial-gradient(circle, var(--trail-c) 0%, transparent 70%)",
+          }}
+        />
+        <div
+          className="studio-orb-c absolute -bottom-36 left-1/3 h-[28rem] w-[28rem] rounded-full opacity-16 blur-[115px]"
+          style={{
+            background:
+              "radial-gradient(circle, var(--trail-a) 0%, var(--trail-d) 55%, transparent 75%)",
+          }}
+        />
+      </div>
+
+      <header className="relative z-10 border-b border-hairline/70 bg-surface/75 backdrop-blur-xl">
         <div className="flex flex-wrap items-center gap-2.5 px-4 py-3 md:px-6">
           <div className="mr-auto flex min-w-0 items-center gap-3">
             <span className="font-display shrink-0 bg-[linear-gradient(90deg,var(--trail-a),var(--trail-b)_33%,var(--trail-c)_66%,var(--trail-d))] bg-clip-text text-xl leading-tight font-bold tracking-tight text-transparent md:text-2xl">
@@ -365,54 +393,48 @@ export function StudioShell() {
           </Button>
         </div>
 
-        <nav
-          role="tablist"
-          aria-label={t("tabsLabel")}
-          className="flex gap-1 overflow-x-auto px-4 md:px-6"
-        >
-          {STUDIO_TABS.map((id) => {
-            const selected = tab === id;
-            const hasDot =
-              (id === "figures" || id === "tables") && result !== null;
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                onClick={() => setTab(id)}
-                className={cn(
-                  "relative inline-flex items-center gap-1.5 border-b-2 px-3.5 py-2.5 text-[13px] font-medium whitespace-nowrap transition-colors",
-                  selected
-                    ? "border-[var(--trail-b)] text-ink"
-                    : "border-transparent text-ink-2 hover:border-hairline-strong hover:text-ink"
-                )}
-              >
-                {t(`tabs.${id}`)}
-                {id === "canvas" && (
-                  <span className="rounded-full bg-surface-3 px-1.5 py-0.2 text-[10px] tabular-nums text-ink-2">
-                    {experiment.steps.length}
-                  </span>
-                )}
-                {hasDot && (
-                  <span
-                    aria-hidden
-                    className="h-1.5 w-1.5 rounded-full bg-emerald-400"
-                  />
-                )}
-              </button>
-            );
-          })}
-        </nav>
+        <div className="px-4 pb-3 md:px-6">
+          <nav
+            role="tablist"
+            aria-label={t("tabsLabel")}
+            className="inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-hairline bg-surface-2/75 p-1 backdrop-blur-md"
+          >
+            {STUDIO_TABS.map((id) => {
+              const selected = tab === id;
+              const hasDot =
+                (id === "figures" || id === "tables") && result !== null;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setTab(id)}
+                  className={cn(
+                    "relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] font-medium whitespace-nowrap transition-all",
+                    selected
+                      ? "bg-surface text-ink shadow-[0_0_20px_rgba(56,189,248,0.18)] ring-1 ring-[var(--trail-b)]/50"
+                      : "text-ink-2 hover:bg-surface/50 hover:text-ink"
+                  )}
+                >
+                  {t(`tabs.${id}`)}
+                  {id === "canvas" && (
+                    <span className="rounded-full bg-surface-3 px-1.5 py-0.2 text-[10px] tabular-nums text-ink-2">
+                      {experiment.steps.length}
+                    </span>
+                  )}
+                  {hasDot && (
+                    <span
+                      aria-hidden
+                      className="h-1.5 w-1.5 rounded-full bg-emerald-400"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
       </header>
-
-      <div
-        aria-hidden
-        className={cn(
-          "h-0.5 bg-[linear-gradient(90deg,var(--trail-a),var(--trail-b)_33%,var(--trail-c)_66%,var(--trail-d))]",
-          active ? "animate-pulse opacity-100" : "opacity-75"
-        )}
-      />
 
       {active && (
         <div className="flex items-center justify-between gap-3 border-b border-sky-500/20 bg-sky-500/10 px-4 py-2 text-[13px] text-sky-200 md:px-6">

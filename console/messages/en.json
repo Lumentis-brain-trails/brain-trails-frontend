@@ -1278,6 +1278,23 @@
         "compass": {
           "title": "Pipeline compass",
           "intro": "Three questions lead to a pipeline you can run as it is, with the reason for every step.",
+          "hero": {
+            "badge": "Lumentis Neural Lab",
+            "title": "Design your next EEG discovery",
+            "subtitle": "Tell our research co-pilot what you are curious about — answer with one-tap choices and watch a validated neuroscience pipeline take shape.",
+            "start": "Start an experiment",
+            "browseStarters": "Quick-start templates",
+            "blankCanvas": "Open blank canvas",
+            "backToStart": "Start over",
+            "copilotTitle": "Experiment Co-Pilot",
+            "copilotBadge": "Guided · {provider}",
+            "thinking": "Thinking…",
+            "customPlaceholder": "Or type a custom question, condition, or constraint…",
+            "send": "Send",
+            "readyTitle": "Your pipeline is ready",
+            "openCanvas": "Open on canvas",
+            "runNow": "Run experiment now"
+          },
           "starters": {
             "title": "Quick-start research pipelines",
             "subtitle": "Pick a validated workflow to open on the canvas or run immediately — every box stays editable.",
@@ -1372,6 +1389,9 @@
         "cohort": {
           "filtersTitle": "Cohort",
           "counts": "{recordings, plural, one {# research recording} other {# research recordings}} from {people, plural, one {# person} other {# people}}",
+          "totalHint": "({total} total on this environment)",
+          "internalHint": "Found {total} EEG recordings on {env}, but 0 have research consent yet. Include internal test recordings to run experiments on them.",
+          "includeInternal": "Include internal test recordings",
           "any": "Any",
           "archiveTitle": "EEG archive preview",
           "archiveEmpty": "No research-consented recordings match.",
@@ -1475,6 +1495,7 @@
             "zoomOut": "−",
             "zoomIn": "+",
             "zoomReset": "Reset zoom",
+            "resetLayout": "Auto-layout",
             "duplicate": "Duplicate",
             "presets": "Cleaning preset…"
           },

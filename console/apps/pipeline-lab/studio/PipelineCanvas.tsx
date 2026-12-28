@@ -77,6 +77,57 @@ export function PipelineCanvas({
   const [wire, setWire] = useState<Wire | null>(null);
   const [edgeId, setEdgeId] = useState<string | null>(null);
   const [over, setOver] = useState(false);
+  const [offsets, setOffsets] = useState<
+    Record<string, { x: number; y: number }>
+  >({});
+  const [dragNode, setDragNode] = useState<{
+    id: string;
+    startX: number;
+    startY: number;
+    origDx: number;
+    origDy: number;
+  } | null>(null);
+
+  const positionedNodes = layout.nodes.map((n) => {
+    const off = offsets[n.step.id];
+    return off ? { ...n, x: n.x + off.x, y: n.y + off.y } : n;
+  });
+  const nodePosById = new Map(positionedNodes.map((n) => [n.step.id, n]));
+  const liveEdges = layout.edges.map((e) => {
+    const src = nodePosById.get(e.fromId);
+    const dst = nodePosById.get(e.toId);
+    if (!src || !dst) return e;
+    const x1 = src.x + src.width;
+    const y1 = src.y + src.height / 2;
+    const x2 = dst.x;
+    const y2 = dst.y + dst.height / 2;
+    return {
+      ...e,
+      x1,
+      y1,
+      x2,
+      y2,
+      mx: (x1 + x2) / 2,
+      my: (y1 + y2) / 2,
+      pathD: wirePath(x1, y1, x2, y2),
+    };
+  });
+  const liveSourceEdges = (layout.sourceEdges ?? []).map((se) => {
+    const dst = nodePosById.get(se.toId);
+    if (!dst || !layout.sourceNode) return se;
+    const x1 = layout.sourceNode.x + layout.sourceNode.width;
+    const y1 = layout.sourceNode.y + layout.sourceNode.height / 2;
+    const x2 = dst.x;
+    const y2 = dst.y + dst.height / 2;
+    return { ...se, x1, y1, x2, y2, pathD: wirePath(x1, y1, x2, y2) };
+  });
+  const liveLayout: DagLayout = {
+    ...layout,
+    nodes: positionedNodes,
+    edges: liveEdges,
+    sourceEdges: liveSourceEdges,
+  };
+  const hasCustomOffsets = Object.keys(offsets).length > 0;
 
   function toSvg(clientX: number, clientY: number): { x: number; y: number } {
     const svg = svgRef.current;
@@ -99,7 +150,7 @@ export function PipelineCanvas({
     return false;
   }
 
-  const edge = layout.edges.find((e) => e.id === edgeId);
+  const edge = liveEdges.find((e) => e.id === edgeId);
   const scaledWidth = Math.round(Math.max(layout.width, 680) * zoom);
 
   return (
@@ -160,14 +211,29 @@ export function PipelineCanvas({
           display: "block",
         }}
         onPointerMove={(e) => {
+          if (dragNode) {
+            const p = toSvg(e.clientX, e.clientY);
+            setOffsets((prev) => ({
+              ...prev,
+              [dragNode.id]: {
+                x: dragNode.origDx + (p.x - dragNode.startX),
+                y: dragNode.origDy + (p.y - dragNode.startY),
+              },
+            }));
+            return;
+          }
           if (!wire) return;
           const p = toSvg(e.clientX, e.clientY);
           setWire({ ...wire, x: p.x, y: p.y });
         }}
         onPointerUp={(e) => {
+          if (dragNode) {
+            setDragNode(null);
+            return;
+          }
           if (!wire) return;
           const p = toSvg(e.clientX, e.clientY);
-          const target = nodeAt(layout, p.x, p.y);
+          const target = nodeAt(liveLayout, p.x, p.y);
           if (target && target.step.id !== wire.from) {
             onSteps(connectStepsInDag(steps, wire.from, target.step.id));
             onSelect(target.step.id);
@@ -181,7 +247,7 @@ export function PipelineCanvas({
         }}
       >
         {/* Data Source -> Root Step wires */}
-        {(layout.sourceEdges ?? []).map((se) => (
+        {liveSourceEdges.map((se) => (
           <path
             key={se.id}
             d={se.pathD}
@@ -193,15 +259,25 @@ export function PipelineCanvas({
           />
         ))}
 
-        {/* Pipeline step-to-step wires */}
-        {layout.edges.map((e) => (
+        {/* Pipeline step-to-step wires with subtle animated light-flow pulse */}
+        {liveEdges.map((e) => (
           <g key={e.id}>
             <path
               d={e.pathD}
               fill="none"
               style={{ stroke: e.color }}
               strokeWidth={e.id === edgeId ? 3.6 : 2.2}
-              strokeOpacity={e.id === edgeId ? 1 : 0.85}
+              strokeOpacity={e.id === edgeId ? 1 : 0.72}
+            />
+            <path
+              d={e.pathD}
+              fill="none"
+              style={{ stroke: e.color }}
+              strokeWidth={2}
+              strokeDasharray="4 24"
+              strokeLinecap="round"
+              strokeOpacity={0.95}
+              className="studio-wire-flow pointer-events-none"
             />
             <path
               data-testid={`edge-${e.id}`}
@@ -321,8 +397,8 @@ export function PipelineCanvas({
           </g>
         )}
 
-        {/* Pipeline Step Cards */}
-        {layout.nodes.map((n) => {
+        {/* Pipeline Step Cards (freely draggable on the canvas) */}
+        {positionedNodes.map((n) => {
           const meta = STEP_META[n.step.kind];
           const tint = CATEGORY_TINT[meta.category];
           const active = n.step.id === selectedId;
@@ -340,11 +416,26 @@ export function PipelineCanvas({
               key={n.step.id}
               data-testid={`node-${n.step.id}`}
               transform={`translate(${n.x},${n.y})`}
-              onClick={() => {
+              onPointerDown={(ev) => {
+                if (
+                  (ev.target as Element).getAttribute("data-port") === "out"
+                ) {
+                  return;
+                }
+                ev.stopPropagation();
+                const p = toSvg(ev.clientX, ev.clientY);
+                const off = offsets[n.step.id] ?? { x: 0, y: 0 };
+                setDragNode({
+                  id: n.step.id,
+                  startX: p.x,
+                  startY: p.y,
+                  origDx: off.x,
+                  origDy: off.y,
+                });
                 onSelect(n.step.id);
                 setEdgeId(null);
               }}
-              className="cursor-pointer"
+              className="cursor-grab active:cursor-grabbing"
             >
               {(candidate || target) && (
                 <rect
@@ -528,6 +619,15 @@ export function PipelineCanvas({
         )}
       </svg>
 
+      {hasCustomOffsets && (
+        <button
+          type="button"
+          onClick={() => setOffsets({})}
+          className="absolute right-3 bottom-3 rounded-full border border-hairline bg-surface/90 px-3 py-1 text-[11.5px] font-medium text-ink shadow-md backdrop-blur-md transition-colors hover:border-[var(--trail-b)] hover:text-[var(--trail-b)]"
+        >
+          {t("toolbar.resetLayout")}
+        </button>
+      )}
       {steps.length === 0 && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-[13px] text-ink-2">
           {t("dropEmpty")}

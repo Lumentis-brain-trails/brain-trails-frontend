@@ -294,8 +294,33 @@ export function CohortTab() {
               recordings: options.research_recordings,
               people: options.people,
             })}
+            {options.recordings > options.research_recordings && (
+              <span className="ml-1 text-ink-3">
+                {t("totalHint", { total: options.recordings })}
+              </span>
+            )}
           </p>
         )}
+        {options &&
+          options.research_recordings === 0 &&
+          options.recordings > 0 &&
+          (filters.research_consent_only ?? true) && (
+            <div className="mb-4 space-y-2 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 text-[12.5px] text-amber-200">
+              <p>
+                {t("internalHint", {
+                  total: options.recordings,
+                  env: env ?? "—",
+                })}
+              </p>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => setFilter({ research_consent_only: false })}
+              >
+                {t("includeInternal")}
+              </Button>
+            </div>
+          )}
         <div className="space-y-3">
           {choice("protocol_id", options?.protocols)}
           {choice("block_kind", options?.block_kinds)}

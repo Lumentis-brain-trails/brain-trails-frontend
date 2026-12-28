@@ -574,6 +574,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ops/v1/lab/brainstorm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Brainstorm
+         * @description Run one turn of the Guided Experiment Brainstorm (Claude Sonnet when configured).
+         */
+        post: operations["post_brainstorm_ops_v1_lab_brainstorm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ops/v1/lab/catalog": {
         parameters: {
             query?: never;
@@ -1846,6 +1866,67 @@ export interface components {
             mean: number[];
             /** Measure */
             measure: string;
+        };
+        /**
+         * BrainstormIn
+         * @description Conversation history for `POST /lab/brainstorm`.
+         */
+        BrainstormIn: {
+            /** Available Labels */
+            available_labels?: string[];
+            /** Messages */
+            messages?: components["schemas"]["BrainstormMessageIn"][];
+        };
+        /**
+         * BrainstormMessageIn
+         * @description One turn in the Studio guided brainstorm conversation.
+         */
+        BrainstormMessageIn: {
+            /** Content */
+            content: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "user" | "assistant";
+        };
+        /**
+         * BrainstormOptionOut
+         * @description One predefined clickable button option suggested by the co-pilot.
+         */
+        BrainstormOptionOut: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: string;
+        };
+        /**
+         * BrainstormOut
+         * @description Co-pilot reply, clickable option buttons, and optional validated pipeline proposal.
+         */
+        BrainstormOut: {
+            /** Options */
+            options: components["schemas"]["BrainstormOptionOut"][];
+            /** Proposed Experiment */
+            proposed_experiment?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Provider
+             * @default guided
+             */
+            provider: string;
+            /** Rationale */
+            rationale?: {
+                [key: string]: string;
+            }[];
+            /**
+             * Ready
+             * @default false
+             */
+            ready: boolean;
+            /** Reply */
+            reply: string;
         };
         /**
          * CapsOut
@@ -7133,6 +7214,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ArchitectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_brainstorm_ops_v1_lab_brainstorm_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BrainstormIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrainstormOut"];
                 };
             };
             /** @description Validation Error */

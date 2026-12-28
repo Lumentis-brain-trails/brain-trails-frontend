@@ -318,9 +318,24 @@ afterEach(() => {
 });
 
 describe("Lumentis Studio UI & functional overhaul", () => {
-  it("renders Quick-Start research pipelines on Compass and opens one directly onto the Canvas", () => {
+  it("renders serene Start an Experiment hero, Guided Co-Pilot, and Quick-Start templates", () => {
     render(<Harness initialTab="compass" />);
 
+    // Serene landing hero (no visual clutter on first load)
+    expect(
+      screen.getByRole("button", { name: "Start an experiment" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Quick-start templates" })
+    ).toBeInTheDocument();
+    // Readiness badge & account sync indicator in StudioShell header
+    expect(screen.getByText(/Ready · \d+ steps/)).toBeInTheDocument();
+    expect(screen.getByText("Saved")).toBeInTheDocument();
+
+    // Open Quick-Start templates
+    fireEvent.click(
+      screen.getByRole("button", { name: "Quick-start templates" })
+    );
     expect(
       screen.getByText("Quick-start research pipelines")
     ).toBeInTheDocument();
@@ -328,9 +343,6 @@ describe("Lumentis Studio UI & functional overhaul", () => {
     expect(
       screen.getByText("Foundation models vs classical bands")
     ).toBeInTheDocument();
-    // Readiness badge & account sync indicator in StudioShell header
-    expect(screen.getByText(/Ready · \d+ steps/)).toBeInTheDocument();
-    expect(screen.getByText("Saved")).toBeInTheDocument();
 
     const openButtons = screen.getAllByRole("button", {
       name: "Open on canvas",
