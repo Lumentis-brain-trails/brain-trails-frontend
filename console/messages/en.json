@@ -1295,6 +1295,16 @@
             "openCanvas": "Open on canvas",
             "runNow": "Run experiment now"
           },
+          "copilotFlow": {
+            "welcome": "Welcome! Let's design your EEG experiment step by step. What neural phenomenon do you want to investigate?",
+            "askDataMode": "Great choice! Would you like to use precomputed features (runs in seconds) or clean the raw EEG signal with custom filters?",
+            "askDesign": "Almost there — what is the experimental design of your study?",
+            "readyReply": "Your validated pipeline is ready! Open it in the workspace to inspect or tweak every node, or run it right away.",
+            "refineRaw": "Switch to raw EEG signal cleaning",
+            "refineStored": "Switch to fast stored features",
+            "refineCovariates": "Control for longitudinal covariates (sleep, stress)",
+            "refinePaired": "Compare {a} vs {b} within participants"
+          },
           "starters": {
             "title": "Quick-start research pipelines",
             "subtitle": "Pick a validated workflow to open on the canvas or run immediately — every box stays editable.",

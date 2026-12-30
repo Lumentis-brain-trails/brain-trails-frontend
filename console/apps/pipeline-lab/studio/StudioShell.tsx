@@ -269,11 +269,11 @@ export function StudioShell() {
 
       {stage === "setup" ? (
         <>
-          <header className="relative z-10 flex flex-wrap items-center justify-between gap-3 px-6 py-5 md:px-10">
-            <span className="font-display shrink-0 bg-[linear-gradient(90deg,var(--trail-a),var(--trail-b)_33%,var(--trail-c)_66%,var(--trail-d))] bg-clip-text text-2xl leading-tight font-bold tracking-tight text-transparent md:text-3xl">
+          <header className="relative z-10 flex shrink-0 flex-wrap items-center justify-between gap-2 px-4 py-3.5 sm:px-6 sm:py-5 md:px-10">
+            <span className="font-display shrink-0 bg-[linear-gradient(90deg,var(--trail-a),var(--trail-b)_33%,var(--trail-c)_66%,var(--trail-d))] bg-clip-text text-lg leading-tight font-bold tracking-tight text-transparent sm:text-2xl md:text-3xl">
               {t("eyebrow")}
             </span>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               {(savedId !== null || dirty) && (
                 <Button
                   variant="ghost"
@@ -299,22 +299,24 @@ export function StudioShell() {
               </Button>
             </div>
           </header>
-          <main className="relative z-10 flex min-h-0 flex-1 flex-col justify-center overflow-auto px-4 pt-2 pb-12 md:px-10">
-            <CompassTab />
+          <main className="relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-3 pb-12 sm:px-6 md:px-10">
+            <div className="my-auto w-full">
+              <CompassTab />
+            </div>
           </main>
         </>
       ) : (
         <>
-          <header className="relative z-10 border-b border-hairline/70 bg-surface/75 backdrop-blur-xl">
-            <div className="flex flex-wrap items-center gap-2.5 px-4 py-3 md:px-6">
-              <div className="mr-auto flex min-w-0 items-center gap-2.5">
-                <span className="font-display shrink-0 bg-[linear-gradient(90deg,var(--trail-a),var(--trail-b)_33%,var(--trail-c)_66%,var(--trail-d))] bg-clip-text text-xl leading-tight font-bold tracking-tight text-transparent md:text-2xl">
+          <header className="relative z-10 shrink-0 border-b border-hairline/70 bg-surface/75 backdrop-blur-xl">
+            <div className="flex flex-wrap items-center gap-2 px-4 py-3 md:gap-2.5 md:px-6">
+              <div className="flex w-full min-w-0 items-center gap-2 sm:mr-auto sm:w-auto sm:gap-2.5">
+                <span className="font-display shrink-0 bg-[linear-gradient(90deg,var(--trail-a),var(--trail-b)_33%,var(--trail-c)_66%,var(--trail-d))] bg-clip-text text-lg leading-tight font-bold tracking-tight text-transparent sm:text-xl md:text-2xl">
                   {t("eyebrow")}
                 </span>
                 <span aria-hidden className="text-hairline-strong">
                   /
                 </span>
-                <div className="flex min-w-0 items-center gap-2">
+                <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-initial">
                   <input
                     aria-label={t("experiments.nameLabel")}
                     value={experiment.title ?? ""}
@@ -322,7 +324,7 @@ export function StudioShell() {
                     onChange={(e) =>
                       setExperiment({ ...experiment, title: e.target.value })
                     }
-                    className="w-44 rounded-lg border border-transparent bg-transparent px-2 py-1 text-[14px] font-medium text-ink outline-none placeholder:text-ink-3 hover:border-hairline hover:bg-surface-2 focus:border-hairline-strong focus:bg-surface-2 sm:w-64 md:w-80"
+                    className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-2 py-1 text-[14px] font-medium text-ink outline-none placeholder:text-ink-3 hover:border-hairline hover:bg-surface-2 focus:border-hairline-strong focus:bg-surface-2 sm:w-56 md:w-72"
                   />
                   <span
                     className={cn(

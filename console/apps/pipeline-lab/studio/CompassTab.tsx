@@ -27,6 +27,7 @@ import {
   buildArchitectSubscriptionPrompt,
   buildCompassPipeline,
   callDirectLlm,
+  guidedBrainstormTurn,
   loadLlmSettings,
   parseArchitectResponseJson,
   saveLlmSettings,
@@ -35,6 +36,7 @@ import {
   type CompassDataMode,
   type CompassDesign,
   type CompassGoal,
+  type GuidedBrainstormCopy,
   type LlmProvider,
   type LocalLlmSettings,
 } from "./lib/compass";
@@ -210,13 +212,55 @@ export function CompassTab() {
 
   const blockKinds = (options?.block_kinds ?? []).map((o) => o.value);
   const blockLabels = (options?.block_labels ?? []).map((o) => o.value);
+  const condA = blockKinds[0] ?? "baseline";
+  const condB = blockKinds[1] ?? "gonogo";
+
+  const flowCopy: GuidedBrainstormCopy = {
+    welcome: t("copilotFlow.welcome"),
+    askDataMode: t("copilotFlow.askDataMode"),
+    askDesign: t("copilotFlow.askDesign"),
+    readyReply: t("copilotFlow.readyReply"),
+    refineRaw: t("copilotFlow.refineRaw"),
+    refineStored: t("copilotFlow.refineStored"),
+    refineCovariates: t("copilotFlow.refineCovariates"),
+    refinePaired: t("copilotFlow.refinePaired", { a: condA, b: condB }),
+    goals: {
+      oscillations: t("goals.oscillations"),
+      connectivity: t("goals.connectivity"),
+      erp: t("goals.erp"),
+      foundation_decode: t("goals.foundation_decode"),
+      topology: t("goals.topology"),
+      longitudinal_lmm: t("goals.longitudinal_lmm"),
+    },
+    dataModes: {
+      stored_fast: t("dataModes.stored_fast"),
+      raw_signal: t("dataModes.raw_signal"),
+    },
+    designs: {
+      paired_ab: t("designs.paired_ab"),
+      multi_condition: t("designs.multi_condition"),
+      repeated_covariates: t("designs.repeated_covariates"),
+    },
+  };
 
   const brainstorm = useMutation({
-    mutationFn: (msgs: { role: "user" | "assistant"; content: string }[]) =>
-      client.post<BrainstormOut>("lab/brainstorm", {
-        messages: msgs,
-        available_labels: blockKinds,
-      } satisfies BrainstormIn),
+    mutationFn: async (
+      msgs: { role: "user" | "assistant"; content: string }[]
+    ): Promise<BrainstormOut> => {
+      try {
+        const out = await client.post<BrainstormOut>("lab/brainstorm", {
+          messages: msgs,
+          available_labels: blockKinds,
+        } satisfies BrainstormIn);
+        // Live Claude Sonnet answer from bt-ops: return verbatim; otherwise use localized guided flow.
+        if (out && typeof out.reply === "string" && out.provider !== "guided") {
+          return out;
+        }
+      } catch {
+        // Fallback smoothly when bt-ops runs an older beta image without /lab/brainstorm (OPS-0005).
+      }
+      return guidedBrainstormTurn(msgs, blockKinds, flowCopy);
+    },
     onSuccess: (out) => {
       setChatLog((prev) => [
         ...prev,
@@ -310,18 +354,18 @@ export function CompassTab() {
     <div className="mx-auto w-full max-w-6xl space-y-6">
       {/* Full-page Setup Hero (before any workspace tabs appear) */}
       {view === "hero" && (
-        <section className="relative mx-auto flex max-w-3xl flex-col items-center rounded-3xl border border-hairline bg-surface/65 px-8 py-16 text-center shadow-[0_16px_64px_rgba(0,0,0,0.28)] backdrop-blur-2xl md:px-14 md:py-20">
-          <h1 className="font-display max-w-2xl bg-[linear-gradient(120deg,var(--ink),var(--trail-b)_65%,var(--trail-c))] bg-clip-text text-3xl leading-tight font-bold tracking-tight text-transparent md:text-5xl">
+        <section className="relative mx-auto flex max-w-3xl flex-col items-center rounded-3xl border border-hairline bg-surface/65 px-5 py-9 text-center shadow-[0_16px_64px_rgba(0,0,0,0.28)] backdrop-blur-2xl sm:px-10 sm:py-14 md:px-14 md:py-20">
+          <h1 className="font-display max-w-2xl bg-[linear-gradient(120deg,var(--ink),var(--trail-b)_65%,var(--trail-c))] bg-clip-text text-2xl leading-tight font-bold tracking-tight text-transparent sm:text-3xl md:text-5xl">
             {t("hero.title")}
           </h1>
-          <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-2">
+          <p className="mt-3.5 max-w-xl text-[14px] leading-relaxed text-ink-2 sm:mt-4 sm:text-[15px]">
             {t("hero.subtitle")}
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-7 flex w-full flex-col items-stretch justify-center gap-2.5 sm:mt-8 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
             <Button
               size="lg"
               onClick={startCopilot}
-              className="rounded-full px-7 shadow-[0_0_32px_rgba(56,189,248,0.28)]"
+              className="w-full rounded-full px-7 shadow-[0_0_32px_rgba(56,189,248,0.28)] sm:w-auto"
             >
               {t("hero.start")}
             </Button>
@@ -329,7 +373,7 @@ export function CompassTab() {
               size="lg"
               variant="secondary"
               onClick={() => setView("starters")}
-              className="rounded-full"
+              className="w-full rounded-full sm:w-auto"
             >
               {t("hero.browseStarters")}
             </Button>
@@ -340,7 +384,7 @@ export function CompassTab() {
                 setStage("workspace");
                 setTab("canvas");
               }}
-              className="rounded-full"
+              className="w-full rounded-full sm:w-auto"
             >
               {t("hero.blankCanvas")}
             </Button>

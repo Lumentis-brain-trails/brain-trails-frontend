@@ -5,7 +5,7 @@
  * vLLM, or Ollama endpoint) live exclusively in browser `localStorage` and connect directly
  * from the browser to the user's chosen LLM endpoint — never passing through `bt-ops`.
  */
-import type { LabGraphExperiment } from "./types";
+import type { BrainstormOut, LabGraphExperiment } from "./types";
 import { validateDag } from "./dag";
 
 export type CompassGoal =
@@ -583,4 +583,187 @@ export async function callDirectLlm(
     choices?: { message?: { content?: string } }[];
   };
   return data.choices?.[0]?.message?.content?.trim() ?? "";
+}
+
+export interface GuidedBrainstormCopy {
+  welcome: string;
+  askDataMode: string;
+  askDesign: string;
+  readyReply: string;
+  refineRaw: string;
+  refineStored: string;
+  refineCovariates: string;
+  refinePaired: string;
+  goals: Record<CompassGoal, string>;
+  dataModes: Record<CompassDataMode, string>;
+  designs: Record<CompassDesign, string>;
+}
+
+/**
+ * Client-side localized Guided Co-Pilot fallback.
+ *
+ * Ensures "Start an experiment" works instantaneously in both English and Italian even
+ * when `bt-ops` is pinned to an older `beta` build without `/ops/v1/lab/brainstorm` (OPS-0005)
+ * or when `ANTHROPIC_API_KEY` is not configured on the server.
+ */
+export function guidedBrainstormTurn(
+  messages: readonly { role: "user" | "assistant"; content: string }[],
+  availableBlockKinds: readonly string[],
+  copy: GuidedBrainstormCopy
+): BrainstormOut {
+  const condA = availableBlockKinds[0] ?? "baseline";
+  const condB = availableBlockKinds[1] ?? "gonogo";
+  const userMsgs = messages
+    .filter((m) => m.role === "user")
+    .map((m) => m.content.trim())
+    .filter(Boolean);
+
+  if (userMsgs.length === 0) {
+    return {
+      reply: copy.welcome,
+      options: (Object.keys(copy.goals) as CompassGoal[]).map((k) => ({
+        label: copy.goals[k],
+        value: copy.goals[k],
+      })),
+      proposed_experiment: null,
+      rationale: [],
+      ready: false,
+      provider: "guided",
+    };
+  }
+
+  let goal: CompassGoal | null = null;
+  let dataMode: CompassDataMode | null = null;
+  let design: CompassDesign | null = null;
+
+  for (const raw of userMsgs) {
+    const lower = raw.toLowerCase();
+    // Exact button matches first
+    for (const [k, label] of Object.entries(copy.goals) as [
+      CompassGoal,
+      string,
+    ][]) {
+      if (raw === label) goal = k;
+    }
+    for (const [k, label] of Object.entries(copy.dataModes) as [
+      CompassDataMode,
+      string,
+    ][]) {
+      if (raw === label) dataMode = k;
+    }
+    for (const [k, label] of Object.entries(copy.designs) as [
+      CompassDesign,
+      string,
+    ][]) {
+      if (raw === label) design = k;
+    }
+    if (raw === copy.refineRaw) dataMode = "raw_signal";
+    if (raw === copy.refineStored) dataMode = "stored_fast";
+    if (raw === copy.refineCovariates) design = "repeated_covariates";
+    if (raw === copy.refinePaired) design = "paired_ab";
+
+    // Bilingual EN/IT free-text keyword inference
+    if (!goal) {
+      if (/\b(erp|n2|ern|p300)\b|potenzial|epoc/.test(lower)) goal = "erp";
+      else if (/connect|connettiv|sincron|wpli|plv|phase|fase/.test(lower))
+        goal = "connectivity";
+      else if (
+        /foundation|modelli di base|reve|petrus|luna|labram|decod/.test(lower)
+      )
+        goal = "foundation_decode";
+      else if (/topolog|landscape|paesaggio|ball mapper|dinam/.test(lower))
+        goal = "topology";
+      else if (/longitudinal|covariat|misti|mixed|sonno|sleep/.test(lower))
+        goal = "longitudinal_lmm";
+      else if (
+        /oscill|alpha|alfa|theta|beta|1\/f|band|spettro|riposo|rest/.test(lower)
+      )
+        goal = "oscillations";
+    }
+    if (/\braw\b|grezz|filtro|filter|pulizia|microvolt/.test(lower))
+      dataMode = "raw_signal";
+    else if (/stored|salvat|precomput|veloc|\bfast\b/.test(lower))
+      dataMode = "stored_fast";
+
+    if (
+      /covariat|longitudinal|sessioni ripetute|misti|mixed|sonno|sleep/.test(
+        lower
+      )
+    )
+      design = "repeated_covariates";
+    else if (/multi|several|più condizioni|explore|esplora/.test(lower))
+      design = "multi_condition";
+    else if (
+      /\bvs\b|contro|two|due condizioni|confront|compare|paired/.test(lower)
+    )
+      design = "paired_ab";
+  }
+
+  const resolvedGoal: CompassGoal = goal ?? "oscillations";
+  if (resolvedGoal === "erp" || resolvedGoal === "connectivity") {
+    dataMode = "raw_signal";
+  }
+
+  if (!dataMode && userMsgs.length < 3) {
+    return {
+      reply: copy.askDataMode,
+      options: (Object.keys(copy.dataModes) as CompassDataMode[]).map((k) => ({
+        label: copy.dataModes[k],
+        value: copy.dataModes[k],
+      })),
+      proposed_experiment: null,
+      rationale: [],
+      ready: false,
+      provider: "guided",
+    };
+  }
+
+  const resolvedDataMode: CompassDataMode = dataMode ?? "stored_fast";
+
+  if (!design && userMsgs.length < 3) {
+    return {
+      reply: copy.askDesign,
+      options: (Object.keys(copy.designs) as CompassDesign[]).map((k) => ({
+        label: copy.designs[k],
+        value: copy.designs[k],
+      })),
+      proposed_experiment: null,
+      rationale: [],
+      ready: false,
+      provider: "guided",
+    };
+  }
+
+  const resolvedDesign: CompassDesign = design ?? "paired_ab";
+  const rec = buildCompassPipeline({
+    goal: resolvedGoal,
+    dataMode: resolvedDataMode,
+    design: resolvedDesign,
+    conditionA: condA,
+    conditionB: condB,
+  });
+
+  const refineOptions: { label: string; value: string }[] = [];
+  if (resolvedGoal !== "erp" && resolvedGoal !== "connectivity") {
+    const toggleMode =
+      resolvedDataMode === "stored_fast" ? copy.refineRaw : copy.refineStored;
+    refineOptions.push({ label: toggleMode, value: toggleMode });
+  }
+  const toggleDesign =
+    resolvedDesign === "repeated_covariates"
+      ? copy.refinePaired
+      : copy.refineCovariates;
+  refineOptions.push({ label: toggleDesign, value: toggleDesign });
+
+  return {
+    reply: copy.readyReply,
+    options: refineOptions,
+    proposed_experiment: rec.experiment as unknown as Record<string, unknown>,
+    rationale: rec.whySteps.map((w) => ({
+      step_id: w.stepId,
+      why: w.reason,
+    })),
+    ready: true,
+    provider: "guided",
+  };
 }

@@ -374,6 +374,91 @@ describe("Lumentis Studio UI & functional overhaul", () => {
     expect(screen.getByTestId("lane-map")).toBeInTheDocument();
   });
 
+  it("falls back smoothly to localized Guided Co-Pilot buttons when bt-ops returns 404 on /lab/brainstorm", async () => {
+    const failingClient = makeClient();
+    failingClient.post = vi.fn((path: string) => {
+      if (path === "lab/brainstorm") {
+        return Promise.reject(new Error("404 Not Found")) as never;
+      }
+      return Promise.resolve({}) as never;
+    });
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const setStage = vi.fn();
+    const setTab = vi.fn();
+    const setExperiment = vi.fn();
+
+    render(
+      <IntlEn>
+        <QueryClientProvider client={queryClient}>
+          <StudioStateProvider
+            value={{
+              env: "dev",
+              client: failingClient,
+              options: MOCK_OPTIONS,
+              experiment: defaultExperiment(),
+              setExperiment,
+              stage: "setup",
+              setStage,
+              tab: "canvas",
+              setTab,
+              runId: null,
+              setRunId: vi.fn(),
+              run: undefined,
+              runs: [],
+              submit: vi.fn(),
+              submitting: false,
+              submitError: null,
+              savedId: null,
+              savedOnServer: false,
+              saving: false,
+              dirty: false,
+              save: vi.fn(),
+              openExperiment: vi.fn(),
+              saved: [],
+              removeSaved: vi.fn(),
+            }}
+          >
+            <StudioShell />
+          </StudioStateProvider>
+        </QueryClientProvider>
+      </IntlEn>
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Start an experiment" })
+    );
+
+    // Greeting & goal buttons appear with zero error banner!
+    expect(
+      await screen.findByText(
+        /What neural phenomenon do you want to investigate/i
+      )
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Something went wrong/i)).not.toBeInTheDocument();
+
+    // Click ERP goal -> skips data mode automatically -> asks experimental design
+    fireEvent.click(
+      screen.getByRole("button", { name: "Event-related potentials" })
+    );
+    expect(
+      await screen.findByText(/what is the experimental design/i)
+    ).toBeInTheDocument();
+
+    // Click Paired A/B -> proposes validated ERP pipeline & opens workspace!
+    fireEvent.click(
+      screen.getByRole("button", { name: "Two conditions, same people" })
+    );
+    expect(
+      await screen.findByText("Your pipeline is ready")
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Open on canvas" }));
+    expect(setStage).toHaveBeenCalledWith("workspace");
+    expect(setTab).toHaveBeenCalledWith("canvas");
+  });
+
   it("exposes visible Data Source root, collapsible Study Design Pill, BFM mismatch advisory + REVE preset, and 3-tier Inspector", () => {
     render(<Harness initialTab="canvas" />);
 

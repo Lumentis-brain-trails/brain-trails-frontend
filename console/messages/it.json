@@ -1295,6 +1295,16 @@
             "openCanvas": "Apri nella tela",
             "runNow": "Esegui esperimento ora"
           },
+          "copilotFlow": {
+            "welcome": "Ciao! Progettiamo insieme il tuo esperimento EEG passo dopo passo. Quale fenomeno neurale vuoi esplorare?",
+            "askDataMode": "Ottima scelta! Preferisci usare le caratteristiche già salvate (esecuzione in pochi secondi) o pulire il segnale EEG grezzo con filtri su misura?",
+            "askDesign": "Ultimo passo — qual è il disegno sperimentale del tuo studio?",
+            "readyReply": "La tua pipeline validata è pronta! Aprila nello spazio di lavoro per vedere o modificare i nodi, oppure eseguila subito.",
+            "refineRaw": "Passa alla pulizia del segnale EEG grezzo",
+            "refineStored": "Passa alle caratteristiche salvate (veloce)",
+            "refineCovariates": "Controlla per le covariate longitudinali (sonno, stress)",
+            "refinePaired": "Confronta {a} contro {b} negli stessi partecipanti"
+          },
           "starters": {
             "title": "Pipeline di ricerca pronte all'uso",
             "subtitle": "Scegli un flusso validato per aprirlo sulla tela o eseguirlo subito — ogni blocco resta modificabile.",
