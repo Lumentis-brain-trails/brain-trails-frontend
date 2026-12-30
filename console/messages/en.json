@@ -1232,6 +1232,8 @@
       },
       "studio": {
         "eyebrow": "Lumentis Studio",
+        "newSetup": "New setup",
+        "resumeWorkspace": "Back to workspace",
         "untitled": "Untitled experiment",
         "dataset": "Data",
         "datasetArchive": "Brain Trails EEG archive",
@@ -1251,12 +1253,11 @@
         "copied": "Copied",
         "close": "Close",
         "tabs": {
-          "compass": "Compass",
-          "cohort": "Cohort & data",
+          "cohort": "Data",
           "canvas": "Pipeline",
           "figures": "Figures",
           "tables": "Tables",
-          "community": "Community & paper"
+          "community": "Paper & share"
         },
         "status": {
           "queued": "Queued",
@@ -1279,7 +1280,6 @@
           "title": "Pipeline compass",
           "intro": "Three questions lead to a pipeline you can run as it is, with the reason for every step.",
           "hero": {
-            "badge": "Lumentis Neural Lab",
             "title": "Design your next EEG discovery",
             "subtitle": "Tell our research co-pilot what you are curious about — answer with one-tap choices and watch a validated neuroscience pipeline take shape.",
             "start": "Start an experiment",
@@ -1300,6 +1300,8 @@
             "subtitle": "Pick a validated workflow to open on the canvas or run immediately — every box stays editable.",
             "open": "Open on canvas",
             "runNow": "Load & run",
+            "manualToggle": "Manual 3-step builder & custom AI model",
+            "hideManual": "Hide manual builder",
             "items": {
               "resting_biomarkers": {
                 "title": "Resting-state biomarkers",
@@ -1392,6 +1394,9 @@
           "totalHint": "({total} total on this environment)",
           "internalHint": "Found {total} EEG recordings on {env}, but 0 have research consent yet. Include internal test recordings to run experiments on them.",
           "includeInternal": "Include internal test recordings",
+          "studyFocus": "Tailored for study contrast: {a} vs {b}",
+          "moreFilters": "More cohort filters",
+          "fewerFilters": "Fewer filters",
           "any": "Any",
           "archiveTitle": "EEG archive preview",
           "archiveEmpty": "No research-consented recordings match.",
@@ -1453,6 +1458,8 @@
         },
         "canvas": {
           "palette": "Steps",
+          "paletteTailored": "Tailored",
+          "paletteAll": "All",
           "recommended": "Recommended after the selected step",
           "title": "Pipeline",
           "variants": "{n, plural, one {# variant} other {# variants}}",
@@ -1479,6 +1486,10 @@
             "mode": "Question",
             "ab": "Compare A vs B",
             "explore": "Explore all",
+            "summaryAb": "{a} vs {b} · {source} · {unit}",
+            "summaryExplore": "Explore all · {source} · {unit}",
+            "edit": "Edit design",
+            "done": "Done",
             "labelBy": "Label by",
             "condA": "A",
             "condB": "B",
@@ -1488,7 +1499,9 @@
             "sources": {
               "block_kind": "Block kind",
               "block_label": "Block label",
-              "trial": "Trial marker"
+              "trial": "Trial marker",
+              "task_label": "Task label",
+              "context": "Context item"
             }
           },
           "toolbar": {
@@ -1759,6 +1772,8 @@
           }
         },
         "community": {
+          "viewManuscript": "Methods & results draft",
+          "viewGallery": "Community templates",
           "galleryTitle": "Template gallery",
           "scope": "Which templates",
           "tagFilter": "Filter by tag",

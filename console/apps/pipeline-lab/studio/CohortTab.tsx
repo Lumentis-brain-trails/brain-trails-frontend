@@ -236,6 +236,7 @@ function DatasetModal({ onClose }: { onClose: () => void }) {
  */
 export function CohortTab() {
   const t = useTranslations("console.pipelineLab.studio.cohort");
+  const ts = useTranslations("console.pipelineLab.studio");
   const errorText = useErrorText();
   const { client, env, options, experiment, setExperiment } = useStudio();
   const [modalOpen, setModalOpen] = useState(false);
@@ -243,8 +244,22 @@ export function CohortTab() {
     max_recordings: 50,
     research_consent_only: true,
   };
+  const hasAdvancedFilter = Boolean(
+    filters.device ||
+    filters.age_band ||
+    filters.sex ||
+    filters.min_quality ||
+    (filters.max_recordings && filters.max_recordings !== 50)
+  );
+  const [moreOpen, setMoreOpen] = useState(hasAdvancedFilter);
   const setFilter = (patch: Partial<Filters>) =>
     setExperiment({ ...experiment, filters: { ...filters, ...patch } });
+
+  const datasets = useQuery({
+    queryKey: ["studio-datasets", env],
+    queryFn: () => client.get<DatasetOut[]>("lab/datasets"),
+    enabled: env !== null,
+  });
 
   const archive = useQuery({
     queryKey: ["archive-recordings", env, filters.device, filters.min_quality],
@@ -322,24 +337,38 @@ export function CohortTab() {
             </div>
           )}
         <div className="space-y-3">
+          {experiment.question?.kind === "ab" && (
+            <div className="rounded-xl border border-[var(--trail-b)]/30 bg-[var(--trail-b)]/10 px-3 py-2 text-[12px] text-ink">
+              {t("studyFocus", {
+                a: experiment.question.a || "A",
+                b: experiment.question.b || "B",
+              })}
+            </div>
+          )}
+          {((datasets.data ?? []).length > 0 ||
+            Boolean(experiment.dataset_id)) && (
+            <Field label={ts("dataset")}>
+              <Select
+                value={experiment.dataset_id ?? ""}
+                onChange={(e) =>
+                  setExperiment({
+                    ...experiment,
+                    dataset_id: e.target.value || null,
+                  })
+                }
+              >
+                <option value="">{ts("datasetArchive")}</option>
+                {(datasets.data ?? []).map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          )}
           {choice("protocol_id", options?.protocols)}
           {choice("block_kind", options?.block_kinds)}
-          {choice("device", options?.devices)}
-          {choice("age_band", options?.age_bands)}
-          {choice("sex", options?.sexes)}
-          {choice("min_quality", options?.qualities)}
-          <Field label={t("filters.max_recordings")}>
-            <Input
-              type="number"
-              min={1}
-              max={options?.caps.max_recordings ?? 200}
-              value={filters.max_recordings}
-              onChange={(e) =>
-                setFilter({ max_recordings: Number(e.target.value) || 1 })
-              }
-            />
-          </Field>
-          <label className="flex items-center gap-2 text-[13px]">
+          <label className="flex items-center gap-2 pt-1 text-[13px]">
             <input
               type="checkbox"
               checked={filters.research_consent_only ?? true}
@@ -349,6 +378,32 @@ export function CohortTab() {
             />
             {t("filters.research_consent_only")}
           </label>
+          <button
+            type="button"
+            onClick={() => setMoreOpen((v) => !v)}
+            className="text-[12px] font-medium text-[var(--trail-b)] hover:underline"
+          >
+            {moreOpen ? t("fewerFilters") : t("moreFilters")}
+          </button>
+          {moreOpen && (
+            <div className="space-y-3 border-t border-hairline pt-3">
+              {choice("device", options?.devices)}
+              {choice("age_band", options?.age_bands)}
+              {choice("sex", options?.sexes)}
+              {choice("min_quality", options?.qualities)}
+              <Field label={t("filters.max_recordings")}>
+                <Input
+                  type="number"
+                  min={1}
+                  max={options?.caps.max_recordings ?? 200}
+                  value={filters.max_recordings}
+                  onChange={(e) =>
+                    setFilter({ max_recordings: Number(e.target.value) || 1 })
+                  }
+                />
+              </Field>
+            </div>
+          )}
         </div>
       </Panel>
       <Panel

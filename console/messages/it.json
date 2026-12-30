@@ -1232,6 +1232,8 @@
       },
       "studio": {
         "eyebrow": "Lumentis Studio",
+        "newSetup": "Nuovo setup",
+        "resumeWorkspace": "Torna allo spazio di lavoro",
         "untitled": "Esperimento senza titolo",
         "dataset": "Dati",
         "datasetArchive": "Archivio EEG di Brain Trails",
@@ -1251,12 +1253,11 @@
         "copied": "Copiato",
         "close": "Chiudi",
         "tabs": {
-          "compass": "Bussola",
-          "cohort": "Coorte e dati",
+          "cohort": "Dati",
           "canvas": "Pipeline",
           "figures": "Figure",
           "tables": "Tabelle",
-          "community": "Comunità e articolo"
+          "community": "Articolo e condivisione"
         },
         "status": {
           "queued": "In coda",
@@ -1279,7 +1280,6 @@
           "title": "Bussola delle pipeline",
           "intro": "Tre domande portano a una pipeline che puoi eseguire così com'è, con il motivo di ogni passo.",
           "hero": {
-            "badge": "Laboratorio Neurale Lumentis",
             "title": "Progetta la tua prossima scoperta EEG",
             "subtitle": "Racconta al co-pilota di ricerca cosa vuoi esplorare — rispondi con pulsanti rapidi e guarda prendere forma una pipeline neuroscientifica validata.",
             "start": "Inizia un esperimento",
@@ -1300,6 +1300,8 @@
             "subtitle": "Scegli un flusso validato per aprirlo sulla tela o eseguirlo subito — ogni blocco resta modificabile.",
             "open": "Apri nella pipeline",
             "runNow": "Carica ed esegui",
+            "manualToggle": "Costruttore manuale in 3 passi e modello AI personale",
+            "hideManual": "Nascondi costruttore manuale",
             "items": {
               "resting_biomarkers": {
                 "title": "Biomarcatori a riposo",
@@ -1392,6 +1394,9 @@
           "totalHint": "({total} totali in questo ambiente)",
           "internalHint": "Trovate {total} registrazioni EEG su {env}, ma 0 hanno ancora il consenso alla ricerca. Includi le registrazioni interne di test per eseguire esperimenti.",
           "includeInternal": "Includi registrazioni di test interne",
+          "studyFocus": "Adattato al confronto dello studio: {a} contro {b}",
+          "moreFilters": "Altri filtri coorte",
+          "fewerFilters": "Meno filtri",
           "any": "Qualsiasi",
           "archiveTitle": "Anteprima dell'archivio EEG",
           "archiveEmpty": "Nessuna registrazione con consenso alla ricerca corrisponde.",
@@ -1453,6 +1458,8 @@
         },
         "canvas": {
           "palette": "Passi",
+          "paletteTailored": "Su misura",
+          "paletteAll": "Tutti",
           "recommended": "Consigliato dopo il passo selezionato",
           "title": "Pipeline",
           "variants": "{n, plural, one {# variante} other {# varianti}}",
@@ -1479,6 +1486,10 @@
             "mode": "Domanda",
             "ab": "Confronta A contro B",
             "explore": "Esplora tutto",
+            "summaryAb": "{a} contro {b} · {source} · {unit}",
+            "summaryExplore": "Esplora tutto · {source} · {unit}",
+            "edit": "Modifica disegno",
+            "done": "Fatto",
             "labelBy": "Etichetta per",
             "condA": "A",
             "condB": "B",
@@ -1488,7 +1499,9 @@
             "sources": {
               "block_kind": "Tipo di blocco",
               "block_label": "Etichetta del blocco",
-              "trial": "Marcatore di prova"
+              "trial": "Marcatore di prova",
+              "task_label": "Etichetta del compito",
+              "context": "Voce di contesto"
             }
           },
           "toolbar": {
@@ -1759,6 +1772,8 @@
           }
         },
         "community": {
+          "viewManuscript": "Bozza metodi e risultati",
+          "viewGallery": "Modelli della comunità",
           "galleryTitle": "Galleria dei modelli",
           "scope": "Quali modelli",
           "tagFilter": "Filtra per etichetta",

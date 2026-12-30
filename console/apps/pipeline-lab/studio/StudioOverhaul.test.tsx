@@ -12,7 +12,7 @@ import { IntlEn } from "@console/i18n/testing";
 import { StudioStateProvider, type StudioState } from "./StudioContext";
 import { StudioShell } from "./StudioShell";
 import { defaultExperiment } from "./lib/dag";
-import type { StudioTab } from "./lib/studio";
+import type { StudioStage, StudioTab } from "./lib/studio";
 import type {
   LabGraphExperiment,
   LabGraphResult,
@@ -249,9 +249,11 @@ const RICH_RESULT = {
 } as unknown as LabGraphResult;
 
 function Harness({
-  initialTab = "compass",
+  initialStage,
+  initialTab,
   initialRun,
 }: {
+  initialStage?: StudioStage;
   initialTab?: StudioTab;
   initialRun?: LabRun;
 }) {
@@ -264,7 +266,10 @@ function Harness({
   const [experiment, setExperiment] = useState<LabGraphExperiment>(() =>
     defaultExperiment()
   );
-  const [tab, setTab] = useState<StudioTab>(initialTab);
+  const [stage, setStage] = useState<StudioStage>(
+    initialStage ?? (initialTab ? "workspace" : "setup")
+  );
+  const [tab, setTab] = useState<StudioTab>(initialTab ?? "canvas");
   const [client] = useState(() => makeClient());
 
   const state: StudioState = {
@@ -273,6 +278,8 @@ function Harness({
     options: MOCK_OPTIONS,
     experiment,
     setExperiment,
+    stage,
+    setStage,
     tab,
     setTab,
     runId: initialRun?.id ?? null,
@@ -318,21 +325,21 @@ afterEach(() => {
 });
 
 describe("Lumentis Studio UI & functional overhaul", () => {
-  it("renders serene Start an Experiment hero, Guided Co-Pilot, and Quick-Start templates", () => {
-    render(<Harness initialTab="compass" />);
+  it("renders full-page Setup BEFORE any tabs appear, then enters tailored Working Mode", () => {
+    render(<Harness />);
 
-    // Serene landing hero (no visual clutter on first load)
+    // Full-page Setup stage: rainbow Lumentis Studio title, NO "Lumentis Neural Lab" badge, NO tabs yet!
+    expect(screen.getByText("Lumentis Studio")).toBeInTheDocument();
+    expect(screen.queryByText(/Lumentis Neural Lab/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Start an experiment" })
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Quick-start templates" })
     ).toBeInTheDocument();
-    // Readiness badge & account sync indicator in StudioShell header
-    expect(screen.getByText(/Ready · \d+ steps/)).toBeInTheDocument();
-    expect(screen.getByText("Saved")).toBeInTheDocument();
 
-    // Open Quick-Start templates
+    // Open Quick-Start templates (clean cards only — manual form stays tucked away)
     fireEvent.click(
       screen.getByRole("button", { name: "Quick-start templates" })
     );
@@ -343,25 +350,42 @@ describe("Lumentis Studio UI & functional overhaul", () => {
     expect(
       screen.getByText("Foundation models vs classical bands")
     ).toBeInTheDocument();
+    expect(screen.queryByText("Pipeline compass")).not.toBeInTheDocument();
 
     const openButtons = screen.getAllByRole("button", {
       name: "Open on canvas",
     });
     fireEvent.click(openButtons[0]!);
 
-    // Switches to Pipeline Canvas with visible Data Source root node & BFM palette
+    // AFTER setup: tabs appear (5 clean workspace tabs, no Compass tab) & Readiness/Saved status
+    expect(screen.getByRole("tablist")).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: /Compass/i })).toBeNull();
+    expect(screen.getByRole("tab", { name: "Data" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("tab", { name: "Paper & share" })
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Ready · \d+ steps/)).toBeInTheDocument();
+    expect(screen.getByText("Saved")).toBeInTheDocument();
+
+    // Working Mode palette is TAILORED to Resting-state biomarkers (hides unrelated Map/Dynamics lanes until "All")
     expect(screen.getByText("Data source")).toBeInTheDocument();
-    expect(screen.getByText("Brain foundation models")).toBeInTheDocument();
+    expect(screen.queryByTestId("lane-map")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "All" }));
+    expect(screen.getByTestId("lane-map")).toBeInTheDocument();
   });
 
-  it("exposes visible Data Source root, Inline Question Bar, BFM mismatch advisory + REVE preset, and 3-tier Inspector", () => {
+  it("exposes visible Data Source root, collapsible Study Design Pill, BFM mismatch advisory + REVE preset, and 3-tier Inspector", () => {
     render(<Harness initialTab="canvas" />);
 
     // Visible Data Source root card on the DAG canvas
     expect(screen.getByText("Data source")).toBeInTheDocument();
     expect(screen.getByText("24 recordings")).toBeInTheDocument();
 
-    // Inline Question Bar allows switching mode or conditions without wiping steps
+    // Compact tailored study summary pill expands inline Question Bar on "Edit design"
+    expect(
+      screen.getByText(/baseline vs gonogo · Block kind · Recording block/)
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Edit design" }));
     expect(screen.getByText("Question")).toBeInTheDocument();
     expect(screen.getByDisplayValue("Compare A vs B")).toBeInTheDocument();
 

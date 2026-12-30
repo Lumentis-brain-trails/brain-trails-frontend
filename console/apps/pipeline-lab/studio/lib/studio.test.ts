@@ -12,8 +12,9 @@ import {
 } from "./studio";
 
 describe("studio helpers", () => {
-  test("recognises tabs", () => {
+  test("recognises working-mode tabs (setup is a stage, not a tab)", () => {
     expect(isStudioTab("canvas")).toBe(true);
+    expect(isStudioTab("compass")).toBe(false);
     expect(isStudioTab("nope")).toBe(false);
     expect(isStudioTab(null)).toBe(false);
   });

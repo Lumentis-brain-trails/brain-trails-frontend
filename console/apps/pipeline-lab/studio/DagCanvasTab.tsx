@@ -210,6 +210,10 @@ export function DagCanvasTab() {
   const [sweepRaw, setSweepRaw] = useState("");
   const [draggingKind, setDraggingKind] = useState<StepKind | null>(null);
   const [zoom, setZoom] = useState(1);
+  const [paletteMode, setPaletteMode] = useState<"tailored" | "all">(
+    steps.length > 0 ? "tailored" : "all"
+  );
+  const [editingDesign, setEditingDesign] = useState(false);
 
   const layout = useMemo(() => layoutDag(steps, { withSource: true }), [steps]);
   const selected = steps.find((s) => s.id === selectedId) ?? steps[0] ?? null;
@@ -218,6 +222,29 @@ export function DagCanvasTab() {
   const recommended = new Set(selected ? recommendedNextKinds(selected) : []);
   const nextKinds = selected ? recommendedNextKinds(selected) : [];
   const advisory = selected ? foundationModelAdvisory(steps, selected) : null;
+
+  const tailoredCategories = useMemo(() => {
+    if (steps.length === 0) return new Set<StepCategory>(CATEGORIES);
+    const consumed = new Set<string>();
+    for (const s of steps) {
+      for (const src of inputsOf(s)) consumed.add(src);
+    }
+    const active = new Set<StepCategory>();
+    for (const s of steps) {
+      active.add(STEP_META[s.kind].category);
+      if (!consumed.has(s.id)) {
+        for (const nk of recommendedNextKinds(s)) {
+          active.add(STEP_META[nk].category);
+        }
+      }
+    }
+    return active;
+  }, [steps]);
+
+  const showFoundationModels =
+    paletteMode === "all" ||
+    steps.some((s) => s.kind === "encode") ||
+    recommended.has("encode");
 
   const catalog = useQuery({
     queryKey: ["studio-catalog", env],
@@ -288,12 +315,45 @@ export function DagCanvasTab() {
 
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[15.5rem_minmax(0,1fr)_21.5rem]">
-      {/* LEFT PANE: Lane Palette + Official Cleaning Presets + Brain Foundation Models */}
-      <Panel title={t("palette")} className="p-4">
+      {/* LEFT PANE: Tailored Lane Palette + Brain Foundation Models */}
+      <Panel
+        title={t("palette")}
+        className="p-4"
+        action={
+          <div className="inline-flex rounded-full border border-hairline bg-surface p-0.5 text-[11px]">
+            <button
+              type="button"
+              onClick={() => setPaletteMode("tailored")}
+              className={cn(
+                "rounded-full px-2.5 py-0.5 font-medium transition-colors",
+                paletteMode === "tailored"
+                  ? "bg-surface-3 text-ink"
+                  : "text-ink-3 hover:text-ink-2"
+              )}
+            >
+              {t("paletteTailored")}
+            </button>
+            <button
+              type="button"
+              onClick={() => setPaletteMode("all")}
+              className={cn(
+                "rounded-full px-2.5 py-0.5 font-medium transition-colors",
+                paletteMode === "all"
+                  ? "bg-surface-3 text-ink"
+                  : "text-ink-3 hover:text-ink-2"
+              )}
+            >
+              {t("paletteAll")}
+            </button>
+          </div>
+        }
+      >
         <p className="mb-3 text-[11.5px] leading-snug text-ink-2">
           {t("paletteHint")}
         </p>
-        {CATEGORIES.map((cat) => {
+        {CATEGORIES.filter(
+          (cat) => paletteMode === "all" || tailoredCategories.has(cat)
+        ).map((cat) => {
           const kinds = ALL_STEP_KINDS.filter(
             (k) => STEP_META[k].category === cat
           );
@@ -383,7 +443,7 @@ export function DagCanvasTab() {
                   ))}
 
                   {/* Visible Brain Foundation Models Sub-Group in Describe Lane */}
-                  {cat === "describe" && (
+                  {cat === "describe" && showFoundationModels && (
                     <div className="mt-2 rounded-xl border border-hairline bg-surface/60 p-2">
                       <div className="mb-1.5 px-1 text-[10.5px] font-bold tracking-wider text-[var(--trail-b)] uppercase">
                         {t("foundation.groupTitle")}
@@ -494,155 +554,197 @@ export function DagCanvasTab() {
           </div>
         }
       >
-        {/* Inline Study Question & Contrast Bar (always accessible without wiping DAG!) */}
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-hairline bg-surface p-2.5 text-[12px]">
-          <label className="flex items-center gap-1.5">
-            <span className="font-medium text-ink-2">
-              {t("questionBar.mode")}
-            </span>
-            <Select
-              className="h-7 w-36 text-[12px]"
-              value={q.kind === "ab" ? "ab" : "explore"}
-              onChange={(e) => {
-                const mode = e.target.value as "ab" | "explore";
-                setExperiment({
-                  ...experiment,
-                  question:
-                    mode === "ab"
-                      ? {
-                          ...q,
-                          kind: "ab",
-                          label: labelSource,
-                          a: q.a || labelChoices[0] || "baseline",
-                          b: q.b || labelChoices[1] || "gonogo",
+        {/* Tailored Study Summary Pill (expands inline Question Bar only when editing) */}
+        <div className="rounded-xl border border-hairline bg-surface px-3 py-2 text-[12px]">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2 text-ink-2">
+              <span
+                aria-hidden
+                className="h-2 w-2 rounded-full bg-[var(--trail-b)]"
+              />
+              <span className="font-medium text-ink">
+                {q.kind === "ab"
+                  ? t("questionBar.summaryAb", {
+                      a: q.a || "A",
+                      b: q.b || "B",
+                      source: t(`questionBar.sources.${labelSource}`),
+                      unit:
+                        experiment.unit === "person_label"
+                          ? t("questionBar.unitPerson")
+                          : t("questionBar.unitBlock"),
+                    })
+                  : t("questionBar.summaryExplore", {
+                      source: t(`questionBar.sources.${labelSource}`),
+                      unit:
+                        experiment.unit === "person_label"
+                          ? t("questionBar.unitPerson")
+                          : t("questionBar.unitBlock"),
+                    })}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setEditingDesign((v) => !v)}
+              className="rounded-full border border-hairline bg-surface-2 px-2.5 py-0.5 text-[11.5px] font-medium text-ink-2 transition-colors hover:border-hairline-strong hover:text-ink"
+            >
+              {editingDesign ? t("questionBar.done") : t("questionBar.edit")}
+            </button>
+          </div>
+
+          {editingDesign && (
+            <div className="mt-2.5 flex flex-wrap items-center gap-2 border-t border-hairline pt-2.5">
+              <label className="flex items-center gap-1.5">
+                <span className="font-medium text-ink-2">
+                  {t("questionBar.mode")}
+                </span>
+                <Select
+                  className="h-7 w-36 text-[12px]"
+                  value={q.kind === "ab" ? "ab" : "explore"}
+                  onChange={(e) => {
+                    const mode = e.target.value as "ab" | "explore";
+                    setExperiment({
+                      ...experiment,
+                      question:
+                        mode === "ab"
+                          ? {
+                              ...q,
+                              kind: "ab",
+                              label: labelSource,
+                              a: q.a || labelChoices[0] || "baseline",
+                              b: q.b || labelChoices[1] || "gonogo",
+                            }
+                          : { ...q, kind: "explore", label: labelSource },
+                    });
+                  }}
+                >
+                  <option value="ab">{t("questionBar.ab")}</option>
+                  <option value="explore">{t("questionBar.explore")}</option>
+                </Select>
+              </label>
+
+              <label className="flex items-center gap-1.5">
+                <span className="text-ink-3">{t("questionBar.labelBy")}</span>
+                <Select
+                  className="h-7 w-32 text-[12px]"
+                  value={labelSource}
+                  onChange={(e) =>
+                    setExperiment({
+                      ...experiment,
+                      question: {
+                        ...q,
+                        label: e.target.value as typeof labelSource,
+                      },
+                    })
+                  }
+                >
+                  <option value="block_kind">
+                    {t("questionBar.sources.block_kind")}
+                  </option>
+                  <option value="block_label">
+                    {t("questionBar.sources.block_label")}
+                  </option>
+                  <option value="trial">
+                    {t("questionBar.sources.trial")}
+                  </option>
+                </Select>
+              </label>
+
+              {q.kind === "ab" && (
+                <>
+                  <label className="flex items-center gap-1">
+                    <span className="font-semibold text-[var(--trail-b)]">
+                      {t("questionBar.condA")}
+                    </span>
+                    {labelChoices.length > 0 ? (
+                      <Select
+                        className="h-7 w-28 text-[12px]"
+                        value={q.a ?? ""}
+                        onChange={(e) =>
+                          setExperiment({
+                            ...experiment,
+                            question: { ...q, a: e.target.value },
+                          })
                         }
-                      : { ...q, kind: "explore", label: labelSource },
-                });
-              }}
-            >
-              <option value="ab">{t("questionBar.ab")}</option>
-              <option value="explore">{t("questionBar.explore")}</option>
-            </Select>
-          </label>
+                      >
+                        {labelChoices.map((c) => (
+                          <option key={c} value={c}>
+                            {c}
+                          </option>
+                        ))}
+                      </Select>
+                    ) : (
+                      <Input
+                        className="h-7 w-24 text-[12px]"
+                        value={q.a ?? ""}
+                        onChange={(e) =>
+                          setExperiment({
+                            ...experiment,
+                            question: { ...q, a: e.target.value },
+                          })
+                        }
+                      />
+                    )}
+                  </label>
+                  <label className="flex items-center gap-1">
+                    <span className="font-semibold text-[var(--trail-d)]">
+                      {t("questionBar.condB")}
+                    </span>
+                    {labelChoices.length > 0 ? (
+                      <Select
+                        className="h-7 w-28 text-[12px]"
+                        value={q.b ?? ""}
+                        onChange={(e) =>
+                          setExperiment({
+                            ...experiment,
+                            question: { ...q, b: e.target.value },
+                          })
+                        }
+                      >
+                        {labelChoices.map((c) => (
+                          <option key={c} value={c}>
+                            {c}
+                          </option>
+                        ))}
+                      </Select>
+                    ) : (
+                      <Input
+                        className="h-7 w-24 text-[12px]"
+                        value={q.b ?? ""}
+                        onChange={(e) =>
+                          setExperiment({
+                            ...experiment,
+                            question: { ...q, b: e.target.value },
+                          })
+                        }
+                      />
+                    )}
+                  </label>
+                </>
+              )}
 
-          <label className="flex items-center gap-1.5">
-            <span className="text-ink-3">{t("questionBar.labelBy")}</span>
-            <Select
-              className="h-7 w-32 text-[12px]"
-              value={labelSource}
-              onChange={(e) =>
-                setExperiment({
-                  ...experiment,
-                  question: {
-                    ...q,
-                    label: e.target.value as typeof labelSource,
-                  },
-                })
-              }
-            >
-              <option value="block_kind">
-                {t("questionBar.sources.block_kind")}
-              </option>
-              <option value="block_label">
-                {t("questionBar.sources.block_label")}
-              </option>
-              <option value="trial">{t("questionBar.sources.trial")}</option>
-            </Select>
-          </label>
-
-          {q.kind === "ab" && (
-            <>
-              <label className="flex items-center gap-1">
-                <span className="font-semibold text-[var(--trail-b)]">
-                  {t("questionBar.condA")}
-                </span>
-                {labelChoices.length > 0 ? (
-                  <Select
-                    className="h-7 w-28 text-[12px]"
-                    value={q.a ?? ""}
-                    onChange={(e) =>
-                      setExperiment({
-                        ...experiment,
-                        question: { ...q, a: e.target.value },
-                      })
-                    }
-                  >
-                    {labelChoices.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </Select>
-                ) : (
-                  <Input
-                    className="h-7 w-24 text-[12px]"
-                    value={q.a ?? ""}
-                    onChange={(e) =>
-                      setExperiment({
-                        ...experiment,
-                        question: { ...q, a: e.target.value },
-                      })
-                    }
-                  />
-                )}
+              <label className="ml-auto flex items-center gap-1.5">
+                <span className="text-ink-3">{t("questionBar.unit")}</span>
+                <Select
+                  className="h-7 w-36 text-[12px]"
+                  value={experiment.unit ?? "recording_block"}
+                  onChange={(e) =>
+                    setExperiment({
+                      ...experiment,
+                      unit: e.target.value as
+                        "recording_block" | "person_label",
+                    })
+                  }
+                >
+                  <option value="recording_block">
+                    {t("questionBar.unitBlock")}
+                  </option>
+                  <option value="person_label">
+                    {t("questionBar.unitPerson")}
+                  </option>
+                </Select>
               </label>
-              <label className="flex items-center gap-1">
-                <span className="font-semibold text-[var(--trail-d)]">
-                  {t("questionBar.condB")}
-                </span>
-                {labelChoices.length > 0 ? (
-                  <Select
-                    className="h-7 w-28 text-[12px]"
-                    value={q.b ?? ""}
-                    onChange={(e) =>
-                      setExperiment({
-                        ...experiment,
-                        question: { ...q, b: e.target.value },
-                      })
-                    }
-                  >
-                    {labelChoices.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </Select>
-                ) : (
-                  <Input
-                    className="h-7 w-24 text-[12px]"
-                    value={q.b ?? ""}
-                    onChange={(e) =>
-                      setExperiment({
-                        ...experiment,
-                        question: { ...q, b: e.target.value },
-                      })
-                    }
-                  />
-                )}
-              </label>
-            </>
+            </div>
           )}
-
-          <label className="ml-auto flex items-center gap-1.5">
-            <span className="text-ink-3">{t("questionBar.unit")}</span>
-            <Select
-              className="h-7 w-36 text-[12px]"
-              value={experiment.unit ?? "recording_block"}
-              onChange={(e) =>
-                setExperiment({
-                  ...experiment,
-                  unit: e.target.value as "recording_block" | "person_label",
-                })
-              }
-            >
-              <option value="recording_block">
-                {t("questionBar.unitBlock")}
-              </option>
-              <option value="person_label">
-                {t("questionBar.unitPerson")}
-              </option>
-            </Select>
-          </label>
         </div>
 
         <PipelineCanvas

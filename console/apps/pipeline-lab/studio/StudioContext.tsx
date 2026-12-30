@@ -15,7 +15,7 @@ import {
   saveExperiment,
   type SavedExperiment,
 } from "./lib/experiments";
-import { runIsActive, type StudioTab } from "./lib/studio";
+import { runIsActive, type StudioStage, type StudioTab } from "./lib/studio";
 import type {
   LabGraphExperiment,
   LabOptions,
@@ -34,6 +34,8 @@ export interface StudioState {
   options: LabOptions | undefined;
   experiment: LabGraphExperiment;
   setExperiment: (next: LabGraphExperiment) => void;
+  stage: StudioStage;
+  setStage: (stage: StudioStage) => void;
   tab: StudioTab;
   setTab: (tab: StudioTab) => void;
   runId: string | null;
@@ -104,7 +106,10 @@ export function StudioProvider({
   const [experiment, setExperiment] = useState<LabGraphExperiment>(
     initial ?? defaultExperiment
   );
-  const [tab, setTab] = useState<StudioTab>(initial ? "canvas" : "compass");
+  const [stage, setStage] = useState<StudioStage>(
+    initial ? "workspace" : "setup"
+  );
+  const [tab, setTab] = useState<StudioTab>("canvas");
   const [savedId, setSavedId] = useState<string | null>(null);
   const [savedOnServer, setSavedOnServer] = useState(false);
   const [baseline, setBaseline] = useState<LabGraphExperiment>(
@@ -245,7 +250,8 @@ export function StudioProvider({
     setSavedId(entry ? entry.id : null);
     setSavedOnServer(Boolean(entry?.synced));
     setRunId(null);
-    setTab(entry ? "canvas" : "compass");
+    setStage(entry ? "workspace" : "setup");
+    setTab("canvas");
   }
 
   function removeSaved(id: string) {
@@ -272,6 +278,8 @@ export function StudioProvider({
     options: options.data,
     experiment,
     setExperiment,
+    stage,
+    setStage,
     tab,
     setTab,
     runId,

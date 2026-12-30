@@ -4,9 +4,11 @@
 import type { LabGraphResult, LabRun, LabVariant } from "./types";
 import type { GroundTruthFact } from "./hallucinationGuard";
 
-/** The studio's six workspace tabs, in display order. */
+/** The studio's two top-level stages: full-page setup first, then tabbed working mode. */
+export type StudioStage = "setup" | "workspace";
+
+/** The studio's five working-mode tabs, shown only after setup completes. */
 export const STUDIO_TABS = [
-  "compass",
   "cohort",
   "canvas",
   "figures",

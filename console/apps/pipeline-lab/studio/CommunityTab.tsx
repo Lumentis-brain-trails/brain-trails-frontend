@@ -467,12 +467,41 @@ function ManuscriptStudio() {
   );
 }
 
-/** Tab 6: the community template gallery beside the paper Methods & Results studio. */
+/** Paper & Share workspace tab: focuses on your experiment's manuscript draft first, with community templates on toggle. */
 export function CommunityTab() {
+  const t = useTranslations("console.pipelineLab.studio.community");
+  const [section, setSection] = useState<"manuscript" | "gallery">(
+    "manuscript"
+  );
   return (
-    <div className="grid gap-6 xl:grid-cols-2">
-      <Gallery />
-      <ManuscriptStudio />
+    <div className="mx-auto max-w-5xl space-y-5">
+      <div className="inline-flex rounded-full border border-hairline bg-surface-2/80 p-1 backdrop-blur-md">
+        <button
+          type="button"
+          onClick={() => setSection("manuscript")}
+          className={cn(
+            "rounded-full px-4 py-1.5 text-[12.5px] font-medium transition-all",
+            section === "manuscript"
+              ? "bg-surface text-ink shadow-xs ring-1 ring-[var(--trail-b)]/40"
+              : "text-ink-2 hover:text-ink"
+          )}
+        >
+          {t("viewManuscript")}
+        </button>
+        <button
+          type="button"
+          onClick={() => setSection("gallery")}
+          className={cn(
+            "rounded-full px-4 py-1.5 text-[12.5px] font-medium transition-all",
+            section === "gallery"
+              ? "bg-surface text-ink shadow-xs ring-1 ring-[var(--trail-b)]/40"
+              : "text-ink-2 hover:text-ink"
+          )}
+        >
+          {t("viewGallery")}
+        </button>
+      </div>
+      {section === "manuscript" ? <ManuscriptStudio /> : <Gallery />}
     </div>
   );
 }
