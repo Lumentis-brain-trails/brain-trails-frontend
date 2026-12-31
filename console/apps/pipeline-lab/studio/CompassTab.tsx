@@ -491,7 +491,7 @@ export function CompassTab() {
                         setActiveExplainKey((k) => (k === expKey ? null : k))
                       }
                       className={cn(
-                        "rounded-2xl border p-3.5 transition-all",
+                        "relative rounded-2xl border p-3.5 transition-colors",
                         selected
                           ? "border-[var(--trail-b)] bg-[var(--trail-b)]/10 shadow-[0_0_24px_rgba(56,189,248,0.12)]"
                           : "border-hairline bg-surface hover:border-hairline-strong"
@@ -527,7 +527,7 @@ export function CompassTab() {
                         </button>
                       </div>
                       {showInfo && (
-                        <p className="mt-2.5 rounded-xl border border-hairline bg-surface-2/90 p-2.5 text-[12px] leading-relaxed text-ink-2">
+                        <p className="pointer-events-none absolute inset-x-0 top-full z-30 mt-1.5 rounded-xl border border-[var(--trail-b)]/45 bg-surface/98 p-3 text-[12px] leading-relaxed text-ink shadow-2xl backdrop-blur-xl">
                           {t(`funnel.goals.${gid}.explain`)}
                         </p>
                       )}
@@ -555,7 +555,7 @@ export function CompassTab() {
                         setActiveExplainKey((k) => (k === expKey ? null : k))
                       }
                       className={cn(
-                        "rounded-2xl border p-3.5 transition-all",
+                        "relative rounded-2xl border p-3.5 transition-colors",
                         selected
                           ? "border-[var(--trail-c)] bg-[var(--trail-c)]/12"
                           : "border-hairline bg-surface hover:border-hairline-strong"
@@ -588,7 +588,7 @@ export function CompassTab() {
                         </button>
                       </div>
                       {showInfo && (
-                        <p className="mt-2.5 rounded-xl border border-hairline bg-surface-2/90 p-2.5 text-[12px] leading-relaxed text-ink-2">
+                        <p className="pointer-events-none absolute inset-x-0 top-full z-30 mt-1.5 rounded-xl border border-[var(--trail-c)]/45 bg-surface/98 p-3 text-[12px] leading-relaxed text-ink shadow-2xl backdrop-blur-xl">
                           {t(`funnel.strategies.${sid}.explain`)}
                         </p>
                       )}
@@ -731,7 +731,7 @@ export function CompassTab() {
             </div>
 
             {chatOptions.length > 0 && !brainstorm.isPending && (
-              <div className="space-y-2.5 pt-1">
+              <div className="relative pt-1">
                 <div className="flex flex-wrap gap-2">
                   {chatOptions.map((opt) => {
                     const explain = optionExplainByLabel[opt.label];
@@ -745,7 +745,7 @@ export function CompassTab() {
                         onMouseLeave={() =>
                           setActiveExplainKey((k) => (k === expKey ? null : k))
                         }
-                        className="inline-flex items-center rounded-full border border-[var(--trail-b)]/40 bg-surface transition-all hover:border-[var(--trail-b)] hover:bg-[var(--trail-b)]/15 hover:shadow-[0_0_18px_rgba(56,189,248,0.18)]"
+                        className="inline-flex items-center rounded-full border border-[var(--trail-b)]/40 bg-surface transition-colors hover:border-[var(--trail-b)] hover:bg-[var(--trail-b)]/15 hover:shadow-[0_0_18px_rgba(56,189,248,0.18)]"
                       >
                         <button
                           type="button"
@@ -775,7 +775,7 @@ export function CompassTab() {
                 </div>
                 {activeExplainKey?.startsWith("chat:") &&
                   optionExplainByLabel[activeExplainKey.slice(5)] && (
-                    <div className="rounded-xl border border-[var(--trail-b)]/30 bg-surface-2/90 px-3.5 py-2.5 text-[12px] leading-relaxed text-ink-2">
+                    <div className="pointer-events-none absolute inset-x-0 top-full z-30 mt-2 rounded-xl border border-[var(--trail-b)]/45 bg-surface/98 px-3.5 py-2.5 text-[12px] leading-relaxed text-ink shadow-2xl backdrop-blur-xl">
                       {optionExplainByLabel[activeExplainKey.slice(5)]}
                     </div>
                   )}
