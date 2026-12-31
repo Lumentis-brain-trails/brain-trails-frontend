@@ -503,6 +503,14 @@ describe("Lumentis Studio UI & functional overhaul", () => {
     expect(
       screen.queryByText(/Bandpass differs from pretraining:/i)
     ).not.toBeInTheDocument();
+
+    // Focus Mode: both Steps palette and Step Inspector collapse cleanly to maximize canvas space
+    fireEvent.click(screen.getByRole("button", { name: "Hide steps panel" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hide inspector" }));
+    expect(screen.getByRole("button", { name: "+ Steps" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Inspector" })
+    ).toBeInTheDocument();
   });
 
   it("renders complete publication Visualizations (KPIs, Head Chord, ROC & Null, Feature Importance, Correlation Heatmap, Probe)", () => {

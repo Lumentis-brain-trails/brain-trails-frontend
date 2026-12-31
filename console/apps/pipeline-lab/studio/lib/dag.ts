@@ -1259,12 +1259,12 @@ export interface DagLayout {
   sourceEdges?: PositionedEdge[];
 }
 
-const NODE_W = 208;
-const NODE_H = 104;
-const COL_GAP = 64;
-const ROW_GAP = 32;
-const PAD_X = 36;
-const PAD_Y = 36;
+const NODE_W = 240;
+const NODE_H = 116;
+const COL_GAP = 88;
+const ROW_GAP = 38;
+const PAD_X = 52;
+const PAD_Y = 52;
 
 /** Compute deterministic left-to-right topological node positions and smooth cubic Bezier wires. */
 export function layoutDag(
@@ -1577,6 +1577,104 @@ export function stepSummary(step: Step): string {
       return pick("test", "correction");
     default:
       return "";
+  }
+}
+
+/**
+ * Concise, human-readable scientific badge text shown on each canvas node card
+ * (avoids raw internal parameter keys like `model petrus` or empty strings).
+ */
+export function humanStepBadge(step: Step): string {
+  const r = step as unknown as Record<string, unknown>;
+  switch (step.kind) {
+    case "preprocess": {
+      const band = `${r.low_hz ?? 1}–${r.high_hz ?? 45} Hz`;
+      return r.asr ? `${band} · ASR` : `${band} · Gentle`;
+    }
+    case "quality_gate": {
+      const flags = Array.isArray(r.reject) ? r.reject.length : 0;
+      return flags > 0 ? `${flags} artefact checks` : "Quality mask";
+    }
+    case "window":
+      return `${r.window_s ?? 4}s window · ${r.step_s ?? 2}s hop`;
+    case "epoch":
+      return `${r.event_type ?? "event"} · ${r.tmin_ms ?? -200}..${r.tmax_ms ?? 800} ms`;
+    case "encode": {
+      const rawModel = String(r.model ?? "petrus");
+      const fm = FOUNDATION_MODELS.find((m) => m.id === rawModel);
+      const label =
+        fm?.name ??
+        (rawModel === "band_power"
+          ? "5 bands × 4 ch"
+          : rawModel === "alpha"
+            ? "Alpha power"
+            : rawModel);
+      return r.input ? `${label} · live` : label;
+    }
+    case "join": {
+      const n = Array.isArray(r.input) ? r.input.length : 2;
+      return `${n} streams · z-scored`;
+    }
+    case "spectral_neuro":
+      return "1/f · iAPF · Asymmetry";
+    case "connectivity": {
+      const metric = String(r.metric ?? "wpli").toUpperCase();
+      const bands = Array.isArray(r.bands) ? r.bands.join(", ") : "θ, α, β";
+      return `${metric} · ${bands}`;
+    }
+    case "erp":
+      return `${r.win_start_ms ?? 200}–${r.win_end_ms ?? 350} ms peak`;
+    case "classical":
+      return "Band powers · rel. α";
+    case "reduce": {
+      const m = String(r.method ?? "pca").toUpperCase();
+      const scope =
+        r.scope === "person"
+          ? "per person"
+          : r.scope === "recording"
+            ? "per session"
+            : "cohort";
+      return `${m} · ${scope}`;
+    }
+    case "graph": {
+      const m = String(r.method ?? "cknn").toUpperCase();
+      return r.delta_from === "percolation"
+        ? `${m} · percolation δ`
+        : `${m} · k=${r.k ?? 12}`;
+    }
+    case "percolation":
+      return `Giant comp. ${Math.round(Number(r.share ?? 0.95) * 100)}%`;
+    case "neurometrics":
+      return r.fit === "forward" ? "Forward trajectory" : "6 walk dynamics";
+    case "navigation":
+      return `λ=${r.lam ?? 1} · ${r.target === "a" ? "target A" : "deepest well"}`;
+    case "nf_target":
+      return `Task d′ · α=${r.alpha ?? 5}`;
+    case "dynamic_states":
+      return `Lag ${r.lag ?? 4}s → ${r.horizon ?? 8}s`;
+    case "reliability":
+      return `Split-half · ${r.piece_s ?? 120}s`;
+    case "growth":
+      return String(r.k_growth ?? "per_recording").replace(/_/g, " ");
+    case "redraw":
+      return `${r.delta_rule ?? "recordings"} · ${r.encoding ?? "refit"}`;
+    case "classify": {
+      const clf = String(r.classifier ?? "logistic").toUpperCase();
+      return `${clf} · cross-subject`;
+    }
+    case "stats": {
+      const corr =
+        r.correction === "fdr_bh"
+          ? "FDR (BH)"
+          : String(r.correction ?? "FDR").toUpperCase();
+      return `${r.test === "auto" ? "Auto test" : r.test} · ${corr}`;
+    }
+    case "mixed_model": {
+      const covs = Array.isArray(r.covariates) ? r.covariates.length : 0;
+      return covs > 0 ? `LMM · ${covs} covariates` : "Random-intercept LMM";
+    }
+    default:
+      return stepSummary(step);
   }
 }
 

@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
+import { cn } from "@/components/ui";
 import {
   PORT_COLORS,
   STEP_META,
@@ -9,11 +10,12 @@ import {
   connectStepsInDag,
   disconnectStepsInDag,
   foundationModelAdvisory,
+  humanStepBadge,
   nodeAt,
   removeStepFromDag,
-  stepSummary,
   wirePath,
   type DagLayout,
+  type PortType,
   type Step,
   type StepCategory,
   type StepKind,
@@ -41,10 +43,88 @@ interface Wire {
   y: number;
 }
 
+/** Bespoke vector neuroscience glyph for each pipeline lane (plus the Data root). */
+function LaneGlyph({
+  lane,
+  color,
+}: {
+  lane: StepCategory | "data";
+  color: string;
+}) {
+  const common = {
+    fill: "none",
+    stroke: color,
+    strokeWidth: 1.65,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+  };
+  switch (lane) {
+    case "data":
+      return (
+        <g {...common}>
+          <ellipse cx={13} cy={8.5} rx={5.5} ry={2.4} />
+          <path d="M 7.5 8.5 V 13 C 7.5 14.3 9.9 15.4 13 15.4 C 16.1 15.4 18.5 14.3 18.5 13 V 8.5" />
+          <path d="M 7.5 13 V 17.2 C 7.5 18.5 9.9 19.6 13 19.6 C 16.1 19.6 18.5 18.5 18.5 17.2 V 13" />
+        </g>
+      );
+    case "clean":
+      return (
+        <g {...common}>
+          <path d="M 6.5 13.5 C 8.5 8.5, 10.5 8.5, 13 13.5 C 15.5 18.5, 17.5 18.5, 19.5 13.5" />
+          <path d="M 16.8 7.2 L 17.8 9.2 M 18.8 8.2 L 16.8 8.2" />
+        </g>
+      );
+    case "cut":
+      return (
+        <g {...common}>
+          <path d="M 9 7.5 H 7 V 18.5 H 9" />
+          <path d="M 17 7.5 H 19 V 18.5 H 17" />
+          <path d="M 13 8.5 V 17.5" strokeDasharray="2 2" />
+        </g>
+      );
+    case "describe":
+      return (
+        <g {...common}>
+          <path d="M 8 17.5 V 12.5" />
+          <path d="M 11.5 17.5 V 8.5" />
+          <path d="M 15 17.5 V 10.5" />
+          <path d="M 18.5 17.5 V 14" />
+        </g>
+      );
+    case "map":
+      return (
+        <g {...common}>
+          <path d="M 8.5 16.5 L 13 8.5 L 17.5 16.5 Z" strokeOpacity={0.75} />
+          <circle cx={13} cy={8.5} r={1.6} fill={color} />
+          <circle cx={8.5} cy={16.5} r={1.6} fill={color} />
+          <circle cx={17.5} cy={16.5} r={1.6} fill={color} />
+        </g>
+      );
+    case "dynamics":
+      return (
+        <g {...common}>
+          <path d="M 7.5 16.5 C 8.5 9.5, 16 8.5, 18 13.5" />
+          <path d="M 15.6 13.8 L 18.2 14 L 18.4 11.4" />
+        </g>
+      );
+    case "test":
+      return (
+        <g {...common}>
+          <path d="M 6.5 17.5 C 9.5 17.5, 10.5 8.5, 13 8.5 C 15.5 8.5, 16.5 17.5, 19.5 17.5" />
+          <path
+            d="M 13 8.5 V 17.5"
+            strokeOpacity={0.45}
+            strokeDasharray="2 2"
+          />
+        </g>
+      );
+  }
+}
+
 /**
- * Interactive topological pipeline canvas with a visible Data Source root card (`__data__`),
- * smooth zoom scaling, human-titled node cards, typed coloured ports, drag-to-wire gestures,
- * and non-blocking foundation-model advisory badges.
+ * Interactive topological neural workbench: constellation blueprint backdrop, drag-to-pan
+ * and free-form node dragging, clipped obsidian-glass cards with vector neuroscience glyphs,
+ * 3-layer glowing fiber-optic cables, floating zoom/layout glass HUD, and live pipeline story.
  */
 export function PipelineCanvas({
   steps,
@@ -52,6 +132,12 @@ export function PipelineCanvas({
   selectedId,
   draggingKind,
   zoom = 1,
+  onZoomIn,
+  onZoomOut,
+  onZoomReset,
+  runActive = false,
+  nextKinds = [],
+  onAddNext,
   dataLabel,
   dataSub,
   onSelectData,
@@ -64,6 +150,12 @@ export function PipelineCanvas({
   selectedId: string | null;
   draggingKind: StepKind | null;
   zoom?: number;
+  onZoomIn?: () => void;
+  onZoomOut?: () => void;
+  onZoomReset?: () => void;
+  runActive?: boolean;
+  nextKinds?: readonly StepKind[];
+  onAddNext?: (kind: StepKind) => void;
   dataLabel?: string;
   dataSub?: string;
   onSelectData?: () => void;
@@ -80,6 +172,13 @@ export function PipelineCanvas({
   const [offsets, setOffsets] = useState<
     Record<string, { x: number; y: number }>
   >({});
+  const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [dragPan, setDragPan] = useState<{
+    startClientX: number;
+    startClientY: number;
+    origX: number;
+    origY: number;
+  } | null>(null);
   const [dragNode, setDragNode] = useState<{
     id: string;
     startX: number;
@@ -128,6 +227,8 @@ export function PipelineCanvas({
     sourceEdges: liveSourceEdges,
   };
   const hasCustomOffsets = Object.keys(offsets).length > 0;
+  const hasCustomView =
+    hasCustomOffsets || pan.x !== 0 || pan.y !== 0 || zoom !== 1;
 
   function toSvg(clientX: number, clientY: number): { x: number; y: number } {
     const svg = svgRef.current;
@@ -150,8 +251,12 @@ export function PipelineCanvas({
     return false;
   }
 
+  function portLabel(port: PortType): string {
+    return t(`ports.${port}`);
+  }
+
   const edge = liveEdges.find((e) => e.id === edgeId);
-  const scaledWidth = Math.round(Math.max(layout.width, 680) * zoom);
+  const scaledWidth = Math.round(Math.max(layout.width, 740) * zoom);
 
   return (
     <div
@@ -176,7 +281,7 @@ export function PipelineCanvas({
         e.dataTransfer.dropEffect = "copy";
         setOver(true);
         const p = toSvg(e.clientX, e.clientY);
-        setHoverId(nodeAt(layout, p.x, p.y)?.step.id ?? null);
+        setHoverId(nodeAt(liveLayout, p.x, p.y)?.step.id ?? null);
       }}
       onDragLeave={(e) => {
         if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
@@ -191,24 +296,45 @@ export function PipelineCanvas({
         if (!kind || !(kind in STEP_META)) return;
         e.preventDefault();
         const p = toSvg(e.clientX, e.clientY);
-        onDropKind(kind, nodeAt(layout, p.x, p.y)?.step.id);
+        onDropKind(kind, nodeAt(liveLayout, p.x, p.y)?.step.id);
       }}
-      className={
-        "relative mt-3 overflow-auto rounded-2xl border bg-surface bg-[radial-gradient(circle,var(--hairline-strong)_1px,transparent_1px)] [background-size:22px_22px] shadow-inner outline-none focus-visible:ring-2 focus-visible:ring-ink/40 " +
-        (over ? "border-[var(--trail-b)]" : "border-hairline")
-      }
+      className={cn(
+        "relative mt-3 overflow-auto rounded-2xl border shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_16px_48px_rgba(0,0,0,0.28)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--trail-b)]/50",
+        over
+          ? "border-[var(--trail-b)] ring-1 ring-[var(--trail-b)]/40"
+          : "border-hairline-strong/80"
+      )}
+      style={{
+        background:
+          "radial-gradient(ellipse at 50% 42%, rgba(56,189,248,0.08) 0%, rgba(167,139,250,0.05) 42%, transparent 76%), linear-gradient(160deg, color-mix(in srgb, var(--surface) 88%, #050811), color-mix(in srgb, var(--surface-2) 82%, #070c18))",
+      }}
     >
       <svg
         ref={svgRef}
         role="img"
         aria-label={t("graphLabel")}
         width={scaledWidth}
-        viewBox={`0 0 ${layout.width} ${layout.height}`}
+        viewBox={`${-pan.x} ${-pan.y} ${layout.width} ${layout.height}`}
         style={{
           minWidth: "100%",
           height: "auto",
-          minHeight: Math.round(Math.min(layout.height, 440) * zoom),
+          minHeight: Math.round(
+            Math.min(Math.max(layout.height, 360), 480) * zoom
+          ),
           display: "block",
+        }}
+        className={cn(dragPan ? "cursor-grabbing" : "cursor-default")}
+        onPointerDown={(e) => {
+          const tag = (e.target as Element).getAttribute("data-bg");
+          if (e.target === e.currentTarget || tag === "canvas-grid") {
+            setEdgeId(null);
+            setDragPan({
+              startClientX: e.clientX,
+              startClientY: e.clientY,
+              origX: pan.x,
+              origY: pan.y,
+            });
+          }
         }}
         onPointerMove={(e) => {
           if (dragNode) {
@@ -222,6 +348,14 @@ export function PipelineCanvas({
             }));
             return;
           }
+          if (dragPan) {
+            const scale = zoom || 1;
+            setPan({
+              x: dragPan.origX + (e.clientX - dragPan.startClientX) / scale,
+              y: dragPan.origY + (e.clientY - dragPan.startClientY) / scale,
+            });
+            return;
+          }
           if (!wire) return;
           const p = toSvg(e.clientX, e.clientY);
           setWire({ ...wire, x: p.x, y: p.y });
@@ -229,6 +363,10 @@ export function PipelineCanvas({
         onPointerUp={(e) => {
           if (dragNode) {
             setDragNode(null);
+            return;
+          }
+          if (dragPan) {
+            setDragPan(null);
             return;
           }
           if (!wire) return;
@@ -240,61 +378,215 @@ export function PipelineCanvas({
           }
           setWire(null);
         }}
-        onClick={(e) => {
-          if (e.target === e.currentTarget) {
-            setEdgeId(null);
-          }
-        }}
       >
-        {/* Data Source -> Root Step wires */}
-        {liveSourceEdges.map((se) => (
-          <path
-            key={se.id}
-            d={se.pathD}
-            fill="none"
-            style={{ stroke: se.color }}
-            strokeWidth={1.8}
-            strokeDasharray="5 4"
-            strokeOpacity={0.65}
-          />
-        ))}
-
-        {/* Pipeline step-to-step wires with subtle animated light-flow pulse */}
-        {liveEdges.map((e) => (
-          <g key={e.id}>
+        <defs>
+          {/* Two-scale constellation blueprint grid that pans & zooms with the graph */}
+          <pattern
+            id="studio-grid-minor"
+            width={24}
+            height={24}
+            patternUnits="userSpaceOnUse"
+          >
+            <circle
+              cx={12}
+              cy={12}
+              r={0.85}
+              style={{ fill: "var(--hairline-strong)" }}
+              fillOpacity={0.55}
+            />
+          </pattern>
+          <pattern
+            id="studio-grid-major"
+            width={120}
+            height={120}
+            patternUnits="userSpaceOnUse"
+          >
+            <rect width={120} height={120} fill="url(#studio-grid-minor)" />
             <path
-              d={e.pathD}
+              d="M 12 8 V 16 M 8 12 H 16"
+              style={{ stroke: "var(--hairline-strong)" }}
+              strokeWidth={0.9}
+              strokeOpacity={0.65}
+            />
+          </pattern>
+
+          {/* Clipped rounded shapes & top aurora washes per node */}
+          {layout.sourceNode && (
+            <>
+              <clipPath id="clip-node-__data__">
+                <rect
+                  width={layout.sourceNode.width}
+                  height={layout.sourceNode.height}
+                  rx={18}
+                />
+              </clipPath>
+              <linearGradient id="wash-__data__" x1="0" y1="0" x2="0" y2="1">
+                <stop
+                  offset="0%"
+                  style={{ stopColor: "var(--trail-a)", stopOpacity: 0.24 }}
+                />
+                <stop
+                  offset="100%"
+                  style={{ stopColor: "var(--trail-a)", stopOpacity: 0 }}
+                />
+              </linearGradient>
+            </>
+          )}
+          {positionedNodes.map((n) => {
+            const tint = CATEGORY_TINT[STEP_META[n.step.kind].category];
+            const cid = n.step.id.replace(/[^a-zA-Z0-9_-]/g, "_");
+            return (
+              <g key={`defs-${cid}`}>
+                <clipPath id={`clip-node-${cid}`}>
+                  <rect width={n.width} height={n.height} rx={18} />
+                </clipPath>
+                <linearGradient
+                  id={`wash-node-${cid}`}
+                  x1="0"
+                  y1="0"
+                  x2="0"
+                  y2="1"
+                >
+                  <stop
+                    offset="0%"
+                    style={{
+                      stopColor: tint,
+                      stopOpacity: n.step.id === selectedId ? 0.28 : 0.16,
+                    }}
+                  />
+                  <stop
+                    offset="100%"
+                    style={{ stopColor: tint, stopOpacity: 0 }}
+                  />
+                </linearGradient>
+              </g>
+            );
+          })}
+          {liveEdges.map((e, idx) => {
+            const srcNode = nodePosById.get(e.fromId);
+            const srcTint = srcNode
+              ? CATEGORY_TINT[STEP_META[srcNode.step.kind].category]
+              : e.color;
+            return (
+              <linearGradient
+                key={`grad-edge-${idx}`}
+                id={`grad-edge-${idx}`}
+                gradientUnits="userSpaceOnUse"
+                x1={e.x1}
+                y1={e.y1}
+                x2={e.x2}
+                y2={e.y2}
+              >
+                <stop offset="0%" style={{ stopColor: srcTint }} />
+                <stop offset="100%" style={{ stopColor: e.color }} />
+              </linearGradient>
+            );
+          })}
+        </defs>
+
+        {/* Infinite-feel constellation backdrop */}
+        <rect
+          data-bg="canvas-grid"
+          x={-3000}
+          y={-3000}
+          width={9000}
+          height={9000}
+          fill="url(#studio-grid-major)"
+        />
+
+        {/* Data Source -> Root Step luminous cables */}
+        {liveSourceEdges.map((se) => (
+          <g key={se.id}>
+            <path
+              d={se.pathD}
               fill="none"
-              style={{ stroke: e.color }}
-              strokeWidth={e.id === edgeId ? 3.6 : 2.2}
-              strokeOpacity={e.id === edgeId ? 1 : 0.72}
+              style={{ stroke: se.color }}
+              strokeWidth={7}
+              strokeOpacity={0.08}
+              strokeLinecap="round"
             />
             <path
-              d={e.pathD}
+              d={se.pathD}
               fill="none"
-              style={{ stroke: e.color }}
-              strokeWidth={2}
-              strokeDasharray="4 24"
+              style={{ stroke: se.color }}
+              strokeWidth={1.8}
+              strokeDasharray="6 5"
+              strokeOpacity={0.68}
               strokeLinecap="round"
-              strokeOpacity={0.95}
+            />
+            <path
+              d={se.pathD}
+              fill="none"
+              stroke="#ffffff"
+              strokeWidth={1.8}
+              strokeDasharray="6 52"
+              strokeLinecap="round"
+              strokeOpacity={0.45}
               className="studio-wire-flow pointer-events-none"
             />
-            <path
-              data-testid={`edge-${e.id}`}
-              d={e.pathD}
-              fill="none"
-              stroke="transparent"
-              strokeWidth={14}
-              className="cursor-pointer"
-              onClick={(ev) => {
-                ev.stopPropagation();
-                setEdgeId(e.id === edgeId ? null : e.id);
-              }}
-            >
-              <title>{t("wireTitle", { from: e.fromId, to: e.toId })}</title>
-            </path>
           </g>
         ))}
+
+        {/* 3-Layer Fiber-Optic Neural Cables between Steps */}
+        {liveEdges.map((e, idx) => {
+          const isSelected = e.id === edgeId;
+          const isConnectedToSelected =
+            e.fromId === selectedId || e.toId === selectedId;
+          return (
+            <g key={e.id}>
+              {/* Outer atmospheric aura */}
+              <path
+                d={e.pathD}
+                fill="none"
+                style={{ stroke: e.color }}
+                strokeWidth={isSelected ? 12 : isConnectedToSelected ? 10 : 8}
+                strokeOpacity={
+                  isSelected ? 0.28 : isConnectedToSelected ? 0.2 : 0.09
+                }
+                strokeLinecap="round"
+              />
+              {/* Gradient fiber core */}
+              <path
+                d={e.pathD}
+                fill="none"
+                stroke={`url(#grad-edge-${idx})`}
+                strokeWidth={
+                  isSelected ? 3.4 : isConnectedToSelected ? 2.5 : 2.1
+                }
+                strokeOpacity={isSelected ? 1 : 0.86}
+                strokeLinecap="round"
+              />
+              {/* Travelling synaptic light packet */}
+              <path
+                d={e.pathD}
+                fill="none"
+                stroke="#ffffff"
+                strokeWidth={2.2}
+                strokeDasharray="9 54"
+                strokeLinecap="round"
+                strokeOpacity={
+                  runActive ? 0.92 : isConnectedToSelected ? 0.72 : 0.45
+                }
+                className="studio-wire-flow pointer-events-none"
+              />
+              {/* Wide invisible click hit-target */}
+              <path
+                data-testid={`edge-${e.id}`}
+                d={e.pathD}
+                fill="none"
+                stroke="transparent"
+                strokeWidth={16}
+                className="cursor-pointer"
+                onClick={(ev) => {
+                  ev.stopPropagation();
+                  setEdgeId(isSelected ? null : e.id);
+                }}
+              >
+                <title>{t("wireTitle", { from: e.fromId, to: e.toId })}</title>
+              </path>
+            </g>
+          );
+        })}
 
         {edge && (
           <g
@@ -308,86 +600,149 @@ export function PipelineCanvas({
             }}
           >
             <circle
-              r={10}
+              r={12}
               style={{ fill: "var(--surface)" }}
-              stroke="#f87171"
-              strokeWidth={1.5}
+              stroke="#fb7185"
+              strokeWidth={1.6}
             />
             <path
               d="M -4 -4 L 4 4 M 4 -4 L -4 4"
-              stroke="#f87171"
+              stroke="#fb7185"
               strokeWidth={1.8}
+              strokeLinecap="round"
             />
             <title>{t("wireRemove")}</title>
           </g>
         )}
 
-        {/* Visible Data Source Root Card (Column 0) */}
+        {/* Data Source Root Card (Column 0) */}
         {layout.sourceNode && (
           <g
             data-testid="node-__data__"
             transform={`translate(${layout.sourceNode.x},${layout.sourceNode.y})`}
             onClick={onSelectData}
             className="cursor-pointer"
+            style={{
+              filter: "drop-shadow(0 10px 24px rgba(0, 0, 0, 0.28))",
+            }}
           >
+            <g clipPath="url(#clip-node-__data__)">
+              <rect
+                width={layout.sourceNode.width}
+                height={layout.sourceNode.height}
+                rx={18}
+                style={{
+                  fill: "color-mix(in srgb, var(--surface-2) 92%, #080d1a)",
+                }}
+              />
+              <rect
+                width={layout.sourceNode.width}
+                height={54}
+                fill="url(#wash-__data__)"
+              />
+            </g>
             <rect
               width={layout.sourceNode.width}
               height={layout.sourceNode.height}
-              rx={14}
+              rx={18}
+              fill="none"
               style={{
-                fill: "color-mix(in srgb, var(--trail-a) 8%, var(--surface-2))",
-                stroke: "var(--hairline-strong)",
+                stroke:
+                  "color-mix(in srgb, var(--trail-a) 45%, var(--hairline-strong))",
               }}
               strokeWidth={1.4}
-              strokeDasharray="6 3"
+              strokeDasharray="6 4"
             />
-            <rect
-              width={layout.sourceNode.width}
-              height={3.5}
-              rx={1.5}
+
+            {/* Icon tile */}
+            <g transform="translate(14, 13)">
+              <rect
+                width={26}
+                height={26}
+                rx={8}
+                style={{
+                  fill: "color-mix(in srgb, var(--trail-a) 16%, var(--surface))",
+                  stroke: "color-mix(in srgb, var(--trail-a) 40%, transparent)",
+                }}
+                strokeWidth={1}
+              />
+              <LaneGlyph lane="data" color="var(--trail-a)" />
+            </g>
+            <text
+              x={48}
+              y={30}
               style={{ fill: "var(--trail-a)" }}
-            />
+              fontSize={10}
+              fontWeight={700}
+              letterSpacing="0.08em"
+            >
+              {t("dataNode.eyebrow")}
+            </text>
+
             <text
               x={16}
-              y={26}
+              y={61}
               style={{ fill: "var(--ink)" }}
-              fontSize={13}
+              fontSize={14.5}
               fontWeight={700}
             >
               {t("dataNode.title")}
             </text>
             <text
               x={16}
-              y={47}
+              y={80}
               style={{ fill: "var(--ink-2)" }}
               fontSize={11.5}
               fontWeight={500}
             >
-              {(dataLabel ?? "").slice(0, 26)}
+              {(dataLabel ?? "").slice(0, 28)}
             </text>
-            {dataSub && (
-              <text
-                x={16}
-                y={66}
-                style={{ fill: "var(--ink-3)" }}
-                fontSize={11}
-              >
-                {dataSub.slice(0, 28)}
-              </text>
-            )}
+
+            {/* Bottom pill + Edit Cohort CTA */}
+            {dataSub ? (
+              <g transform="translate(14, 89)">
+                <rect
+                  width={Math.min(130, dataSub.length * 6.5 + 16)}
+                  height={19}
+                  rx={9.5}
+                  style={{
+                    fill: "color-mix(in srgb, var(--ink) 7%, transparent)",
+                  }}
+                />
+                <text
+                  x={9}
+                  y={13}
+                  style={{ fill: "var(--ink-2)" }}
+                  fontSize={10.5}
+                  fontWeight={600}
+                >
+                  {dataSub.slice(0, 22)}
+                </text>
+              </g>
+            ) : null}
             <text
-              x={16}
-              y={89}
+              x={layout.sourceNode.width - 14}
+              y={102}
+              textAnchor="end"
               style={{ fill: "var(--trail-a)" }}
               fontSize={10.5}
               fontWeight={600}
             >
-              {t("dataNode.editCohort")}
+              {t("dataNode.editShort")}
             </text>
+
+            {/* Halo Output Socket */}
             <circle
               cx={layout.sourceNode.width}
               cy={layout.sourceNode.height / 2}
-              r={6}
+              r={10}
+              style={{ fill: "var(--trail-a)" }}
+              fillOpacity={0.22}
+            />
+            <circle
+              cx={layout.sourceNode.width}
+              cy={layout.sourceNode.height / 2}
+              r={5.2}
               style={{
                 fill: "var(--trail-a)",
                 stroke: "var(--surface)",
@@ -397,17 +752,20 @@ export function PipelineCanvas({
           </g>
         )}
 
-        {/* Pipeline Step Cards (freely draggable on the canvas) */}
-        {positionedNodes.map((n) => {
+        {/* Pipeline Step Cards (freely draggable obsidian-glass nodes) */}
+        {positionedNodes.map((n, nodeIdx) => {
           const meta = STEP_META[n.step.kind];
           const tint = CATEGORY_TINT[meta.category];
+          const cid = n.step.id.replace(/[^a-zA-Z0-9_-]/g, "_");
           const active = n.step.id === selectedId;
+          const isHovered = n.step.id === hoverId;
           const candidate = isCandidate(n.step);
           const target =
-            (draggingKind !== null && n.step.id === hoverId && dropOnHovered) ||
-            false;
-          const summary = stepSummary(n.step);
+            (draggingKind !== null && isHovered && dropOnHovered) || false;
+          const badgeText = humanStepBadge(n.step);
           const humanName = t(`stepNames.${n.step.kind}`);
+          const laneTitle = t(`categories.${meta.category}`).toUpperCase();
+          const outTag = portLabel(meta.produces);
           const advisory = foundationModelAdvisory(steps, n.step);
           const sweepCount = Object.keys(n.step.sweep ?? {}).length;
 
@@ -416,6 +774,10 @@ export function PipelineCanvas({
               key={n.step.id}
               data-testid={`node-${n.step.id}`}
               transform={`translate(${n.x},${n.y})`}
+              onPointerEnter={() => setHoverId(n.step.id)}
+              onPointerLeave={() =>
+                setHoverId((prev) => (prev === n.step.id ? null : prev))
+              }
               onPointerDown={(ev) => {
                 if (
                   (ev.target as Element).getAttribute("data-port") === "out"
@@ -436,114 +798,181 @@ export function PipelineCanvas({
                 setEdgeId(null);
               }}
               className="cursor-grab active:cursor-grabbing"
+              style={{
+                filter: active
+                  ? `drop-shadow(0 14px 30px rgba(0, 0, 0, 0.42)) drop-shadow(0 0 22px color-mix(in srgb, ${tint} 38%, transparent))`
+                  : "drop-shadow(0 10px 24px rgba(0, 0, 0, 0.28))",
+              }}
             >
               {(candidate || target) && (
                 <rect
-                  x={-5}
-                  y={-5}
-                  width={n.width + 10}
-                  height={n.height + 10}
-                  rx={18}
+                  x={-6}
+                  y={-6}
+                  width={n.width + 12}
+                  height={n.height + 12}
+                  rx={23}
                   style={{
                     fill: target
-                      ? "color-mix(in srgb, var(--trail-b) 14%, transparent)"
+                      ? "color-mix(in srgb, var(--trail-b) 15%, transparent)"
                       : "none",
                     stroke: "var(--trail-b)",
                   }}
-                  strokeWidth={target ? 2.5 : 1.5}
+                  strokeWidth={target ? 2.4 : 1.5}
                   strokeDasharray={target ? undefined : "6 5"}
                 />
               )}
+
+              {/* Clipped card interior */}
+              <g clipPath={`url(#clip-node-${cid})`}>
+                <rect
+                  width={n.width}
+                  height={n.height}
+                  rx={18}
+                  style={{
+                    fill: active
+                      ? `color-mix(in srgb, ${tint} 9%, color-mix(in srgb, var(--surface) 94%, #090e1b))`
+                      : "color-mix(in srgb, var(--surface-2) 92%, #080d1a)",
+                  }}
+                />
+                <rect
+                  width={n.width}
+                  height={54}
+                  fill={`url(#wash-node-${cid})`}
+                />
+              </g>
+
+              {/* Crisp outer frame */}
               <rect
                 width={n.width}
                 height={n.height}
-                rx={14}
+                rx={18}
+                fill="none"
                 style={{
-                  fill: active
-                    ? `color-mix(in srgb, ${tint} 12%, var(--surface))`
-                    : "var(--surface-2)",
-                  stroke: active ? tint : "var(--hairline-strong)",
-                  filter: active
-                    ? `drop-shadow(0 4px 14px color-mix(in srgb, ${tint} 38%, transparent))`
-                    : undefined,
+                  stroke: active
+                    ? tint
+                    : isHovered
+                      ? `color-mix(in srgb, ${tint} 55%, var(--hairline-strong))`
+                      : "var(--hairline-strong)",
                 }}
-                strokeWidth={active ? 2.4 : 1.2}
+                strokeWidth={active ? 2 : 1.2}
               />
-              <rect
-                width={n.width}
-                height={3.5}
-                rx={1.5}
+
+              {/* Top Row: Vector Lane Glyph Tile + Category Eyebrow + Sequence / Sweep Pill */}
+              <g transform="translate(14, 13)">
+                <rect
+                  width={26}
+                  height={26}
+                  rx={8}
+                  style={{
+                    fill: `color-mix(in srgb, ${tint} 17%, var(--surface))`,
+                    stroke: `color-mix(in srgb, ${tint} 42%, transparent)`,
+                  }}
+                  strokeWidth={1}
+                />
+                <LaneGlyph lane={meta.category} color={tint} />
+              </g>
+              <text
+                x={48}
+                y={30}
                 style={{ fill: tint }}
-              />
-              <text
-                x={16}
-                y={25}
-                style={{ fill: "var(--ink)" }}
-                fontSize={13.5}
+                fontSize={10}
                 fontWeight={700}
+                letterSpacing="0.08em"
               >
-                {humanName.length > 22
-                  ? `${humanName.slice(0, 21)}…`
-                  : humanName}
-              </text>
-              <text
-                x={16}
-                y={43}
-                style={{ fill: "var(--ink-3)" }}
-                fontSize={11}
-                fontFamily="monospace"
-              >
-                {`${n.step.id} · ${n.step.kind}`.slice(0, 28)}
-              </text>
-              {summary && (
-                <text
-                  x={16}
-                  y={64}
-                  style={{ fill: "var(--ink-2)" }}
-                  fontSize={11}
-                  fontFamily="monospace"
-                >
-                  {summary.length > 27 ? `${summary.slice(0, 26)}…` : summary}
-                </text>
-              )}
-              <text
-                x={16}
-                y={89}
-                style={{ fill: PORT_COLORS[meta.produces] }}
-                fontSize={10.5}
-                fontWeight={600}
-              >
-                {t("produces", { port: meta.produces })}
+                {laneTitle}
               </text>
 
-              {sweepCount > 0 && (
-                <g transform={`translate(${n.width - 34}, 14)`}>
+              {sweepCount > 0 ? (
+                <g transform={`translate(${n.width - 42}, 16)`}>
                   <rect
-                    width={22}
-                    height={16}
-                    rx={8}
+                    width={28}
+                    height={19}
+                    rx={9.5}
                     fill="rgba(167,139,250,0.22)"
                     stroke="#a78bfa"
                     strokeWidth={1}
                   />
                   <text
-                    x={11}
-                    y={11.5}
-                    fill="#c4b5fd"
-                    fontSize={9.5}
+                    x={14}
+                    y={13}
+                    fill="#ddd6fe"
+                    fontSize={10}
                     fontWeight={700}
                     textAnchor="middle"
                   >
                     {`×${sweepCount}`}
                   </text>
                 </g>
+              ) : (
+                <text
+                  x={n.width - 15}
+                  y={29}
+                  textAnchor="end"
+                  style={{ fill: "var(--ink-3)" }}
+                  fontSize={10.5}
+                  fontWeight={600}
+                >
+                  {String(nodeIdx + 1).padStart(2, "0")}
+                </text>
               )}
 
+              {/* Middle Row: Bold Human Step Name */}
+              <text
+                x={16}
+                y={64}
+                style={{ fill: "var(--ink)" }}
+                fontSize={14.5}
+                fontWeight={700}
+              >
+                {humanName.length > 25
+                  ? `${humanName.slice(0, 24)}…`
+                  : humanName}
+              </text>
+
+              {/* Bottom Row: Scientific Parameter Pill + Output Signal Tag */}
+              {badgeText ? (
+                <g transform="translate(14, 83)">
+                  <rect
+                    width={Math.min(144, badgeText.length * 6.1 + 18)}
+                    height={20}
+                    rx={10}
+                    style={{
+                      fill: "color-mix(in srgb, var(--ink) 7%, transparent)",
+                    }}
+                  />
+                  <text
+                    x={9}
+                    y={13.5}
+                    style={{ fill: "var(--ink-2)" }}
+                    fontSize={10.5}
+                    fontWeight={500}
+                  >
+                    {badgeText.length > 22
+                      ? `${badgeText.slice(0, 21)}…`
+                      : badgeText}
+                  </text>
+                </g>
+              ) : null}
+
+              <text
+                x={
+                  n.width -
+                  (advisory && advisory.mismatches.length > 0 ? 32 : 15)
+                }
+                y={97}
+                textAnchor="end"
+                style={{ fill: PORT_COLORS[meta.produces] }}
+                fontSize={10}
+                fontWeight={600}
+              >
+                {outTag}
+              </text>
+
               {advisory && advisory.mismatches.length > 0 && (
-                <g transform={`translate(${n.width - 24}, 80)`}>
+                <g transform={`translate(${n.width - 21}, 93)`}>
                   <circle
                     r={7.5}
-                    fill="rgba(251,191,36,0.2)"
+                    fill="rgba(251,191,36,0.22)"
                     stroke="#fbbf24"
                   />
                   <text
@@ -558,83 +987,212 @@ export function PipelineCanvas({
                 </g>
               )}
 
+              {/* Double-Ring Halo Input Socket */}
               {meta.accepts.length > 0 && (
+                <g>
+                  <circle
+                    cx={0}
+                    cy={n.height / 2}
+                    r={candidate ? 12 : 9.5}
+                    style={{ fill: PORT_COLORS[meta.accepts[0]] }}
+                    fillOpacity={candidate ? 0.34 : 0.18}
+                  />
+                  <circle
+                    cx={0}
+                    cy={n.height / 2}
+                    r={5}
+                    style={{
+                      fill: "var(--surface)",
+                      stroke: PORT_COLORS[meta.accepts[0]],
+                    }}
+                    strokeWidth={2.2}
+                  >
+                    <title>
+                      {t("inPort", { ports: meta.accepts.join(", ") })}
+                    </title>
+                  </circle>
+                </g>
+              )}
+
+              {/* Double-Ring Halo Output Socket */}
+              <g>
                 <circle
-                  cx={0}
+                  cx={n.width}
+                  cy={n.height / 2}
+                  r={10.5}
+                  style={{ fill: PORT_COLORS[meta.produces] }}
+                  fillOpacity={active || isHovered ? 0.32 : 0.2}
+                  pointerEvents="none"
+                />
+                <circle
+                  data-testid={`port-${n.step.id}`}
+                  data-port="out"
+                  cx={n.width}
                   cy={n.height / 2}
                   r={6}
                   style={{
-                    fill: "var(--surface)",
-                    stroke: PORT_COLORS[meta.accepts[0]],
+                    fill: PORT_COLORS[meta.produces],
+                    stroke: "var(--surface)",
                   }}
                   strokeWidth={2}
+                  className="cursor-crosshair"
+                  onPointerDown={(e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    svgRef.current?.setPointerCapture?.(e.pointerId);
+                    const x1 = n.x + n.width;
+                    const y1 = n.y + n.height / 2;
+                    setWire({
+                      from: n.step.id,
+                      kind: n.step.kind,
+                      x1,
+                      y1,
+                      x: x1,
+                      y: y1,
+                    });
+                  }}
                 >
-                  <title>
-                    {t("inPort", { ports: meta.accepts.join(", ") })}
-                  </title>
+                  <title>{t("outPort", { port: meta.produces })}</title>
                 </circle>
-              )}
-              <circle
-                data-testid={`port-${n.step.id}`}
-                cx={n.width}
-                cy={n.height / 2}
-                r={7}
-                style={{
-                  fill: PORT_COLORS[meta.produces],
-                  stroke: "var(--surface)",
-                }}
-                strokeWidth={2}
-                className="cursor-crosshair"
-                onPointerDown={(e) => {
-                  e.stopPropagation();
-                  e.preventDefault();
-                  svgRef.current?.setPointerCapture?.(e.pointerId);
-                  const x1 = n.x + n.width;
-                  const y1 = n.y + n.height / 2;
-                  setWire({
-                    from: n.step.id,
-                    kind: n.step.kind,
-                    x1,
-                    y1,
-                    x: x1,
-                    y: y1,
-                  });
-                }}
-              >
-                <title>{t("outPort", { port: meta.produces })}</title>
-              </circle>
+              </g>
             </g>
           );
         })}
 
         {wire && (
-          <path
-            d={wirePath(wire.x1, wire.y1, wire.x, wire.y)}
-            fill="none"
-            style={{ stroke: PORT_COLORS[STEP_META[wire.kind].produces] }}
-            strokeWidth={2.2}
-            strokeDasharray="6 4"
-            pointerEvents="none"
-          />
+          <g pointerEvents="none">
+            <path
+              d={wirePath(wire.x1, wire.y1, wire.x, wire.y)}
+              fill="none"
+              style={{ stroke: PORT_COLORS[STEP_META[wire.kind].produces] }}
+              strokeWidth={8}
+              strokeOpacity={0.18}
+              strokeLinecap="round"
+            />
+            <path
+              d={wirePath(wire.x1, wire.y1, wire.x, wire.y)}
+              fill="none"
+              style={{ stroke: PORT_COLORS[STEP_META[wire.kind].produces] }}
+              strokeWidth={2.3}
+              strokeDasharray="6 4"
+              strokeLinecap="round"
+            />
+          </g>
         )}
       </svg>
 
-      {hasCustomOffsets && (
-        <button
-          type="button"
-          onClick={() => setOffsets({})}
-          className="absolute right-3 bottom-3 rounded-full border border-hairline bg-surface/90 px-3 py-1 text-[11.5px] font-medium text-ink shadow-md backdrop-blur-md transition-colors hover:border-[var(--trail-b)] hover:text-[var(--trail-b)]"
-        >
-          {t("toolbar.resetLayout")}
-        </button>
+      {/* Top-Right Floating Quick-Extend Bar (1-click next step directly on the canvas) */}
+      {onAddNext && nextKinds.length > 0 && (
+        <div className="pointer-events-none absolute top-3 right-3 flex max-w-[85%] flex-wrap items-center justify-end gap-1.5">
+          {nextKinds.slice(0, 3).map((nk) => (
+            <button
+              key={nk}
+              type="button"
+              onClick={() => onAddNext(nk)}
+              className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-hairline-strong/80 bg-surface/85 px-2.5 py-1 text-[11px] font-medium text-ink shadow-lg backdrop-blur-xl transition-all hover:border-[var(--trail-b)] hover:bg-surface"
+            >
+              <span
+                aria-hidden
+                className="h-1.5 w-1.5 rounded-full"
+                style={{ background: PORT_COLORS[STEP_META[nk].produces] }}
+              />
+              {`+ ${t(`stepNames.${nk}`)}`}
+            </button>
+          ))}
+        </div>
       )}
+
+      {/* Bottom Bar: Live Pipeline Story Breadcrumbs (left) + Floating Zoom/Layout Glass HUD (right) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline/60 bg-surface/60 px-3.5 py-2 backdrop-blur-xl">
+        <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto text-[11.5px]">
+          <button
+            type="button"
+            onClick={onSelectData}
+            className="shrink-0 rounded-full px-2 py-0.5 font-medium text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
+          >
+            {t("dataNode.eyebrow")}
+          </button>
+          {steps.map((s) => {
+            const isSel = s.id === selectedId;
+            const tint = CATEGORY_TINT[STEP_META[s.kind].category];
+            return (
+              <span
+                key={s.id}
+                className="inline-flex shrink-0 items-center gap-1"
+              >
+                <span aria-hidden className="text-ink-3">
+                  →
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onSelect(s.id)}
+                  className={cn(
+                    "rounded-full px-2.5 py-0.5 font-medium transition-all",
+                    isSel
+                      ? "bg-surface-3 text-ink ring-1"
+                      : "text-ink-2 hover:bg-surface-2 hover:text-ink"
+                  )}
+                  style={isSel ? { borderColor: tint } : undefined}
+                >
+                  {t(`stepNames.${s.kind}`)}
+                </button>
+              </span>
+            );
+          })}
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1.5">
+          {hasCustomView && (
+            <button
+              type="button"
+              onClick={() => {
+                setOffsets({});
+                setPan({ x: 0, y: 0 });
+                onZoomReset?.();
+              }}
+              className="rounded-full border border-hairline bg-surface/90 px-2.5 py-0.5 text-[11px] font-medium text-ink-2 transition-colors hover:border-[var(--trail-b)] hover:text-ink"
+            >
+              {t("toolbar.resetLayout")}
+            </button>
+          )}
+          {(onZoomOut || onZoomIn) && (
+            <div className="inline-flex items-center rounded-full border border-hairline bg-surface/90 px-1">
+              <button
+                type="button"
+                aria-label={t("toolbar.zoomOut")}
+                onClick={onZoomOut}
+                className="px-2 py-0.5 text-[13px] text-ink-2 hover:text-ink"
+              >
+                {t("toolbar.zoomOut")}
+              </button>
+              <button
+                type="button"
+                title={t("toolbar.zoomReset")}
+                onClick={onZoomReset}
+                className="px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-ink-2 hover:text-ink"
+              >
+                {`${Math.round(zoom * 100)}%`}
+              </button>
+              <button
+                type="button"
+                aria-label={t("toolbar.zoomIn")}
+                onClick={onZoomIn}
+                className="px-2 py-0.5 text-[13px] text-ink-2 hover:text-ink"
+              >
+                {t("toolbar.zoomIn")}
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
       {steps.length === 0 && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-[13px] text-ink-2">
           {t("dropEmpty")}
         </div>
       )}
       {draggingKind && (
-        <div className="pointer-events-none absolute top-2.5 left-3 rounded-lg border border-hairline bg-surface/95 px-2.5 py-1 text-[12px] font-medium text-ink shadow-md">
+        <div className="pointer-events-none absolute top-3 left-3 rounded-full border border-[var(--trail-b)]/50 bg-surface/95 px-3 py-1 text-[12px] font-medium text-ink shadow-lg backdrop-blur-md">
           {dropOnHovered && hovered
             ? t("dropOnNode", {
                 kind: t(`stepNames.${draggingKind}`),

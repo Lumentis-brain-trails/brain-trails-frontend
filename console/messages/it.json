@@ -1486,11 +1486,22 @@
           "remove": "Rimuovi il passo",
           "nextSteps": "Aggiungi passo successivo",
           "dataNode": {
+            "eyebrow": "COORTE",
             "title": "Origine dati",
             "archive": "Archivio EEG · {env}",
             "dataset": "Dataset collegato",
             "records": "{n} registrazioni",
-            "editCohort": "Modifica coorte e dati"
+            "editCohort": "Modifica coorte e dati",
+            "editShort": "Modifica →"
+          },
+          "ports": {
+            "signal": "Segnale",
+            "windows": "Finestre",
+            "epochs": "Epoche",
+            "features": "Codifiche",
+            "reduced": "Spazio",
+            "graph": "Mappa",
+            "measures": "Metriche"
           },
           "questionBar": {
             "mode": "Domanda",
@@ -1520,7 +1531,11 @@
             "zoomReset": "Reimposta zoom",
             "resetLayout": "Auto-disposizione",
             "duplicate": "Duplica",
-            "presets": "Preset di pulizia…"
+            "presets": "Preset di pulizia…",
+            "hidePalette": "Nascondi pannello passi",
+            "showPalette": "+ Passi",
+            "hideInspector": "Nascondi ispettore",
+            "showInspector": "Ispettore"
           },
           "presets": {
             "brain_trails": "Standard Brain Trails (1–45 Hz + battiti + ASR)",

@@ -1486,11 +1486,22 @@
           "remove": "Remove step",
           "nextSteps": "Add next step",
           "dataNode": {
+            "eyebrow": "COHORT",
             "title": "Data source",
             "archive": "EEG Archive · {env}",
             "dataset": "Connected dataset",
             "records": "{n} recordings",
-            "editCohort": "Edit cohort & data"
+            "editCohort": "Edit cohort & data",
+            "editShort": "Edit →"
+          },
+          "ports": {
+            "signal": "Waveform",
+            "windows": "Windows",
+            "epochs": "Epochs",
+            "features": "Features",
+            "reduced": "Space",
+            "graph": "Landscape",
+            "measures": "Metrics"
           },
           "questionBar": {
             "mode": "Question",
@@ -1520,7 +1531,11 @@
             "zoomReset": "Reset zoom",
             "resetLayout": "Auto-layout",
             "duplicate": "Duplicate",
-            "presets": "Cleaning preset…"
+            "presets": "Cleaning preset…",
+            "hidePalette": "Hide steps panel",
+            "showPalette": "+ Steps",
+            "hideInspector": "Hide inspector",
+            "showInspector": "Inspector"
           },
           "presets": {
             "brain_trails": "Brain Trails standard (1–45 Hz + blink + ASR)",
