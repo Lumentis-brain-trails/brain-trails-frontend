@@ -43,6 +43,7 @@ import {
   updateStepInDag,
   validateDag,
   type CleaningPresetId,
+  type DagOrientation,
   type Step,
   type StepCategory,
   type StepKind,
@@ -212,12 +213,16 @@ export function DagCanvasTab() {
   const [sweepRaw, setSweepRaw] = useState("");
   const [draggingKind, setDraggingKind] = useState<StepKind | null>(null);
   const [zoom, setZoom] = useState(1);
+  const [orientation, setOrientation] = useState<DagOrientation>("vertical");
   const [paletteMode, setPaletteMode] = useState<"tailored" | "all">(
     steps.length > 0 ? "tailored" : "all"
   );
   const [editingDesign, setEditingDesign] = useState(false);
 
-  const layout = useMemo(() => layoutDag(steps, { withSource: true }), [steps]);
+  const layout = useMemo(
+    () => layoutDag(steps, { withSource: true, orientation }),
+    [steps, orientation]
+  );
   const selected = steps.find((s) => s.id === selectedId) ?? steps[0] ?? null;
   const issues = validateDag(steps, experiment.question?.kind ?? "explore");
   const variants = countVariants(steps);
@@ -770,6 +775,12 @@ export function DagCanvasTab() {
         <PipelineCanvas
           steps={steps}
           layout={layout}
+          orientation={orientation}
+          onToggleOrientation={() =>
+            setOrientation((o) =>
+              o === "vertical" ? "horizontal" : "vertical"
+            )
+          }
           selectedId={selected?.id ?? null}
           draggingKind={draggingKind}
           zoom={zoom}

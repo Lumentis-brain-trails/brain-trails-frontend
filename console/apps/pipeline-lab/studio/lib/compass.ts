@@ -6,7 +6,7 @@
  * from the browser to the user's chosen LLM endpoint — never passing through `bt-ops`.
  */
 import type { BrainstormOut, LabGraphExperiment } from "./types";
-import { validateDag } from "./dag";
+import { createStep, validateDag } from "./dag";
 
 export type CompassGoal =
   | "oscillations"
@@ -766,4 +766,186 @@ export function guidedBrainstormTurn(
     ready: true,
     provider: "guided",
   };
+}
+
+// --- Progressive Human-Goal -> Analytical Strategy -> Fine Variation Funnel ---
+
+export type HumanGoalId =
+  "compare_tasks" | "predict_recognition" | "track_change" | "discover_states";
+
+export type FunnelStrategyId =
+  | "rhythms_attention"
+  | "ml_recognition"
+  | "event_erp"
+  | "region_sync"
+  | "linear_interpretable"
+  | "nonlinear_ensemble"
+  | "foundation_heads"
+  | "mixed_covariates"
+  | "landscape_drift"
+  | "state_dwell"
+  | "retest_fingerprint";
+
+export const STRATEGIES_BY_GOAL: Record<
+  HumanGoalId,
+  readonly FunnelStrategyId[]
+> = {
+  compare_tasks: [
+    "rhythms_attention",
+    "ml_recognition",
+    "event_erp",
+    "region_sync",
+  ],
+  predict_recognition: [
+    "linear_interpretable",
+    "nonlinear_ensemble",
+    "foundation_heads",
+  ],
+  track_change: ["mixed_covariates", "landscape_drift"],
+  discover_states: ["state_dwell", "retest_fingerprint"],
+};
+
+export interface FunnelChoices {
+  goal: HumanGoalId;
+  strategy: FunnelStrategyId;
+  conditionA: string;
+  conditionB: string;
+  rawSignal: boolean;
+  controlConfounders: boolean;
+}
+
+/**
+ * Assemble a tailored `LabGraphExperiment` from progressive human-centered choices:
+ * Coarse human goal -> specific analytical strategy -> fine experimental variations.
+ */
+export function buildGoalFunnelPipeline(
+  choices: FunnelChoices
+): LabGraphExperiment {
+  const condA = choices.conditionA.trim() || "baseline";
+  const condB = choices.conditionB.trim() || "gonogo";
+
+  // Map strategy to base Compass answers first, then enrich with strategy-specific heads/sweeps
+  let baseGoal: CompassGoal = "oscillations";
+  let baseDesign: CompassDesign =
+    choices.goal === "compare_tasks" || choices.goal === "predict_recognition"
+      ? "paired_ab"
+      : choices.controlConfounders
+        ? "repeated_covariates"
+        : "multi_condition";
+
+  switch (choices.strategy) {
+    case "event_erp":
+      baseGoal = "erp";
+      break;
+    case "region_sync":
+      baseGoal = "connectivity";
+      break;
+    case "foundation_heads":
+      baseGoal = "foundation_decode";
+      baseDesign = "paired_ab";
+      break;
+    case "landscape_drift":
+    case "state_dwell":
+    case "retest_fingerprint":
+      baseGoal = "topology";
+      break;
+    case "mixed_covariates":
+      baseGoal = "longitudinal_lmm";
+      baseDesign = "repeated_covariates";
+      break;
+    default:
+      baseGoal = "oscillations";
+      break;
+  }
+
+  const base = buildCompassPipeline({
+    goal: baseGoal,
+    dataMode: choices.rawSignal ? "raw_signal" : "stored_fast",
+    design: choices.controlConfounders ? "repeated_covariates" : baseDesign,
+    conditionA: condA,
+    conditionB: condB,
+  }).experiment;
+
+  const steps = [...base.steps];
+  const lastFeatureStep =
+    [...steps]
+      .reverse()
+      .find(
+        (s) =>
+          s.kind === "spectral_neuro" ||
+          s.kind === "encode" ||
+          s.kind === "quality_gate" ||
+          s.kind === "connectivity"
+      )?.id ?? steps[0]?.id;
+
+  if (
+    choices.strategy === "ml_recognition" ||
+    choices.strategy === "linear_interpretable"
+  ) {
+    return {
+      ...base,
+      question: {
+        kind: "ab",
+        label: "block_kind",
+        a: condA,
+        b: condB,
+        min_days: 5,
+        max_days: 30,
+      },
+      steps: [
+        ...steps.filter((s) => s.kind !== "classify"),
+        {
+          id: "clf",
+          kind: "classify",
+          input: lastFeatureStep,
+          classifier: "logistic",
+          sweep: { classifier: ["logistic", "lda"] },
+          validation: ["new_person", "personalized"],
+        },
+      ],
+    };
+  }
+
+  if (choices.strategy === "nonlinear_ensemble") {
+    return {
+      ...base,
+      question: {
+        kind: "ab",
+        label: "block_kind",
+        a: condA,
+        b: condB,
+        min_days: 5,
+        max_days: 30,
+      },
+      steps: [
+        ...steps.filter((s) => s.kind !== "classify"),
+        {
+          id: "clf",
+          kind: "classify",
+          input: lastFeatureStep,
+          classifier: "svm_rbf",
+          sweep: { classifier: ["svm_rbf", "random_forest", "logistic"] },
+          validation: ["new_person", "personalized"],
+        },
+      ],
+    };
+  }
+
+  if (choices.strategy === "state_dwell") {
+    const mapStep = steps.find((s) => s.kind === "graph")?.id;
+    if (mapStep && !steps.some((s) => s.kind === "dynamic_states")) {
+      steps.push(createStep(steps, "dynamic_states", mapStep));
+    }
+    return { ...base, steps };
+  }
+
+  if (choices.strategy === "retest_fingerprint") {
+    const mapStep = steps.find((s) => s.kind === "graph")?.id;
+    if (mapStep && !steps.some((s) => s.kind === "reliability")) {
+      steps.push(createStep(steps, "reliability", mapStep));
+    }
+    return { ...base, steps };
+  }
+
+  return base;
 }

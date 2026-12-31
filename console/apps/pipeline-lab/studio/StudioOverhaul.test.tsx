@@ -368,10 +368,64 @@ describe("Lumentis Studio UI & functional overhaul", () => {
     expect(screen.getByText("Saved")).toBeInTheDocument();
 
     // Working Mode palette is TAILORED to Resting-state biomarkers (hides unrelated Map/Dynamics lanes until "All")
+    // Canvas defaults to Vertical orientation (shows switch to "↔ Horizontal")
     expect(screen.getByText("Data source")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "↔ Horizontal" })
+    ).toBeInTheDocument();
     expect(screen.queryByTestId("lane-map")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "All" }));
     expect(screen.getByTestId("lane-map")).toBeInTheDocument();
+  });
+
+  it("supports progressive Goal-First Funnel with plain-language ? explainers and Open Public EEG Catalog search", () => {
+    render(<Harness />);
+
+    // Open Step-by-step builder (Goal -> Strategy -> Fine variations)
+    fireEvent.click(
+      screen.getByRole("button", { name: "Step-by-step builder" })
+    );
+    expect(
+      screen.getByText("1. What is your big-picture research goal?")
+    ).toBeInTheDocument();
+
+    // Tap '?' explainer button -> reveals plain-language explanation without requiring jargon knowledge
+    const explainBtns = screen.getAllByRole("button", {
+      name: "Explain this option in plain language",
+    });
+    fireEvent.click(explainBtns[0]!);
+    expect(
+      screen.getByText(
+        /Best when participants experience two or more conditions/i
+      )
+    ).toBeInTheDocument();
+
+    // Switch goal to recognition prediction -> offers linear, nonlinear ensemble, and foundation model strategies
+    fireEvent.click(
+      screen.getByText(/Recognize tasks or predict recognition % from markers/i)
+    );
+    expect(
+      screen.getByText(/Nonlinear ML heads \(RBF-SVM & Random Forest\)/i)
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByText(/Nonlinear ML heads \(RBF-SVM & Random Forest\)/i)
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Open on canvas" }));
+
+    // Switch to Data tab -> Dataset Explorer & Open Public EEG Catalog (No DUA)
+    fireEvent.click(screen.getByRole("tab", { name: "Data" }));
+    expect(
+      screen.getByText("Dataset explorer & health radar")
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Search public EEG datasets" })
+    );
+    expect(
+      screen.getByText(/Focused Attention & Mental Arithmetic Workload/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/EEG Motor Movement & Imagery/i)
+    ).toBeInTheDocument();
   });
 
   it("falls back smoothly to localized Guided Co-Pilot buttons when bt-ops returns 404 on /lab/brainstorm", async () => {

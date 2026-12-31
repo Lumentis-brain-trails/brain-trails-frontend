@@ -1250,11 +1250,14 @@ export interface SourceNodeLayout {
   height: number;
 }
 
+export type DagOrientation = "horizontal" | "vertical";
+
 export interface DagLayout {
   nodes: PositionedNode[];
   edges: PositionedEdge[];
   width: number;
   height: number;
+  orientation?: DagOrientation;
   sourceNode?: SourceNodeLayout;
   sourceEdges?: PositionedEdge[];
 }
@@ -1266,18 +1269,45 @@ const ROW_GAP = 38;
 const PAD_X = 52;
 const PAD_Y = 52;
 
-/** Compute deterministic left-to-right topological node positions and smooth cubic Bezier wires. */
+const V_NODE_W = 264;
+const V_NODE_H = 108;
+const V_LEVEL_GAP = 58;
+const V_SIBLING_GAP = 32;
+
+/** Compute deterministic topological node positions (horizontal or vertical) and smooth cubic Bezier wires. */
 export function layoutDag(
   steps: readonly Step[],
-  options?: { withSource?: boolean }
+  options?: { withSource?: boolean; orientation?: DagOrientation }
 ): DagLayout {
   const withSource = options?.withSource === true;
+  const orientation: DagOrientation = options?.orientation ?? "horizontal";
   if (steps.length === 0) {
+    if (orientation === "vertical") {
+      return {
+        nodes: [],
+        edges: [],
+        width: 560,
+        height: 300,
+        orientation,
+        ...(withSource
+          ? {
+              sourceNode: {
+                x: Math.round((560 - V_NODE_W) / 2),
+                y: 36,
+                width: V_NODE_W,
+                height: V_NODE_H,
+              },
+              sourceEdges: [],
+            }
+          : {}),
+      };
+    }
     return {
       nodes: [],
       edges: [],
       width: 640,
       height: 320,
+      orientation,
       ...(withSource
         ? {
             sourceNode: {
@@ -1314,6 +1344,128 @@ export function layoutDag(
   );
   const colShift = withSource ? 1 : 0;
   const totalCols = maxCol + 1 + colShift;
+
+  if (orientation === "vertical") {
+    const vPadX = 40;
+    const vPadY = 36;
+    const totalWidth = Math.max(
+      560,
+      vPadX * 2 + maxRows * V_NODE_W + Math.max(0, maxRows - 1) * V_SIBLING_GAP
+    );
+    const totalHeight = Math.max(
+      320,
+      vPadY * 2 +
+        totalCols * V_NODE_H +
+        Math.max(0, totalCols - 1) * V_LEVEL_GAP
+    );
+    const nodes: PositionedNode[] = [];
+    const nodeMap = new Map<string, PositionedNode>();
+
+    for (let c = 0; c <= maxCol; c++) {
+      const levelSteps = columns.get(c) ?? [];
+      const rowWidth =
+        levelSteps.length * V_NODE_W +
+        Math.max(0, levelSteps.length - 1) * V_SIBLING_GAP;
+      const startX = Math.round((totalWidth - rowWidth) / 2);
+      const y = vPadY + (c + colShift) * (V_NODE_H + V_LEVEL_GAP);
+      levelSteps.forEach((step, r) => {
+        const x = startX + r * (V_NODE_W + V_SIBLING_GAP);
+        const pos: PositionedNode = {
+          step,
+          column: c + colShift,
+          row: r,
+          x,
+          y,
+          width: V_NODE_W,
+          height: V_NODE_H,
+        };
+        nodes.push(pos);
+        nodeMap.set(step.id, pos);
+      });
+    }
+
+    const edges: PositionedEdge[] = [];
+    for (const s of ordered) {
+      const dst = nodeMap.get(s.id);
+      if (!dst) continue;
+      const inps = inputsOf(s);
+      inps.forEach((srcId, idx) => {
+        const src = nodeMap.get(srcId);
+        if (!src) return;
+        const x1 = src.x + src.width / 2;
+        const y1 = src.y + src.height;
+        const offset = inps.length > 1 ? (idx - (inps.length - 1) / 2) * 18 : 0;
+        const x2 = dst.x + dst.width / 2 + offset;
+        const y2 = dst.y;
+        const portType = STEP_META[src.step.kind].produces;
+        edges.push({
+          id: `${srcId}->${s.id}`,
+          fromId: srcId,
+          toId: s.id,
+          portType,
+          color: PORT_COLORS[portType],
+          pathD: wirePath(x1, y1, x2, y2, "vertical"),
+          x1,
+          y1,
+          x2,
+          y2,
+          mx: (x1 + x2) / 2,
+          my: (y1 + y2) / 2,
+        });
+      });
+    }
+
+    if (withSource) {
+      const sourceNode: SourceNodeLayout = {
+        x: Math.round((totalWidth - V_NODE_W) / 2),
+        y: vPadY,
+        width: V_NODE_W,
+        height: V_NODE_H,
+      };
+      const sourceEdges: PositionedEdge[] = [];
+      for (const s of ordered) {
+        if (inputsOf(s).length > 0) continue;
+        const dst = nodeMap.get(s.id);
+        if (!dst) continue;
+        const x1 = sourceNode.x + sourceNode.width / 2;
+        const y1 = sourceNode.y + sourceNode.height;
+        const x2 = dst.x + dst.width / 2;
+        const y2 = dst.y;
+        const portType: PortType =
+          s.kind === "preprocess" ? "signal" : "features";
+        sourceEdges.push({
+          id: `__data__->${s.id}`,
+          fromId: "__data__",
+          toId: s.id,
+          portType,
+          color: PORT_COLORS[portType],
+          pathD: wirePath(x1, y1, x2, y2, "vertical"),
+          x1,
+          y1,
+          x2,
+          y2,
+          mx: (x1 + x2) / 2,
+          my: (y1 + y2) / 2,
+        });
+      }
+      return {
+        nodes,
+        edges,
+        width: totalWidth,
+        height: totalHeight,
+        orientation,
+        sourceNode,
+        sourceEdges,
+      };
+    }
+    return {
+      nodes,
+      edges,
+      width: totalWidth,
+      height: totalHeight,
+      orientation,
+    };
+  }
   const totalHeight = Math.max(
     320,
     PAD_Y * 2 + maxRows * NODE_H + (maxRows - 1) * ROW_GAP
@@ -1500,8 +1652,13 @@ export function wirePath(
   x1: number,
   y1: number,
   x2: number,
-  y2: number
+  y2: number,
+  orientation: DagOrientation = "horizontal"
 ): string {
+  if (orientation === "vertical") {
+    const dy = Math.max(36, Math.abs(y2 - y1) * 0.52);
+    return `M ${x1} ${y1} C ${x1} ${y1 + dy}, ${x2} ${y2 - dy}, ${x2} ${y2}`;
+  }
   const dx = Math.max(44, Math.abs(x2 - x1) * 0.52);
   return `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
 }
@@ -1986,21 +2143,19 @@ export const STARTER_PIPELINES: readonly StarterTemplate[] = [
         max_days: 30,
       },
       steps: [
-        { id: "bands", kind: "encode", model: "band_power" },
         {
-          id: "gate",
-          kind: "quality_gate",
-          input: "bands",
-          reject: [
-            "contact",
-            "gap",
-            "eye_movement",
-            "muscle_jaw",
-            "muscle_forehead",
-            "motion",
-          ],
+          id: "prep",
+          kind: "preprocess",
+          low_hz: 1.0,
+          high_hz: 45.0,
+          notch_hz: "both",
+          reference: "native",
+          blink_correction: true,
+          asr: true,
+          asr_cutoff: 12.0,
+          reject_flags: ["contact", "gap"],
         },
-        { id: "spec", kind: "spectral_neuro", input: "gate" },
+        { id: "spec", kind: "spectral_neuro", input: "prep" },
         {
           id: "lmm",
           kind: "mixed_model",
@@ -2018,6 +2173,30 @@ export const STARTER_PIPELINES: readonly StarterTemplate[] = [
     build: () => ({
       ...defaultExperiment(),
       title: "Compare Two Conditions (A vs B + FDR Statistics)",
+      steps: [
+        {
+          id: "prep",
+          kind: "preprocess",
+          low_hz: 1.0,
+          high_hz: 45.0,
+          notch_hz: "both",
+          reference: "native",
+          blink_correction: true,
+          asr: true,
+          asr_cutoff: 12.0,
+          reject_flags: ["contact", "gap"],
+        },
+        { id: "spec", kind: "spectral_neuro", input: "prep" },
+        {
+          id: "stats",
+          kind: "stats",
+          input: ["spec"],
+          test: "auto",
+          correction: "fdr_bh",
+          alpha: 0.05,
+          permutations: 2000,
+        },
+      ],
     }),
   },
   {

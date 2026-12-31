@@ -1281,8 +1281,10 @@
           "intro": "Three questions lead to a pipeline you can run as it is, with the reason for every step.",
           "hero": {
             "title": "Design your next EEG discovery",
-            "subtitle": "Tell our research co-pilot what you are curious about — answer with one-tap choices and watch a validated neuroscience pipeline take shape.",
+            "subtitle": "Start from a plain-language research goal, explore your dataset's quirks, or let the co-pilot guide you step by step.",
             "start": "Start an experiment",
+            "guidedFunnel": "Step-by-step builder",
+            "exploreDataset": "Explore the dataset",
             "browseStarters": "Quick-start templates",
             "blankCanvas": "Open blank canvas",
             "backToStart": "Start over",
@@ -1344,12 +1346,114 @@
           "caveats": "Caveats",
           "useOnCanvas": "Open on the canvas",
           "goals": {
-            "oscillations": "Oscillations: band power, 1/f, alpha peak, asymmetry",
-            "connectivity": "Connectivity between electrodes",
+            "oscillations": "Attention, calm & focus brain waves",
+            "connectivity": "Coordination between brain regions",
             "erp": "Event-related potentials",
-            "foundation_decode": "Decoding with foundation models",
-            "topology": "State-space topology",
-            "longitudinal_lmm": "Change across sessions (mixed models)"
+            "foundation_decode": "Recognition & decoding with foundation models",
+            "topology": "Recurring brain states & trajectories",
+            "longitudinal_lmm": "Change across sessions & daily habits"
+          },
+          "explainers": {
+            "oscillations": "Measures slower vs faster brain rhythms (like calm alpha, focused frontal theta/beta, and overall background neural excitability) to see whether brain state shifts between conditions.",
+            "connectivity": "Tests whether sensors in different regions lock their wave timing together during a task while filtering out shared electrical noise.",
+            "erp": "Zooms into the first 0–800 milliseconds right after each stimulus, click, or error to measure peak brain response size and speed.",
+            "foundation_decode": "Uses large pretrained neural encoders (REVE, LUNA, LaBraM) and ML heads to measure how accurately (% / AUC) brain activity recognizes the task on new people.",
+            "topology": "Maps where a person's brain spends time across a continuous landscape of mental states, measuring dwell times and state-to-state transitions.",
+            "longitudinal_lmm": "Follows the same people across multiple sessions using Linear Mixed Models so daily factors like sleep, fatigue, or stress are separated from true change.",
+            "stored_fast": "Uses pre-extracted clean summaries from the archive — runs across the whole cohort in seconds.",
+            "raw_signal": "Loads raw microvolt waveforms so you control bandpass filtering, notch removal, blink subtraction, and ASR artefact cleaning.",
+            "paired_ab": "Compares Condition A vs Condition B within the same participants, cancelling out person-to-person baseline differences.",
+            "multi_condition": "Explores and summarizes markers across every block or condition present in the dataset.",
+            "repeated_covariates": "Accounts for repeated sessions per participant and tests covariates like sleep, fatigue, stress, and focus."
+          },
+          "funnel": {
+            "title": "Step-by-step experiment builder",
+            "subtitle": "Start from your scientific question in plain language, then choose the analytical lens and fine details — hover or tap ? on any card for an explanation.",
+            "step1": "1. What is your big-picture research goal?",
+            "step2": "2. Which analytical lens fits your claim?",
+            "step3": "3. Fine-tune conditions & controls",
+            "explainAria": "Explain this option in plain language",
+            "confounders": "Control for daily confounders (sleep, fatigue, stress)",
+            "rawClean": "Run custom raw-EEG waveform cleaning (1–45 Hz + blink & ASR)",
+            "goals": {
+              "compare_tasks": {
+                "title": "Compare brain states between tasks or instructions",
+                "sub": "e.g. Are people more attentive under instruction A than B? Task vs rest?",
+                "explain": "Best when participants experience two or more conditions (like Instruction A vs B, focus game vs rest, or group A vs B) and you want statistical or decoding proof that their brain state differs."
+              },
+              "predict_recognition": {
+                "title": "Recognize tasks or predict recognition % from markers",
+                "sub": "e.g. Can ML classifiers or Brain Foundation Models tell which task someone is doing?",
+                "explain": "Best when you want predictive accuracy (% recognition, balanced accuracy, ROC-AUC) on unseen participants or future sessions, comparing interpretable linear heads, nonlinear ML, or deep foundation models."
+              },
+              "track_change": {
+                "title": "Track changes over sessions, training, or daily life",
+                "sub": "e.g. Does practice shift brain markers after accounting for sleep or stress?",
+                "explain": "Best for longitudinal or multi-day recordings where each person has repeated sessions and daily context questionnaires."
+              },
+              "discover_states": {
+                "title": "Discover recurring mental states & neural fingerprints",
+                "sub": "e.g. Map natural state basins, dwell times, transitions, and reliability",
+                "explain": "Best for exploratory discovery of how long a person stays in distinct brain states, where they transition next, and how uniquely identifiable their neural map is across days."
+              }
+            },
+            "strategies": {
+              "rhythms_attention": {
+                "title": "Interpretable attention & arousal rhythms (p-values & effect sizes)",
+                "sub": "Tests focus waves, calm alpha, asymmetry, and background excitability",
+                "explain": "Separates true rhythmic brain waves from background 1/f neural excitability and runs person-level hypothesis tests with false-discovery correction (FDR). Ideal when reviewers want clear directional claims ('attention rose under A')."
+              },
+              "ml_recognition": {
+                "title": "Machine-learning task recognition (% accuracy & top markers)",
+                "sub": "Trains a cross-subject decoder to recognize A vs B from brain markers",
+                "explain": "Measures whether a model trained on other people can recognize Condition A vs B above chance, and ranks which markers drove the recognition."
+              },
+              "event_erp": {
+                "title": "Millisecond brain reaction after each trial event (ERP)",
+                "sub": "Time-locked wave amplitude & latency in the first 0–800 ms",
+                "explain": "Cuts short windows around each stimulus or response marker (e.g. N2/ERN conflict wave at 200–350 ms) to test fast cognitive processing rather than multi-second averages."
+              },
+              "region_sync": {
+                "title": "Cross-region timing synchrony (network coordination)",
+                "sub": "Phase locking between frontal and temporal sensors",
+                "explain": "Uses Weighted Phase Lag Index (wPLI) to test whether brain regions synchronize their oscillations during the task without false zero-lag electrical leakage."
+              },
+              "linear_interpretable": {
+                "title": "Transparent linear decoder (Logistic & LDA)",
+                "sub": "Fast, interpretable weights showing each marker's contribution",
+                "explain": "Fits regularized linear decision boundaries across participants and personalized within-person folds — the cleanest baseline before trying complex models."
+              },
+              "nonlinear_ensemble": {
+                "title": "Nonlinear ML heads (RBF-SVM & Random Forest)",
+                "sub": "Captures curved boundaries and multi-marker interactions",
+                "explain": "Sweeps nonlinear kernel SVM and tree ensembles alongside a linear baseline so you see immediately whether nonlinear marker combinations improve recognition %."
+              },
+              "foundation_heads": {
+                "title": "Brain Foundation Models (REVE, LUNA, LaBraM) vs classical waves",
+                "sub": "Benchmarks deep pretrained EEG representations against band powers",
+                "explain": "Compares self-supervised neural encoders trained on tens of thousands of hours of EEG directly against classical frequency bands under identical cross-subject folds."
+              },
+              "mixed_covariates": {
+                "title": "Longitudinal Mixed Models with daily covariates",
+                "sub": "Separates session trends from sleep, fatigue, stress, and focus",
+                "explain": "Fits per-person random intercepts and tests session progression alongside daily self-report covariates and partial correlation matrices."
+              },
+              "landscape_drift": {
+                "title": "Personal brain-map stability & growth across sessions",
+                "sub": "Tracks how a person's state map expands or stabilizes over days",
+                "explain": "Fits individualized state landscapes on earlier sessions and projects later sessions forward to measure neural drift and map stability."
+              },
+              "state_dwell": {
+                "title": "Dynamic brain states, dwell times & transition routes",
+                "sub": "Finds recurring states, mean stay (s), and Markov transition arrows",
+                "explain": "Clusters the topological state cover into predictive dynamic states, revealing how long people stay in each state and whether exits depend on prior history."
+              },
+              "retest_fingerprint": {
+                "title": "Individual neural fingerprint & split-half reliability",
+                "sub": "Measures whether each person's state occupancy is stable and unique",
+                "explain": "Quantifies split-half and cross-session reliability of state occupancy and mixing times — ideal before using a marker clinically."
+              }
+            }
           },
           "dataModes": {
             "stored_fast": "Stored features (fast)",
@@ -1410,7 +1514,67 @@
           "any": "Any",
           "archiveTitle": "EEG archive preview",
           "archiveEmpty": "No research-consented recordings match.",
-          "connectDatabase": "Connect database / upload CSV",
+          "connectDatabase": "Upload CSV / connect SQL",
+          "explorer": {
+            "title": "Dataset explorer & health radar",
+            "subtitle": "Click any distribution bar to filter your cohort, inspect automatic dataset quirk flags, or click a recording row below for a sensor X-ray.",
+            "blocksBar": "Tasks & blocks (click to filter)",
+            "qualityBar": "Signal quality",
+            "deviceBar": "Headband hardware",
+            "quirksTitle": "Detected dataset quirks",
+            "isolateDevice": "Keep primary only",
+            "quirks": {
+              "mixed_devices": "{n} different headband models mixed ({detail})",
+              "missing_reve": "{n} recordings ({detail}) have no precomputed REVE embeddings",
+              "low_quality_subset": "{n} recordings ({detail}) have low signal quality",
+              "short_recordings": "{n} truncated recordings ({detail})",
+              "missing_contrast_block": "{n} recordings lack one of the A/B blocks ({detail})"
+            },
+            "flagsCol": "Health flags",
+            "shortBadge": "Short (<3m)",
+            "noReveBadge": "No REVE",
+            "cleanBadge": "Complete",
+            "xrayTitle": "Recording X-ray · {id}",
+            "sensorContact": "Good contact by sensor",
+            "signalHealth": "Windows & artefacts",
+            "windowsCount": "{n} cleanable windows",
+            "artefactShare": "{pct}% artefact share",
+            "repeatedBlocks": "{n} repeated / superseded block attempts",
+            "derivativesTitle": "Stored derivatives"
+          },
+          "publicCatalog": {
+            "openButton": "Search public EEG datasets",
+            "tabPublic": "Open public EEG (No DUA)",
+            "tabCustom": "Upload CSV / Postgres",
+            "intro": "Search credential-free open EEG benchmarks (CC0 / ODC-By / CC-BY — no DUA or DSA needed). Known dataset quirks from each study's documentation are pre-flagged so you can exclude faulty subjects in one click.",
+            "searchPlaceholder": "Search by topic: attention, resting, alpha, motor, erp, workload…",
+            "autoExcludeQuirks": "Auto-exclude flagged quirky subjects",
+            "meta": "{n} participants · {channels}",
+            "fetchButton": "Fetch into Studio",
+            "quirkBadge": "Documented quirk:",
+            "items": {
+              "openneuro_srm_resting": {
+                "title": "Resting-State Eyes Closed vs Eyes Open (SRM)",
+                "desc": "Canonical Berger alpha reactivity, theta/beta rhythms, and 1/f slope across eyes-closed vs eyes-open rest.",
+                "quirk": "Drowsiness & incomplete second block noted in BIDS participants.tsv"
+              },
+              "openneuro_mental_attention": {
+                "title": "Focused Attention & Mental Arithmetic Workload",
+                "desc": "Frontal theta, beta arousal, posterior alpha suppression, and % task recognition under focused cognitive load vs rest instruction.",
+                "quirk": "High forehead EMG artefact bursts documented during arithmetic block"
+              },
+              "physionet_eegmmidb": {
+                "title": "EEG Motor Movement & Imagery (BCI2000)",
+                "desc": "Left vs right motor imagery mu/beta desynchronization and lateralization across 64 scalp channels.",
+                "quirk": "Known 128 Hz sampling & corrupted trial-annotation subjects in PhysioNet README"
+              },
+              "erp_core_n2_ern": {
+                "title": "Canonical Go/No-Go Frontal N2 & Conflict ERPs",
+                "desc": "Time-locked frontal N2 (200–350 ms) and P3 trial amplitudes and peak latencies for inhibitory control.",
+                "quirk": "Subjects exceeding >25% blink-contaminated epochs flagged in ERP CORE QC"
+              }
+            }
+          },
           "usingDataset": "The run reads the connected dataset chosen in the header, not the archive.",
           "minutes": "{m} min",
           "filters": {
@@ -1499,6 +1663,7 @@
             "windows": "Windows",
             "epochs": "Epochs",
             "features": "Features",
+            "filtered": "Filtered",
             "reduced": "Space",
             "graph": "Landscape",
             "measures": "Metrics"
@@ -1530,6 +1695,8 @@
             "zoomIn": "+",
             "zoomReset": "Reset zoom",
             "resetLayout": "Auto-layout",
+            "vertical": "↕ Vertical",
+            "horizontal": "↔ Horizontal",
             "duplicate": "Duplicate",
             "presets": "Cleaning preset…",
             "hidePalette": "Hide steps panel",

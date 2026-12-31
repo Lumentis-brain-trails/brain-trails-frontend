@@ -15,6 +15,7 @@ import {
   removeStepFromDag,
   wirePath,
   type DagLayout,
+  type DagOrientation,
   type PortType,
   type Step,
   type StepCategory,
@@ -23,6 +24,9 @@ import {
 
 /** MIME type carried by palette step drag-and-drop gestures. */
 export const STEP_DRAG_TYPE = "application/x-lumentis-step";
+
+/** Distinct emerald accent for the Data Cohort card (separate from Clean's warm trail-a). */
+export const COHORT_TINT = "#34d399";
 
 /** Each lane's colour along the Lumentis warm-to-cool trail ramp. */
 export const CATEGORY_TINT: Record<StepCategory, string> = {
@@ -129,6 +133,8 @@ function LaneGlyph({
 export function PipelineCanvas({
   steps,
   layout,
+  orientation = "horizontal",
+  onToggleOrientation,
   selectedId,
   draggingKind,
   zoom = 1,
@@ -147,6 +153,8 @@ export function PipelineCanvas({
 }: {
   steps: readonly Step[];
   layout: DagLayout;
+  orientation?: DagOrientation;
+  onToggleOrientation?: () => void;
   selectedId: string | null;
   draggingKind: StepKind | null;
   zoom?: number;
@@ -187,6 +195,7 @@ export function PipelineCanvas({
     origDy: number;
   } | null>(null);
 
+  const isVert = orientation === "vertical";
   const positionedNodes = layout.nodes.map((n) => {
     const off = offsets[n.step.id];
     return off ? { ...n, x: n.x + off.x, y: n.y + off.y } : n;
@@ -196,10 +205,10 @@ export function PipelineCanvas({
     const src = nodePosById.get(e.fromId);
     const dst = nodePosById.get(e.toId);
     if (!src || !dst) return e;
-    const x1 = src.x + src.width;
-    const y1 = src.y + src.height / 2;
-    const x2 = dst.x;
-    const y2 = dst.y + dst.height / 2;
+    const x1 = isVert ? src.x + src.width / 2 : src.x + src.width;
+    const y1 = isVert ? src.y + src.height : src.y + src.height / 2;
+    const x2 = isVert ? dst.x + dst.width / 2 : dst.x;
+    const y2 = isVert ? dst.y : dst.y + dst.height / 2;
     return {
       ...e,
       x1,
@@ -208,17 +217,28 @@ export function PipelineCanvas({
       y2,
       mx: (x1 + x2) / 2,
       my: (y1 + y2) / 2,
-      pathD: wirePath(x1, y1, x2, y2),
+      pathD: wirePath(x1, y1, x2, y2, orientation),
     };
   });
   const liveSourceEdges = (layout.sourceEdges ?? []).map((se) => {
     const dst = nodePosById.get(se.toId);
     if (!dst || !layout.sourceNode) return se;
-    const x1 = layout.sourceNode.x + layout.sourceNode.width;
-    const y1 = layout.sourceNode.y + layout.sourceNode.height / 2;
-    const x2 = dst.x;
-    const y2 = dst.y + dst.height / 2;
-    return { ...se, x1, y1, x2, y2, pathD: wirePath(x1, y1, x2, y2) };
+    const x1 = isVert
+      ? layout.sourceNode.x + layout.sourceNode.width / 2
+      : layout.sourceNode.x + layout.sourceNode.width;
+    const y1 = isVert
+      ? layout.sourceNode.y + layout.sourceNode.height
+      : layout.sourceNode.y + layout.sourceNode.height / 2;
+    const x2 = isVert ? dst.x + dst.width / 2 : dst.x;
+    const y2 = isVert ? dst.y : dst.y + dst.height / 2;
+    return {
+      ...se,
+      x1,
+      y1,
+      x2,
+      y2,
+      pathD: wirePath(x1, y1, x2, y2, orientation),
+    };
   });
   const liveLayout: DagLayout = {
     ...layout,
@@ -256,7 +276,9 @@ export function PipelineCanvas({
   }
 
   const edge = liveEdges.find((e) => e.id === edgeId);
-  const scaledWidth = Math.round(Math.max(layout.width, 740) * zoom);
+  const scaledWidth = Math.round(
+    Math.max(layout.width, isVert ? 540 : 740) * zoom
+  );
 
   return (
     <div
@@ -423,11 +445,11 @@ export function PipelineCanvas({
               <linearGradient id="wash-__data__" x1="0" y1="0" x2="0" y2="1">
                 <stop
                   offset="0%"
-                  style={{ stopColor: "var(--trail-a)", stopOpacity: 0.24 }}
+                  style={{ stopColor: COHORT_TINT, stopOpacity: 0.25 }}
                 />
                 <stop
                   offset="100%"
-                  style={{ stopColor: "var(--trail-a)", stopOpacity: 0 }}
+                  style={{ stopColor: COHORT_TINT, stopOpacity: 0 }}
                 />
               </linearGradient>
             </>
@@ -647,8 +669,7 @@ export function PipelineCanvas({
               rx={18}
               fill="none"
               style={{
-                stroke:
-                  "color-mix(in srgb, var(--trail-a) 45%, var(--hairline-strong))",
+                stroke: `color-mix(in srgb, ${COHORT_TINT} 48%, var(--hairline-strong))`,
               }}
               strokeWidth={1.4}
               strokeDasharray="6 4"
@@ -661,17 +682,17 @@ export function PipelineCanvas({
                 height={26}
                 rx={8}
                 style={{
-                  fill: "color-mix(in srgb, var(--trail-a) 16%, var(--surface))",
-                  stroke: "color-mix(in srgb, var(--trail-a) 40%, transparent)",
+                  fill: `color-mix(in srgb, ${COHORT_TINT} 16%, var(--surface))`,
+                  stroke: `color-mix(in srgb, ${COHORT_TINT} 42%, transparent)`,
                 }}
                 strokeWidth={1}
               />
-              <LaneGlyph lane="data" color="var(--trail-a)" />
+              <LaneGlyph lane="data" color={COHORT_TINT} />
             </g>
             <text
               x={48}
               y={30}
-              style={{ fill: "var(--trail-a)" }}
+              style={{ fill: COHORT_TINT }}
               fontSize={10}
               fontWeight={700}
               letterSpacing="0.08em"
@@ -681,7 +702,7 @@ export function PipelineCanvas({
 
             <text
               x={16}
-              y={61}
+              y={58}
               style={{ fill: "var(--ink)" }}
               fontSize={14.5}
               fontWeight={700}
@@ -690,19 +711,19 @@ export function PipelineCanvas({
             </text>
             <text
               x={16}
-              y={80}
+              y={76}
               style={{ fill: "var(--ink-2)" }}
               fontSize={11.5}
               fontWeight={500}
             >
-              {(dataLabel ?? "").slice(0, 28)}
+              {(dataLabel ?? "").slice(0, 30)}
             </text>
 
             {/* Bottom pill + Edit Cohort CTA */}
             {dataSub ? (
-              <g transform="translate(14, 89)">
+              <g transform="translate(14, 84)">
                 <rect
-                  width={Math.min(130, dataSub.length * 6.5 + 16)}
+                  width={Math.min(136, dataSub.length * 6.5 + 16)}
                   height={19}
                   rx={9.5}
                   style={{
@@ -722,9 +743,9 @@ export function PipelineCanvas({
             ) : null}
             <text
               x={layout.sourceNode.width - 14}
-              y={102}
+              y={97}
               textAnchor="end"
-              style={{ fill: "var(--trail-a)" }}
+              style={{ fill: COHORT_TINT }}
               fontSize={10.5}
               fontWeight={600}
             >
@@ -733,18 +754,26 @@ export function PipelineCanvas({
 
             {/* Halo Output Socket */}
             <circle
-              cx={layout.sourceNode.width}
-              cy={layout.sourceNode.height / 2}
+              cx={
+                isVert ? layout.sourceNode.width / 2 : layout.sourceNode.width
+              }
+              cy={
+                isVert ? layout.sourceNode.height : layout.sourceNode.height / 2
+              }
               r={10}
-              style={{ fill: "var(--trail-a)" }}
-              fillOpacity={0.22}
+              style={{ fill: COHORT_TINT }}
+              fillOpacity={0.24}
             />
             <circle
-              cx={layout.sourceNode.width}
-              cy={layout.sourceNode.height / 2}
+              cx={
+                isVert ? layout.sourceNode.width / 2 : layout.sourceNode.width
+              }
+              cy={
+                isVert ? layout.sourceNode.height : layout.sourceNode.height / 2
+              }
               r={5.2}
               style={{
-                fill: "var(--trail-a)",
+                fill: COHORT_TINT,
                 stroke: "var(--surface)",
               }}
               strokeWidth={2}
@@ -765,7 +794,16 @@ export function PipelineCanvas({
           const badgeText = humanStepBadge(n.step);
           const humanName = t(`stepNames.${n.step.kind}`);
           const laneTitle = t(`categories.${meta.category}`).toUpperCase();
-          const outTag = portLabel(meta.produces);
+          const outTag =
+            n.step.kind === "quality_gate"
+              ? t("ports.filtered")
+              : portLabel(meta.produces);
+          const outColor =
+            n.step.kind === "quality_gate" ? tint : PORT_COLORS[meta.produces];
+          const inX = isVert ? n.width / 2 : 0;
+          const inY = isVert ? 0 : n.height / 2;
+          const outX = isVert ? n.width / 2 : n.width;
+          const outY = isVert ? n.height : n.height / 2;
           const advisory = foundationModelAdvisory(steps, n.step);
           const sweepCount = Object.keys(n.step.sweep ?? {}).length;
 
@@ -919,21 +957,21 @@ export function PipelineCanvas({
               {/* Middle Row: Bold Human Step Name */}
               <text
                 x={16}
-                y={64}
+                y={60}
                 style={{ fill: "var(--ink)" }}
                 fontSize={14.5}
                 fontWeight={700}
               >
-                {humanName.length > 25
-                  ? `${humanName.slice(0, 24)}…`
+                {humanName.length > 27
+                  ? `${humanName.slice(0, 26)}…`
                   : humanName}
               </text>
 
               {/* Bottom Row: Scientific Parameter Pill + Output Signal Tag */}
               {badgeText ? (
-                <g transform="translate(14, 83)">
+                <g transform="translate(14, 79)">
                   <rect
-                    width={Math.min(144, badgeText.length * 6.1 + 18)}
+                    width={Math.min(156, badgeText.length * 6.1 + 18)}
                     height={20}
                     rx={10}
                     style={{
@@ -947,8 +985,8 @@ export function PipelineCanvas({
                     fontSize={10.5}
                     fontWeight={500}
                   >
-                    {badgeText.length > 22
-                      ? `${badgeText.slice(0, 21)}…`
+                    {badgeText.length > 24
+                      ? `${badgeText.slice(0, 23)}…`
                       : badgeText}
                   </text>
                 </g>
@@ -959,9 +997,9 @@ export function PipelineCanvas({
                   n.width -
                   (advisory && advisory.mismatches.length > 0 ? 32 : 15)
                 }
-                y={97}
+                y={93}
                 textAnchor="end"
-                style={{ fill: PORT_COLORS[meta.produces] }}
+                style={{ fill: outColor }}
                 fontSize={10}
                 fontWeight={600}
               >
@@ -969,7 +1007,7 @@ export function PipelineCanvas({
               </text>
 
               {advisory && advisory.mismatches.length > 0 && (
-                <g transform={`translate(${n.width - 21}, 93)`}>
+                <g transform={`translate(${n.width - 21}, 89)`}>
                   <circle
                     r={7.5}
                     fill="rgba(251,191,36,0.22)"
@@ -991,15 +1029,15 @@ export function PipelineCanvas({
               {meta.accepts.length > 0 && (
                 <g>
                   <circle
-                    cx={0}
-                    cy={n.height / 2}
+                    cx={inX}
+                    cy={inY}
                     r={candidate ? 12 : 9.5}
                     style={{ fill: PORT_COLORS[meta.accepts[0]] }}
                     fillOpacity={candidate ? 0.34 : 0.18}
                   />
                   <circle
-                    cx={0}
-                    cy={n.height / 2}
+                    cx={inX}
+                    cy={inY}
                     r={5}
                     style={{
                       fill: "var(--surface)",
@@ -1017,8 +1055,8 @@ export function PipelineCanvas({
               {/* Double-Ring Halo Output Socket */}
               <g>
                 <circle
-                  cx={n.width}
-                  cy={n.height / 2}
+                  cx={outX}
+                  cy={outY}
                   r={10.5}
                   style={{ fill: PORT_COLORS[meta.produces] }}
                   fillOpacity={active || isHovered ? 0.32 : 0.2}
@@ -1027,8 +1065,8 @@ export function PipelineCanvas({
                 <circle
                   data-testid={`port-${n.step.id}`}
                   data-port="out"
-                  cx={n.width}
-                  cy={n.height / 2}
+                  cx={outX}
+                  cy={outY}
                   r={6}
                   style={{
                     fill: PORT_COLORS[meta.produces],
@@ -1040,8 +1078,8 @@ export function PipelineCanvas({
                     e.stopPropagation();
                     e.preventDefault();
                     svgRef.current?.setPointerCapture?.(e.pointerId);
-                    const x1 = n.x + n.width;
-                    const y1 = n.y + n.height / 2;
+                    const x1 = outX + n.x;
+                    const y1 = outY + n.y;
                     setWire({
                       from: n.step.id,
                       kind: n.step.kind,
@@ -1062,7 +1100,7 @@ export function PipelineCanvas({
         {wire && (
           <g pointerEvents="none">
             <path
-              d={wirePath(wire.x1, wire.y1, wire.x, wire.y)}
+              d={wirePath(wire.x1, wire.y1, wire.x, wire.y, orientation)}
               fill="none"
               style={{ stroke: PORT_COLORS[STEP_META[wire.kind].produces] }}
               strokeWidth={8}
@@ -1070,7 +1108,7 @@ export function PipelineCanvas({
               strokeLinecap="round"
             />
             <path
-              d={wirePath(wire.x1, wire.y1, wire.x, wire.y)}
+              d={wirePath(wire.x1, wire.y1, wire.x, wire.y, orientation)}
               fill="none"
               style={{ stroke: PORT_COLORS[STEP_META[wire.kind].produces] }}
               strokeWidth={2.3}
@@ -1142,6 +1180,19 @@ export function PipelineCanvas({
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
+          {onToggleOrientation && (
+            <button
+              type="button"
+              onClick={() => {
+                setOffsets({});
+                setPan({ x: 0, y: 0 });
+                onToggleOrientation();
+              }}
+              className="rounded-full border border-hairline bg-surface/90 px-2.5 py-0.5 text-[11px] font-medium text-ink-2 transition-colors hover:border-[var(--trail-b)] hover:text-ink"
+            >
+              {isVert ? t("toolbar.horizontal") : t("toolbar.vertical")}
+            </button>
+          )}
           {hasCustomView && (
             <button
               type="button"

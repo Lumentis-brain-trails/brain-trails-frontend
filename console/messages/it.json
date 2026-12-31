@@ -1281,8 +1281,10 @@
           "intro": "Tre domande portano a una pipeline che puoi eseguire così com'è, con il motivo di ogni passo.",
           "hero": {
             "title": "Progetta la tua prossima scoperta EEG",
-            "subtitle": "Racconta al co-pilota di ricerca cosa vuoi esplorare — rispondi con pulsanti rapidi e guarda prendere forma una pipeline neuroscientifica validata.",
+            "subtitle": "Parti da un obiettivo di ricerca in parole semplici, esplora le peculiarità del dataset oppure lasciati guidare passo dopo passo dal co-pilota.",
             "start": "Inizia un esperimento",
+            "guidedFunnel": "Percorso guidato",
+            "exploreDataset": "Esplora il dataset",
             "browseStarters": "Modelli rapidi",
             "blankCanvas": "Apri tela vuota",
             "backToStart": "Ricomincia",
@@ -1344,12 +1346,114 @@
           "caveats": "Avvertenze",
           "useOnCanvas": "Apri nella pipeline",
           "goals": {
-            "oscillations": "Oscillazioni: potenza di banda, 1/f, picco alfa, asimmetria",
-            "connectivity": "Connettività tra elettrodi",
+            "oscillations": "Onde cerebrali di attenzione, calma e concentrazione",
+            "connectivity": "Coordinazione tra regioni cerebrali",
             "erp": "Potenziali evento-correlati",
-            "foundation_decode": "Decodifica con modelli di base",
-            "topology": "Topologia dello spazio degli stati",
-            "longitudinal_lmm": "Cambiamento tra sessioni (modelli misti)"
+            "foundation_decode": "Riconoscimento e decodifica con modelli di base",
+            "topology": "Stati mentali ricorrenti e traiettorie",
+            "longitudinal_lmm": "Cambiamento tra sessioni e abitudini quotidiane"
+          },
+          "explainers": {
+            "oscillations": "Misura i ritmi cerebrali lenti e veloci (come le onde alfa di rilassamento, theta/beta frontali di concentrazione e l'eccitabilità neurale di fondo) per verificare se lo stato mentale cambia tra le condizioni.",
+            "connectivity": "Verifica se i sensori di aree diverse sincronizzano il ritmo delle loro onde durante un compito, filtrando il rumore elettrico condiviso.",
+            "erp": "Ingrandisce i primi 0–800 millisecondi subito dopo ogni stimolo, clic o errore per misurare ampiezza e velocità della risposta cerebrale.",
+            "foundation_decode": "Usa grandi modelli neurali pre-addestrati (REVE, LUNA, LaBraM) e classificatori ML per misurare con quanta precisione (% / AUC) l'attività cerebrale riconosce il compito su nuove persone.",
+            "topology": "Mappa dove il cervello trascorre il tempo in un paesaggio continuo di stati mentali, misurando tempi di permanenza e transizioni.",
+            "longitudinal_lmm": "Segue le stesse persone attraverso più sessioni con Modelli Lineari Misti per separare sonno, fatica o stress dal cambiamento reale.",
+            "stored_fast": "Usa i riassunti puliti già calcolati nell'archivio — analizza l'intera coorte in pochi secondi.",
+            "raw_signal": "Carica le forme d'onda grezze in microvolt per controllare filtri passa-banda, notch di rete, battiti di ciglia e pulizia ASR.",
+            "paired_ab": "Confronta Condizione A contro Condizione B nelle stesse persone, eliminando le differenze individuali di partenza.",
+            "multi_condition": "Esplora e confronta i marcatori attraverso tutti i blocchi o le condizioni presenti nel dataset.",
+            "repeated_covariates": "Tiene conto delle sessioni ripetute per partecipante e valuta covariate come sonno, fatica, stress e concentrazione."
+          },
+          "funnel": {
+            "title": "Costruttore guidato dell'esperimento",
+            "subtitle": "Parti dalla tua domanda scientifica in parole semplici, poi scegli la lente analitica e i dettagli — passa il mouse o tocca ? su qualsiasi scheda per una spiegazione.",
+            "step1": "1. Qual è il tuo obiettivo principale?",
+            "step2": "2. Quale approccio analitico risponde meglio?",
+            "step3": "3. Affina condizioni e controlli",
+            "explainAria": "Spiega questa opzione in parole semplici",
+            "confounders": "Controlla per fattori quotidiani (sonno, fatica, stress)",
+            "rawClean": "Esegui pulizia su misura del segnale EEG grezzo (1–45 Hz + battiti e ASR)",
+            "goals": {
+              "compare_tasks": {
+                "title": "Confronta lo stato cerebrale tra compiti o istruzioni",
+                "sub": "es. Le persone sono più attente con l'istruzione A rispetto a B? Compito vs riposo?",
+                "explain": "Ideale quando i partecipanti svolgono due o più condizioni (Istruzione A vs B, gioco di attenzione vs riposo) e vuoi dimostrare che l'attività cerebrale differisce in modo affidabile."
+              },
+              "predict_recognition": {
+                "title": "Riconosci il compito o predici la % di riconoscimento dai marcatori",
+                "sub": "es. Classificatori ML o Modelli di Base riconoscono quale compito sta svolgendo una persona?",
+                "explain": "Ideale quando cerchi l'accuratezza predittiva (% di riconoscimento, accuratezza bilanciata, ROC-AUC) su nuovi partecipanti, confrontando modelli lineari, ML non lineare o foundation model."
+              },
+              "track_change": {
+                "title": "Segui i cambiamenti nel tempo, nell'allenamento o nello stile di vita",
+                "sub": "es. La pratica modifica i marcatori cerebrali tenendo conto di sonno o stress?",
+                "explain": "Ideale per studi longitudinali su più giorni in cui ogni persona ha sessioni ripetute e questionari giornalieri."
+              },
+              "discover_states": {
+                "title": "Scopri stati mentali ricorrenti e impronte neurali personali",
+                "sub": "es. Mappa bacini di stato naturali, tempi di permanenza, transizioni e stabilità",
+                "explain": "Ideale per esplorare quanto a lungo una persona resta in ciascuno stato cerebrale, verso quali stati transita e quanto la sua mappa resta riconoscibile tra giorni diversi."
+              }
+            },
+            "strategies": {
+              "rhythms_attention": {
+                "title": "Ritmi interpretabili di attenzione e attivazione (p-value ed effect size)",
+                "sub": "Testa onde di concentrazione, alfa di calma, asimmetria ed eccitabilità di fondo",
+                "explain": "Separa i ritmi cerebrali dall'eccitabilità di fondo (1/f) ed esegue test statistici per persona con correzione FDR. Ideale per affermazioni direzionali chiare ('l'attenzione aumenta in A')."
+              },
+              "ml_recognition": {
+                "title": "Riconoscimento ML del compito (% accuratezza e marcatori chiave)",
+                "sub": "Addestra un decodificatore tra persone per distinguere A da B",
+                "explain": "Misura se un modello addestrato su altri partecipanti riconosce la Condizione A rispetto a B sopra il caso e ordina i marcatori più informativi."
+              },
+              "event_erp": {
+                "title": "Reazione cerebrale al millisecondo dopo ogni evento (ERP)",
+                "sub": "Ampiezza e latenza dell'onda nei primi 0–800 ms dallo stimolo",
+                "explain": "Ritaglia finestre brevi attorno a ogni stimolo o risposta (es. onda N2/ERN tra 200–350 ms) per misurare l'elaborazione cognitiva rapida."
+              },
+              "region_sync": {
+                "title": "Sincronia temporale tra regioni cerebrali (coordinazione di rete)",
+                "sub": "Allineamento di fase tra sensori frontali e temporali",
+                "explain": "Usa l'indice wPLI per verificare se aree diverse sincronizzano le oscillazioni durante il compito senza falsi accoppiamenti elettrici."
+              },
+              "linear_interpretable": {
+                "title": "Decodificatore lineare trasparente (Logistica e LDA)",
+                "sub": "Pesi chiari e veloci che mostrano il contributo di ogni marcatore",
+                "explain": "Stima confini lineari regolarizzati tra partecipanti e sessioni personali — il riferimento più pulito prima di usare modelli complessi."
+              },
+              "nonlinear_ensemble": {
+                "title": "Classificatori ML non lineari (RBF-SVM e Random Forest)",
+                "sub": "Cattura confini curvi e interazioni tra più marcatori",
+                "explain": "Confronta kernel SVM e foreste casuali con la baseline lineare per verificare subito se combinazioni non lineari aumentano la % di riconoscimento."
+              },
+              "foundation_heads": {
+                "title": "Modelli Neurali di Base (REVE, LUNA, LaBraM) contro bande classiche",
+                "sub": "Confronta rappresentazioni deep pre-addestrate con i ritmi classici",
+                "explain": "Mette a confronto encoder auto-supervisionati addestrati su decine di migliaia di ore EEG con le bande di frequenza classiche sulle stesse pieghe cross-soggetto."
+              },
+              "mixed_covariates": {
+                "title": "Modelli Misti longitudinali con covariate quotidiane",
+                "sub": "Separa l'andamento delle sessioni da sonno, fatica, stress e focus",
+                "explain": "Stima intercette casuali per persona e valuta la progressione tra sessioni insieme alle covariate giornaliere e alle correlazioni parziali."
+              },
+              "landscape_drift": {
+                "title": "Stabilità e crescita della mappa cerebrale personale",
+                "sub": "Misura come il paesaggio di stati si espande o stabilizza nei giorni",
+                "explain": "Costruisce mappe individuali sulle prime sessioni e proietta quelle successive per misurare deriva neurale e stabilità."
+              },
+              "state_dwell": {
+                "title": "Stati cerebrali dinamici, permanenza e rotte di transizione",
+                "sub": "Trova gli stati ricorrenti, la durata media (s) e le frecce di passaggio",
+                "explain": "Raggruppa la mappa topologica in stati dinamici predittivi, mostrando quanto si resta in ogni stato e dove porta l'uscita."
+              },
+              "retest_fingerprint": {
+                "title": "Impronta neurale individuale e affidabilità test-retest",
+                "sub": "Verifica se l'occupazione degli stati di ogni persona è stabile e unica",
+                "explain": "Quantifica la riproducibilità split-half e tra sessioni dei tempi di permanenza e mescolamento — fondamentale per validare un biomarcatore."
+              }
+            }
           },
           "dataModes": {
             "stored_fast": "Caratteristiche salvate (veloce)",
@@ -1410,7 +1514,67 @@
           "any": "Qualsiasi",
           "archiveTitle": "Anteprima dell'archivio EEG",
           "archiveEmpty": "Nessuna registrazione con consenso alla ricerca corrisponde.",
-          "connectDatabase": "Collega un database / carica un CSV",
+          "connectDatabase": "Carica CSV / collega SQL",
+          "explorer": {
+            "title": "Esploratore del dataset e radar anomalie",
+            "subtitle": "Tocca qualsiasi barra di distribuzione per filtrare la coorte, controlla i flag automatici sulle anomalie del dataset o tocca una riga sotto per la radiografia dei sensori.",
+            "blocksBar": "Compiti e blocchi (tocca per filtrare)",
+            "qualityBar": "Qualità del segnale",
+            "deviceBar": "Modello di fascia",
+            "quirksTitle": "Peculiarità e anomalie rilevate",
+            "isolateDevice": "Tieni solo il principale",
+            "quirks": {
+              "mixed_devices": "{n} modelli di fascia mescolati ({detail})",
+              "missing_reve": "{n} registrazioni ({detail}) senza embedding REVE precalcolati",
+              "low_quality_subset": "{n} registrazioni ({detail}) con bassa qualità del segnale",
+              "short_recordings": "{n} registrazioni brevi o interrotte ({detail})",
+              "missing_contrast_block": "{n} registrazioni prive di uno dei blocchi A/B ({detail})"
+            },
+            "flagsCol": "Stato dati",
+            "shortBadge": "Breve (<3m)",
+            "noReveBadge": "Senza REVE",
+            "cleanBadge": "Completa",
+            "xrayTitle": "Radiografia registrazione · {id}",
+            "sensorContact": "Buon contatto per sensore",
+            "signalHealth": "Finestre e artefatti",
+            "windowsCount": "{n} finestre analizzabili",
+            "artefactShare": "{pct}% quota artefatti",
+            "repeatedBlocks": "{n} tentativi di blocco ripetuti / sostituiti",
+            "derivativesTitle": "Derivati salvati"
+          },
+          "publicCatalog": {
+            "openButton": "Cerca dataset EEG pubblici",
+            "tabPublic": "EEG pubblici aperti (Senza DUA)",
+            "tabCustom": "Carica CSV / Postgres",
+            "intro": "Cerca benchmark EEG pubblici ad accesso immediato (CC0 / ODC-By / CC-BY — nessun accordo DUA o DSA richiesto). Le anomalie note nella documentazione di ogni studio sono già segnalate come flag per escludere i soggetti difettosi in un clic.",
+            "searchPlaceholder": "Cerca per tema: attenzione, riposo, alfa, motorio, erp, carico…",
+            "autoExcludeQuirks": "Escludi automaticamente i soggetti con anomalie note",
+            "meta": "{n} partecipanti · {channels}",
+            "fetchButton": "Importa nello Studio",
+            "quirkBadge": "Anomalia documentata:",
+            "items": {
+              "openneuro_srm_resting": {
+                "title": "Riposo Occhi Chiusi contro Occhi Aperti (SRM)",
+                "desc": "Reattività alfa di Berger, ritmi theta/beta e pendenza 1/f tra riposo a occhi chiusi e aperti.",
+                "quirk": "Sonnolenza e secondo blocco incompleto annotati in participants.tsv BIDS"
+              },
+              "openneuro_mental_attention": {
+                "title": "Attenzione Focalizzata e Carico Cognitivo Aritmetico",
+                "desc": "Theta frontale, attivazione beta, soppressione alfa posteriore e % di riconoscimento durante carico cognitivo rispetto al riposo.",
+                "quirk": "Picchi EMG frontali elevati documentati durante il blocco di calcolo"
+              },
+              "physionet_eegmmidb": {
+                "title": "Movimento e Immaginazione Motoria EEG (BCI2000)",
+                "desc": "Desincronizzazione mu/beta e lateralizzazione motoria sinistra vs destra su 64 canali.",
+                "quirk": "Soggetti noti nel README PhysioNet con campionamento a 128 Hz e annotazioni alterate"
+              },
+              "erp_core_n2_ern": {
+                "title": "ERP Frontali N2 e Conflitto Go/No-Go (ERP CORE)",
+                "desc": "Ampiezze e latenze di picco N2 frontale (200–350 ms) e P3 per il controllo inibitorio.",
+                "quirk": "Soggetti con >25% di epoche contaminate da battiti segnalati nel QC ERP CORE"
+              }
+            }
+          },
           "usingDataset": "L'esecuzione legge il dataset collegato scelto in alto, non l'archivio.",
           "minutes": "{m} min",
           "filters": {
@@ -1499,6 +1663,7 @@
             "windows": "Finestre",
             "epochs": "Epoche",
             "features": "Codifiche",
+            "filtered": "Filtrate",
             "reduced": "Spazio",
             "graph": "Mappa",
             "measures": "Metriche"
@@ -1530,6 +1695,8 @@
             "zoomIn": "+",
             "zoomReset": "Reimposta zoom",
             "resetLayout": "Auto-disposizione",
+            "vertical": "↕ Verticale",
+            "horizontal": "↔ Orizzontale",
             "duplicate": "Duplica",
             "presets": "Preset di pulizia…",
             "hidePalette": "Nascondi pannello passi",

@@ -11,10 +11,16 @@ import {
   Select,
   Spinner,
   Textarea,
+  cn,
 } from "@/components/ui";
 import { useToast } from "@/components/Toast";
 import { useErrorText } from "@console/components/useErrorText";
 import { query } from "@console/lib/client";
+import {
+  OPEN_PUBLIC_DATASETS,
+  detectCohortQuirks,
+  type OpenPublicDataset,
+} from "./lib/publicCatalog";
 import type { DatasetCreateIn, DatasetOut, Schemas } from "./lib/types";
 import { parseTags } from "./lib/studio";
 import { Modal, Panel } from "./shared";
@@ -22,6 +28,7 @@ import { useStudio } from "./StudioContext";
 
 type Filters = NonNullable<Schemas["LabGraphExperimentIn"]["filters"]>;
 type Recording = Schemas["EegRecordingOut"];
+type RecordingDetail = Schemas["EegDetailOut"];
 type DatasetKind = DatasetCreateIn extends { kind?: infer K }
   ? NonNullable<K>
   : never;
@@ -30,13 +37,23 @@ type Visibility = "private" | "shared" | "public";
 const KINDS: DatasetKind[] = ["csv_table", "https_csv", "postgres_readonly"];
 const VISIBILITIES: Visibility[] = ["private", "shared", "public"];
 
-/** Connect an external table (CSV upload or paste, HTTPS CSV, read-only Postgres). */
-function DatasetModal({ onClose }: { onClose: () => void }) {
+/** Connect an external table OR search & fetch an Open Public EEG benchmark (No DUA required). */
+function DatasetModal({
+  initialMode = "public",
+  onClose,
+}: {
+  initialMode?: "public" | "custom";
+  onClose: () => void;
+}) {
   const t = useTranslations("console.pipelineLab.studio.cohort.dataset");
+  const tp = useTranslations("console.pipelineLab.studio.cohort.publicCatalog");
   const errorText = useErrorText();
   const toast = useToast();
   const queryClient = useQueryClient();
   const { client, env, experiment, setExperiment } = useStudio();
+  const [mode, setMode] = useState<"public" | "custom">(initialMode);
+  const [searchText, setSearchText] = useState("");
+  const [excludeQuirks, setExcludeQuirks] = useState(true);
   const [kind, setKind] = useState<DatasetKind>("csv_table");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -50,6 +67,59 @@ function DatasetModal({ onClose }: { onClose: () => void }) {
   const [featureCols, setFeatureCols] = useState("");
   const [visibility, setVisibility] = useState<Visibility>("private");
   const [shareEmail, setShareEmail] = useState("");
+
+  const fetchPublic = useMutation({
+    mutationFn: async (ds: OpenPublicDataset) => {
+      const csv = ds.generateCsv(excludeQuirks);
+      return client.post<DatasetOut>("lab/datasets", {
+        name: `${ds.source} ${ds.code} — ${tp(`items.${ds.id}.title`)}`,
+        description: tp(`items.${ds.id}.desc`),
+        kind: "csv_table",
+        visibility: "private",
+        csv_text: csv,
+        schema_map: {
+          person_col: "person",
+          label_col: "label",
+          session_col: "session",
+          feature_cols: [...ds.featureCols],
+        },
+      } satisfies DatasetCreateIn);
+    },
+    onSuccess: (created, ds) => {
+      void queryClient.invalidateQueries({
+        queryKey: ["studio-datasets", env],
+      });
+      setExperiment({
+        ...experiment,
+        dataset_id: created.id,
+        question: {
+          kind: "ab",
+          label: "block_kind",
+          a: ds.conditions[0],
+          b: ds.conditions[1],
+          min_days: 5,
+          max_days: 30,
+        },
+      });
+      toast(
+        "success",
+        t("connected", { name: created.name, rows: created.n_rows })
+      );
+      onClose();
+    },
+  });
+
+  const filteredPublic = OPEN_PUBLIC_DATASETS.filter((ds) => {
+    const q = searchText.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      ds.code.toLowerCase().includes(q) ||
+      ds.source.toLowerCase().includes(q) ||
+      ds.tags.some((tag) => tag.includes(q)) ||
+      tp(`items.${ds.id}.title`).toLowerCase().includes(q) ||
+      tp(`items.${ds.id}.desc`).toLowerCase().includes(q)
+    );
+  });
 
   const create = useMutation({
     mutationFn: async () => {
@@ -92,139 +162,241 @@ function DatasetModal({ onClose }: { onClose: () => void }) {
 
   return (
     <Modal title={t("title")} onClose={onClose}>
-      <div className="space-y-3">
-        <Field label={t("kind")}>
-          <Select
-            value={kind}
-            onChange={(e) => setKind(e.target.value as DatasetKind)}
-          >
-            {KINDS.map((k) => (
-              <option key={k} value={k}>
-                {t(`kinds.${k}`)}
-              </option>
+      <div className="mb-4 inline-flex rounded-full border border-hairline bg-surface-2 p-1 text-[12px]">
+        <button
+          type="button"
+          onClick={() => setMode("public")}
+          className={cn(
+            "rounded-full px-3.5 py-1 font-medium transition-colors",
+            mode === "public"
+              ? "bg-surface text-ink shadow-xs"
+              : "text-ink-2 hover:text-ink"
+          )}
+        >
+          {tp("tabPublic")}
+        </button>
+        <button
+          type="button"
+          onClick={() => setMode("custom")}
+          className={cn(
+            "rounded-full px-3.5 py-1 font-medium transition-colors",
+            mode === "custom"
+              ? "bg-surface text-ink shadow-xs"
+              : "text-ink-2 hover:text-ink"
+          )}
+        >
+          {tp("tabCustom")}
+        </button>
+      </div>
+
+      {mode === "public" ? (
+        <div className="space-y-3.5">
+          <p className="text-[12.5px] leading-relaxed text-ink-2">
+            {tp("intro")}
+          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <Input
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              placeholder={tp("searchPlaceholder")}
+              className="flex-1"
+            />
+            <label className="flex items-center gap-1.5 text-[12px] text-ink">
+              <input
+                type="checkbox"
+                checked={excludeQuirks}
+                onChange={(e) => setExcludeQuirks(e.target.checked)}
+              />
+              <span>{tp("autoExcludeQuirks")}</span>
+            </label>
+          </div>
+          {fetchPublic.error && (
+            <ErrorBanner message={errorText(fetchPublic.error)} />
+          )}
+          <ul className="max-h-96 space-y-2.5 overflow-y-auto pr-1">
+            {filteredPublic.map((ds) => (
+              <li
+                key={ds.id}
+                className="rounded-xl border border-hairline bg-surface-2/60 p-3.5 transition-colors hover:border-hairline-strong"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
+                        {`${ds.source} · ${ds.licence}`}
+                      </span>
+                      <span className="font-mono text-[11px] text-ink-3">
+                        {ds.code}
+                      </span>
+                      <span className="text-[11px] text-ink-2">
+                        {tp("meta", {
+                          n: ds.nPeople,
+                          channels: ds.channels,
+                        })}
+                      </span>
+                    </div>
+                    <h3 className="mt-1 text-[13.5px] font-semibold text-ink">
+                      {tp(`items.${ds.id}.title`)}
+                    </h3>
+                    <p className="mt-0.5 text-[12px] leading-snug text-ink-2">
+                      {tp(`items.${ds.id}.desc`)}
+                    </p>
+                  </div>
+                  <Button
+                    size="sm"
+                    disabled={fetchPublic.isPending}
+                    onClick={() => fetchPublic.mutate(ds)}
+                  >
+                    {fetchPublic.isPending ? <Spinner /> : null}
+                    {tp("fetchButton")}
+                  </Button>
+                </div>
+                <div className="mt-2.5 flex flex-wrap items-center gap-2 rounded-lg border border-amber-500/25 bg-amber-500/8 px-2.5 py-1.5 text-[11.5px] text-amber-200">
+                  <span className="font-semibold">{tp("quirkBadge")}</span>
+                  <span>{tp(`items.${ds.id}.quirk`)}</span>
+                  <span className="font-mono text-[10.5px] text-amber-300/90">
+                    {`[${ds.quirkSubjects.join(", ")}]`}
+                  </span>
+                </div>
+              </li>
             ))}
-          </Select>
-        </Field>
-        <Field label={t("name")}>
-          <Input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-          />
-        </Field>
-        <Field label={t("description")}>
-          <Input
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-          />
-        </Field>
-        {kind === "csv_table" && (
-          <>
-            <Field label={t("file")}>
-              <Input
-                type="file"
-                accept=".csv,text/csv"
-                onChange={async (e) => {
-                  const file = e.target.files?.[0];
-                  if (file) setCsvText(await file.text());
-                }}
-              />
-            </Field>
-            <Field label={t("paste")} hint={t("pasteHint")}>
-              <Textarea
-                className="font-mono text-[12px]"
-                rows={5}
-                value={csvText}
-                onChange={(e) => setCsvText(e.target.value)}
-              />
-            </Field>
-          </>
-        )}
-        {kind === "https_csv" && (
-          <Field label={t("url")}>
-            <Input
-              type="url"
-              placeholder="https://"
-              value={sourceUrl}
-              onChange={(e) => setSourceUrl(e.target.value)}
-            />
-          </Field>
-        )}
-        {kind === "postgres_readonly" && (
-          <>
-            <Field label={t("postgresUri")} hint={t("postgresHint")}>
-              <Input
-                type="password"
-                autoComplete="off"
-                value={postgresUri}
-                onChange={(e) => setPostgresUri(e.target.value)}
-              />
-            </Field>
-            <Field label={t("table")}>
-              <Input
-                value={tableName}
-                onChange={(e) => setTableName(e.target.value)}
-              />
-            </Field>
-          </>
-        )}
-        <div className="text-[13px] font-semibold">{t("mapping")}</div>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label={t("personCol")}>
-            <Input
-              value={personCol}
-              onChange={(e) => setPersonCol(e.target.value)}
-            />
-          </Field>
-          <Field label={t("labelCol")}>
-            <Input
-              value={labelCol}
-              onChange={(e) => setLabelCol(e.target.value)}
-            />
-          </Field>
-          <Field label={t("sessionCol")}>
-            <Input
-              value={sessionCol}
-              onChange={(e) => setSessionCol(e.target.value)}
-            />
-          </Field>
-          <Field label={t("featureCols")} hint={t("featureColsHint")}>
-            <Input
-              value={featureCols}
-              onChange={(e) => setFeatureCols(e.target.value)}
-            />
-          </Field>
+          </ul>
         </div>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label={t("visibility")}>
+      ) : (
+        <div className="space-y-3">
+          <Field label={t("kind")}>
             <Select
-              value={visibility}
-              onChange={(e) => setVisibility(e.target.value as Visibility)}
+              value={kind}
+              onChange={(e) => setKind(e.target.value as DatasetKind)}
             >
-              {VISIBILITIES.map((v) => (
-                <option key={v} value={v}>
-                  {t(`visibilities.${v}`)}
+              {KINDS.map((k) => (
+                <option key={k} value={k}>
+                  {t(`kinds.${k}`)}
                 </option>
               ))}
             </Select>
           </Field>
-          <Field label={t("shareWith")}>
+          <Field label={t("name")}>
             <Input
-              type="email"
-              value={shareEmail}
-              onChange={(e) => setShareEmail(e.target.value)}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
             />
           </Field>
+          <Field label={t("description")}>
+            <Input
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+            />
+          </Field>
+          {kind === "csv_table" && (
+            <>
+              <Field label={t("file")}>
+                <Input
+                  type="file"
+                  accept=".csv,text/csv"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (file) setCsvText(await file.text());
+                  }}
+                />
+              </Field>
+              <Field label={t("paste")} hint={t("pasteHint")}>
+                <Textarea
+                  className="font-mono text-[12px]"
+                  rows={5}
+                  value={csvText}
+                  onChange={(e) => setCsvText(e.target.value)}
+                />
+              </Field>
+            </>
+          )}
+          {kind === "https_csv" && (
+            <Field label={t("url")}>
+              <Input
+                type="url"
+                placeholder="https://"
+                value={sourceUrl}
+                onChange={(e) => setSourceUrl(e.target.value)}
+              />
+            </Field>
+          )}
+          {kind === "postgres_readonly" && (
+            <>
+              <Field label={t("postgresUri")} hint={t("postgresHint")}>
+                <Input
+                  type="password"
+                  autoComplete="off"
+                  value={postgresUri}
+                  onChange={(e) => setPostgresUri(e.target.value)}
+                />
+              </Field>
+              <Field label={t("table")}>
+                <Input
+                  value={tableName}
+                  onChange={(e) => setTableName(e.target.value)}
+                />
+              </Field>
+            </>
+          )}
+          <div className="text-[13px] font-semibold">{t("mapping")}</div>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label={t("personCol")}>
+              <Input
+                value={personCol}
+                onChange={(e) => setPersonCol(e.target.value)}
+              />
+            </Field>
+            <Field label={t("labelCol")}>
+              <Input
+                value={labelCol}
+                onChange={(e) => setLabelCol(e.target.value)}
+              />
+            </Field>
+            <Field label={t("sessionCol")}>
+              <Input
+                value={sessionCol}
+                onChange={(e) => setSessionCol(e.target.value)}
+              />
+            </Field>
+            <Field label={t("featureCols")} hint={t("featureColsHint")}>
+              <Input
+                value={featureCols}
+                onChange={(e) => setFeatureCols(e.target.value)}
+              />
+            </Field>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label={t("visibility")}>
+              <Select
+                value={visibility}
+                onChange={(e) => setVisibility(e.target.value as Visibility)}
+              >
+                {VISIBILITIES.map((v) => (
+                  <option key={v} value={v}>
+                    {t(`visibilities.${v}`)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label={t("shareWith")}>
+              <Input
+                type="email"
+                value={shareEmail}
+                onChange={(e) => setShareEmail(e.target.value)}
+              />
+            </Field>
+          </div>
+          {create.error && <ErrorBanner message={errorText(create.error)} />}
+          <Button
+            disabled={!name.trim() || create.isPending}
+            onClick={() => create.mutate()}
+          >
+            {create.isPending && <Spinner />}
+            {t("connect")}
+          </Button>
         </div>
-        {create.error && <ErrorBanner message={errorText(create.error)} />}
-        <Button
-          disabled={!name.trim() || create.isPending}
-          onClick={() => create.mutate()}
-        >
-          {create.isPending && <Spinner />}
-          {t("connect")}
-        </Button>
-      </div>
+      )}
     </Modal>
   );
 }
@@ -239,7 +411,8 @@ export function CohortTab() {
   const ts = useTranslations("console.pipelineLab.studio");
   const errorText = useErrorText();
   const { client, env, options, experiment, setExperiment } = useStudio();
-  const [modalOpen, setModalOpen] = useState(false);
+  const [modalMode, setModalMode] = useState<"public" | "custom" | null>(null);
+  const [inspectedKey, setInspectedKey] = useState<string | null>(null);
   const filters: Filters = experiment.filters ?? {
     max_recordings: 50,
     research_consent_only: true,
@@ -273,6 +446,21 @@ export function CohortTab() {
       ),
     enabled: env !== null,
   });
+
+  const detail = useQuery({
+    queryKey: ["archive-recording-detail", env, inspectedKey],
+    queryFn: () =>
+      client.get<RecordingDetail>(`archive/recordings/${inspectedKey}`),
+    enabled: env !== null && inspectedKey !== null,
+  });
+
+  const quirks = detectCohortQuirks(
+    options,
+    archive.data,
+    experiment.question?.kind === "ab"
+      ? { a: experiment.question.a, b: experiment.question.b }
+      : undefined
+  );
 
   const choice = (
     key: keyof Filters,
@@ -406,62 +594,418 @@ export function CohortTab() {
           )}
         </div>
       </Panel>
-      <Panel
-        title={t("archiveTitle")}
-        action={
-          <Button size="sm" onClick={() => setModalOpen(true)}>
-            {t("connectDatabase")}
-          </Button>
-        }
-      >
-        {experiment.dataset_id && (
-          <p className="mb-3 rounded-lg bg-surface-2 px-3 py-2 text-[13px] text-ink">
-            {t("usingDataset")}
-          </p>
+      <div className="space-y-5">
+        {/* Touch-to-Filter Visual Distributions & Deterministic Dataset Quirk Radar */}
+        {options && (
+          <Panel
+            title={t("explorer.title")}
+            subtitle={t("explorer.subtitle")}
+            action={
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" onClick={() => setModalMode("public")}>
+                  {t("publicCatalog.openButton")}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => setModalMode("custom")}
+                >
+                  {t("connectDatabase")}
+                </Button>
+              </div>
+            }
+          >
+            <div className="grid gap-4 md:grid-cols-3">
+              {/* Block / Task Distribution (Click to toggle block_kind filter) */}
+              <div className="rounded-xl border border-hairline bg-surface p-3">
+                <div className="mb-2 text-[11px] font-semibold tracking-wider text-emerald-400 uppercase">
+                  {t("explorer.blocksBar")}
+                </div>
+                <div className="space-y-1.5">
+                  {(options.block_kinds ?? []).slice(0, 5).map((bk) => {
+                    const max = Math.max(
+                      1,
+                      ...(options.block_kinds ?? []).map((x) => x.recordings)
+                    );
+                    const pct = Math.round((bk.recordings / max) * 100);
+                    const active = filters.block_kind === bk.value;
+                    return (
+                      <button
+                        key={bk.value}
+                        type="button"
+                        onClick={() =>
+                          setFilter({
+                            block_kind: active ? null : bk.value,
+                          })
+                        }
+                        className={cn(
+                          "block w-full rounded-lg px-2 py-1 text-left text-[12px] transition-colors",
+                          active
+                            ? "bg-emerald-500/18 text-ink ring-1 ring-emerald-400/50"
+                            : "hover:bg-surface-2"
+                        )}
+                      >
+                        <div className="flex justify-between">
+                          <span className="truncate font-medium">
+                            {bk.label ?? bk.value}
+                          </span>
+                          <span className="font-mono text-[11px] text-ink-3">
+                            {bk.recordings}
+                          </span>
+                        </div>
+                        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-3">
+                          <div
+                            className="h-full rounded-full bg-emerald-400"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Signal Quality Distribution */}
+              <div className="rounded-xl border border-hairline bg-surface p-3">
+                <div className="mb-2 text-[11px] font-semibold tracking-wider text-[var(--trail-b)] uppercase">
+                  {t("explorer.qualityBar")}
+                </div>
+                <div className="space-y-1.5">
+                  {(options.qualities ?? []).map((q) => {
+                    const max = Math.max(
+                      1,
+                      ...(options.qualities ?? []).map((x) => x.recordings)
+                    );
+                    const pct = Math.round((q.recordings / max) * 100);
+                    const active = filters.min_quality === q.value;
+                    return (
+                      <button
+                        key={q.value}
+                        type="button"
+                        onClick={() =>
+                          setFilter({
+                            min_quality: active
+                              ? null
+                              : (q.value as Filters["min_quality"]),
+                          })
+                        }
+                        className={cn(
+                          "block w-full rounded-lg px-2 py-1 text-left text-[12px] transition-colors",
+                          active
+                            ? "bg-[var(--trail-b)]/18 text-ink ring-1 ring-[var(--trail-b)]/50"
+                            : "hover:bg-surface-2"
+                        )}
+                      >
+                        <div className="flex justify-between">
+                          <span className="truncate font-medium">
+                            {q.label ?? q.value}
+                          </span>
+                          <span className="font-mono text-[11px] text-ink-3">
+                            {q.recordings}
+                          </span>
+                        </div>
+                        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-3">
+                          <div
+                            className="h-full rounded-full bg-[var(--trail-b)]"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Hardware / Device Distribution */}
+              <div className="rounded-xl border border-hairline bg-surface p-3">
+                <div className="mb-2 text-[11px] font-semibold tracking-wider text-[var(--trail-c)] uppercase">
+                  {t("explorer.deviceBar")}
+                </div>
+                <div className="space-y-1.5">
+                  {(options.devices ?? []).map((dv) => {
+                    const max = Math.max(
+                      1,
+                      ...(options.devices ?? []).map((x) => x.recordings)
+                    );
+                    const pct = Math.round((dv.recordings / max) * 100);
+                    const active = filters.device === dv.value;
+                    return (
+                      <button
+                        key={dv.value}
+                        type="button"
+                        onClick={() =>
+                          setFilter({
+                            device: active ? null : dv.value,
+                          })
+                        }
+                        className={cn(
+                          "block w-full rounded-lg px-2 py-1 text-left text-[12px] transition-colors",
+                          active
+                            ? "bg-[var(--trail-c)]/18 text-ink ring-1 ring-[var(--trail-c)]/50"
+                            : "hover:bg-surface-2"
+                        )}
+                      >
+                        <div className="flex justify-between">
+                          <span className="truncate font-medium">
+                            {dv.label ?? dv.value}
+                          </span>
+                          <span className="font-mono text-[11px] text-ink-3">
+                            {dv.recordings}
+                          </span>
+                        </div>
+                        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-3">
+                          <div
+                            className="h-full rounded-full bg-[var(--trail-c)]"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Deterministic Dataset Quirk Flags (zero LLM key required!) */}
+            {quirks.length > 0 && (
+              <div className="mt-4 space-y-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3">
+                <div className="text-[11.5px] font-semibold tracking-wide text-amber-300 uppercase">
+                  {t("explorer.quirksTitle")}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {quirks.map((qk) => (
+                    <span
+                      key={qk.kind}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-surface/80 px-3 py-1 text-[12px] text-ink"
+                    >
+                      <span className="text-amber-300">⚠</span>
+                      <span>
+                        {t(`explorer.quirks.${qk.kind}`, {
+                          n: qk.count,
+                          detail: qk.detail,
+                        })}
+                      </span>
+                      {qk.kind === "mixed_devices" &&
+                        options.devices?.[0]?.value && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setFilter({ device: options.devices[0].value })
+                            }
+                            className="ml-1 font-semibold text-[var(--trail-b)] hover:underline"
+                          >
+                            {t("explorer.isolateDevice")}
+                          </button>
+                        )}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </Panel>
         )}
-        {archive.isPending && env !== null && <Spinner />}
-        {archive.error && <ErrorBanner message={errorText(archive.error)} />}
-        {archive.data && archive.data.length === 0 && (
-          <p className="text-[13px] text-ink-2">{t("archiveEmpty")}</p>
-        )}
-        {archive.data && archive.data.length > 0 && (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-[13px]">
-              <thead className="text-[12px] text-ink-2">
-                <tr>
-                  <th className="py-2 pr-3">{t("cols.person")}</th>
-                  <th className="py-2 pr-3">{t("cols.month")}</th>
-                  <th className="py-2 pr-3">{t("cols.protocol")}</th>
-                  <th className="py-2 pr-3">{t("cols.blocks")}</th>
-                  <th className="py-2 pr-3">{t("cols.device")}</th>
-                  <th className="py-2 pr-3">{t("cols.quality")}</th>
-                  <th className="py-2 pr-3">{t("cols.duration")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {archive.data.map((r) => (
-                  <tr key={r.key} className="border-t border-hairline">
-                    <td className="py-1.5 pr-3 font-mono text-[12px]">
-                      {r.person_key.slice(0, 8)}
-                    </td>
-                    <td className="py-1.5 pr-3">{r.month}</td>
-                    <td className="py-1.5 pr-3">{r.protocol ?? "—"}</td>
-                    <td className="py-1.5 pr-3">{r.blocks.length}</td>
-                    <td className="py-1.5 pr-3">{r.device ?? "—"}</td>
-                    <td className="py-1.5 pr-3">{r.quality ?? "—"}</td>
-                    <td className="py-1.5 pr-3">
-                      {r.duration_s != null
-                        ? t("minutes", { m: Math.round(r.duration_s / 60) })
-                        : "—"}
-                    </td>
+
+        <Panel title={t("archiveTitle")}>
+          {experiment.dataset_id && (
+            <p className="mb-3 rounded-lg bg-surface-2 px-3 py-2 text-[13px] text-ink">
+              {t("usingDataset")}
+            </p>
+          )}
+          {archive.isPending && env !== null && <Spinner />}
+          {archive.error && <ErrorBanner message={errorText(archive.error)} />}
+          {archive.data && archive.data.length === 0 && (
+            <p className="text-[13px] text-ink-2">{t("archiveEmpty")}</p>
+          )}
+          {archive.data && archive.data.length > 0 && (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-[13px]">
+                <thead className="text-[12px] text-ink-2">
+                  <tr>
+                    <th className="py-2 pr-3">{t("cols.person")}</th>
+                    <th className="py-2 pr-3">{t("cols.month")}</th>
+                    <th className="py-2 pr-3">{t("cols.protocol")}</th>
+                    <th className="py-2 pr-3">{t("cols.blocks")}</th>
+                    <th className="py-2 pr-3">{t("cols.device")}</th>
+                    <th className="py-2 pr-3">{t("cols.quality")}</th>
+                    <th className="py-2 pr-3">{t("cols.duration")}</th>
+                    <th className="py-2 pr-3">{t("explorer.flagsCol")}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Panel>
-      {modalOpen && <DatasetModal onClose={() => setModalOpen(false)} />}
+                </thead>
+                <tbody>
+                  {archive.data.map((r) => {
+                    const isOpen = inspectedKey === r.key;
+                    const shortSession =
+                      r.duration_s !== null && r.duration_s < 180;
+                    const noReve = r.derivatives && !r.derivatives.reve;
+                    return (
+                      <tr
+                        key={r.key}
+                        onClick={() =>
+                          setInspectedKey((k) => (k === r.key ? null : r.key))
+                        }
+                        className={cn(
+                          "cursor-pointer border-t border-hairline transition-colors hover:bg-surface-2/70",
+                          isOpen && "bg-surface-2"
+                        )}
+                      >
+                        <td className="py-2 pr-3 font-mono text-[12px]">
+                          {r.person_key.slice(0, 8)}
+                        </td>
+                        <td className="py-2 pr-3">{r.month}</td>
+                        <td className="py-2 pr-3">{r.protocol ?? "—"}</td>
+                        <td className="py-2 pr-3">
+                          <span className="inline-flex flex-wrap gap-1">
+                            {r.blocks.length > 0
+                              ? r.blocks.slice(0, 3).map((b) => (
+                                  <span
+                                    key={b}
+                                    className="rounded bg-surface-3 px-1.5 py-0.5 text-[11px]"
+                                  >
+                                    {b}
+                                  </span>
+                                ))
+                              : "0"}
+                          </span>
+                        </td>
+                        <td className="py-2 pr-3">{r.device ?? "—"}</td>
+                        <td className="py-2 pr-3">{r.quality ?? "—"}</td>
+                        <td className="py-2 pr-3">
+                          {r.duration_s != null
+                            ? t("minutes", { m: Math.round(r.duration_s / 60) })
+                            : "—"}
+                        </td>
+                        <td className="py-2 pr-3">
+                          <span className="inline-flex flex-wrap gap-1 text-[10.5px]">
+                            {shortSession && (
+                              <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-amber-300">
+                                {t("explorer.shortBadge")}
+                              </span>
+                            )}
+                            {noReve && (
+                              <span className="rounded-full bg-surface-3 px-2 py-0.5 text-ink-3">
+                                {t("explorer.noReveBadge")}
+                              </span>
+                            )}
+                            {!shortSession && !noReve && (
+                              <span className="rounded-full bg-emerald-500/12 px-2 py-0.5 text-emerald-400">
+                                {t("explorer.cleanBadge")}
+                              </span>
+                            )}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {/* Recording X-Ray Drawer when clicking any row */}
+          {inspectedKey && (
+            <div className="mt-4 rounded-2xl border border-[var(--trail-b)]/35 bg-surface p-4">
+              <div className="mb-2.5 flex items-center justify-between">
+                <div className="text-[13px] font-semibold text-ink">
+                  {t("explorer.xrayTitle", { id: inspectedKey.slice(0, 8) })}
+                </div>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setInspectedKey(null)}
+                >
+                  {ts("close")}
+                </Button>
+              </div>
+              {detail.isPending && <Spinner />}
+              {detail.data && (
+                <div className="grid gap-3 text-[12px] sm:grid-cols-3">
+                  <div className="rounded-xl border border-hairline bg-surface-2/60 p-3">
+                    <div className="font-semibold text-ink-2">
+                      {t("explorer.sensorContact")}
+                    </div>
+                    <div className="mt-1.5 space-y-1">
+                      {Object.entries(
+                        detail.data.quality?.good_contact_by_channel ?? {}
+                      ).map(([ch, share]) => (
+                        <div key={ch} className="flex items-center gap-2">
+                          <span className="w-10 font-mono text-[11px]">
+                            {ch}
+                          </span>
+                          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-3">
+                            <div
+                              className="h-full rounded-full bg-emerald-400"
+                              style={{
+                                width: `${Math.round(Number(share) * 100)}%`,
+                              }}
+                            />
+                          </div>
+                          <span className="font-mono text-[11px] text-ink-2">
+                            {`${Math.round(Number(share) * 100)}%`}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-hairline bg-surface-2/60 p-3">
+                    <div className="font-semibold text-ink-2">
+                      {t("explorer.signalHealth")}
+                    </div>
+                    <div className="mt-1.5 space-y-1 text-ink-2">
+                      <div>
+                        {t("explorer.windowsCount", {
+                          n: detail.data.n_windows,
+                        })}
+                      </div>
+                      {detail.data.quality?.artefact != null && (
+                        <div>
+                          {t("explorer.artefactShare", {
+                            pct: Math.round(detail.data.quality.artefact * 100),
+                          })}
+                        </div>
+                      )}
+                      {detail.data.superseded.length > 0 && (
+                        <div className="text-amber-300">
+                          {t("explorer.repeatedBlocks", {
+                            n: detail.data.superseded.length,
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-hairline bg-surface-2/60 p-3">
+                    <div className="font-semibold text-ink-2">
+                      {t("explorer.derivativesTitle")}
+                    </div>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {(["raw", "clean", "features", "reve"] as const).map(
+                        (dk) => (
+                          <span
+                            key={dk}
+                            className={cn(
+                              "rounded-full border px-2 py-0.5 text-[11px] font-medium",
+                              detail.data.recording.derivatives[dk]
+                                ? "border-emerald-500/35 bg-emerald-500/12 text-emerald-300"
+                                : "border-hairline bg-surface-3 text-ink-3"
+                            )}
+                          >
+                            {`${dk.toUpperCase()} ${detail.data.recording.derivatives[dk] ? "✓" : "—"}`}
+                          </span>
+                        )
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </Panel>
+      </div>
+      {modalMode && (
+        <DatasetModal
+          initialMode={modalMode}
+          onClose={() => setModalMode(null)}
+        />
+      )}
     </div>
   );
 }

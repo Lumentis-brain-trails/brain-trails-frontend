@@ -26,17 +26,21 @@ import type {
 import {
   buildArchitectSubscriptionPrompt,
   buildCompassPipeline,
+  buildGoalFunnelPipeline,
   callDirectLlm,
   guidedBrainstormTurn,
   loadLlmSettings,
   parseArchitectResponseJson,
   saveLlmSettings,
+  STRATEGIES_BY_GOAL,
   SUBSCRIPTION_WEB_TARGETS,
   type CompassAnswers,
   type CompassDataMode,
   type CompassDesign,
   type CompassGoal,
+  type FunnelStrategyId,
   type GuidedBrainstormCopy,
+  type HumanGoalId,
   type LlmProvider,
   type LocalLlmSettings,
 } from "./lib/compass";
@@ -198,8 +202,18 @@ export function CompassTab() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [pasted, setPasted] = useState("");
   const [localError, setLocalError] = useState<string | null>(null);
-  const [view, setView] = useState<"hero" | "copilot" | "starters">("hero");
+  const [view, setView] = useState<"hero" | "funnel" | "copilot" | "starters">(
+    "hero"
+  );
   const [manualOpen, setManualOpen] = useState(false);
+  const [funnelGoal, setFunnelGoal] = useState<HumanGoalId>("compare_tasks");
+  const [funnelStrategy, setFunnelStrategy] =
+    useState<FunnelStrategyId>("rhythms_attention");
+  const [funnelCondA, setFunnelCondA] = useState("");
+  const [funnelCondB, setFunnelCondB] = useState("");
+  const [funnelRaw, setFunnelRaw] = useState(false);
+  const [funnelConfounders, setFunnelConfounders] = useState(false);
+  const [activeExplainKey, setActiveExplainKey] = useState<string | null>(null);
   const [chatLog, setChatLog] = useState<
     { role: "user" | "assistant"; content: string }[]
   >([]);
@@ -214,6 +228,30 @@ export function CompassTab() {
   const blockLabels = (options?.block_labels ?? []).map((o) => o.value);
   const condA = blockKinds[0] ?? "baseline";
   const condB = blockKinds[1] ?? "gonogo";
+
+  const funnelExperiment = buildGoalFunnelPipeline({
+    goal: funnelGoal,
+    strategy: funnelStrategy,
+    conditionA: funnelCondA || condA,
+    conditionB: funnelCondB || condB,
+    rawSignal: funnelRaw,
+    controlConfounders: funnelConfounders,
+  });
+
+  // Lookup plain-language hover/click explanations for Co-Pilot option buttons
+  const optionExplainByLabel: Record<string, string> = {
+    [t("goals.oscillations")]: t("explainers.oscillations"),
+    [t("goals.connectivity")]: t("explainers.connectivity"),
+    [t("goals.erp")]: t("explainers.erp"),
+    [t("goals.foundation_decode")]: t("explainers.foundation_decode"),
+    [t("goals.topology")]: t("explainers.topology"),
+    [t("goals.longitudinal_lmm")]: t("explainers.longitudinal_lmm"),
+    [t("dataModes.stored_fast")]: t("explainers.stored_fast"),
+    [t("dataModes.raw_signal")]: t("explainers.raw_signal"),
+    [t("designs.paired_ab")]: t("explainers.paired_ab"),
+    [t("designs.multi_condition")]: t("explainers.multi_condition"),
+    [t("designs.repeated_covariates")]: t("explainers.repeated_covariates"),
+  };
 
   const flowCopy: GuidedBrainstormCopy = {
     welcome: t("copilotFlow.welcome"),
@@ -372,6 +410,25 @@ export function CompassTab() {
             <Button
               size="lg"
               variant="secondary"
+              onClick={() => setView("funnel")}
+              className="w-full rounded-full sm:w-auto"
+            >
+              {t("hero.guidedFunnel")}
+            </Button>
+            <Button
+              size="lg"
+              variant="secondary"
+              onClick={() => {
+                setStage("workspace");
+                setTab("cohort");
+              }}
+              className="w-full rounded-full sm:w-auto"
+            >
+              {t("hero.exploreDataset")}
+            </Button>
+            <Button
+              size="lg"
+              variant="ghost"
               onClick={() => setView("starters")}
               className="w-full rounded-full sm:w-auto"
             >
@@ -390,6 +447,241 @@ export function CompassTab() {
             </Button>
           </div>
         </section>
+      )}
+
+      {view === "funnel" && (
+        <Panel
+          title={t("funnel.title")}
+          subtitle={t("funnel.subtitle")}
+          className="mx-auto max-w-4xl"
+          action={
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="secondary" onClick={startCopilot}>
+                {t("hero.copilotTitle")}
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => setView("hero")}>
+                {t("hero.backToStart")}
+              </Button>
+            </div>
+          }
+        >
+          <div className="space-y-6">
+            {/* Step 1: Coarse Human Goal (zero EEG jargon + hover/click plain-language explainers) */}
+            <div>
+              <div className="mb-2 text-[12px] font-semibold tracking-wide text-[var(--trail-b)] uppercase">
+                {t("funnel.step1")}
+              </div>
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                {(
+                  [
+                    "compare_tasks",
+                    "predict_recognition",
+                    "track_change",
+                    "discover_states",
+                  ] as const
+                ).map((gid) => {
+                  const selected = funnelGoal === gid;
+                  const expKey = `goal:${gid}`;
+                  const showInfo = activeExplainKey === expKey;
+                  return (
+                    <div
+                      key={gid}
+                      onMouseEnter={() => setActiveExplainKey(expKey)}
+                      onMouseLeave={() =>
+                        setActiveExplainKey((k) => (k === expKey ? null : k))
+                      }
+                      className={cn(
+                        "rounded-2xl border p-3.5 transition-all",
+                        selected
+                          ? "border-[var(--trail-b)] bg-[var(--trail-b)]/10 shadow-[0_0_24px_rgba(56,189,248,0.12)]"
+                          : "border-hairline bg-surface hover:border-hairline-strong"
+                      )}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFunnelGoal(gid);
+                            setFunnelStrategy(STRATEGIES_BY_GOAL[gid][0]);
+                          }}
+                          className="flex-1 text-left"
+                        >
+                          <div className="text-[13.5px] font-semibold text-ink">
+                            {t(`funnel.goals.${gid}.title`)}
+                          </div>
+                          <div className="mt-1 text-[12px] leading-snug text-ink-2">
+                            {t(`funnel.goals.${gid}.sub`)}
+                          </div>
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={t("funnel.explainAria")}
+                          onClick={() =>
+                            setActiveExplainKey((k) =>
+                              k === expKey ? null : expKey
+                            )
+                          }
+                          className="shrink-0 rounded-full border border-hairline bg-surface-2 px-2 py-0.5 text-[11px] font-semibold text-ink-2 hover:border-[var(--trail-b)] hover:text-ink"
+                        >
+                          ?
+                        </button>
+                      </div>
+                      {showInfo && (
+                        <p className="mt-2.5 rounded-xl border border-hairline bg-surface-2/90 p-2.5 text-[12px] leading-relaxed text-ink-2">
+                          {t(`funnel.goals.${gid}.explain`)}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Step 2: Analytical Lens (multiple valid strategies for the chosen human goal) */}
+            <div>
+              <div className="mb-2 text-[12px] font-semibold tracking-wide text-[var(--trail-c)] uppercase">
+                {t("funnel.step2")}
+              </div>
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                {STRATEGIES_BY_GOAL[funnelGoal].map((sid) => {
+                  const selected = funnelStrategy === sid;
+                  const expKey = `strat:${sid}`;
+                  const showInfo = activeExplainKey === expKey;
+                  return (
+                    <div
+                      key={sid}
+                      onMouseEnter={() => setActiveExplainKey(expKey)}
+                      onMouseLeave={() =>
+                        setActiveExplainKey((k) => (k === expKey ? null : k))
+                      }
+                      className={cn(
+                        "rounded-2xl border p-3.5 transition-all",
+                        selected
+                          ? "border-[var(--trail-c)] bg-[var(--trail-c)]/12"
+                          : "border-hairline bg-surface hover:border-hairline-strong"
+                      )}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setFunnelStrategy(sid)}
+                          className="flex-1 text-left"
+                        >
+                          <div className="text-[13px] font-semibold text-ink">
+                            {t(`funnel.strategies.${sid}.title`)}
+                          </div>
+                          <div className="mt-1 text-[11.5px] leading-snug text-ink-2">
+                            {t(`funnel.strategies.${sid}.sub`)}
+                          </div>
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={t("funnel.explainAria")}
+                          onClick={() =>
+                            setActiveExplainKey((k) =>
+                              k === expKey ? null : expKey
+                            )
+                          }
+                          className="shrink-0 rounded-full border border-hairline bg-surface-2 px-2 py-0.5 text-[11px] font-semibold text-ink-2 hover:border-[var(--trail-c)] hover:text-ink"
+                        >
+                          ?
+                        </button>
+                      </div>
+                      {showInfo && (
+                        <p className="mt-2.5 rounded-xl border border-hairline bg-surface-2/90 p-2.5 text-[12px] leading-relaxed text-ink-2">
+                          {t(`funnel.strategies.${sid}.explain`)}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Step 3: Fine-Grained Study Variations */}
+            <div className="rounded-2xl border border-hairline bg-surface/80 p-4">
+              <div className="mb-3 text-[12px] font-semibold tracking-wide text-emerald-400 uppercase">
+                {t("funnel.step3")}
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label={t("conditionA")}>
+                  <Select
+                    value={funnelCondA || condA}
+                    onChange={(e) => setFunnelCondA(e.target.value)}
+                  >
+                    {(blockKinds.length > 0
+                      ? blockKinds
+                      : ["baseline", "gonogo", "rest"]
+                    ).map((k) => (
+                      <option key={k} value={k}>
+                        {k}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+                <Field label={t("conditionB")}>
+                  <Select
+                    value={funnelCondB || condB}
+                    onChange={(e) => setFunnelCondB(e.target.value)}
+                  >
+                    {(blockKinds.length > 0
+                      ? blockKinds
+                      : ["gonogo", "baseline", "rest"]
+                    ).map((k) => (
+                      <option key={k} value={k}>
+                        {k}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-4 text-[12.5px]">
+                <label className="flex items-center gap-2 text-ink">
+                  <input
+                    type="checkbox"
+                    checked={funnelConfounders}
+                    onChange={(e) => setFunnelConfounders(e.target.checked)}
+                  />
+                  <span>{t("funnel.confounders")}</span>
+                </label>
+                <label className="flex items-center gap-2 text-ink">
+                  <input
+                    type="checkbox"
+                    checked={funnelRaw}
+                    onChange={(e) => setFunnelRaw(e.target.checked)}
+                  />
+                  <span>{t("funnel.rawClean")}</span>
+                </label>
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-3.5">
+                <div className="flex flex-wrap items-center gap-1.5 text-[12px] text-ink-2">
+                  {funnelExperiment.steps.map((s, idx) => (
+                    <span key={s.id} className="inline-flex items-center gap-1">
+                      {idx > 0 && <span aria-hidden>→</span>}
+                      <span className="rounded-full border border-hairline bg-surface-2 px-2.5 py-0.5 font-medium text-ink">
+                        {tc(`stepNames.${s.kind}`)}
+                      </span>
+                    </span>
+                  ))}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm" onClick={() => use(funnelExperiment)}>
+                    {t("hero.openCanvas")}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    disabled={env === null || quickRun.isPending}
+                    onClick={() => quickRun.mutate(funnelExperiment)}
+                  >
+                    {t("hero.runNow")}
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </Panel>
       )}
 
       {view === "copilot" && (
@@ -439,17 +731,54 @@ export function CompassTab() {
             </div>
 
             {chatOptions.length > 0 && !brainstorm.isPending && (
-              <div className="flex flex-wrap gap-2 pt-1">
-                {chatOptions.map((opt) => (
-                  <button
-                    key={opt.label}
-                    type="button"
-                    onClick={() => sendCopilot(opt.value)}
-                    className="rounded-full border border-[var(--trail-b)]/40 bg-surface px-4 py-2 text-left text-[12.5px] font-medium text-ink transition-all hover:border-[var(--trail-b)] hover:bg-[var(--trail-b)]/15 hover:shadow-[0_0_18px_rgba(56,189,248,0.18)]"
-                  >
-                    {opt.label}
-                  </button>
-                ))}
+              <div className="space-y-2.5 pt-1">
+                <div className="flex flex-wrap gap-2">
+                  {chatOptions.map((opt) => {
+                    const explain = optionExplainByLabel[opt.label];
+                    const expKey = `chat:${opt.label}`;
+                    return (
+                      <div
+                        key={opt.label}
+                        onMouseEnter={() =>
+                          explain && setActiveExplainKey(expKey)
+                        }
+                        onMouseLeave={() =>
+                          setActiveExplainKey((k) => (k === expKey ? null : k))
+                        }
+                        className="inline-flex items-center rounded-full border border-[var(--trail-b)]/40 bg-surface transition-all hover:border-[var(--trail-b)] hover:bg-[var(--trail-b)]/15 hover:shadow-[0_0_18px_rgba(56,189,248,0.18)]"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => sendCopilot(opt.value)}
+                          className="px-4 py-2 text-left text-[12.5px] font-medium text-ink"
+                        >
+                          {opt.label}
+                        </button>
+                        {explain && (
+                          <button
+                            type="button"
+                            aria-label={t("funnel.explainAria")}
+                            onClick={(ev) => {
+                              ev.stopPropagation();
+                              setActiveExplainKey((k) =>
+                                k === expKey ? null : expKey
+                              );
+                            }}
+                            className="mr-1.5 rounded-full border border-hairline bg-surface-2 px-1.5 py-0.5 text-[10.5px] font-bold text-ink-2 hover:border-[var(--trail-b)] hover:text-ink"
+                          >
+                            ?
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+                {activeExplainKey?.startsWith("chat:") &&
+                  optionExplainByLabel[activeExplainKey.slice(5)] && (
+                    <div className="rounded-xl border border-[var(--trail-b)]/30 bg-surface-2/90 px-3.5 py-2.5 text-[12px] leading-relaxed text-ink-2">
+                      {optionExplainByLabel[activeExplainKey.slice(5)]}
+                    </div>
+                  )}
               </div>
             )}
 
