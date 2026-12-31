@@ -6,7 +6,7 @@
  * from the browser to the user's chosen LLM endpoint — never passing through `bt-ops`.
  */
 import type { BrainstormOut, LabGraphExperiment } from "./types";
-import { createStep, validateDag } from "./dag";
+import { STEP_META, createStep, validateDag } from "./dag";
 
 export type CompassGoal =
   | "oscillations"
@@ -179,9 +179,9 @@ export function buildCompassPipeline(
     measureSources.push("spec");
     whySteps.push({
       stepId: "spec",
-      title: "Spectral Parameterization (1/f, iAPF & FAA)",
+      title: "Sensor-Level Brain Rhythms & Background Excitability",
       reason:
-        "Separates narrowband oscillations from broadband 1/f aperiodic slope (Donoghue et al., 2020) and computes Frontal Alpha Asymmetry + 4-sensor Muse scalp maps.",
+        "Measures slow and fast brain rhythms across the 4 headband sensors (TP9, AF7, AF8, TP10), left-right frontal alpha balance, and background 1/f excitability without unreliable 4-channel scalp interpolation.",
     });
     caveats.push(
       "Always inspect whether an alpha band difference survives alongside aperiodic_exponent: a steeper 1/f slope can mimic low-frequency power increases."
@@ -585,26 +585,401 @@ export async function callDirectLlm(
   return data.choices?.[0]?.message?.content?.trim() ?? "";
 }
 
+export type CleaningCare = "stored_fast" | "raw_gentle" | "raw_strict";
+export type ProofVariation =
+  "hypothesis_stats" | "mixed_covariates" | "linear_ml" | "nonlinear_ml";
+export type CohortCare = "usable" | "good_only" | "include_internal";
+
 export interface GuidedBrainstormCopy {
   welcome: string;
-  askDataMode: string;
+  askCohort: string;
   askDesign: string;
+  askCleaning: string;
+  askProof: string;
   readyReply: string;
   refineRaw: string;
   refineStored: string;
   refineCovariates: string;
   refinePaired: string;
   goals: Record<CompassGoal, string>;
-  dataModes: Record<CompassDataMode, string>;
+  cohorts: Record<CohortCare, string>;
   designs: Record<CompassDesign, string>;
+  cleanings: Record<CleaningCare, string>;
+  proofs: Record<ProofVariation, string>;
 }
 
 /**
- * Client-side localized Guided Co-Pilot fallback.
- *
- * Ensures "Start an experiment" works instantaneously in both English and Italian even
- * when `bt-ops` is pinned to an older `beta` build without `/ops/v1/lab/brainstorm` (OPS-0005)
- * or when `ANTHROPIC_API_KEY` is not configured on the server.
+ * Apply interactive personalization variations (cleaning depth, cohort filters, conditions,
+ * and statistical / ML proof head) directly onto any proposed `LabGraphExperiment`.
+ */
+export function applyExperimentVariations(
+  exp: LabGraphExperiment,
+  patch: {
+    title?: string;
+    mode?: "ab" | "explore";
+    condA?: string;
+    condB?: string;
+    cohortCare?: CohortCare;
+    cleaning?: CleaningCare;
+    markerMode?: "waves" | "reve" | "both";
+    proof?: ProofVariation;
+  }
+): LabGraphExperiment {
+  let next: LabGraphExperiment = {
+    ...exp,
+    title: patch.title !== undefined ? patch.title : exp.title,
+    filters: {
+      ...(exp.filters ?? {}),
+      max_recordings: exp.filters?.max_recordings ?? 50,
+      research_consent_only:
+        patch.cohortCare === "include_internal"
+          ? false
+          : (exp.filters?.research_consent_only ?? true),
+      ...(patch.cohortCare === "include_internal"
+        ? { min_quality: null }
+        : patch.cohortCare === "good_only"
+          ? { min_quality: "good" as const }
+          : patch.cohortCare === "usable"
+            ? { min_quality: "usable" as const }
+            : {}),
+    },
+  };
+
+  const curQ = next.question ?? {
+    kind: "ab" as const,
+    label: "block_kind" as const,
+    a: "baseline",
+    b: "gonogo",
+    min_days: 5,
+    max_days: 30,
+  };
+  const qMode =
+    patch.proof === "linear_ml" || patch.proof === "nonlinear_ml"
+      ? "ab"
+      : (patch.mode ?? (curQ.kind === "ab" ? "ab" : "explore"));
+  const nextA = patch.condA ?? curQ.a ?? "baseline";
+  const nextB = patch.condB ?? curQ.b ?? "gonogo";
+  next = {
+    ...next,
+    question:
+      qMode === "ab"
+        ? {
+            ...curQ,
+            kind: "ab",
+            label: curQ.label ?? "block_kind",
+            a: nextA,
+            b: nextB,
+          }
+        : {
+            ...curQ,
+            kind: "explore",
+            label: curQ.label ?? "block_kind",
+          },
+  };
+
+  let steps = [...next.steps];
+
+  // 1. Update signal cleaning care if requested (and pipeline isn't pure ERP/connectivity when switching to stored)
+  const hasErpOrConn = steps.some(
+    (s) => s.kind === "erp" || s.kind === "connectivity"
+  );
+  if (patch.cleaning) {
+    if (patch.cleaning === "stored_fast" && !hasErpOrConn) {
+      const hadPrep = steps.find((s) => s.kind === "preprocess");
+      if (hadPrep) {
+        steps = steps.filter((s) => s.kind !== "preprocess");
+        const hasEnc = steps.some((s) => s.kind === "encode");
+        if (!hasEnc) {
+          steps = [
+            { id: "bands", kind: "encode", model: "band_power" },
+            ...steps,
+          ];
+        }
+        steps = steps.map((s) =>
+          "input" in s && s.input === hadPrep.id
+            ? ({ ...s, input: "bands" } as typeof s)
+            : s
+        );
+      }
+    } else if (
+      patch.cleaning === "raw_gentle" ||
+      patch.cleaning === "raw_strict"
+    ) {
+      const strict = patch.cleaning === "raw_strict";
+      const existingPrep = steps.find((s) => s.kind === "preprocess");
+      if (existingPrep) {
+        steps = steps.map((s) =>
+          s.kind === "preprocess"
+            ? {
+                ...s,
+                asr: strict,
+                asr_cutoff: strict ? 8.0 : 14.0,
+                blink_correction: true,
+                reject_flags: strict
+                  ? [
+                      "contact",
+                      "gap",
+                      "muscle_jaw",
+                      "muscle_forehead",
+                      "motion",
+                    ]
+                  : ["contact", "gap"],
+              }
+            : s
+        );
+      } else {
+        const prepStep = {
+          id: "prep",
+          kind: "preprocess" as const,
+          low_hz: 1.0,
+          high_hz: 45.0,
+          notch_hz: "both" as const,
+          reference: "native" as const,
+          blink_correction: true,
+          asr: strict,
+          asr_cutoff: strict ? 8.0 : 14.0,
+          reject_flags: strict
+            ? ([
+                "contact",
+                "gap",
+                "muscle_jaw",
+                "muscle_forehead",
+                "motion",
+              ] as const)
+            : (["contact", "gap"] as const),
+        };
+        // Replace leading band_power + gate with raw preprocess -> spectral_neuro if present
+        const hasBands = steps.find(
+          (s) => s.kind === "encode" && s.model === "band_power"
+        );
+        if (hasBands && steps.some((s) => s.kind === "spectral_neuro")) {
+          const gate = steps.find(
+            (s) => s.kind === "quality_gate" && s.input === hasBands.id
+          );
+          steps = [
+            { ...prepStep, reject_flags: [...prepStep.reject_flags] },
+            ...steps
+              .filter((s) => s.id !== hasBands.id && s.id !== gate?.id)
+              .map((s) =>
+                s.kind === "spectral_neuro" ? { ...s, input: "prep" } : s
+              ),
+          ];
+        }
+      }
+    }
+  }
+
+  // 2. Update marker representation mode (waves vs REVE foundation model vs both joined)
+  if (
+    patch.markerMode &&
+    !hasErpOrConn &&
+    !steps.some((s) => s.kind === "graph")
+  ) {
+    const coreTests = steps.filter(
+      (s) =>
+        s.kind === "stats" || s.kind === "mixed_model" || s.kind === "classify"
+    );
+    const prep = steps.find((s) => s.kind === "preprocess");
+    if (patch.markerMode === "waves") {
+      const baseSteps = prep
+        ? [
+            prep,
+            { id: "spec", kind: "spectral_neuro" as const, input: prep.id },
+          ]
+        : [
+            { id: "bands", kind: "encode" as const, model: "band_power" },
+            { id: "spec", kind: "spectral_neuro" as const, input: "bands" },
+          ];
+      steps = [
+        ...baseSteps,
+        ...coreTests.map((t) =>
+          t.kind === "classify"
+            ? { ...t, input: "spec" }
+            : { ...t, input: ["spec"] }
+        ),
+      ];
+    } else if (patch.markerMode === "reve") {
+      const baseSteps = [
+        { id: "enc", kind: "encode" as const, model: "petrus" },
+        {
+          id: "gate",
+          kind: "quality_gate" as const,
+          input: "enc",
+          reject: ["contact", "gap", "motion"] as (
+            "contact" | "gap" | "motion"
+          )[],
+        },
+      ];
+      const testSteps = coreTests.some((t) => t.kind === "classify")
+        ? coreTests.map((t) =>
+            t.kind === "classify"
+              ? { ...t, input: "gate" }
+              : { ...t, input: ["gate"] }
+          )
+        : [
+            {
+              id: "clf",
+              kind: "classify" as const,
+              input: "gate",
+              classifier: "logistic" as const,
+              validation: ["new_person", "personalized"] as (
+                "new_person" | "personalized"
+              )[],
+            },
+          ];
+      steps = [...baseSteps, ...testSteps];
+      if (next.question?.kind !== "ab") {
+        next = {
+          ...next,
+          question: {
+            kind: "ab",
+            label: "block_kind",
+            a: nextA,
+            b: nextB,
+            min_days: 5,
+            max_days: 30,
+          },
+        };
+      }
+    } else if (patch.markerMode === "both") {
+      const baseSteps = [
+        {
+          id: "enc",
+          kind: "encode" as const,
+          model: "petrus",
+          sweep: { model: ["petrus", "band_power", "labram-base"] },
+        },
+        {
+          id: "gate",
+          kind: "quality_gate" as const,
+          input: "enc",
+          reject: ["contact", "gap", "motion"] as (
+            "contact" | "gap" | "motion"
+          )[],
+        },
+        {
+          id: "clf",
+          kind: "classify" as const,
+          input: "gate",
+          classifier: "logistic" as const,
+          validation: ["new_person", "personalized"] as (
+            "new_person" | "personalized"
+          )[],
+        },
+      ];
+      steps = baseSteps;
+      if (next.question?.kind !== "ab") {
+        next = {
+          ...next,
+          question: {
+            kind: "ab",
+            label: "block_kind",
+            a: nextA,
+            b: nextB,
+            min_days: 5,
+            max_days: 30,
+          },
+        };
+      }
+    }
+  }
+
+  // 3. Update proof / testing variation
+  if (patch.proof) {
+    const nonTests = steps.filter(
+      (s) =>
+        s.kind !== "stats" && s.kind !== "mixed_model" && s.kind !== "classify"
+    );
+    const measureHost = [...nonTests]
+      .reverse()
+      .find(
+        (s) =>
+          s.kind === "spectral_neuro" ||
+          s.kind === "connectivity" ||
+          s.kind === "erp" ||
+          s.kind === "neurometrics" ||
+          s.kind === "classical" ||
+          s.kind === "quality_gate" ||
+          s.kind === "encode"
+      );
+    const targetId = measureHost?.id ?? nonTests[nonTests.length - 1]?.id;
+    if (targetId) {
+      const canClassify =
+        measureHost !== undefined &&
+        STEP_META[measureHost.kind].produces === "features";
+      if (patch.proof === "hypothesis_stats") {
+        steps = [
+          ...nonTests,
+          {
+            id: "stats",
+            kind: "stats",
+            input: [targetId],
+            test: "auto",
+            correction: "fdr_bh",
+            alpha: 0.05,
+            permutations: 2000,
+          },
+        ];
+      } else if (patch.proof === "mixed_covariates") {
+        steps = [
+          ...nonTests,
+          {
+            id: "stats",
+            kind: "stats",
+            input: [targetId],
+            test: "auto",
+            correction: "fdr_bh",
+            alpha: 0.05,
+            permutations: 2000,
+          },
+          {
+            id: "lmm",
+            kind: "mixed_model",
+            input: [targetId],
+            include_session: true,
+            covariates: ["sleep", "fatigue", "stress", "focus"],
+            correlation: "pearson",
+          },
+        ];
+      } else if (patch.proof === "linear_ml" && canClassify) {
+        steps = [
+          ...nonTests,
+          {
+            id: "clf",
+            kind: "classify",
+            input: targetId,
+            classifier: "logistic",
+            sweep: { classifier: ["logistic", "lda"] },
+            validation: ["new_person", "personalized"],
+          },
+        ];
+      } else if (patch.proof === "nonlinear_ml" && canClassify) {
+        steps = [
+          ...nonTests,
+          {
+            id: "clf",
+            kind: "classify",
+            input: targetId,
+            classifier: "svm_rbf",
+            sweep: { classifier: ["svm_rbf", "random_forest", "logistic"] },
+            validation: ["new_person", "personalized"],
+          },
+        ];
+      }
+    }
+  }
+
+  const candidate = { ...next, steps };
+  return validateDag(candidate.steps, candidate.question?.kind ?? "explore")
+    .length === 0
+    ? candidate
+    : next;
+}
+
+/**
+ * 5-stage personalized, plain-language Guided Co-Pilot interview:
+ * 1. Scientific question -> 2. Participant cohort & contact quality ->
+ * 3. Conditions & comparison design -> 4. Signal cleaning care -> 5. Proof / ML style.
  */
 export function guidedBrainstormTurn(
   messages: readonly { role: "user" | "assistant"; content: string }[],
@@ -633,23 +1008,24 @@ export function guidedBrainstormTurn(
   }
 
   let goal: CompassGoal | null = null;
-  let dataMode: CompassDataMode | null = null;
+  let cohortCare: CohortCare | null = null;
   let design: CompassDesign | null = null;
+  let cleaning: CleaningCare | null = null;
+  let proof: ProofVariation | null = null;
 
   for (const raw of userMsgs) {
     const lower = raw.toLowerCase();
-    // Exact button matches first
     for (const [k, label] of Object.entries(copy.goals) as [
       CompassGoal,
       string,
     ][]) {
       if (raw === label) goal = k;
     }
-    for (const [k, label] of Object.entries(copy.dataModes) as [
-      CompassDataMode,
+    for (const [k, label] of Object.entries(copy.cohorts) as [
+      CohortCare,
       string,
     ][]) {
-      if (raw === label) dataMode = k;
+      if (raw === label) cohortCare = k;
     }
     for (const [k, label] of Object.entries(copy.designs) as [
       CompassDesign,
@@ -657,33 +1033,62 @@ export function guidedBrainstormTurn(
     ][]) {
       if (raw === label) design = k;
     }
-    if (raw === copy.refineRaw) dataMode = "raw_signal";
-    if (raw === copy.refineStored) dataMode = "stored_fast";
-    if (raw === copy.refineCovariates) design = "repeated_covariates";
+    for (const [k, label] of Object.entries(copy.cleanings) as [
+      CleaningCare,
+      string,
+    ][]) {
+      if (raw === label) cleaning = k;
+    }
+    for (const [k, label] of Object.entries(copy.proofs) as [
+      ProofVariation,
+      string,
+    ][]) {
+      if (raw === label) proof = k;
+    }
+    if (raw === copy.refineRaw) cleaning = "raw_strict";
+    if (raw === copy.refineStored) cleaning = "stored_fast";
+    if (raw === copy.refineCovariates) proof = "mixed_covariates";
     if (raw === copy.refinePaired) design = "paired_ab";
 
-    // Bilingual EN/IT free-text keyword inference
     if (!goal) {
       if (/\b(erp|n2|ern|p300)\b|potenzial|epoc/.test(lower)) goal = "erp";
       else if (/connect|connettiv|sincron|wpli|plv|phase|fase/.test(lower))
         goal = "connectivity";
       else if (
-        /foundation|modelli di base|reve|petrus|luna|labram|decod/.test(lower)
+        /foundation|modelli di base|reve|petrus|luna|labram|decod|riconosc/.test(
+          lower
+        )
       )
         goal = "foundation_decode";
-      else if (/topolog|landscape|paesaggio|ball mapper|dinam/.test(lower))
+      else if (
+        /topolog|landscape|paesaggio|ball mapper|dinam|ricorrent/.test(lower)
+      )
         goal = "topology";
-      else if (/longitudinal|covariat|misti|mixed|sonno|sleep/.test(lower))
+      else if (
+        /longitudinal|abitudin|habits|misti|mixed|sonno|sleep/.test(lower)
+      )
         goal = "longitudinal_lmm";
       else if (
-        /oscill|alpha|alfa|theta|beta|1\/f|band|spettro|riposo|rest/.test(lower)
+        /oscill|alpha|alfa|theta|beta|1\/f|band|onde|attent|calma|focus|rest/.test(
+          lower
+        )
       )
         goal = "oscillations";
     }
-    if (/\braw\b|grezz|filtro|filter|pulizia|microvolt/.test(lower))
-      dataMode = "raw_signal";
+    if (/intern|test|tutt/.test(lower) && !cohortCare)
+      cohortCare = "include_internal";
+    else if (
+      /strict|rigoros|alta qualit|high quality|good only/.test(lower) &&
+      !cohortCare
+    )
+      cohortCare = "good_only";
+
+    if (/\braw\b|grezz|filtro|filter|pulizia|strict|delicat/.test(lower))
+      cleaning = /strict|rigoros|muscol|jaw/.test(lower)
+        ? "raw_strict"
+        : "raw_gentle";
     else if (/stored|salvat|precomput|veloc|\bfast\b/.test(lower))
-      dataMode = "stored_fast";
+      cleaning = "stored_fast";
 
     if (
       /covariat|longitudinal|sessioni ripetute|misti|mixed|sonno|sleep/.test(
@@ -697,19 +1102,20 @@ export function guidedBrainstormTurn(
       /\bvs\b|contro|two|due condizioni|confront|compare|paired/.test(lower)
     )
       design = "paired_ab";
+
+    if (/svm|forest|non.?linear/.test(lower)) proof = "nonlinear_ml";
+    else if (/linear|logistic|lda|%/.test(lower)) proof = "linear_ml";
   }
 
   const resolvedGoal: CompassGoal = goal ?? "oscillations";
-  if (resolvedGoal === "erp" || resolvedGoal === "connectivity") {
-    dataMode = "raw_signal";
-  }
 
-  if (!dataMode && userMsgs.length < 3) {
+  // Stage 2: Cohort & Quality Care
+  if (!cohortCare && userMsgs.length === 1) {
     return {
-      reply: copy.askDataMode,
-      options: (Object.keys(copy.dataModes) as CompassDataMode[]).map((k) => ({
-        label: copy.dataModes[k],
-        value: copy.dataModes[k],
+      reply: copy.askCohort,
+      options: (Object.keys(copy.cohorts) as CohortCare[]).map((k) => ({
+        label: copy.cohorts[k],
+        value: copy.cohorts[k],
       })),
       proposed_experiment: null,
       rationale: [],
@@ -718,9 +1124,8 @@ export function guidedBrainstormTurn(
     };
   }
 
-  const resolvedDataMode: CompassDataMode = dataMode ?? "stored_fast";
-
-  if (!design && userMsgs.length < 3) {
+  // Stage 3: Conditions & Comparison Design
+  if (!design && userMsgs.length <= 2) {
     return {
       reply: copy.askDesign,
       options: (Object.keys(copy.designs) as CompassDesign[]).map((k) => ({
@@ -734,23 +1139,83 @@ export function guidedBrainstormTurn(
     };
   }
 
+  // Stage 4: Signal Cleaning Care (ERP & Connectivity inherently clean raw waveform, so ask gentle vs strict or move to proof!)
+  if (
+    !cleaning &&
+    resolvedGoal !== "erp" &&
+    resolvedGoal !== "connectivity" &&
+    userMsgs.length <= 3
+  ) {
+    return {
+      reply: copy.askCleaning,
+      options: (Object.keys(copy.cleanings) as CleaningCare[]).map((k) => ({
+        label: copy.cleanings[k],
+        value: copy.cleanings[k],
+      })),
+      proposed_experiment: null,
+      rationale: [],
+      ready: false,
+      provider: "guided",
+    };
+  }
+
+  // Stage 5: Proof & Validation Style (for oscillations / connectivity / foundation_decode)
+  if (
+    !proof &&
+    resolvedGoal !== "erp" &&
+    resolvedGoal !== "topology" &&
+    userMsgs.length <= 4
+  ) {
+    return {
+      reply: copy.askProof,
+      options: (Object.keys(copy.proofs) as ProofVariation[]).map((k) => ({
+        label: copy.proofs[k],
+        value: copy.proofs[k],
+      })),
+      proposed_experiment: null,
+      rationale: [],
+      ready: false,
+      provider: "guided",
+    };
+  }
+
+  const resolvedCleaning: CleaningCare =
+    cleaning ??
+    (resolvedGoal === "erp"
+      ? "raw_gentle"
+      : resolvedGoal === "connectivity"
+        ? "raw_strict"
+        : "stored_fast");
   const resolvedDesign: CompassDesign = design ?? "paired_ab";
   const rec = buildCompassPipeline({
     goal: resolvedGoal,
-    dataMode: resolvedDataMode,
+    dataMode: resolvedCleaning === "stored_fast" ? "stored_fast" : "raw_signal",
     design: resolvedDesign,
     conditionA: condA,
     conditionB: condB,
   });
 
+  const customized = applyExperimentVariations(rec.experiment, {
+    cohortCare: cohortCare ?? "usable",
+    cleaning: resolvedCleaning,
+    proof:
+      proof ??
+      (resolvedGoal === "foundation_decode"
+        ? "linear_ml"
+        : resolvedDesign === "repeated_covariates" ||
+            resolvedGoal === "longitudinal_lmm"
+          ? "mixed_covariates"
+          : undefined),
+  });
+
   const refineOptions: { label: string; value: string }[] = [];
   if (resolvedGoal !== "erp" && resolvedGoal !== "connectivity") {
     const toggleMode =
-      resolvedDataMode === "stored_fast" ? copy.refineRaw : copy.refineStored;
+      resolvedCleaning === "stored_fast" ? copy.refineRaw : copy.refineStored;
     refineOptions.push({ label: toggleMode, value: toggleMode });
   }
   const toggleDesign =
-    resolvedDesign === "repeated_covariates"
+    resolvedDesign === "repeated_covariates" || proof === "mixed_covariates"
       ? copy.refinePaired
       : copy.refineCovariates;
   refineOptions.push({ label: toggleDesign, value: toggleDesign });
@@ -758,7 +1223,7 @@ export function guidedBrainstormTurn(
   return {
     reply: copy.readyReply,
     options: refineOptions,
-    proposed_experiment: rec.experiment as unknown as Record<string, unknown>,
+    proposed_experiment: customized as unknown as Record<string, unknown>,
     rationale: rec.whySteps.map((w) => ({
       step_id: w.stepId,
       why: w.reason,

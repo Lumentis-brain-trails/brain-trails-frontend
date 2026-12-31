@@ -8,6 +8,7 @@ import {
   STEP_META,
   canConnectKinds,
   connectStepsInDag,
+  describeStepIo,
   disconnectStepsInDag,
   foundationModelAdvisory,
   humanStepBadge,
@@ -125,16 +126,61 @@ function LaneGlyph({
   }
 }
 
+export interface CanvasActiveSample {
+  id: string;
+  colorHex: string;
+  person: string;
+  label?: string | null;
+  steps: Record<string, Record<string, unknown>>;
+}
+
+function formatSampleAtStep(
+  view: Record<string, unknown> | undefined
+): string | null {
+  if (!view) return null;
+  if (typeof view.ball === "number") {
+    return `ball #${view.ball} · mass ${view.ball_mass ?? "?"} · d/r ${view.distance_over_radius ?? "?"}`;
+  }
+  if (Array.isArray(view.xy)) {
+    return `xy (${view.xy.join(", ")}) · dim ${view.dim ?? 2}`;
+  }
+  if (view.named && typeof view.named === "object") {
+    const entries = Object.entries(view.named as Record<string, number>).slice(
+      0,
+      2
+    );
+    if (entries.length > 0) {
+      return entries.map(([k, v]) => `${k}=${v}`).join(" · ");
+    }
+  }
+  if (Array.isArray(view.values)) {
+    const head = (view.values as number[]).slice(0, 3).join(", ");
+    return `dim ${view.dim ?? "?"} · [${head}…]`;
+  }
+  const rest = Object.entries(view)
+    .filter(([k, v]) => k !== "unit" && v !== null && v !== undefined)
+    .slice(0, 2);
+  if (rest.length > 0) {
+    return rest.map(([k, v]) => `${k}=${String(v)}`).join(" · ");
+  }
+  return null;
+}
+
 /**
  * Interactive topological neural workbench: constellation blueprint backdrop, drag-to-pan
- * and free-form node dragging, clipped obsidian-glass cards with vector neuroscience glyphs,
- * 3-layer glowing fiber-optic cables, floating zoom/layout glass HUD, and live pipeline story.
+ * and free-form node dragging, expandable obsidian-glass cards with exact IN -> OUT data
+ * contracts, 3-layer glowing fiber-optic cables, and live random cohort sample tracing.
  */
 export function PipelineCanvas({
   steps,
   layout,
   orientation = "horizontal",
   onToggleOrientation,
+  expandedIds,
+  onToggleExpand,
+  onToggleExpandAll,
+  allExpanded = false,
+  activeSample = null,
   selectedId,
   draggingKind,
   zoom = 1,
@@ -155,6 +201,11 @@ export function PipelineCanvas({
   layout: DagLayout;
   orientation?: DagOrientation;
   onToggleOrientation?: () => void;
+  expandedIds?: ReadonlySet<string>;
+  onToggleExpand?: (id: string) => void;
+  onToggleExpandAll?: () => void;
+  allExpanded?: boolean;
+  activeSample?: CanvasActiveSample | null;
   selectedId: string | null;
   draggingKind: StepKind | null;
   zoom?: number;
@@ -539,11 +590,11 @@ export function PipelineCanvas({
             <path
               d={se.pathD}
               fill="none"
-              stroke="#ffffff"
-              strokeWidth={1.8}
+              stroke={activeSample ? activeSample.colorHex : "#ffffff"}
+              strokeWidth={activeSample ? 2.8 : 1.8}
               strokeDasharray="6 52"
               strokeLinecap="round"
-              strokeOpacity={0.45}
+              strokeOpacity={activeSample ? 0.95 : 0.45}
               className="studio-wire-flow pointer-events-none"
             />
           </g>
@@ -578,19 +629,55 @@ export function PipelineCanvas({
                 strokeOpacity={isSelected ? 1 : 0.86}
                 strokeLinecap="round"
               />
-              {/* Travelling synaptic light packet */}
+              {/* Travelling synaptic light packet (tinted in activeSample color when tracing a cohort sample!) */}
               <path
                 d={e.pathD}
                 fill="none"
-                stroke="#ffffff"
-                strokeWidth={2.2}
-                strokeDasharray="9 54"
+                stroke={activeSample ? activeSample.colorHex : "#ffffff"}
+                strokeWidth={activeSample ? 3 : 2.2}
+                strokeDasharray={activeSample ? "12 44" : "9 54"}
                 strokeLinecap="round"
                 strokeOpacity={
-                  runActive ? 0.92 : isConnectedToSelected ? 0.72 : 0.45
+                  activeSample
+                    ? 0.96
+                    : runActive
+                      ? 0.92
+                      : isConnectedToSelected
+                        ? 0.72
+                        : 0.45
                 }
                 className="studio-wire-flow pointer-events-none"
               />
+              {/* Subtle wire data-type micro-pill */}
+              {!isSelected && (
+                <g
+                  transform={`translate(${e.mx},${e.my})`}
+                  className="pointer-events-none"
+                >
+                  <rect
+                    x={-28}
+                    y={-8}
+                    width={56}
+                    height={16}
+                    rx={8}
+                    style={{
+                      fill: "color-mix(in srgb, var(--surface) 88%, #050811)",
+                      stroke: e.color,
+                    }}
+                    strokeOpacity={0.45}
+                    strokeWidth={0.9}
+                  />
+                  <text
+                    y={3.2}
+                    textAnchor="middle"
+                    style={{ fill: e.color }}
+                    fontSize={8.5}
+                    fontWeight={600}
+                  >
+                    {portLabel(e.portType)}
+                  </text>
+                </g>
+              )}
               {/* Wide invisible click hit-target */}
               <path
                 data-testid={`edge-${e.id}`}
@@ -806,6 +893,11 @@ export function PipelineCanvas({
           const outY = isVert ? n.height : n.height / 2;
           const advisory = foundationModelAdvisory(steps, n.step);
           const sweepCount = Object.keys(n.step.sweep ?? {}).length;
+          const isExpanded = Boolean(expandedIds?.has(n.step.id));
+          const io = describeStepIo(n.step);
+          const sampleLine = activeSample
+            ? formatSampleAtStep(activeSample.steps[n.step.id])
+            : null;
 
           return (
             <g
@@ -817,8 +909,10 @@ export function PipelineCanvas({
                 setHoverId((prev) => (prev === n.step.id ? null : prev))
               }
               onPointerDown={(ev) => {
+                const targetEl = ev.target as Element;
                 if (
-                  (ev.target as Element).getAttribute("data-port") === "out"
+                  targetEl.getAttribute("data-port") === "out" ||
+                  targetEl.closest("[data-action='expand']")
                 ) {
                   return;
                 }
@@ -921,7 +1015,7 @@ export function PipelineCanvas({
               </text>
 
               {sweepCount > 0 ? (
-                <g transform={`translate(${n.width - 42}, 16)`}>
+                <g transform={`translate(${n.width - 66}, 16)`}>
                   <rect
                     width={28}
                     height={19}
@@ -943,7 +1037,7 @@ export function PipelineCanvas({
                 </g>
               ) : (
                 <text
-                  x={n.width - 15}
+                  x={n.width - 42}
                   y={29}
                   textAnchor="end"
                   style={{ fill: "var(--ink-3)" }}
@@ -952,6 +1046,40 @@ export function PipelineCanvas({
                 >
                   {String(nodeIdx + 1).padStart(2, "0")}
                 </text>
+              )}
+
+              {/* Expand / Collapse Card Button (`▾` / `▴`) */}
+              {onToggleExpand && (
+                <g
+                  data-action="expand"
+                  data-testid={`expand-${n.step.id}`}
+                  transform={`translate(${n.width - 32}, 15)`}
+                  className="cursor-pointer"
+                  onClick={(ev) => {
+                    ev.stopPropagation();
+                    onToggleExpand(n.step.id);
+                  }}
+                >
+                  <rect
+                    width={20}
+                    height={20}
+                    rx={6}
+                    style={{
+                      fill: "color-mix(in srgb, var(--ink) 8%, transparent)",
+                    }}
+                  />
+                  <text
+                    x={10}
+                    y={14}
+                    textAnchor="middle"
+                    style={{ fill: "var(--ink-2)" }}
+                    fontSize={11}
+                    fontWeight={700}
+                  >
+                    {isExpanded ? "▴" : "▾"}
+                  </text>
+                  <title>{t("toolbar.expandCard")}</title>
+                </g>
               )}
 
               {/* Middle Row: Bold Human Step Name */}
@@ -1022,6 +1150,96 @@ export function PipelineCanvas({
                   >
                     !
                   </text>
+                </g>
+              )}
+
+              {/* Expanded Card Breakdown: Exact IN -> OUT Data Payloads + Traced Cohort Sample */}
+              {isExpanded && (
+                <g transform="translate(14, 108)">
+                  <line
+                    x1={0}
+                    y1={0}
+                    x2={n.width - 28}
+                    y2={0}
+                    style={{ stroke: "var(--hairline-strong)" }}
+                    strokeWidth={0.9}
+                  />
+                  <text
+                    x={0}
+                    y={18}
+                    style={{ fill: "var(--trail-b)" }}
+                    fontSize={9.5}
+                    fontWeight={700}
+                  >
+                    {t("cardIo.inLabel")}
+                  </text>
+                  <text
+                    x={28}
+                    y={18}
+                    style={{ fill: "var(--ink-2)" }}
+                    fontSize={10}
+                  >
+                    {io.inputPayload.slice(0, 38)}
+                  </text>
+
+                  <text
+                    x={0}
+                    y={37}
+                    style={{ fill: outColor }}
+                    fontSize={9.5}
+                    fontWeight={700}
+                  >
+                    {t("cardIo.outLabel")}
+                  </text>
+                  <text
+                    x={28}
+                    y={37}
+                    style={{ fill: "var(--ink)" }}
+                    fontSize={10}
+                    fontWeight={500}
+                  >
+                    {io.outputPayload.slice(0, 38)}
+                  </text>
+
+                  {activeSample && sampleLine ? (
+                    <g transform="translate(0, 48)">
+                      <rect
+                        width={n.width - 28}
+                        height={24}
+                        rx={7}
+                        fill={activeSample.colorHex}
+                        fillOpacity={0.14}
+                        stroke={activeSample.colorHex}
+                        strokeOpacity={0.5}
+                        strokeWidth={0.9}
+                      />
+                      <circle
+                        cx={10}
+                        cy={12}
+                        r={3.5}
+                        fill={activeSample.colorHex}
+                      />
+                      <text
+                        x={19}
+                        y={15.5}
+                        style={{ fill: "var(--ink)" }}
+                        fontSize={9.8}
+                        fontFamily="monospace"
+                        fontWeight={600}
+                      >
+                        {`${activeSample.id}: ${sampleLine}`.slice(0, 37)}
+                      </text>
+                    </g>
+                  ) : (
+                    <text
+                      x={0}
+                      y={61}
+                      style={{ fill: "var(--ink-3)" }}
+                      fontSize={9.8}
+                    >
+                      {io.paramsLine.slice(0, 44)}
+                    </text>
+                  )}
                 </g>
               )}
 
@@ -1180,6 +1398,15 @@ export function PipelineCanvas({
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
+          {onToggleExpandAll && steps.length > 0 && (
+            <button
+              type="button"
+              onClick={onToggleExpandAll}
+              className="rounded-full border border-hairline bg-surface/90 px-2.5 py-0.5 text-[11px] font-medium text-ink-2 transition-colors hover:border-[var(--trail-b)] hover:text-ink"
+            >
+              {allExpanded ? t("toolbar.collapseAll") : t("toolbar.expandAll")}
+            </button>
+          )}
           {onToggleOrientation && (
             <button
               type="button"

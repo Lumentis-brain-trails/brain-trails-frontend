@@ -13,6 +13,7 @@ export type {
   LabProbeResult,
   LabRun,
   LabRunItem,
+  LabSample,
   LabStop,
   LabVariant,
   OpsClient,

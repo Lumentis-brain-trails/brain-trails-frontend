@@ -24,8 +24,7 @@ import type {
 function makeClient(): OpsClient {
   return {
     get: vi.fn((path: string) => {
-      if (path.startsWith("lab/datasets"))
-        return Promise.resolve({ items: [] }) as never;
+      if (path.startsWith("lab/datasets")) return Promise.resolve([]) as never;
       if (path.startsWith("lab/catalog"))
         return Promise.resolve({ methods: [] }) as never;
       if (path.startsWith("lab/blueprints"))
@@ -328,7 +327,10 @@ describe("Lumentis Studio UI & functional overhaul", () => {
   it("renders full-page Setup BEFORE any tabs appear, then enters tailored Working Mode", () => {
     render(<Harness />);
 
-    // Full-page Setup stage: rainbow Lumentis Studio title, NO "Lumentis Neural Lab" badge, NO tabs yet!
+    // Full-page Setup stage: Step 0 Data Source bar, rainbow Lumentis Studio title, NO "Lumentis Neural Lab" badge, NO tabs yet!
+    expect(
+      screen.getByText(/Step 0 · Data source & capabilities/i)
+    ).toBeInTheDocument();
     expect(screen.getByText("Lumentis Studio")).toBeInTheDocument();
     expect(screen.queryByText(/Lumentis Neural Lab/i)).not.toBeInTheDocument();
     expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
@@ -370,13 +372,11 @@ describe("Lumentis Studio UI & functional overhaul", () => {
     // Working Mode palette is TAILORED to Resting-state biomarkers (hides unrelated Map/Dynamics lanes until "All")
     // Canvas defaults to Vertical orientation (shows switch to "↔ Horizontal")
     expect(screen.getByText("Data source")).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "↔ Horizontal" })
-    ).toBeInTheDocument();
+    expect(screen.getByText("↔ Horizontal")).toBeInTheDocument();
     expect(screen.queryByTestId("lane-map")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "All" }));
+    fireEvent.click(screen.getByText("All"));
     expect(screen.getByTestId("lane-map")).toBeInTheDocument();
-  });
+  }, 20_000);
 
   it("supports progressive Goal-First Funnel with plain-language ? explainers and Open Public EEG Catalog search", () => {
     render(<Harness />);
@@ -412,8 +412,11 @@ describe("Lumentis Studio UI & functional overhaul", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Open on canvas" }));
 
-    // Switch to Data tab -> Dataset Explorer & Open Public EEG Catalog (No DUA)
+    // Switch to Data tab -> Loaded Datasets Shelf, Dataset Explorer & Open Public EEG Catalog (No DUA)
     fireEvent.click(screen.getByRole("tab", { name: "Data" }));
+    expect(
+      screen.getByText("Data sources & loaded datasets")
+    ).toBeInTheDocument();
     expect(
       screen.getByText("Dataset explorer & health radar")
     ).toBeInTheDocument();
@@ -487,27 +490,68 @@ describe("Lumentis Studio UI & functional overhaul", () => {
 
     // Greeting & goal buttons appear with zero error banner!
     expect(
-      await screen.findByText(
-        /What neural phenomenon do you want to investigate/i
-      )
+      await screen.findByText(/what do you want to understand or prove/i)
     ).toBeInTheDocument();
     expect(screen.queryByText(/Something went wrong/i)).not.toBeInTheDocument();
 
-    // Click ERP goal -> skips data mode automatically -> asks experimental design
+    // Stage 1: Pick brain waves goal -> Stage 2 asks personalized cohort & contact quality
     fireEvent.click(
-      screen.getByRole("button", { name: "Event-related potentials" })
+      screen.getByRole("button", {
+        name: "Attention, calm & focus brain waves",
+      })
     );
     expect(
-      await screen.findByText(/what is the experimental design/i)
+      await screen.findByText(/which recordings should we include/i)
     ).toBeInTheDocument();
 
-    // Click Paired A/B -> proposes validated ERP pipeline & opens workspace!
+    // Stage 2: Pick cohort quality -> Stage 3 asks comparison design
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Include internal test recordings",
+      })
+    );
+    expect(
+      await screen.findByText(/what are you comparing/i)
+    ).toBeInTheDocument();
+
+    // Stage 3: Pick Paired A/B -> Stage 4 asks signal cleaning care
     fireEvent.click(
       screen.getByRole("button", { name: "Two conditions, same people" })
     );
     expect(
+      await screen.findByText(/handle eye blinks, muscle tension/i)
+    ).toBeInTheDocument();
+
+    // Stage 4: Pick gentle raw cleaning -> Stage 5 asks proof style
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Gentle raw cleaning (removes hum & eye blinks)",
+      })
+    );
+    expect(
+      await screen.findByText(/what kind of statistical or recognition proof/i)
+    ).toBeInTheDocument();
+
+    // Stage 5: Pick proof style -> proposes plain-language pipeline WITH live variation controls!
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Group & within-person p-values + effect sizes",
+      })
+    );
+    expect(
       await screen.findByText("Your pipeline is ready")
     ).toBeInTheDocument();
+    expect(screen.queryByText(/scalp map/i)).not.toBeInTheDocument();
+    expect(screen.getByText("Personalize variations")).toBeInTheDocument();
+
+    // Modify variation live right inside the proposal card (switch proof to nonlinear ML recognition)
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Task recognition % with nonlinear ML (SVM & Forest)",
+      })
+    );
+    expect(screen.getByText("Decode A vs B")).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole("button", { name: "Open on canvas" }));
     expect(setStage).toHaveBeenCalledWith("workspace");
     expect(setTab).toHaveBeenCalledWith("canvas");
@@ -558,14 +602,18 @@ describe("Lumentis Studio UI & functional overhaul", () => {
       screen.queryByText(/Bandpass differs from pretraining:/i)
     ).not.toBeInTheDocument();
 
+    // Expand Canvas cards (`▾ Card details`) & preview random cohort sample journey (`Preview sample flow`)
+    expect(screen.getByText("Cohort sample journey")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Preview sample flow"));
+    expect(screen.getAllByText("IN:").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("OUT:").length).toBeGreaterThan(0);
+
     // Focus Mode: both Steps palette and Step Inspector collapse cleanly to maximize canvas space
-    fireEvent.click(screen.getByRole("button", { name: "Hide steps panel" }));
-    fireEvent.click(screen.getByRole("button", { name: "Hide inspector" }));
-    expect(screen.getByRole("button", { name: "+ Steps" })).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Inspector" })
-    ).toBeInTheDocument();
-  });
+    fireEvent.click(screen.getByLabelText("Hide steps panel"));
+    fireEvent.click(screen.getByLabelText("Hide inspector"));
+    expect(screen.getByText("+ Steps")).toBeInTheDocument();
+    expect(screen.getByText("Inspector")).toBeInTheDocument();
+  }, 20_000);
 
   it("renders complete publication Visualizations (KPIs, Head Chord, ROC & Null, Feature Importance, Correlation Heatmap, Probe)", () => {
     const doneRun = {

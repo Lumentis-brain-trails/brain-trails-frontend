@@ -21,6 +21,7 @@ import {
   detectCohortQuirks,
   type OpenPublicDataset,
 } from "./lib/publicCatalog";
+import { adaptExperimentForTabularDataset } from "./lib/dag";
 import type { DatasetCreateIn, DatasetOut, Schemas } from "./lib/types";
 import { parseTags } from "./lib/studio";
 import { Modal, Panel } from "./shared";
@@ -38,7 +39,7 @@ const KINDS: DatasetKind[] = ["csv_table", "https_csv", "postgres_readonly"];
 const VISIBILITIES: Visibility[] = ["private", "shared", "public"];
 
 /** Connect an external table OR search & fetch an Open Public EEG benchmark (No DUA required). */
-function DatasetModal({
+export function DatasetModal({
   initialMode = "public",
   onClose,
 }: {
@@ -89,18 +90,14 @@ function DatasetModal({
       void queryClient.invalidateQueries({
         queryKey: ["studio-datasets", env],
       });
-      setExperiment({
-        ...experiment,
-        dataset_id: created.id,
-        question: {
-          kind: "ab",
-          label: "block_kind",
-          a: ds.conditions[0],
-          b: ds.conditions[1],
-          min_days: 5,
-          max_days: 30,
-        },
-      });
+      setExperiment(
+        adaptExperimentForTabularDataset(experiment, {
+          id: created.id,
+          name: created.name,
+          labels:
+            created.labels.length > 0 ? created.labels : [...ds.conditions],
+        })
+      );
       toast(
         "success",
         t("connected", { name: created.name, rows: created.n_rows })
@@ -410,7 +407,8 @@ export function CohortTab() {
   const t = useTranslations("console.pipelineLab.studio.cohort");
   const ts = useTranslations("console.pipelineLab.studio");
   const errorText = useErrorText();
-  const { client, env, options, experiment, setExperiment } = useStudio();
+  const { client, env, options, experiment, setExperiment, setTab } =
+    useStudio();
   const [modalMode, setModalMode] = useState<"public" | "custom" | null>(null);
   const [inspectedKey, setInspectedKey] = useState<string | null>(null);
   const filters: Filters = experiment.filters ?? {
@@ -433,6 +431,9 @@ export function CohortTab() {
     queryFn: () => client.get<DatasetOut[]>("lab/datasets"),
     enabled: env !== null,
   });
+  const datasetsList = Array.isArray(datasets.data) ? datasets.data : [];
+  const activeDataset =
+    datasetsList.find((d) => d.id === experiment.dataset_id) ?? null;
 
   const archive = useQuery({
     queryKey: ["archive-recordings", env, filters.device, filters.min_quality],
@@ -533,20 +534,28 @@ export function CohortTab() {
               })}
             </div>
           )}
-          {((datasets.data ?? []).length > 0 ||
-            Boolean(experiment.dataset_id)) && (
+          {(datasetsList.length > 0 || Boolean(experiment.dataset_id)) && (
             <Field label={ts("dataset")}>
               <Select
                 value={experiment.dataset_id ?? ""}
-                onChange={(e) =>
-                  setExperiment({
-                    ...experiment,
-                    dataset_id: e.target.value || null,
-                  })
-                }
+                onChange={(e) => {
+                  const nextId = e.target.value || null;
+                  if (!nextId) {
+                    setExperiment({ ...experiment, dataset_id: null });
+                    return;
+                  }
+                  const picked = datasetsList.find((d) => d.id === nextId);
+                  if (picked) {
+                    setExperiment(
+                      adaptExperimentForTabularDataset(experiment, picked)
+                    );
+                  } else {
+                    setExperiment({ ...experiment, dataset_id: nextId });
+                  }
+                }}
               >
                 <option value="">{ts("datasetArchive")}</option>
-                {(datasets.data ?? []).map((d) => (
+                {datasetsList.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.name}
                   </option>
@@ -595,26 +604,203 @@ export function CohortTab() {
         </div>
       </Panel>
       <div className="space-y-5">
-        {/* Touch-to-Filter Visual Distributions & Deterministic Dataset Quirk Radar */}
-        {options && (
-          <Panel
-            title={t("explorer.title")}
-            subtitle={t("explorer.subtitle")}
-            action={
-              <div className="flex flex-wrap gap-2">
-                <Button size="sm" onClick={() => setModalMode("public")}>
-                  {t("publicCatalog.openButton")}
-                </Button>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => setModalMode("custom")}
-                >
-                  {t("connectDatabase")}
-                </Button>
+        {/* Loaded & Fetched Datasets Library Shelf ("Load" page right on Data tab!) */}
+        <Panel
+          title={t("loadedShelf.title")}
+          subtitle={t("loadedShelf.subtitle")}
+          action={
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" onClick={() => setModalMode("public")}>
+                {t("publicCatalog.openButton")}
+              </Button>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => setModalMode("custom")}
+              >
+                {t("connectDatabase")}
+              </Button>
+            </div>
+          }
+        >
+          <div className="grid gap-3 md:grid-cols-2">
+            {/* Built-in Brain Trails EEG Archive Source Card */}
+            <div
+              className={cn(
+                "flex flex-col justify-between rounded-xl border p-3.5 transition-all",
+                !experiment.dataset_id
+                  ? "border-emerald-400/60 bg-emerald-500/10 shadow-xs"
+                  : "border-hairline bg-surface hover:border-hairline-strong"
+              )}
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10.5px] font-bold tracking-wider text-emerald-400 uppercase">
+                    {t("loadedShelf.archiveBadge")}
+                  </span>
+                  {!experiment.dataset_id && (
+                    <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-300">
+                      {t("loadedShelf.activeBadge")}
+                    </span>
+                  )}
+                </div>
+                <div className="mt-1 text-[13.5px] font-semibold text-ink">
+                  {ts("datasetArchive")}
+                </div>
+                <p className="mt-0.5 text-[12px] text-ink-2">
+                  {t("loadedShelf.archiveMeta", {
+                    n: options?.research_recordings ?? 0,
+                    total: options?.recordings ?? 0,
+                  })}
+                </p>
               </div>
+              {experiment.dataset_id && (
+                <div className="mt-3">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() =>
+                      setExperiment({ ...experiment, dataset_id: null })
+                    }
+                  >
+                    {t("loadedShelf.loadButton")}
+                  </Button>
+                </div>
+              )}
+            </div>
+
+            {/* Fetched Public & Uploaded External Datasets */}
+            {datasetsList.map((ds) => {
+              const isLoaded = experiment.dataset_id === ds.id;
+              return (
+                <div
+                  key={ds.id}
+                  className={cn(
+                    "flex flex-col justify-between rounded-xl border p-3.5 transition-all",
+                    isLoaded
+                      ? "border-emerald-400/60 bg-emerald-500/10 shadow-xs"
+                      : "border-hairline bg-surface hover:border-hairline-strong"
+                  )}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10.5px] font-bold tracking-wider text-[var(--trail-b)] uppercase">
+                        {ds.kind}
+                      </span>
+                      {isLoaded && (
+                        <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-300">
+                          {t("loadedShelf.activeBadge")}
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-1 truncate text-[13.5px] font-semibold text-ink">
+                      {ds.name}
+                    </div>
+                    <p className="mt-0.5 text-[12px] text-ink-2">
+                      {t("loadedShelf.datasetMeta", {
+                        people: ds.n_people,
+                        rows: ds.n_rows,
+                        features: ds.feature_names.length,
+                      })}
+                    </p>
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {!isLoaded ? (
+                      <Button
+                        size="sm"
+                        onClick={() =>
+                          setExperiment(
+                            adaptExperimentForTabularDataset(experiment, ds)
+                          )
+                        }
+                      >
+                        {t("loadedShelf.loadButton")}
+                      </Button>
+                    ) : (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => setTab("canvas")}
+                      >
+                        {t("loadedShelf.openPipeline")}
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </Panel>
+
+        {/* Active Fetched / Connected Dataset Explorer Canvas (shown whenever dataset_id is loaded!) */}
+        {activeDataset && (
+          <Panel
+            title={activeDataset.name}
+            subtitle={activeDataset.description || t("loadedShelf.activeSub")}
+            action={
+              <Button size="sm" onClick={() => setTab("canvas")}>
+                {t("loadedShelf.openPipeline")}
+              </Button>
             }
           >
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="rounded-xl border border-hairline bg-surface p-3">
+                <div className="text-[11px] font-semibold tracking-wider text-emerald-400 uppercase">
+                  {t("loadedShelf.kpiCohort")}
+                </div>
+                <div className="mt-1 text-lg font-bold text-ink">
+                  {t("loadedShelf.datasetMeta", {
+                    people: activeDataset.n_people,
+                    rows: activeDataset.n_rows,
+                    features: activeDataset.feature_names.length,
+                  })}
+                </div>
+              </div>
+              <div className="rounded-xl border border-hairline bg-surface p-3">
+                <div className="text-[11px] font-semibold tracking-wider text-[var(--trail-b)] uppercase">
+                  {t("loadedShelf.kpiConditions")}
+                </div>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {activeDataset.labels.map((lbl) => (
+                    <span
+                      key={lbl}
+                      className="rounded-full border border-[var(--trail-b)]/40 bg-[var(--trail-b)]/12 px-2.5 py-0.5 text-[12px] font-medium text-ink"
+                    >
+                      {lbl}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div className="rounded-xl border border-hairline bg-surface p-3">
+                <div className="text-[11px] font-semibold tracking-wider text-[var(--trail-c)] uppercase">
+                  {t("loadedShelf.kpiCapabilities")}
+                </div>
+                <p className="mt-1 text-[12px] leading-snug text-ink-2">
+                  {t("loadedShelf.tabularNote")}
+                </p>
+              </div>
+            </div>
+            <div className="mt-3.5 rounded-xl border border-hairline bg-surface p-3">
+              <div className="mb-2 text-[11px] font-semibold tracking-wider text-ink-2 uppercase">
+                {t("loadedShelf.featuresHeading")}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {activeDataset.feature_names.map((fn) => (
+                  <span
+                    key={fn}
+                    className="rounded-lg border border-hairline bg-surface-2 px-2.5 py-1 font-mono text-[11.5px] text-ink"
+                  >
+                    {fn}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </Panel>
+        )}
+
+        {/* Touch-to-Filter Visual Distributions & Deterministic Dataset Quirk Radar (Archive mode) */}
+        {!activeDataset && options && (
+          <Panel title={t("explorer.title")} subtitle={t("explorer.subtitle")}>
             <div className="grid gap-4 md:grid-cols-3">
               {/* Block / Task Distribution (Click to toggle block_kind filter) */}
               <div className="rounded-xl border border-hairline bg-surface p-3">
@@ -805,200 +991,208 @@ export function CohortTab() {
           </Panel>
         )}
 
-        <Panel title={t("archiveTitle")}>
-          {experiment.dataset_id && (
-            <p className="mb-3 rounded-lg bg-surface-2 px-3 py-2 text-[13px] text-ink">
-              {t("usingDataset")}
-            </p>
-          )}
-          {archive.isPending && env !== null && <Spinner />}
-          {archive.error && <ErrorBanner message={errorText(archive.error)} />}
-          {archive.data && archive.data.length === 0 && (
-            <p className="text-[13px] text-ink-2">{t("archiveEmpty")}</p>
-          )}
-          {archive.data && archive.data.length > 0 && (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-[13px]">
-                <thead className="text-[12px] text-ink-2">
-                  <tr>
-                    <th className="py-2 pr-3">{t("cols.person")}</th>
-                    <th className="py-2 pr-3">{t("cols.month")}</th>
-                    <th className="py-2 pr-3">{t("cols.protocol")}</th>
-                    <th className="py-2 pr-3">{t("cols.blocks")}</th>
-                    <th className="py-2 pr-3">{t("cols.device")}</th>
-                    <th className="py-2 pr-3">{t("cols.quality")}</th>
-                    <th className="py-2 pr-3">{t("cols.duration")}</th>
-                    <th className="py-2 pr-3">{t("explorer.flagsCol")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {archive.data.map((r) => {
-                    const isOpen = inspectedKey === r.key;
-                    const shortSession =
-                      r.duration_s !== null && r.duration_s < 180;
-                    const noReve = r.derivatives && !r.derivatives.reve;
-                    return (
-                      <tr
-                        key={r.key}
-                        onClick={() =>
-                          setInspectedKey((k) => (k === r.key ? null : r.key))
-                        }
-                        className={cn(
-                          "cursor-pointer border-t border-hairline transition-colors hover:bg-surface-2/70",
-                          isOpen && "bg-surface-2"
-                        )}
-                      >
-                        <td className="py-2 pr-3 font-mono text-[12px]">
-                          {r.person_key.slice(0, 8)}
-                        </td>
-                        <td className="py-2 pr-3">{r.month}</td>
-                        <td className="py-2 pr-3">{r.protocol ?? "—"}</td>
-                        <td className="py-2 pr-3">
-                          <span className="inline-flex flex-wrap gap-1">
-                            {r.blocks.length > 0
-                              ? r.blocks.slice(0, 3).map((b) => (
-                                  <span
-                                    key={b}
-                                    className="rounded bg-surface-3 px-1.5 py-0.5 text-[11px]"
-                                  >
-                                    {b}
-                                  </span>
-                                ))
-                              : "0"}
-                          </span>
-                        </td>
-                        <td className="py-2 pr-3">{r.device ?? "—"}</td>
-                        <td className="py-2 pr-3">{r.quality ?? "—"}</td>
-                        <td className="py-2 pr-3">
-                          {r.duration_s != null
-                            ? t("minutes", { m: Math.round(r.duration_s / 60) })
-                            : "—"}
-                        </td>
-                        <td className="py-2 pr-3">
-                          <span className="inline-flex flex-wrap gap-1 text-[10.5px]">
-                            {shortSession && (
-                              <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-amber-300">
-                                {t("explorer.shortBadge")}
-                              </span>
-                            )}
-                            {noReve && (
-                              <span className="rounded-full bg-surface-3 px-2 py-0.5 text-ink-3">
-                                {t("explorer.noReveBadge")}
-                              </span>
-                            )}
-                            {!shortSession && !noReve && (
-                              <span className="rounded-full bg-emerald-500/12 px-2 py-0.5 text-emerald-400">
-                                {t("explorer.cleanBadge")}
-                              </span>
-                            )}
-                          </span>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-
-          {/* Recording X-Ray Drawer when clicking any row */}
-          {inspectedKey && (
-            <div className="mt-4 rounded-2xl border border-[var(--trail-b)]/35 bg-surface p-4">
-              <div className="mb-2.5 flex items-center justify-between">
-                <div className="text-[13px] font-semibold text-ink">
-                  {t("explorer.xrayTitle", { id: inspectedKey.slice(0, 8) })}
-                </div>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => setInspectedKey(null)}
-                >
-                  {ts("close")}
-                </Button>
+        {!activeDataset && (
+          <Panel title={t("archiveTitle")}>
+            {experiment.dataset_id && (
+              <p className="mb-3 rounded-lg bg-surface-2 px-3 py-2 text-[13px] text-ink">
+                {t("usingDataset")}
+              </p>
+            )}
+            {archive.isPending && env !== null && <Spinner />}
+            {archive.error && (
+              <ErrorBanner message={errorText(archive.error)} />
+            )}
+            {archive.data && archive.data.length === 0 && (
+              <p className="text-[13px] text-ink-2">{t("archiveEmpty")}</p>
+            )}
+            {archive.data && archive.data.length > 0 && (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-[13px]">
+                  <thead className="text-[12px] text-ink-2">
+                    <tr>
+                      <th className="py-2 pr-3">{t("cols.person")}</th>
+                      <th className="py-2 pr-3">{t("cols.month")}</th>
+                      <th className="py-2 pr-3">{t("cols.protocol")}</th>
+                      <th className="py-2 pr-3">{t("cols.blocks")}</th>
+                      <th className="py-2 pr-3">{t("cols.device")}</th>
+                      <th className="py-2 pr-3">{t("cols.quality")}</th>
+                      <th className="py-2 pr-3">{t("cols.duration")}</th>
+                      <th className="py-2 pr-3">{t("explorer.flagsCol")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {archive.data.map((r) => {
+                      const isOpen = inspectedKey === r.key;
+                      const shortSession =
+                        r.duration_s !== null && r.duration_s < 180;
+                      const noReve = r.derivatives && !r.derivatives.reve;
+                      return (
+                        <tr
+                          key={r.key}
+                          onClick={() =>
+                            setInspectedKey((k) => (k === r.key ? null : r.key))
+                          }
+                          className={cn(
+                            "cursor-pointer border-t border-hairline transition-colors hover:bg-surface-2/70",
+                            isOpen && "bg-surface-2"
+                          )}
+                        >
+                          <td className="py-2 pr-3 font-mono text-[12px]">
+                            {r.person_key.slice(0, 8)}
+                          </td>
+                          <td className="py-2 pr-3">{r.month}</td>
+                          <td className="py-2 pr-3">{r.protocol ?? "—"}</td>
+                          <td className="py-2 pr-3">
+                            <span className="inline-flex flex-wrap gap-1">
+                              {r.blocks.length > 0
+                                ? r.blocks.slice(0, 3).map((b) => (
+                                    <span
+                                      key={b}
+                                      className="rounded bg-surface-3 px-1.5 py-0.5 text-[11px]"
+                                    >
+                                      {b}
+                                    </span>
+                                  ))
+                                : "0"}
+                            </span>
+                          </td>
+                          <td className="py-2 pr-3">{r.device ?? "—"}</td>
+                          <td className="py-2 pr-3">{r.quality ?? "—"}</td>
+                          <td className="py-2 pr-3">
+                            {r.duration_s != null
+                              ? t("minutes", {
+                                  m: Math.round(r.duration_s / 60),
+                                })
+                              : "—"}
+                          </td>
+                          <td className="py-2 pr-3">
+                            <span className="inline-flex flex-wrap gap-1 text-[10.5px]">
+                              {shortSession && (
+                                <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-amber-300">
+                                  {t("explorer.shortBadge")}
+                                </span>
+                              )}
+                              {noReve && (
+                                <span className="rounded-full bg-surface-3 px-2 py-0.5 text-ink-3">
+                                  {t("explorer.noReveBadge")}
+                                </span>
+                              )}
+                              {!shortSession && !noReve && (
+                                <span className="rounded-full bg-emerald-500/12 px-2 py-0.5 text-emerald-400">
+                                  {t("explorer.cleanBadge")}
+                                </span>
+                              )}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
-              {detail.isPending && <Spinner />}
-              {detail.data && (
-                <div className="grid gap-3 text-[12px] sm:grid-cols-3">
-                  <div className="rounded-xl border border-hairline bg-surface-2/60 p-3">
-                    <div className="font-semibold text-ink-2">
-                      {t("explorer.sensorContact")}
-                    </div>
-                    <div className="mt-1.5 space-y-1">
-                      {Object.entries(
-                        detail.data.quality?.good_contact_by_channel ?? {}
-                      ).map(([ch, share]) => (
-                        <div key={ch} className="flex items-center gap-2">
-                          <span className="w-10 font-mono text-[11px]">
-                            {ch}
-                          </span>
-                          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-3">
-                            <div
-                              className="h-full rounded-full bg-emerald-400"
-                              style={{
-                                width: `${Math.round(Number(share) * 100)}%`,
-                              }}
-                            />
-                          </div>
-                          <span className="font-mono text-[11px] text-ink-2">
-                            {`${Math.round(Number(share) * 100)}%`}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
+            )}
+
+            {/* Recording X-Ray Drawer when clicking any row */}
+            {inspectedKey && (
+              <div className="mt-4 rounded-2xl border border-[var(--trail-b)]/35 bg-surface p-4">
+                <div className="mb-2.5 flex items-center justify-between">
+                  <div className="text-[13px] font-semibold text-ink">
+                    {t("explorer.xrayTitle", { id: inspectedKey.slice(0, 8) })}
                   </div>
-                  <div className="rounded-xl border border-hairline bg-surface-2/60 p-3">
-                    <div className="font-semibold text-ink-2">
-                      {t("explorer.signalHealth")}
-                    </div>
-                    <div className="mt-1.5 space-y-1 text-ink-2">
-                      <div>
-                        {t("explorer.windowsCount", {
-                          n: detail.data.n_windows,
-                        })}
-                      </div>
-                      {detail.data.quality?.artefact != null && (
-                        <div>
-                          {t("explorer.artefactShare", {
-                            pct: Math.round(detail.data.quality.artefact * 100),
-                          })}
-                        </div>
-                      )}
-                      {detail.data.superseded.length > 0 && (
-                        <div className="text-amber-300">
-                          {t("explorer.repeatedBlocks", {
-                            n: detail.data.superseded.length,
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                  <div className="rounded-xl border border-hairline bg-surface-2/60 p-3">
-                    <div className="font-semibold text-ink-2">
-                      {t("explorer.derivativesTitle")}
-                    </div>
-                    <div className="mt-1.5 flex flex-wrap gap-1.5">
-                      {(["raw", "clean", "features", "reve"] as const).map(
-                        (dk) => (
-                          <span
-                            key={dk}
-                            className={cn(
-                              "rounded-full border px-2 py-0.5 text-[11px] font-medium",
-                              detail.data.recording.derivatives[dk]
-                                ? "border-emerald-500/35 bg-emerald-500/12 text-emerald-300"
-                                : "border-hairline bg-surface-3 text-ink-3"
-                            )}
-                          >
-                            {`${dk.toUpperCase()} ${detail.data.recording.derivatives[dk] ? "✓" : "—"}`}
-                          </span>
-                        )
-                      )}
-                    </div>
-                  </div>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setInspectedKey(null)}
+                  >
+                    {ts("close")}
+                  </Button>
                 </div>
-              )}
-            </div>
-          )}
-        </Panel>
+                {detail.isPending && <Spinner />}
+                {detail.data && (
+                  <div className="grid gap-3 text-[12px] sm:grid-cols-3">
+                    <div className="rounded-xl border border-hairline bg-surface-2/60 p-3">
+                      <div className="font-semibold text-ink-2">
+                        {t("explorer.sensorContact")}
+                      </div>
+                      <div className="mt-1.5 space-y-1">
+                        {Object.entries(
+                          detail.data.quality?.good_contact_by_channel ?? {}
+                        ).map(([ch, share]) => (
+                          <div key={ch} className="flex items-center gap-2">
+                            <span className="w-10 font-mono text-[11px]">
+                              {ch}
+                            </span>
+                            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-3">
+                              <div
+                                className="h-full rounded-full bg-emerald-400"
+                                style={{
+                                  width: `${Math.round(Number(share) * 100)}%`,
+                                }}
+                              />
+                            </div>
+                            <span className="font-mono text-[11px] text-ink-2">
+                              {`${Math.round(Number(share) * 100)}%`}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="rounded-xl border border-hairline bg-surface-2/60 p-3">
+                      <div className="font-semibold text-ink-2">
+                        {t("explorer.signalHealth")}
+                      </div>
+                      <div className="mt-1.5 space-y-1 text-ink-2">
+                        <div>
+                          {t("explorer.windowsCount", {
+                            n: detail.data.n_windows,
+                          })}
+                        </div>
+                        {detail.data.quality?.artefact != null && (
+                          <div>
+                            {t("explorer.artefactShare", {
+                              pct: Math.round(
+                                detail.data.quality.artefact * 100
+                              ),
+                            })}
+                          </div>
+                        )}
+                        {detail.data.superseded.length > 0 && (
+                          <div className="text-amber-300">
+                            {t("explorer.repeatedBlocks", {
+                              n: detail.data.superseded.length,
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    <div className="rounded-xl border border-hairline bg-surface-2/60 p-3">
+                      <div className="font-semibold text-ink-2">
+                        {t("explorer.derivativesTitle")}
+                      </div>
+                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                        {(["raw", "clean", "features", "reve"] as const).map(
+                          (dk) => (
+                            <span
+                              key={dk}
+                              className={cn(
+                                "rounded-full border px-2 py-0.5 text-[11px] font-medium",
+                                detail.data.recording.derivatives[dk]
+                                  ? "border-emerald-500/35 bg-emerald-500/12 text-emerald-300"
+                                  : "border-hairline bg-surface-3 text-ink-3"
+                              )}
+                            >
+                              {`${dk.toUpperCase()} ${detail.data.recording.derivatives[dk] ? "✓" : "—"}`}
+                            </span>
+                          )
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </Panel>
+        )}
       </div>
       {modalMode && (
         <DatasetModal

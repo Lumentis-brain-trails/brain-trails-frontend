@@ -1279,6 +1279,17 @@
         "compass": {
           "title": "Pipeline compass",
           "intro": "Three questions lead to a pipeline you can run as it is, with the reason for every step.",
+          "dataSetup": {
+            "eyebrow": "Step 0 · Data source & capabilities",
+            "archiveName": "Brain Trails EEG Archive ({env})",
+            "rawCapTag": "4-ch 256 Hz raw EEG + windows + metadata",
+            "archiveCounts": "{consented} consented · {total} total recordings",
+            "unlockInternal": "Include internal test recordings",
+            "tabularTag": "Tabular features · {people} people · {rows} rows · {features} markers",
+            "conditionsTag": "Conditions: {list}",
+            "switchAria": "Active dataset source",
+            "fetchPublic": "Load public EEG dataset"
+          },
           "hero": {
             "title": "Design your next EEG discovery",
             "subtitle": "Start from a plain-language research goal, explore your dataset's quirks, or let the co-pilot guide you step by step.",
@@ -1298,14 +1309,74 @@
             "runNow": "Run experiment now"
           },
           "copilotFlow": {
-            "welcome": "Welcome! Let's design your EEG experiment step by step. What neural phenomenon do you want to investigate?",
-            "askDataMode": "Great choice! Would you like to use precomputed features (runs in seconds) or clean the raw EEG signal with custom filters?",
-            "askDesign": "Almost there — what is the experimental design of your study?",
-            "readyReply": "Your validated pipeline is ready! Open it in the workspace to inspect or tweak every node, or run it right away.",
-            "refineRaw": "Switch to raw EEG signal cleaning",
-            "refineStored": "Switch to fast stored features",
-            "refineCovariates": "Control for longitudinal covariates (sleep, stress)",
-            "refinePaired": "Compare {a} vs {b} within participants"
+            "progress": "Personalizing your setup · Step {step} of {total}",
+            "welcome": "Welcome! Let's take a moment to personalize your EEG experiment step by step. First, what do you want to understand or prove?",
+            "askCohort": "Great. Next, which recordings should we include, and how strict should we be about headband contact quality?",
+            "askDesign": "How are your tasks or sessions structured, and what are you comparing?",
+            "askCleaning": "How should we handle eye blinks, muscle tension, and electrical noise in the signal?",
+            "askProof": "Almost done — what kind of statistical or recognition proof do you want at the end?",
+            "readyReply": "Here is your personalized experiment in plain language. You can fine-tune any variation directly below before opening or running it.",
+            "refineRaw": "Switch to strict raw-signal cleaning",
+            "refineStored": "Switch to fast pre-cleaned summaries",
+            "refineCovariates": "Also control for sleep, fatigue & stress",
+            "refinePaired": "Compare {a} vs {b} within participants",
+            "cohorts": {
+              "usable": "All usable recordings (good + usable contact)",
+              "good_only": "Strict high-quality contact only",
+              "include_internal": "Include internal test recordings"
+            },
+            "cleanings": {
+              "stored_fast": "Pre-cleaned summaries (fastest, runs in seconds)",
+              "raw_gentle": "Gentle raw cleaning (removes hum & eye blinks)",
+              "raw_strict": "Strict cleaning (also removes jaw & movement bursts)"
+            },
+            "proofs": {
+              "hypothesis_stats": "Group & within-person p-values + effect sizes",
+              "mixed_covariates": "Statistics adjusted for sleep, fatigue & stress",
+              "linear_ml": "Task recognition % on new people (linear ML)",
+              "nonlinear_ml": "Task recognition % with nonlinear ML (SVM & Forest)"
+            }
+          },
+          "customizer": {
+            "readySub": "Personalized blueprint ready — adjust any variation below",
+            "intro": "Each step below is described in plain language. Use the controls underneath to swap variations live.",
+            "heading": "Personalize variations",
+            "nameLabel": "Experiment name",
+            "namePlaceholder": "e.g. Instruction A vs B Attention Study",
+            "cohortLabel": "Participants & sensor contact quality",
+            "cleaningLabel": "Signal cleaning care",
+            "markersLabel": "What to extract from the EEG",
+            "markers": {
+              "waves": "Sensor brain waves (focus, calm & balance)",
+              "reve": "REVE Brain Foundation Model",
+              "both": "Compare REVE vs classical waves"
+            },
+            "proofLabel": "How to prove or test your hypothesis"
+          },
+          "plainSteps": {
+            "preprocess": "Filters out power-line hum, drifts, and eye blinks across the 4 headband sensors (TP9, AF7, AF8, TP10).",
+            "quality_gate": "Skips 4-second windows where headband contact dropped or strong movement/muscle artefacts occurred.",
+            "window": "Slices the continuous EEG into overlapping time windows ready for analysis.",
+            "epoch": "Cuts short millisecond segments right around each stimulus or response event.",
+            "encode": "Extracts numerical representations from each window (classical wave bands or a pretrained Brain Foundation Model).",
+            "join": "Combines multiple feature sets side by side on the same standardized scale.",
+            "spectral_neuro": "Measures calm alpha, focused frontal rhythms, left-right frontal balance, and background excitability per sensor.",
+            "connectivity": "Measures timing coordination between frontal and temporal sensors while ignoring shared electrical leakage.",
+            "erp": "Averages event-locked brain waves to measure peak reaction size and speed in milliseconds.",
+            "classical": "Summarizes standard delta, theta, alpha, beta, and gamma band power at each sensor.",
+            "reduce": "Compresses high-dimensional markers into each person's or cohort's main directions of variation.",
+            "graph": "Groups nearby brain windows into a connected map of recurring mental states.",
+            "percolation": "Finds the natural distance threshold where states connect into one continuous landscape.",
+            "neurometrics": "Measures how widely and unpredictably a person moves across their map of mental states.",
+            "navigation": "Computes optimal paths toward a target brain state across the person's landscape.",
+            "nf_target": "Learns which regions of a person's brain map correspond to higher task performance.",
+            "dynamic_states": "Identifies recurring dynamic states, average stay duration, and state-to-state transition routes.",
+            "reliability": "Checks whether a person's state occupancy holds reliably across split halves and days.",
+            "growth": "Tracks how a person's map of brain states expands or stabilizes across sessions.",
+            "redraw": "Tests how stable the brain map stays when refitted as new sessions arrive.",
+            "classify": "Trains a cross-person decoder to measure what % of unseen participants' conditions are recognized accurately.",
+            "stats": "Runs person-level statistical tests (p-values, confidence intervals, and effect sizes) with false-discovery protection.",
+            "mixed_model": "Fits longitudinal Mixed Models separating true condition effects from daily sleep, fatigue, and stress."
           },
           "starters": {
             "title": "Quick-start research pipelines",
@@ -1362,6 +1433,15 @@
             "longitudinal_lmm": "Follows the same people across multiple sessions using Linear Mixed Models so daily factors like sleep, fatigue, or stress are separated from true change.",
             "stored_fast": "Uses pre-extracted clean summaries from the archive — runs across the whole cohort in seconds.",
             "raw_signal": "Loads raw microvolt waveforms so you control bandpass filtering, notch removal, blink subtraction, and ASR artefact cleaning.",
+            "raw_gentle": "Cleans raw microvolt waveforms gently (power-line notch + eye-blink subtraction) without aggressive burst clipping.",
+            "raw_strict": "Applies full raw waveform cleaning including Artifact Subspace Reconstruction (ASR) and muscle/motion rejection.",
+            "cohort_usable": "Includes recordings graded 'good' or 'usable' so you keep strong statistical power while excluding failed contact.",
+            "cohort_good": "Restricts the cohort strictly to recordings with top-grade sensor contact across all 4 headband electrodes.",
+            "cohort_internal": "Includes unconsented internal team/test recordings — useful on dev or beta environments with 0 public research recordings.",
+            "proof_stats": "Computes classical p-values, effect sizes (Cohen's d / rank-biserial), and FDR correction across participants.",
+            "proof_mixed": "Adds Linear Mixed Models to control for repeated sessions and daily sleep, fatigue, stress, and focus questionnaires.",
+            "proof_linear_ml": "Evaluates out-of-sample task recognition accuracy (% / AUC) on unseen people using transparent linear weights.",
+            "proof_nonlinear_ml": "Tests whether nonlinear RBF-SVM and Random Forest decoders boost task recognition % over a linear baseline.",
             "paired_ab": "Compares Condition A vs Condition B within the same participants, cancelling out person-to-person baseline differences.",
             "multi_condition": "Explores and summarizes markers across every block or condition present in the dataset.",
             "repeated_covariates": "Accounts for repeated sessions per participant and tests covariates like sleep, fatigue, stress, and focus."
@@ -1515,6 +1595,22 @@
           "archiveTitle": "EEG archive preview",
           "archiveEmpty": "No research-consented recordings match.",
           "connectDatabase": "Upload CSV / connect SQL",
+          "loadedShelf": {
+            "title": "Data sources & loaded datasets",
+            "subtitle": "Pick which database or fetched public dataset feeds your pipeline — applicable steps and condition labels adapt automatically.",
+            "archiveBadge": "Native EEG archive",
+            "activeBadge": "Loaded ✓",
+            "archiveMeta": "{n} research recordings ({total} total on this environment) · raw 256 Hz + stored embeddings",
+            "datasetMeta": "{people} participants · {rows} rows · {features} features",
+            "loadButton": "Load into Studio",
+            "openPipeline": "Open on Pipeline →",
+            "activeSub": "Loaded external dataset — ready to run on the Pipeline tab",
+            "kpiCohort": "Loaded cohort size",
+            "kpiConditions": "Available conditions / labels",
+            "kpiCapabilities": "Applicable pipeline steps",
+            "tabularNote": "Provides pre-extracted feature rows & labels: supports hypothesis tests, Mixed Models, ML recognition, PCA/t-SNE, and State Landscapes.",
+            "featuresHeading": "Extracted feature columns passed into the pipeline"
+          },
           "explorer": {
             "title": "Dataset explorer & health radar",
             "subtitle": "Click any distribution bar to filter your cohort, inspect automatic dataset quirk flags, or click a recording row below for a sensor X-ray.",
@@ -1668,6 +1764,21 @@
             "graph": "Landscape",
             "measures": "Metrics"
           },
+          "cardIo": {
+            "inLabel": "IN:",
+            "outLabel": "OUT:"
+          },
+          "sampleTrace": {
+            "title": "Cohort sample journey",
+            "liveSub": "Click a traced cohort window ({n} drawn) to see its values inside every card",
+            "designSub": "Follows {n} random windows across participants & conditions on every run",
+            "previewButton": "Preview sample flow",
+            "stopPreview": "Hide sample preview",
+            "poolAria": "Number of random samples to trace",
+            "poolN": "Trace {n} samples",
+            "shuffleSeed": "Shuffle random seed",
+            "drawAnother": "+ Another sample"
+          },
           "questionBar": {
             "mode": "Question",
             "ab": "Compare A vs B",
@@ -1697,6 +1808,9 @@
             "resetLayout": "Auto-layout",
             "vertical": "↕ Vertical",
             "horizontal": "↔ Horizontal",
+            "expandCard": "Expand / collapse data & parameter details",
+            "expandAll": "▾ Card details",
+            "collapseAll": "▴ Compact cards",
             "duplicate": "Duplicate",
             "presets": "Cleaning preset…",
             "hidePalette": "Hide steps panel",
@@ -1880,7 +1994,7 @@
           "raincloudNoTest": "Add a statistics step to test the difference.",
           "effectsTitle": "Effect sizes",
           "effectsCaption": "Stars mark corrected significance: * q < .05, ** q < .01, *** q < .001.",
-          "topoTitle": "Scalp map · {band}",
+          "topoTitle": "Sensor values (TP9, AF7, AF8, TP10) · {band}",
           "topoCaption": "Mean band power at the four Muse electrodes, on one colour scale across conditions.",
           "psdTitle": "Power spectrum",
           "psdCaption": "Welch spectrum, mean ± 1 SEM; dashed: the aperiodic 1/f fit.",

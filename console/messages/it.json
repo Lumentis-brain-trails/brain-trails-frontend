@@ -1279,6 +1279,17 @@
         "compass": {
           "title": "Bussola delle pipeline",
           "intro": "Tre domande portano a una pipeline che puoi eseguire così com'è, con il motivo di ogni passo.",
+          "dataSetup": {
+            "eyebrow": "Passo 0 · Origine e caratteristiche dei dati",
+            "archiveName": "Archivio EEG Brain Trails ({env})",
+            "rawCapTag": "EEG grezzo 4 canali 256 Hz + finestre + metadati",
+            "archiveCounts": "{consented} con consenso · {total} registrazioni totali",
+            "unlockInternal": "Includi registrazioni interne di test",
+            "tabularTag": "Tabella misure · {people} persone · {rows} righe · {features} marcatori",
+            "conditionsTag": "Condizioni: {list}",
+            "switchAria": "Origine dati attiva",
+            "fetchPublic": "Carica dataset EEG pubblico"
+          },
           "hero": {
             "title": "Progetta la tua prossima scoperta EEG",
             "subtitle": "Parti da un obiettivo di ricerca in parole semplici, esplora le peculiarità del dataset oppure lasciati guidare passo dopo passo dal co-pilota.",
@@ -1298,14 +1309,74 @@
             "runNow": "Esegui esperimento ora"
           },
           "copilotFlow": {
-            "welcome": "Ciao! Progettiamo insieme il tuo esperimento EEG passo dopo passo. Quale fenomeno neurale vuoi esplorare?",
-            "askDataMode": "Ottima scelta! Preferisci usare le caratteristiche già salvate (esecuzione in pochi secondi) o pulire il segnale EEG grezzo con filtri su misura?",
-            "askDesign": "Ultimo passo — qual è il disegno sperimentale del tuo studio?",
-            "readyReply": "La tua pipeline validata è pronta! Aprila nello spazio di lavoro per vedere o modificare i nodi, oppure eseguila subito.",
-            "refineRaw": "Passa alla pulizia del segnale EEG grezzo",
-            "refineStored": "Passa alle caratteristiche salvate (veloce)",
-            "refineCovariates": "Controlla per le covariate longitudinali (sonno, stress)",
-            "refinePaired": "Confronta {a} contro {b} negli stessi partecipanti"
+            "progress": "Personalizzazione esperimento · Passo {step} di {total}",
+            "welcome": "Ciao! Prendiamoci un momento per cucire l'esperimento EEG esattamente sulla tua idea. Per iniziare, cosa vorresti capire o dimostrare?",
+            "askCohort": "Perfetto. Quali registrazioni vuoi includere e quanto vuoi essere selettivo sulla qualità del contatto della fascia?",
+            "askDesign": "Come sono strutturati i compiti o le sessioni, e cosa vuoi mettere a confronto?",
+            "askCleaning": "Come preferisci gestire battiti di ciglia, tensione muscolare e rumore elettrico nel segnale?",
+            "askProof": "Ultimo passo — quale tipo di prova statistica o di riconoscimento vuoi ottenere alla fine?",
+            "readyReply": "Ecco il tuo esperimento personalizzato descritto in parole semplici. Puoi modificare qualsiasi variante qui sotto prima di aprirlo o eseguirlo.",
+            "refineRaw": "Passa alla pulizia rigorosa del segnale grezzo",
+            "refineStored": "Passa ai riassunti pre-puliti (veloce)",
+            "refineCovariates": "Controlla anche per sonno, fatica e stress",
+            "refinePaired": "Confronta {a} contro {b} negli stessi partecipanti",
+            "cohorts": {
+              "usable": "Tutte le registrazioni valide (contatto buono + usabile)",
+              "good_only": "Solo registrazioni con contatto ottimo",
+              "include_internal": "Includi registrazioni interne di test"
+            },
+            "cleanings": {
+              "stored_fast": "Riassunti già puliti (il più veloce, pochi secondi)",
+              "raw_gentle": "Pulizia grezza delicata (toglie ronzio di rete e battiti)",
+              "raw_strict": "Pulizia rigorosa (rimuove anche mascella e movimenti)"
+            },
+            "proofs": {
+              "hypothesis_stats": "P-value ed effect size tra condizioni/persone",
+              "mixed_covariates": "Statistiche corrette per sonno, fatica e stress",
+              "linear_ml": "% riconoscimento compito su nuove persone (ML lineare)",
+              "nonlinear_ml": "% riconoscimento compito con ML non lineare (SVM e Forest)"
+            }
+          },
+          "customizer": {
+            "readySub": "Progetto personalizzato pronto — modifica qualsiasi variante qui sotto",
+            "intro": "Ogni passo è spiegato in modo semplice. Usa i selettori sotto per cambiare varianti in tempo reale.",
+            "heading": "Personalizza le varianti",
+            "nameLabel": "Nome dell'esperimento",
+            "namePlaceholder": "es. Studio attenzione Istruzione A vs B",
+            "cohortLabel": "Partecipanti e qualità del contatto",
+            "cleaningLabel": "Cura nella pulizia del segnale",
+            "markersLabel": "Cosa estrarre dall'EEG",
+            "markers": {
+              "waves": "Onde per sensore (focus, calma e bilanciamento)",
+              "reve": "Modello neurale di base REVE",
+              "both": "Confronta REVE contro onde classiche"
+            },
+            "proofLabel": "Come verificare o dimostrare la tua ipotesi"
+          },
+          "plainSteps": {
+            "preprocess": "Elimina ronzio elettrico, derive lente e battiti di ciglia sui 4 sensori della fascia (TP9, AF7, AF8, TP10).",
+            "quality_gate": "Scarta le finestre di 4 secondi in cui il contatto è caduto o ci sono forti artefatti muscolari/movimento.",
+            "window": "Suddivide il segnale continuo in finestre temporali regolari pronte per l'analisi.",
+            "epoch": "Ritaglia brevi segmenti al millisecondo attorno a ogni stimolo o risposta del partecipante.",
+            "encode": "Estrae misure numeriche da ogni finestra (bande di frequenza classiche o un Modello Neurale di Base).",
+            "join": "Unisce più famiglie di misure fianco a fianco sulla stessa scala standardizzata.",
+            "spectral_neuro": "Misura onde alfa di calma, ritmi frontali di focus, bilanciamento frontale sinistro-destro ed eccitabilità su ciascun sensore.",
+            "connectivity": "Misura la sincronizzazione temporale tra sensori frontali e temporali ignorando il rumore elettrico comune.",
+            "erp": "Calcola la risposta cerebrale media legata all'evento per misurarne ampiezza e rapidità in millisecondi.",
+            "classical": "Riassume la potenza classica nelle bande delta, theta, alfa, beta e gamma per ciascun sensore.",
+            "reduce": "Comprime le misure nelle direzioni principali di variazione della persona o dell'intera coorte.",
+            "graph": "Raggruppa stati cerebrali simili in una mappa collegata di stati mentali ricorrenti.",
+            "percolation": "Trova la soglia naturale in cui gli stati si uniscono in un paesaggio continuo.",
+            "neurometrics": "Misura quanto ampiamente e con quale varietà una persona esplora i propri stati mentali.",
+            "navigation": "Calcola i percorsi più fluidi verso uno stato mentale obiettivo sulla mappa personale.",
+            "nf_target": "Impara quali zone della mappa cerebrale corrispondono a prestazioni migliori nei compiti.",
+            "dynamic_states": "Individua gli stati dinamici ricorrenti, la durata media di permanenza e le transizioni.",
+            "reliability": "Verifica se il profilo degli stati di una persona rimane stabile tra metà sessione e giorni diversi.",
+            "growth": "Segue come la mappa degli stati di una persona cresce o si stabilizza lungo le sessioni.",
+            "redraw": "Misura quanto la mappa personale resta coerente man mano che si aggiungono nuove sessioni.",
+            "classify": "Addestra un modello per misurare in che % riconosce correttamente il compito su nuovi partecipanti.",
+            "stats": "Esegue test statistici per persona (p-value, intervalli di confidenza ed effect size) corretti per falsi positivi.",
+            "mixed_model": "Applica Modelli Misti longitudinali per separare l'effetto del compito da sonno, fatica e stress giornalieri."
           },
           "starters": {
             "title": "Pipeline di ricerca pronte all'uso",
@@ -1362,6 +1433,15 @@
             "longitudinal_lmm": "Segue le stesse persone attraverso più sessioni con Modelli Lineari Misti per separare sonno, fatica o stress dal cambiamento reale.",
             "stored_fast": "Usa i riassunti puliti già calcolati nell'archivio — analizza l'intera coorte in pochi secondi.",
             "raw_signal": "Carica le forme d'onda grezze in microvolt per controllare filtri passa-banda, notch di rete, battiti di ciglia e pulizia ASR.",
+            "raw_gentle": "Pulisce delicatamente le onde grezze (filtro di rete + rimozione battiti di ciglia) senza tagli aggressivi.",
+            "raw_strict": "Applica la pulizia completa del segnale grezzo includendo ASR e scarto di artefatti muscolari e di movimento.",
+            "cohort_usable": "Include registrazioni con qualità 'buona' o 'usabile' per massimizzare il campione escludendo contatti falliti.",
+            "cohort_good": "Limita l'analisi alle sole registrazioni con contatto ottimale su tutti i 4 sensori della fascia.",
+            "cohort_internal": "Include anche registrazioni interne di test senza consenso pubblico — utile in dev o beta.",
+            "proof_stats": "Calcola p-value classici, dimensione dell'effetto e correzione FDR tra i partecipanti.",
+            "proof_mixed": "Aggiunge Modelli Lineari Misti per tenere conto di sessioni ripetute e questionari su sonno, fatica e stress.",
+            "proof_linear_ml": "Misura la % di riconoscimento del compito su persone nuove usando pesi lineari facilmente interpretabili.",
+            "proof_nonlinear_ml": "Verifica se modelli non lineari (RBF-SVM e Random Forest) aumentano la % di riconoscimento rispetto a un modello lineare.",
             "paired_ab": "Confronta Condizione A contro Condizione B nelle stesse persone, eliminando le differenze individuali di partenza.",
             "multi_condition": "Esplora e confronta i marcatori attraverso tutti i blocchi o le condizioni presenti nel dataset.",
             "repeated_covariates": "Tiene conto delle sessioni ripetute per partecipante e valuta covariate come sonno, fatica, stress e concentrazione."
@@ -1515,6 +1595,22 @@
           "archiveTitle": "Anteprima dell'archivio EEG",
           "archiveEmpty": "Nessuna registrazione con consenso alla ricerca corrisponde.",
           "connectDatabase": "Carica CSV / collega SQL",
+          "loadedShelf": {
+            "title": "Origini dati e dataset caricati",
+            "subtitle": "Scegli quale archivio o dataset pubblico alimenta la pipeline — passi applicabili ed etichette si adattano automaticamente.",
+            "archiveBadge": "Archivio EEG nativo",
+            "activeBadge": "Caricato ✓",
+            "archiveMeta": "{n} registrazioni di ricerca ({total} totali in questo ambiente) · grezzo 256 Hz + embedding salvati",
+            "datasetMeta": "{people} partecipanti · {rows} righe · {features} misure",
+            "loadButton": "Carica nello Studio",
+            "openPipeline": "Apri nella Pipeline →",
+            "activeSub": "Dataset esterno caricato — pronto per l'esecuzione nella scheda Pipeline",
+            "kpiCohort": "Dimensione coorte caricata",
+            "kpiConditions": "Condizioni / etichette disponibili",
+            "kpiCapabilities": "Passi di pipeline applicabili",
+            "tabularNote": "Fornisce righe di misure ed etichette: supporta test di ipotesi, Modelli Misti, riconoscimento ML, PCA/t-SNE e Mappe di Stato.",
+            "featuresHeading": "Colonne di misure passate alla pipeline"
+          },
           "explorer": {
             "title": "Esploratore del dataset e radar anomalie",
             "subtitle": "Tocca qualsiasi barra di distribuzione per filtrare la coorte, controlla i flag automatici sulle anomalie del dataset o tocca una riga sotto per la radiografia dei sensori.",
@@ -1668,6 +1764,21 @@
             "graph": "Mappa",
             "measures": "Metriche"
           },
+          "cardIo": {
+            "inLabel": "IN:",
+            "outLabel": "OUT:"
+          },
+          "sampleTrace": {
+            "title": "Viaggio di un campione della coorte",
+            "liveSub": "Tocca una finestra tracciata ({n} estratte) per vederne i valori dentro ogni scheda",
+            "designSub": "Segue {n} finestre casuali tra partecipanti e condizioni a ogni esecuzione",
+            "previewButton": "Simula flusso campione",
+            "stopPreview": "Chiudi simulazione",
+            "poolAria": "Numero di campioni casuali da seguire",
+            "poolN": "Segui {n} campioni",
+            "shuffleSeed": "Cambia seme casuale",
+            "drawAnother": "+ Altro campione"
+          },
           "questionBar": {
             "mode": "Domanda",
             "ab": "Confronta A contro B",
@@ -1697,6 +1808,9 @@
             "resetLayout": "Auto-disposizione",
             "vertical": "↕ Verticale",
             "horizontal": "↔ Orizzontale",
+            "expandCard": "Espandi / comprimi dettagli dati e parametri",
+            "expandAll": "▾ Dettagli schede",
+            "collapseAll": "▴ Schede compatte",
             "duplicate": "Duplica",
             "presets": "Preset di pulizia…",
             "hidePalette": "Nascondi pannello passi",
@@ -1855,7 +1969,7 @@
             "bestAuc": "Miglior AUC di decodifica",
             "none": "—"
           },
-          "chordTitle": "Rete di sincronia sullo scalpo · {metric} · {band} · {label}",
+          "chordTitle": "Rete di sincronia tra sensori · {metric} · {band} · {label}",
           "rocTitle": "Curve ROC in validazione incrociata e controlli nulli",
           "rocCaption": "Curve continue: ROC fuori campione; diagonale tratteggiata: caso 0,50. Le barre nulle verificano l'assenza di perdite temporali.",
           "fpr": "Tasso di falsi positivi",
@@ -1880,7 +1994,7 @@
           "raincloudNoTest": "Aggiungi un passo di statistica per verificare la differenza.",
           "effectsTitle": "Dimensioni dell'effetto",
           "effectsCaption": "Gli asterischi indicano la significatività corretta: * q < .05, ** q < .01, *** q < .001.",
-          "topoTitle": "Mappa dello scalpo · {band}",
+          "topoTitle": "Valori per sensore (TP9, AF7, AF8, TP10) · {band}",
           "topoCaption": "Potenza media di banda nei quattro elettrodi Muse, con un'unica scala di colori tra le condizioni.",
           "psdTitle": "Spettro di potenza",
           "psdCaption": "Spettro di Welch, media ± 1 SEM; tratteggiato: l'adattamento aperiodico 1/f.",
