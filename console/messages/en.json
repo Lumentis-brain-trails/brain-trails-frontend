@@ -1801,9 +1801,23 @@
               "context": "Context item"
             }
           },
+          "nav": {
+            "padAria": "Canvas directional navigation",
+            "up": "Pan up",
+            "down": "Pan down",
+            "left": "Pan left",
+            "right": "Pan right",
+            "center": "Center and fit pipeline",
+            "panMode": "Pan",
+            "cardsMode": "Move cards",
+            "panHint": "Drag anywhere to pan the view (default for touch)",
+            "cardsHint": "Drag cards to rearrange their position"
+          },
           "toolbar": {
             "zoomOut": "−",
             "zoomIn": "+",
+            "zoomOutAria": "Zoom out",
+            "zoomInAria": "Zoom in",
             "zoomReset": "Reset zoom",
             "resetLayout": "Auto-layout",
             "vertical": "↕ Vertical",

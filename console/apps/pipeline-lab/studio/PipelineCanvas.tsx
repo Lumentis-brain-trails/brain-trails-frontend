@@ -184,6 +184,7 @@ export function PipelineCanvas({
   selectedId,
   draggingKind,
   zoom = 1,
+  onZoomChange,
   onZoomIn,
   onZoomOut,
   onZoomReset,
@@ -209,6 +210,7 @@ export function PipelineCanvas({
   selectedId: string | null;
   draggingKind: StepKind | null;
   zoom?: number;
+  onZoomChange?: (nextZoom: number) => void;
   onZoomIn?: () => void;
   onZoomOut?: () => void;
   onZoomReset?: () => void;
@@ -232,11 +234,14 @@ export function PipelineCanvas({
     Record<string, { x: number; y: number }>
   >({});
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [navMode, setNavMode] = useState<"auto" | "pan" | "cards">("auto");
   const [dragPan, setDragPan] = useState<{
+    pointerId: number;
     startClientX: number;
     startClientY: number;
     origX: number;
     origY: number;
+    tapNodeId?: string | null;
   } | null>(null);
   const [dragNode, setDragNode] = useState<{
     id: string;
@@ -245,6 +250,18 @@ export function PipelineCanvas({
     origDx: number;
     origDy: number;
   } | null>(null);
+  const activeTouchesRef = useRef<Map<number, { x: number; y: number }>>(
+    new Map()
+  );
+  const pinchRef = useRef<{
+    startDist: number;
+    startZoom: number;
+    startMidX: number;
+    startMidY: number;
+    origPanX: number;
+    origPanY: number;
+  } | null>(null);
+  const wasPannedRef = useRef(false);
 
   const isVert = orientation === "vertical";
   const positionedNodes = layout.nodes.map((n) => {
@@ -303,7 +320,7 @@ export function PipelineCanvas({
 
   function toSvg(clientX: number, clientY: number): { x: number; y: number } {
     const svg = svgRef.current;
-    const ctm = svg?.getScreenCTM();
+    const ctm = svg?.getScreenCTM?.();
     if (!svg || !ctm) return { x: clientX, y: clientY };
     const p = new DOMPoint(clientX, clientY).matrixTransform(ctm.inverse());
     return { x: p.x, y: p.y };
@@ -327,17 +344,92 @@ export function PipelineCanvas({
   }
 
   const edge = liveEdges.find((e) => e.id === edgeId);
-  const scaledWidth = Math.round(
-    Math.max(layout.width, isVert ? 540 : 740) * zoom
-  );
+  const safeZoom = Math.max(0.45, Math.min(2.2, zoom || 1));
+  const viewWidth = layout.width / safeZoom;
+  const viewHeight = layout.height / safeZoom;
+  const viewBoxX = (layout.width - viewWidth) / 2 - pan.x;
+  const viewBoxY = (layout.height - viewHeight) / 2 - pan.y;
+  const panStep = Math.round(110 / safeZoom);
+
+  function screenToSvgScale(): { sx: number; sy: number } {
+    const ctm = svgRef.current?.getScreenCTM?.();
+    if (ctm && Math.abs(ctm.a) > 1e-4 && Math.abs(ctm.d) > 1e-4) {
+      return { sx: Math.abs(ctm.a), sy: Math.abs(ctm.d) };
+    }
+    return { sx: safeZoom, sy: safeZoom };
+  }
+
+  function panBy(dx: number, dy: number) {
+    setPan((prev) => ({ x: prev.x + dx, y: prev.y + dy }));
+  }
+
+  function resetAllView() {
+    setOffsets({});
+    setPan({ x: 0, y: 0 });
+    onZoomReset?.();
+  }
+
+  function clearPointerGestures(pointerId?: number) {
+    if (pointerId !== undefined) {
+      activeTouchesRef.current.delete(pointerId);
+    } else {
+      activeTouchesRef.current.clear();
+    }
+    if (activeTouchesRef.current.size < 2) {
+      pinchRef.current = null;
+    }
+    setDragNode(null);
+    setDragPan(null);
+  }
 
   return (
     <div
       data-testid="pipeline-canvas"
       tabIndex={0}
+      onWheel={(e) => {
+        if (!(e.ctrlKey || e.metaKey) || !onZoomChange) return;
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.12 : 0.89;
+        onZoomChange(safeZoom * factor);
+      }}
       onKeyDown={(e) => {
-        if (e.key !== "Delete" && e.key !== "Backspace") return;
         if (e.target !== e.currentTarget) return;
+        if (e.key === "ArrowUp") {
+          panBy(0, panStep);
+          e.preventDefault();
+          return;
+        }
+        if (e.key === "ArrowDown") {
+          panBy(0, -panStep);
+          e.preventDefault();
+          return;
+        }
+        if (e.key === "ArrowLeft") {
+          panBy(panStep, 0);
+          e.preventDefault();
+          return;
+        }
+        if (e.key === "ArrowRight") {
+          panBy(-panStep, 0);
+          e.preventDefault();
+          return;
+        }
+        if (e.key === "+" || e.key === "=") {
+          onZoomIn?.();
+          e.preventDefault();
+          return;
+        }
+        if (e.key === "-" || e.key === "_") {
+          onZoomOut?.();
+          e.preventDefault();
+          return;
+        }
+        if (e.key === "0") {
+          resetAllView();
+          e.preventDefault();
+          return;
+        }
+        if (e.key !== "Delete" && e.key !== "Backspace") return;
         if (edge) {
           onSteps(disconnectStepsInDag(steps, edge.fromId, edge.toId));
           setEdgeId(null);
@@ -372,7 +464,7 @@ export function PipelineCanvas({
         onDropKind(kind, nodeAt(liveLayout, p.x, p.y)?.step.id);
       }}
       className={cn(
-        "relative mt-3 overflow-auto rounded-2xl border shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_16px_48px_rgba(0,0,0,0.28)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--trail-b)]/50",
+        "relative mt-3 overflow-hidden rounded-2xl border shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_16px_48px_rgba(0,0,0,0.28)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--trail-b)]/50",
         over
           ? "border-[var(--trail-b)] ring-1 ring-[var(--trail-b)]/40"
           : "border-hairline-strong/80"
@@ -386,22 +478,59 @@ export function PipelineCanvas({
         ref={svgRef}
         role="img"
         aria-label={t("graphLabel")}
-        width={scaledWidth}
-        viewBox={`${-pan.x} ${-pan.y} ${layout.width} ${layout.height}`}
+        width="100%"
+        viewBox={`${viewBoxX} ${viewBoxY} ${viewWidth} ${viewHeight}`}
+        preserveAspectRatio="xMidYMid meet"
         style={{
-          minWidth: "100%",
-          height: "auto",
-          minHeight: Math.round(
-            Math.min(Math.max(layout.height, 360), 480) * zoom
-          ),
+          width: "100%",
+          height: Math.min(Math.max(layout.height, 400), 620),
           display: "block",
+          touchAction: "none",
         }}
-        className={cn(dragPan ? "cursor-grabbing" : "cursor-default")}
+        className={cn(
+          "touch-none select-none",
+          dragPan
+            ? "cursor-grabbing"
+            : navMode === "pan"
+              ? "cursor-grab"
+              : "cursor-default"
+        )}
         onPointerDown={(e) => {
+          wasPannedRef.current = false;
+          if (e.pointerType === "touch") {
+            activeTouchesRef.current.set(e.pointerId, {
+              x: e.clientX,
+              y: e.clientY,
+            });
+            if (activeTouchesRef.current.size === 2) {
+              const pts = [...activeTouchesRef.current.values()];
+              const dist = Math.hypot(
+                pts[1]!.x - pts[0]!.x,
+                pts[1]!.y - pts[0]!.y
+              );
+              pinchRef.current = {
+                startDist: Math.max(dist, 12),
+                startZoom: safeZoom,
+                startMidX: (pts[0]!.x + pts[1]!.x) / 2,
+                startMidY: (pts[0]!.y + pts[1]!.y) / 2,
+                origPanX: pan.x,
+                origPanY: pan.y,
+              };
+              setDragNode(null);
+              setDragPan(null);
+              return;
+            }
+          }
           const tag = (e.target as Element).getAttribute("data-bg");
-          if (e.target === e.currentTarget || tag === "canvas-grid") {
+          if (
+            e.target === e.currentTarget ||
+            tag === "canvas-grid" ||
+            navMode === "pan"
+          ) {
             setEdgeId(null);
+            svgRef.current?.setPointerCapture?.(e.pointerId);
             setDragPan({
+              pointerId: e.pointerId,
               startClientX: e.clientX,
               startClientY: e.clientY,
               origX: pan.x,
@@ -410,6 +539,41 @@ export function PipelineCanvas({
           }
         }}
         onPointerMove={(e) => {
+          if (
+            e.pointerType === "touch" &&
+            activeTouchesRef.current.has(e.pointerId)
+          ) {
+            activeTouchesRef.current.set(e.pointerId, {
+              x: e.clientX,
+              y: e.clientY,
+            });
+            if (activeTouchesRef.current.size === 2 && pinchRef.current) {
+              wasPannedRef.current = true;
+              const pts = [...activeTouchesRef.current.values()];
+              const dist = Math.hypot(
+                pts[1]!.x - pts[0]!.x,
+                pts[1]!.y - pts[0]!.y
+              );
+              const midX = (pts[0]!.x + pts[1]!.x) / 2;
+              const midY = (pts[0]!.y + pts[1]!.y) / 2;
+              if (onZoomChange) {
+                onZoomChange(
+                  pinchRef.current.startZoom *
+                    (dist / pinchRef.current.startDist)
+                );
+              }
+              const { sx, sy } = screenToSvgScale();
+              setPan({
+                x:
+                  pinchRef.current.origPanX +
+                  (midX - pinchRef.current.startMidX) / sx,
+                y:
+                  pinchRef.current.origPanY +
+                  (midY - pinchRef.current.startMidY) / sy,
+              });
+              return;
+            }
+          }
           if (dragNode) {
             const p = toSvg(e.clientX, e.clientY);
             setOffsets((prev) => ({
@@ -422,10 +586,15 @@ export function PipelineCanvas({
             return;
           }
           if (dragPan) {
-            const scale = zoom || 1;
+            const dxClient = e.clientX - dragPan.startClientX;
+            const dyClient = e.clientY - dragPan.startClientY;
+            if (Math.hypot(dxClient, dyClient) > 6) {
+              wasPannedRef.current = true;
+            }
+            const { sx, sy } = screenToSvgScale();
             setPan({
-              x: dragPan.origX + (e.clientX - dragPan.startClientX) / scale,
-              y: dragPan.origY + (e.clientY - dragPan.startClientY) / scale,
+              x: dragPan.origX + dxClient / sx,
+              y: dragPan.origY + dyClient / sy,
             });
             return;
           }
@@ -434,11 +603,19 @@ export function PipelineCanvas({
           setWire({ ...wire, x: p.x, y: p.y });
         }}
         onPointerUp={(e) => {
+          activeTouchesRef.current.delete(e.pointerId);
+          if (activeTouchesRef.current.size < 2) {
+            pinchRef.current = null;
+          }
           if (dragNode) {
             setDragNode(null);
             return;
           }
           if (dragPan) {
+            if (!wasPannedRef.current && dragPan.tapNodeId) {
+              onSelect(dragPan.tapNodeId);
+              setEdgeId(null);
+            }
             setDragPan(null);
             return;
           }
@@ -449,6 +626,10 @@ export function PipelineCanvas({
             onSteps(connectStepsInDag(steps, wire.from, target.step.id));
             onSelect(target.step.id);
           }
+          setWire(null);
+        }}
+        onPointerCancel={(e) => {
+          clearPointerGestures(e.pointerId);
           setWire(null);
         }}
       >
@@ -729,7 +910,30 @@ export function PipelineCanvas({
           <g
             data-testid="node-__data__"
             transform={`translate(${layout.sourceNode.x},${layout.sourceNode.y})`}
-            onClick={onSelectData}
+            onPointerDown={(ev) => {
+              const shouldPan =
+                navMode === "pan" ||
+                (navMode === "auto" && ev.pointerType === "touch");
+              if (!shouldPan) return;
+              ev.stopPropagation();
+              wasPannedRef.current = false;
+              activeTouchesRef.current.set(ev.pointerId, {
+                x: ev.clientX,
+                y: ev.clientY,
+              });
+              svgRef.current?.setPointerCapture?.(ev.pointerId);
+              setDragPan({
+                pointerId: ev.pointerId,
+                startClientX: ev.clientX,
+                startClientY: ev.clientY,
+                origX: pan.x,
+                origY: pan.y,
+              });
+            }}
+            onClick={() => {
+              if (wasPannedRef.current) return;
+              onSelectData?.();
+            }}
             className="cursor-pointer"
             style={{
               filter: "drop-shadow(0 10px 24px rgba(0, 0, 0, 0.28))",
@@ -917,8 +1121,49 @@ export function PipelineCanvas({
                   return;
                 }
                 ev.stopPropagation();
+                wasPannedRef.current = false;
+                const shouldPan =
+                  navMode === "pan" ||
+                  (navMode === "auto" && ev.pointerType === "touch");
+                if (shouldPan) {
+                  if (ev.pointerType === "touch") {
+                    activeTouchesRef.current.set(ev.pointerId, {
+                      x: ev.clientX,
+                      y: ev.clientY,
+                    });
+                    if (activeTouchesRef.current.size === 2) {
+                      const pts = [...activeTouchesRef.current.values()];
+                      const dist = Math.hypot(
+                        pts[1]!.x - pts[0]!.x,
+                        pts[1]!.y - pts[0]!.y
+                      );
+                      pinchRef.current = {
+                        startDist: Math.max(dist, 12),
+                        startZoom: safeZoom,
+                        startMidX: (pts[0]!.x + pts[1]!.x) / 2,
+                        startMidY: (pts[0]!.y + pts[1]!.y) / 2,
+                        origPanX: pan.x,
+                        origPanY: pan.y,
+                      };
+                      setDragNode(null);
+                      setDragPan(null);
+                      return;
+                    }
+                  }
+                  svgRef.current?.setPointerCapture?.(ev.pointerId);
+                  setDragPan({
+                    pointerId: ev.pointerId,
+                    startClientX: ev.clientX,
+                    startClientY: ev.clientY,
+                    origX: pan.x,
+                    origY: pan.y,
+                    tapNodeId: n.step.id,
+                  });
+                  return;
+                }
                 const p = toSvg(ev.clientX, ev.clientY);
                 const off = offsets[n.step.id] ?? { x: 0, y: 0 };
+                svgRef.current?.setPointerCapture?.(ev.pointerId);
                 setDragNode({
                   id: n.step.id,
                   startX: p.x,
@@ -929,7 +1174,11 @@ export function PipelineCanvas({
                 onSelect(n.step.id);
                 setEdgeId(null);
               }}
-              className="cursor-grab active:cursor-grabbing"
+              className={cn(
+                navMode === "pan"
+                  ? "cursor-grab active:cursor-grabbing"
+                  : "cursor-grab active:cursor-grabbing"
+              )}
               style={{
                 filter: active
                   ? `drop-shadow(0 14px 30px rgba(0, 0, 0, 0.42)) drop-shadow(0 0 22px color-mix(in srgb, ${tint} 38%, transparent))`
@@ -1358,6 +1607,198 @@ export function PipelineCanvas({
         </div>
       )}
 
+      {/* Floating Bottom-Right Navigation Pad (Arrows + Center + Zoom + Pan/Move Mode) */}
+      <div
+        data-testid="canvas-nav-dock"
+        className="pointer-events-auto absolute right-3 bottom-13 flex flex-col items-end gap-1.5"
+      >
+        {/* Drag Mode Switcher (especially handy on mobile touchscreens) */}
+        <div className="inline-flex items-center rounded-full border border-hairline-strong/80 bg-surface/90 p-0.5 text-[10.5px] shadow-lg backdrop-blur-xl">
+          <button
+            type="button"
+            onClick={() => setNavMode((m) => (m === "pan" ? "auto" : "pan"))}
+            aria-pressed={navMode === "pan"}
+            title={t("nav.panHint")}
+            className={cn(
+              "rounded-full px-2.5 py-1 font-medium transition-colors",
+              navMode === "pan"
+                ? "bg-[var(--trail-b)]/22 text-ink ring-1 ring-[var(--trail-b)]/50"
+                : "text-ink-2 hover:text-ink"
+            )}
+          >
+            {t("nav.panMode")}
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              setNavMode((m) => (m === "cards" ? "auto" : "cards"))
+            }
+            aria-pressed={navMode === "cards"}
+            title={t("nav.cardsHint")}
+            className={cn(
+              "rounded-full px-2.5 py-1 font-medium transition-colors",
+              navMode === "cards"
+                ? "bg-[var(--trail-b)]/22 text-ink ring-1 ring-[var(--trail-b)]/50"
+                : "text-ink-2 hover:text-ink"
+            )}
+          >
+            {t("nav.cardsMode")}
+          </button>
+        </div>
+
+        {/* 3x3 Directional Arrow Pad + Integrated Zoom Row */}
+        <div
+          role="group"
+          aria-label={t("nav.padAria")}
+          className="flex flex-col gap-1.5 rounded-2xl border border-hairline-strong/80 bg-surface/90 p-1.5 shadow-lg backdrop-blur-xl"
+        >
+          <div className="grid grid-cols-3 gap-1">
+            <span />
+            <button
+              type="button"
+              aria-label={t("nav.up")}
+              title={t("nav.up")}
+              onClick={() => panBy(0, panStep)}
+              className="flex h-7 w-7 items-center justify-center rounded-lg bg-surface-2/85 text-ink-2 transition-colors hover:bg-surface-3 hover:text-ink active:scale-95"
+            >
+              <svg
+                aria-hidden="true"
+                width={13}
+                height={13}
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.8}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M8 12.5V3.5M4.5 7L8 3.5L11.5 7" />
+              </svg>
+            </button>
+            <span />
+            <button
+              type="button"
+              aria-label={t("nav.left")}
+              title={t("nav.left")}
+              onClick={() => panBy(panStep, 0)}
+              className="flex h-7 w-7 items-center justify-center rounded-lg bg-surface-2/85 text-ink-2 transition-colors hover:bg-surface-3 hover:text-ink active:scale-95"
+            >
+              <svg
+                aria-hidden="true"
+                width={13}
+                height={13}
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.8}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M12.5 8H3.5M7 4.5L3.5 8L7 11.5" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              aria-label={t("nav.center")}
+              title={t("nav.center")}
+              onClick={resetAllView}
+              className="flex h-7 w-7 items-center justify-center rounded-lg bg-surface-2/85 text-[var(--trail-b)] transition-colors hover:bg-surface-3 hover:text-ink active:scale-95"
+            >
+              <svg
+                aria-hidden="true"
+                width={13}
+                height={13}
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.7}
+              >
+                <circle cx={8} cy={8} r={4.5} />
+                <circle cx={8} cy={8} r={1.5} fill="currentColor" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              aria-label={t("nav.right")}
+              title={t("nav.right")}
+              onClick={() => panBy(-panStep, 0)}
+              className="flex h-7 w-7 items-center justify-center rounded-lg bg-surface-2/85 text-ink-2 transition-colors hover:bg-surface-3 hover:text-ink active:scale-95"
+            >
+              <svg
+                aria-hidden="true"
+                width={13}
+                height={13}
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.8}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M3.5 8H12.5M9 4.5L12.5 8L9 11.5" />
+              </svg>
+            </button>
+            <span />
+            <button
+              type="button"
+              aria-label={t("nav.down")}
+              title={t("nav.down")}
+              onClick={() => panBy(0, -panStep)}
+              className="flex h-7 w-7 items-center justify-center rounded-lg bg-surface-2/85 text-ink-2 transition-colors hover:bg-surface-3 hover:text-ink active:scale-95"
+            >
+              <svg
+                aria-hidden="true"
+                width={13}
+                height={13}
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.8}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M8 3.5V12.5M4.5 9L8 12.5L11.5 9" />
+              </svg>
+            </button>
+            <span />
+          </div>
+
+          {(onZoomOut || onZoomIn) && (
+            <div className="grid grid-cols-3 gap-1 border-t border-hairline/70 pt-1">
+              <button
+                type="button"
+                data-testid="dock-zoom-out"
+                aria-label={t("toolbar.zoomOutAria")}
+                title={t("toolbar.zoomOutAria")}
+                onClick={onZoomOut}
+                className="flex h-7 w-7 items-center justify-center rounded-lg bg-surface-2/85 text-[14px] font-semibold text-ink-2 transition-colors hover:bg-surface-3 hover:text-ink active:scale-95"
+              >
+                {t("toolbar.zoomOut")}
+              </button>
+              <button
+                type="button"
+                data-testid="dock-zoom-reset"
+                title={t("toolbar.zoomReset")}
+                onClick={onZoomReset}
+                className="flex h-7 w-7 items-center justify-center rounded-lg font-mono text-[9.5px] font-semibold tabular-nums text-ink-2 transition-colors hover:bg-surface-3 hover:text-ink"
+              >
+                {`${Math.round(safeZoom * 100)}%`}
+              </button>
+              <button
+                type="button"
+                data-testid="dock-zoom-in"
+                aria-label={t("toolbar.zoomInAria")}
+                title={t("toolbar.zoomInAria")}
+                onClick={onZoomIn}
+                className="flex h-7 w-7 items-center justify-center rounded-lg bg-surface-2/85 text-[14px] font-semibold text-ink-2 transition-colors hover:bg-surface-3 hover:text-ink active:scale-95"
+              >
+                {t("toolbar.zoomIn")}
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
       {/* Bottom Bar: Live Pipeline Story Breadcrumbs (left) + Floating Zoom/Layout Glass HUD (right) */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline/60 bg-surface/60 px-3.5 py-2 backdrop-blur-xl">
         <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto text-[11.5px]">
@@ -1423,23 +1864,20 @@ export function PipelineCanvas({
           {hasCustomView && (
             <button
               type="button"
-              onClick={() => {
-                setOffsets({});
-                setPan({ x: 0, y: 0 });
-                onZoomReset?.();
-              }}
+              onClick={resetAllView}
               className="rounded-full border border-hairline bg-surface/90 px-2.5 py-0.5 text-[11px] font-medium text-ink-2 transition-colors hover:border-[var(--trail-b)] hover:text-ink"
             >
               {t("toolbar.resetLayout")}
             </button>
           )}
           {(onZoomOut || onZoomIn) && (
-            <div className="inline-flex items-center rounded-full border border-hairline bg-surface/90 px-1">
+            <div className="inline-flex items-center rounded-full border border-hairline-strong/80 bg-surface/95 px-1 shadow-xs">
               <button
                 type="button"
-                aria-label={t("toolbar.zoomOut")}
+                aria-label={t("toolbar.zoomOutAria")}
+                title={t("toolbar.zoomOutAria")}
                 onClick={onZoomOut}
-                className="px-2 py-0.5 text-[13px] text-ink-2 hover:text-ink"
+                className="flex h-6 w-6 items-center justify-center rounded-full text-[14px] font-semibold text-ink-2 hover:bg-surface-2 hover:text-ink"
               >
                 {t("toolbar.zoomOut")}
               </button>
@@ -1449,13 +1887,14 @@ export function PipelineCanvas({
                 onClick={onZoomReset}
                 className="px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-ink-2 hover:text-ink"
               >
-                {`${Math.round(zoom * 100)}%`}
+                {`${Math.round(safeZoom * 100)}%`}
               </button>
               <button
                 type="button"
-                aria-label={t("toolbar.zoomIn")}
+                aria-label={t("toolbar.zoomInAria")}
+                title={t("toolbar.zoomInAria")}
                 onClick={onZoomIn}
-                className="px-2 py-0.5 text-[13px] text-ink-2 hover:text-ink"
+                className="flex h-6 w-6 items-center justify-center rounded-full text-[14px] font-semibold text-ink-2 hover:bg-surface-2 hover:text-ink"
               >
                 {t("toolbar.zoomIn")}
               </button>

@@ -1801,9 +1801,23 @@
               "context": "Voce di contesto"
             }
           },
+          "nav": {
+            "padAria": "Navigazione direzionale della tela",
+            "up": "Sposta vista in alto",
+            "down": "Sposta vista in basso",
+            "left": "Sposta vista a sinistra",
+            "right": "Sposta vista a destra",
+            "center": "Centra e adatta pipeline",
+            "panMode": "Scorri",
+            "cardsMode": "Sposta schede",
+            "panHint": "Trascina ovunque per scorrere la vista (predefinito su touch)",
+            "cardsHint": "Trascina le schede per riposizionarle"
+          },
           "toolbar": {
             "zoomOut": "−",
             "zoomIn": "+",
+            "zoomOutAria": "Riduci zoom",
+            "zoomInAria": "Aumenta zoom",
             "zoomReset": "Reimposta zoom",
             "resetLayout": "Auto-disposizione",
             "vertical": "↕ Verticale",

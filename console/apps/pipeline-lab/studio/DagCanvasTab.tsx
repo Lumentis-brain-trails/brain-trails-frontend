@@ -877,11 +877,14 @@ export function DagCanvasTab() {
           selectedId={selected?.id ?? null}
           draggingKind={draggingKind}
           zoom={zoom}
+          onZoomChange={(next) =>
+            setZoom(Math.max(0.5, Math.min(2.0, Number(next.toFixed(2)))))
+          }
           onZoomOut={() =>
-            setZoom((z) => Math.max(0.7, Number((z - 0.1).toFixed(2))))
+            setZoom((z) => Math.max(0.5, Number((z - 0.15).toFixed(2))))
           }
           onZoomIn={() =>
-            setZoom((z) => Math.min(1.45, Number((z + 0.1).toFixed(2))))
+            setZoom((z) => Math.min(2.0, Number((z + 0.15).toFixed(2))))
           }
           onZoomReset={() => setZoom(1)}
           runActive={runIsActive(run)}

@@ -608,6 +608,42 @@ describe("Lumentis Studio UI & functional overhaul", () => {
     expect(screen.getAllByText("IN:").length).toBeGreaterThan(0);
     expect(screen.getAllByText("OUT:").length).toBeGreaterThan(0);
 
+    // Directional navigation pad + zoom controls + mobile touch pan-over-card without moving the card
+    const svg = screen
+      .getByTestId("pipeline-canvas")
+      .querySelector("svg") as SVGSVGElement;
+    const initialVb = svg.getAttribute("viewBox");
+    fireEvent.click(screen.getByLabelText("Pan down"));
+    expect(svg.getAttribute("viewBox")).not.toBe(initialVb);
+    fireEvent.click(screen.getByTestId("dock-zoom-in"));
+    expect(screen.getAllByText("115%").length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByLabelText("Center and fit pipeline"));
+    expect(svg.getAttribute("viewBox")).toBe(initialVb);
+
+    const firstStepNode = screen.getByTestId("node-prep");
+    const origTransform = firstStepNode.getAttribute("transform");
+    fireEvent.pointerDown(firstStepNode, {
+      pointerId: 7,
+      pointerType: "touch",
+      clientX: 120,
+      clientY: 200,
+    });
+    fireEvent.pointerMove(svg, {
+      pointerId: 7,
+      pointerType: "touch",
+      clientX: 120,
+      clientY: 120,
+    });
+    fireEvent.pointerUp(svg, {
+      pointerId: 7,
+      pointerType: "touch",
+      clientX: 120,
+      clientY: 120,
+    });
+    // Card stays in place on touch drag while the canvas camera viewBox pans!
+    expect(firstStepNode.getAttribute("transform")).toBe(origTransform);
+    expect(svg.getAttribute("viewBox")).not.toBe(initialVb);
+
     // Focus Mode: both Steps palette and Step Inspector collapse cleanly to maximize canvas space
     fireEvent.click(screen.getByLabelText("Hide steps panel"));
     fireEvent.click(screen.getByLabelText("Hide inspector"));
