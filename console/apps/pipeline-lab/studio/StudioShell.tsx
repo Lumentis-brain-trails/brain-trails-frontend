@@ -3,10 +3,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
-import { Button, ErrorBanner, Select, Spinner, cn } from "@/components/ui";
+import { Button, ErrorBanner, Spinner, cn } from "@/components/ui";
 import { useErrorText } from "@console/components/useErrorText";
-import type { DatasetOut } from "./lib/types";
+import { ComputeRunnersModal, RemoteRunBanner } from "./ComputeRunnersModal";
 import { validateDag } from "./lib/dag";
+import type { ComputeTargetOut } from "./lib/types";
 import {
   STUDIO_TABS,
   graphResultOf,
@@ -22,7 +23,6 @@ import { TablesTab } from "./TablesTab";
 import { VisualizationsTab } from "./VisualizationsTab";
 
 const TAB_BODY: Record<StudioTab, () => React.ReactNode> = {
-  compass: () => <CompassTab />,
   cohort: () => <CohortTab />,
   canvas: () => <DagCanvasTab />,
   figures: () => <VisualizationsTab />,
@@ -57,7 +57,8 @@ export function RunStatusPill({ status }: { status: string }) {
 /** Run history drawer: the environment's latest runs; picking one loads its results. */
 function HistoryDrawer({ onClose }: { onClose: () => void }) {
   const t = useTranslations("console.pipelineLab.studio.history");
-  const { runs, runId, setRunId, setExperiment, setTab } = useStudio();
+  const { runs, runId, setRunId, setExperiment, setStage, setTab } =
+    useStudio();
   return (
     <aside
       aria-label={t("title")}
@@ -83,6 +84,7 @@ function HistoryDrawer({ onClose }: { onClose: () => void }) {
                 if (config?.version === 2) {
                   setExperiment(config as Parameters<typeof setExperiment>[0]);
                 }
+                setStage("workspace");
                 setTab("figures");
                 onClose();
               }}
@@ -188,17 +190,19 @@ function ExperimentsDrawer({ onClose }: { onClose: () => void }) {
 }
 
 /**
- * Lumentis Studio IDE shell: header bar with account-synced draft status, DAG readiness
- * indicator, dataset switcher, live execution ribbon, and six workspace tabs.
+ * Lumentis Studio IDE shell: full-page Setup stage first (before any tabs appear),
+ * transitioning after setup into a clean, tailored five-tab Working Mode.
  */
 export function StudioShell() {
   const t = useTranslations("console.pipelineLab.studio");
   const errorText = useErrorText();
   const {
-    env,
     client,
+    env,
     experiment,
     setExperiment,
+    stage,
+    setStage,
     tab,
     setTab,
     run,
@@ -212,12 +216,16 @@ export function StudioShell() {
   } = useStudio();
   const [historyOpen, setHistoryOpen] = useState(false);
   const [experimentsOpen, setExperimentsOpen] = useState(false);
+  const [computeOpen, setComputeOpen] = useState(false);
 
-  const datasets = useQuery({
-    queryKey: ["studio-datasets", env],
-    queryFn: () => client.get<DatasetOut[]>("lab/datasets"),
+  const computeTargets = useQuery({
+    queryKey: ["studio-compute-targets", env],
+    queryFn: () => client.get<ComputeTargetOut[]>("lab/compute-targets"),
     enabled: env !== null,
   });
+  const activeTarget = Array.isArray(computeTargets.data)
+    ? computeTargets.data.find((ct) => ct.id === experiment.compute_target_id)
+    : undefined;
 
   const issues = useMemo(
     () => validateDag(experiment.steps, experiment.question?.kind ?? "explore"),
@@ -228,6 +236,7 @@ export function StudioShell() {
   const result = graphResultOf(run);
 
   useEffect(() => {
+    if (stage !== "workspace") return;
     function onKey(event: KeyboardEvent) {
       if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
         event.preventDefault();
@@ -240,240 +249,319 @@ export function StudioShell() {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [submit, submitting, save, issues.length]);
+  }, [stage, submit, submitting, save, issues.length]);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col bg-canvas text-ink">
-      <header className="border-b border-hairline bg-surface/90 backdrop-blur-md">
-        <div className="flex flex-wrap items-center gap-2.5 px-4 py-3 md:px-6">
-          <div className="mr-auto flex min-w-0 items-center gap-3">
-            <span className="font-display shrink-0 bg-[linear-gradient(90deg,var(--trail-a),var(--trail-b)_33%,var(--trail-c)_66%,var(--trail-d))] bg-clip-text text-xl leading-tight font-bold tracking-tight text-transparent md:text-2xl">
-              {t("eyebrow")}
-            </span>
-            <span aria-hidden className="text-hairline-strong">
-              /
-            </span>
-            <div className="flex min-w-0 items-center gap-2">
-              <input
-                aria-label={t("experiments.nameLabel")}
-                value={experiment.title ?? ""}
-                placeholder={t("untitled")}
-                onChange={(e) =>
-                  setExperiment({ ...experiment, title: e.target.value })
-                }
-                className="w-44 rounded-lg border border-transparent bg-transparent px-2 py-1 text-[14px] font-medium text-ink outline-none placeholder:text-ink-3 hover:border-hairline hover:bg-surface-2 focus:border-hairline-strong focus:bg-surface-2 sm:w-64 md:w-80"
-              />
-              <span
-                className={cn(
-                  "shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium",
-                  saving
-                    ? "bg-surface-2 text-ink-2"
-                    : dirty
-                      ? "bg-amber-500/15 text-amber-400"
-                      : savedId
-                        ? "bg-emerald-500/12 text-emerald-400"
-                        : "text-ink-3"
-                )}
-              >
-                {saving
-                  ? t("experiments.saving")
-                  : dirty
-                    ? t("experiments.unsaved")
-                    : savedId
-                      ? t("experiments.saved")
-                      : null}
-              </span>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setTab("canvas")}
-            className={cn(
-              "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[12px] font-medium transition-colors",
-              issues.length === 0
-                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/15"
-                : "border-amber-500/40 bg-amber-500/15 text-amber-300 hover:bg-amber-500/20"
-            )}
-          >
-            <span
-              aria-hidden
-              className={cn(
-                "h-1.5 w-1.5 rounded-full",
-                issues.length === 0 ? "bg-emerald-400" : "bg-amber-400"
-              )}
-            />
-            {issues.length === 0
-              ? t("readyBadge", { steps: experiment.steps.length })
-              : t("issuesBadge", { n: issues.length })}
-          </button>
-
-          <label className="flex items-center gap-1.5 text-[12px] text-ink-2">
-            <span className="hidden lg:inline">{t("dataset")}</span>
-            <Select
-              className="h-8 w-44 text-[12px]"
-              value={experiment.dataset_id ?? ""}
-              onChange={(e) =>
-                setExperiment({
-                  ...experiment,
-                  dataset_id: e.target.value || null,
-                })
-              }
-            >
-              <option value="">{t("datasetArchive")}</option>
-              {(datasets.data ?? []).map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.name}
-                </option>
-              ))}
-            </Select>
-          </label>
-
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => setExperimentsOpen(true)}
-          >
-            {t("experiments.button")}
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={save}
-            disabled={(!dirty && savedId !== null) || saving}
-            title={t("experiments.saveShortcut")}
-          >
-            {t("experiments.save")}
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => setHistoryOpen(true)}
-          >
-            {t("historyButton")}
-          </Button>
-          {run && <RunStatusPill status={run.status} />}
-          <Button
-            size="sm"
-            onClick={submit}
-            disabled={submitting || env === null || active || issues.length > 0}
-            title={t("runShortcut")}
-            className="shadow-sm"
-          >
-            {submitting || active ? <Spinner /> : null}
-            {t("run")}
-          </Button>
-        </div>
-
-        <nav
-          role="tablist"
-          aria-label={t("tabsLabel")}
-          className="flex gap-1 overflow-x-auto px-4 md:px-6"
-        >
-          {STUDIO_TABS.map((id) => {
-            const selected = tab === id;
-            const hasDot =
-              (id === "figures" || id === "tables") && result !== null;
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                onClick={() => setTab(id)}
-                className={cn(
-                  "relative inline-flex items-center gap-1.5 border-b-2 px-3.5 py-2.5 text-[13px] font-medium whitespace-nowrap transition-colors",
-                  selected
-                    ? "border-[var(--trail-b)] text-ink"
-                    : "border-transparent text-ink-2 hover:border-hairline-strong hover:text-ink"
-                )}
-              >
-                {t(`tabs.${id}`)}
-                {id === "canvas" && (
-                  <span className="rounded-full bg-surface-3 px-1.5 py-0.2 text-[10px] tabular-nums text-ink-2">
-                    {experiment.steps.length}
-                  </span>
-                )}
-                {hasDot && (
-                  <span
-                    aria-hidden
-                    className="h-1.5 w-1.5 rounded-full bg-emerald-400"
-                  />
-                )}
-              </button>
-            );
-          })}
-        </nav>
-      </header>
-
+    <div className="relative flex min-h-0 flex-1 flex-col overflow-x-clip bg-canvas text-ink">
+      {/* Ambient dreamy sci-fi aurora orbs (Brain Trails blurred-blob aesthetic) */}
       <div
         aria-hidden
-        className={cn(
-          "h-0.5 bg-[linear-gradient(90deg,var(--trail-a),var(--trail-b)_33%,var(--trail-c)_66%,var(--trail-d))]",
-          active ? "animate-pulse opacity-100" : "opacity-75"
-        )}
-      />
-
-      {active && (
-        <div className="flex items-center justify-between gap-3 border-b border-sky-500/20 bg-sky-500/10 px-4 py-2 text-[13px] text-sky-200 md:px-6">
-          <div className="flex items-center gap-2">
-            <Spinner className="h-3.5 w-3.5" />
-            <span>{t("runActiveBanner", { env: env ?? "—" })}</span>
-          </div>
-          {run && <RunStatusPill status={run.status} />}
-        </div>
-      )}
-
-      {run?.status === "done" && tab !== "figures" && tab !== "tables" && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-500/25 bg-emerald-500/10 px-4 py-2 text-[13px] md:px-6">
-          <span className="font-medium text-emerald-300">
-            {t("runFinishedBanner")}
-          </span>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={() => setTab("figures")}
-            >
-              {t("viewFigures")}
-            </Button>
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={() => setTab("tables")}
-            >
-              {t("viewTables")}
-            </Button>
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={() => setTab("community")}
-            >
-              {t("viewPaper")}
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {submitError ? (
-        <div className="px-4 pt-4 md:px-6">
-          <ErrorBanner message={errorText(submitError)} />
-        </div>
-      ) : null}
-      {run?.status === "failed" && run.error && (
-        <div className="px-4 pt-4 md:px-6">
-          <ErrorBanner message={t("runFailed", { error: run.error })} />
-        </div>
-      )}
-      <main
-        role="tabpanel"
-        className="min-h-0 flex-1 overflow-auto px-4 py-5 md:px-6"
+        className="pointer-events-none fixed inset-0 -z-0 overflow-hidden"
       >
-        {TAB_BODY[tab]()}
-      </main>
+        <div
+          className="studio-orb-a absolute -top-32 -left-24 h-[30rem] w-[30rem] rounded-full opacity-20 blur-[110px]"
+          style={{
+            background:
+              "radial-gradient(circle, var(--trail-b) 0%, transparent 70%)",
+          }}
+        />
+        <div
+          className="studio-orb-b absolute top-1/4 -right-32 h-[34rem] w-[34rem] rounded-full opacity-18 blur-[120px]"
+          style={{
+            background:
+              "radial-gradient(circle, var(--trail-c) 0%, transparent 70%)",
+          }}
+        />
+        <div
+          className="studio-orb-c absolute -bottom-36 left-1/3 h-[28rem] w-[28rem] rounded-full opacity-16 blur-[115px]"
+          style={{
+            background:
+              "radial-gradient(circle, var(--trail-a) 0%, var(--trail-d) 55%, transparent 75%)",
+          }}
+        />
+      </div>
+
+      {stage === "setup" ? (
+        <>
+          <header className="relative z-10 flex shrink-0 flex-wrap items-center justify-between gap-2 px-4 py-3.5 sm:px-6 sm:py-5 md:px-10">
+            <span className="font-display shrink-0 bg-[linear-gradient(90deg,var(--trail-a),var(--trail-b)_33%,var(--trail-c)_66%,var(--trail-d))] bg-clip-text text-lg leading-tight font-bold tracking-tight text-transparent sm:text-2xl md:text-3xl">
+              {t("eyebrow")}
+            </span>
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              {(savedId !== null || dirty) && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setStage("workspace")}
+                >
+                  {t("resumeWorkspace")}
+                </Button>
+              )}
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setExperimentsOpen(true)}
+              >
+                {t("experiments.button")}
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setHistoryOpen(true)}
+              >
+                {t("historyButton")}
+              </Button>
+            </div>
+          </header>
+          <main className="relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-3 pb-12 sm:px-6 md:px-10">
+            <div className="my-auto w-full">
+              <CompassTab />
+            </div>
+          </main>
+        </>
+      ) : (
+        <>
+          <header className="relative z-10 shrink-0 border-b border-hairline/70 bg-surface/75 backdrop-blur-xl">
+            <div className="flex flex-wrap items-center gap-2 px-4 py-3 md:gap-2.5 md:px-6">
+              <div className="flex w-full min-w-0 items-center gap-2 sm:mr-auto sm:w-auto sm:gap-2.5">
+                <span className="font-display shrink-0 bg-[linear-gradient(90deg,var(--trail-a),var(--trail-b)_33%,var(--trail-c)_66%,var(--trail-d))] bg-clip-text text-lg leading-tight font-bold tracking-tight text-transparent sm:text-xl md:text-2xl">
+                  {t("eyebrow")}
+                </span>
+                <span aria-hidden className="text-hairline-strong">
+                  /
+                </span>
+                <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-initial">
+                  <input
+                    aria-label={t("experiments.nameLabel")}
+                    value={experiment.title ?? ""}
+                    placeholder={t("untitled")}
+                    onChange={(e) =>
+                      setExperiment({ ...experiment, title: e.target.value })
+                    }
+                    className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-2 py-1 text-[14px] font-medium text-ink outline-none placeholder:text-ink-3 hover:border-hairline hover:bg-surface-2 focus:border-hairline-strong focus:bg-surface-2 sm:w-56 md:w-72"
+                  />
+                  <span
+                    className={cn(
+                      "shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium",
+                      saving
+                        ? "bg-surface-2 text-ink-2"
+                        : dirty
+                          ? "bg-amber-500/15 text-amber-400"
+                          : savedId
+                            ? "bg-emerald-500/12 text-emerald-400"
+                            : "text-ink-3"
+                    )}
+                  >
+                    {saving
+                      ? t("experiments.saving")
+                      : dirty
+                        ? t("experiments.unsaved")
+                        : savedId
+                          ? t("experiments.saved")
+                          : null}
+                  </span>
+                </div>
+              </div>
+
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setStage("setup")}
+              >
+                {t("newSetup")}
+              </Button>
+
+              <button
+                type="button"
+                onClick={() => setTab("canvas")}
+                className={cn(
+                  "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[12px] font-medium transition-colors",
+                  issues.length === 0
+                    ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/15"
+                    : "border-amber-500/40 bg-amber-500/15 text-amber-300 hover:bg-amber-500/20"
+                )}
+              >
+                <span
+                  aria-hidden
+                  className={cn(
+                    "h-1.5 w-1.5 rounded-full",
+                    issues.length === 0 ? "bg-emerald-400" : "bg-amber-400"
+                  )}
+                />
+                {issues.length === 0
+                  ? t("readyBadge", { steps: experiment.steps.length })
+                  : t("issuesBadge", { n: issues.length })}
+              </button>
+
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setExperimentsOpen(true)}
+              >
+                {t("experiments.button")}
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={save}
+                disabled={(!dirty && savedId !== null) || saving}
+                title={t("experiments.saveShortcut")}
+              >
+                {t("experiments.save")}
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setHistoryOpen(true)}
+              >
+                {t("historyButton")}
+              </Button>
+              <button
+                type="button"
+                data-testid="compute-target-button"
+                onClick={() => setComputeOpen(true)}
+                className={cn(
+                  "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[12px] font-medium transition-colors",
+                  activeTarget
+                    ? "border-[var(--trail-b)]/50 bg-[var(--trail-b)]/15 text-ink hover:bg-[var(--trail-b)]/22"
+                    : "border-hairline-strong bg-surface-2/70 text-ink-2 hover:bg-surface-2 hover:text-ink"
+                )}
+              >
+                <span>
+                  {activeTarget
+                    ? t("compute.headerActive", { name: activeTarget.name })
+                    : t("compute.headerDefault")}
+                </span>
+              </button>
+              {run && <RunStatusPill status={run.status} />}
+              <Button
+                size="sm"
+                onClick={submit}
+                disabled={
+                  submitting || env === null || active || issues.length > 0
+                }
+                title={t("runShortcut")}
+                className="shadow-sm"
+              >
+                {submitting || active ? <Spinner /> : null}
+                {t("run")}
+              </Button>
+            </div>
+
+            <div className="px-4 pb-3 md:px-6">
+              <nav
+                role="tablist"
+                aria-label={t("tabsLabel")}
+                className="inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-hairline bg-surface-2/75 p-1 backdrop-blur-md"
+              >
+                {STUDIO_TABS.map((id) => {
+                  const selected = tab === id;
+                  const isResultTab = id === "figures" || id === "tables";
+                  const hasDot = isResultTab && result !== null;
+                  const subdued =
+                    isResultTab && result === null && !active && !selected;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      onClick={() => setTab(id)}
+                      className={cn(
+                        "relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] font-medium whitespace-nowrap transition-all",
+                        selected
+                          ? "bg-surface text-ink shadow-[0_0_20px_rgba(56,189,248,0.18)] ring-1 ring-[var(--trail-b)]/50"
+                          : subdued
+                            ? "text-ink-3 hover:bg-surface/40 hover:text-ink-2"
+                            : "text-ink-2 hover:bg-surface/50 hover:text-ink"
+                      )}
+                    >
+                      {t(`tabs.${id}`)}
+                      {id === "canvas" && (
+                        <span className="rounded-full bg-surface-3 px-1.5 py-0.2 text-[10px] tabular-nums text-ink-2">
+                          {experiment.steps.length}
+                        </span>
+                      )}
+                      {hasDot && (
+                        <span
+                          aria-hidden
+                          className="h-1.5 w-1.5 rounded-full bg-emerald-400"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+          </header>
+
+          {run && <RemoteRunBanner run={run} />}
+
+          {active && (
+            <div className="flex items-center justify-between gap-3 border-b border-sky-500/20 bg-sky-500/10 px-4 py-2 text-[13px] text-sky-200 md:px-6">
+              <div className="flex items-center gap-2">
+                <Spinner className="h-3.5 w-3.5" />
+                <span>{t("runActiveBanner", { env: env ?? "—" })}</span>
+              </div>
+              {run && <RunStatusPill status={run.status} />}
+            </div>
+          )}
+
+          {run?.status === "done" && tab !== "figures" && tab !== "tables" && (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-500/25 bg-emerald-500/10 px-4 py-2 text-[13px] md:px-6">
+              <span className="font-medium text-emerald-300">
+                {t("runFinishedBanner")}
+              </span>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => setTab("figures")}
+                >
+                  {t("viewFigures")}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => setTab("tables")}
+                >
+                  {t("viewTables")}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => setTab("community")}
+                >
+                  {t("viewPaper")}
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {submitError ? (
+            <div className="px-4 pt-4 md:px-6">
+              <ErrorBanner message={errorText(submitError)} />
+            </div>
+          ) : null}
+          {run?.status === "failed" && run.error && (
+            <div className="px-4 pt-4 md:px-6">
+              <ErrorBanner message={t("runFailed", { error: run.error })} />
+            </div>
+          )}
+          <main
+            role="tabpanel"
+            className="min-h-0 flex-1 overflow-auto px-4 py-5 md:px-6"
+          >
+            {TAB_BODY[tab]()}
+          </main>
+        </>
+      )}
       {historyOpen && <HistoryDrawer onClose={() => setHistoryOpen(false)} />}
       {experimentsOpen && (
         <ExperimentsDrawer onClose={() => setExperimentsOpen(false)} />
+      )}
+      {computeOpen && (
+        <ComputeRunnersModal onClose={() => setComputeOpen(false)} />
       )}
     </div>
   );

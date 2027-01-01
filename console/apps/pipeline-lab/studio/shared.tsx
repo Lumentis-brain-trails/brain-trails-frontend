@@ -28,7 +28,7 @@ export function Panel({
   return (
     <section
       className={cn(
-        "rounded-2xl border border-hairline bg-surface-2/45 p-5 shadow-[var(--shadow-card)] transition-colors",
+        "rounded-2xl border border-hairline bg-surface/65 p-5 shadow-[0_8px_32px_rgba(0,0,0,0.18)] backdrop-blur-xl transition-colors",
         className
       )}
     >

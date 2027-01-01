@@ -1232,6 +1232,8 @@
       },
       "studio": {
         "eyebrow": "Lumentis Studio",
+        "newSetup": "New setup",
+        "resumeWorkspace": "Back to workspace",
         "untitled": "Untitled experiment",
         "dataset": "Data",
         "datasetArchive": "Brain Trails EEG archive",
@@ -1251,12 +1253,11 @@
         "copied": "Copied",
         "close": "Close",
         "tabs": {
-          "compass": "Compass",
-          "cohort": "Cohort & data",
+          "cohort": "Data",
           "canvas": "Pipeline",
           "figures": "Figures",
           "tables": "Tables",
-          "community": "Community & paper"
+          "community": "Paper & share"
         },
         "status": {
           "queued": "Queued",
@@ -1278,11 +1279,112 @@
         "compass": {
           "title": "Pipeline compass",
           "intro": "Three questions lead to a pipeline you can run as it is, with the reason for every step.",
+          "dataSetup": {
+            "eyebrow": "Step 0 · Data source & capabilities",
+            "archiveName": "Brain Trails EEG Archive ({env})",
+            "rawCapTag": "4-ch 256 Hz raw EEG + windows + metadata",
+            "archiveCounts": "{consented} consented · {total} total recordings",
+            "unlockInternal": "Include internal test recordings",
+            "tabularTag": "Tabular features · {people} people · {rows} rows · {features} markers",
+            "conditionsTag": "Conditions: {list}",
+            "switchAria": "Active dataset source",
+            "fetchPublic": "Load public EEG dataset"
+          },
+          "hero": {
+            "title": "Design your next EEG discovery",
+            "subtitle": "Start from a plain-language research goal, explore your dataset's quirks, or let the co-pilot guide you step by step.",
+            "start": "Start an experiment",
+            "guidedFunnel": "Step-by-step builder",
+            "exploreDataset": "Explore the dataset",
+            "browseStarters": "Quick-start templates",
+            "blankCanvas": "Open blank canvas",
+            "backToStart": "Start over",
+            "copilotTitle": "Experiment Co-Pilot",
+            "copilotBadge": "Guided · {provider}",
+            "thinking": "Thinking…",
+            "customPlaceholder": "Or type a custom question, condition, or constraint…",
+            "send": "Send",
+            "readyTitle": "Your pipeline is ready",
+            "openCanvas": "Open on canvas",
+            "runNow": "Run experiment now"
+          },
+          "copilotFlow": {
+            "progress": "Personalizing your setup · Step {step} of {total}",
+            "welcome": "Welcome! Let's take a moment to personalize your EEG experiment step by step. First, what do you want to understand or prove?",
+            "askCohort": "Great. Next, which recordings should we include, and how strict should we be about headband contact quality?",
+            "askDesign": "How are your tasks or sessions structured, and what are you comparing?",
+            "askCleaning": "How should we handle eye blinks, muscle tension, and electrical noise in the signal?",
+            "askProof": "Almost done — what kind of statistical or recognition proof do you want at the end?",
+            "readyReply": "Here is your personalized experiment in plain language. You can fine-tune any variation directly below before opening or running it.",
+            "refineRaw": "Switch to strict raw-signal cleaning",
+            "refineStored": "Switch to fast pre-cleaned summaries",
+            "refineCovariates": "Also control for sleep, fatigue & stress",
+            "refinePaired": "Compare {a} vs {b} within participants",
+            "cohorts": {
+              "usable": "All usable recordings (good + usable contact)",
+              "good_only": "Strict high-quality contact only",
+              "include_internal": "Include internal test recordings"
+            },
+            "cleanings": {
+              "stored_fast": "Pre-cleaned summaries (fastest, runs in seconds)",
+              "raw_gentle": "Gentle raw cleaning (removes hum & eye blinks)",
+              "raw_strict": "Strict cleaning (also removes jaw & movement bursts)"
+            },
+            "proofs": {
+              "hypothesis_stats": "Group & within-person p-values + effect sizes",
+              "mixed_covariates": "Statistics adjusted for sleep, fatigue & stress",
+              "linear_ml": "Task recognition % on new people (linear ML)",
+              "nonlinear_ml": "Task recognition % with nonlinear ML (SVM & Forest)"
+            }
+          },
+          "customizer": {
+            "readySub": "Personalized blueprint ready — adjust any variation below",
+            "intro": "Each step below is described in plain language. Use the controls underneath to swap variations live.",
+            "heading": "Personalize variations",
+            "nameLabel": "Experiment name",
+            "namePlaceholder": "e.g. Instruction A vs B Attention Study",
+            "cohortLabel": "Participants & sensor contact quality",
+            "cleaningLabel": "Signal cleaning care",
+            "markersLabel": "What to extract from the EEG",
+            "markers": {
+              "waves": "Sensor brain waves (focus, calm & balance)",
+              "reve": "REVE Brain Foundation Model",
+              "both": "Compare REVE vs classical waves"
+            },
+            "proofLabel": "How to prove or test your hypothesis"
+          },
+          "plainSteps": {
+            "preprocess": "Filters out power-line hum, drifts, and eye blinks across the 4 headband sensors (TP9, AF7, AF8, TP10).",
+            "quality_gate": "Skips 4-second windows where headband contact dropped or strong movement/muscle artefacts occurred.",
+            "window": "Slices the continuous EEG into overlapping time windows ready for analysis.",
+            "epoch": "Cuts short millisecond segments right around each stimulus or response event.",
+            "encode": "Extracts numerical representations from each window (classical wave bands or a pretrained Brain Foundation Model).",
+            "join": "Combines multiple feature sets side by side on the same standardized scale.",
+            "spectral_neuro": "Measures calm alpha, focused frontal rhythms, left-right frontal balance, and background excitability per sensor.",
+            "connectivity": "Measures timing coordination between frontal and temporal sensors while ignoring shared electrical leakage.",
+            "erp": "Averages event-locked brain waves to measure peak reaction size and speed in milliseconds.",
+            "classical": "Summarizes standard delta, theta, alpha, beta, and gamma band power at each sensor.",
+            "reduce": "Compresses high-dimensional markers into each person's or cohort's main directions of variation.",
+            "graph": "Groups nearby brain windows into a connected map of recurring mental states.",
+            "percolation": "Finds the natural distance threshold where states connect into one continuous landscape.",
+            "neurometrics": "Measures how widely and unpredictably a person moves across their map of mental states.",
+            "navigation": "Computes optimal paths toward a target brain state across the person's landscape.",
+            "nf_target": "Learns which regions of a person's brain map correspond to higher task performance.",
+            "dynamic_states": "Identifies recurring dynamic states, average stay duration, and state-to-state transition routes.",
+            "reliability": "Checks whether a person's state occupancy holds reliably across split halves and days.",
+            "growth": "Tracks how a person's map of brain states expands or stabilizes across sessions.",
+            "redraw": "Tests how stable the brain map stays when refitted as new sessions arrive.",
+            "classify": "Trains a cross-person decoder to measure what % of unseen participants' conditions are recognized accurately.",
+            "stats": "Runs person-level statistical tests (p-values, confidence intervals, and effect sizes) with false-discovery protection.",
+            "mixed_model": "Fits longitudinal Mixed Models separating true condition effects from daily sleep, fatigue, and stress."
+          },
           "starters": {
             "title": "Quick-start research pipelines",
             "subtitle": "Pick a validated workflow to open on the canvas or run immediately — every box stays editable.",
             "open": "Open on canvas",
             "runNow": "Load & run",
+            "manualToggle": "Manual 3-step builder & custom AI model",
+            "hideManual": "Hide manual builder",
             "items": {
               "resting_biomarkers": {
                 "title": "Resting-state biomarkers",
@@ -1315,12 +1417,123 @@
           "caveats": "Caveats",
           "useOnCanvas": "Open on the canvas",
           "goals": {
-            "oscillations": "Oscillations: band power, 1/f, alpha peak, asymmetry",
-            "connectivity": "Connectivity between electrodes",
+            "oscillations": "Attention, calm & focus brain waves",
+            "connectivity": "Coordination between brain regions",
             "erp": "Event-related potentials",
-            "foundation_decode": "Decoding with foundation models",
-            "topology": "State-space topology",
-            "longitudinal_lmm": "Change across sessions (mixed models)"
+            "foundation_decode": "Recognition & decoding with foundation models",
+            "topology": "Recurring brain states & trajectories",
+            "longitudinal_lmm": "Change across sessions & daily habits"
+          },
+          "explainers": {
+            "oscillations": "Measures slower vs faster brain rhythms (like calm alpha, focused frontal theta/beta, and overall background neural excitability) to see whether brain state shifts between conditions.",
+            "connectivity": "Tests whether sensors in different regions lock their wave timing together during a task while filtering out shared electrical noise.",
+            "erp": "Zooms into the first 0–800 milliseconds right after each stimulus, click, or error to measure peak brain response size and speed.",
+            "foundation_decode": "Uses large pretrained neural encoders (REVE, LUNA, LaBraM) and ML heads to measure how accurately (% / AUC) brain activity recognizes the task on new people.",
+            "topology": "Maps where a person's brain spends time across a continuous landscape of mental states, measuring dwell times and state-to-state transitions.",
+            "longitudinal_lmm": "Follows the same people across multiple sessions using Linear Mixed Models so daily factors like sleep, fatigue, or stress are separated from true change.",
+            "stored_fast": "Uses pre-extracted clean summaries from the archive — runs across the whole cohort in seconds.",
+            "raw_signal": "Loads raw microvolt waveforms so you control bandpass filtering, notch removal, blink subtraction, and ASR artefact cleaning.",
+            "raw_gentle": "Cleans raw microvolt waveforms gently (power-line notch + eye-blink subtraction) without aggressive burst clipping.",
+            "raw_strict": "Applies full raw waveform cleaning including Artifact Subspace Reconstruction (ASR) and muscle/motion rejection.",
+            "cohort_usable": "Includes recordings graded 'good' or 'usable' so you keep strong statistical power while excluding failed contact.",
+            "cohort_good": "Restricts the cohort strictly to recordings with top-grade sensor contact across all 4 headband electrodes.",
+            "cohort_internal": "Includes unconsented internal team/test recordings — useful on dev or beta environments with 0 public research recordings.",
+            "proof_stats": "Computes classical p-values, effect sizes (Cohen's d / rank-biserial), and FDR correction across participants.",
+            "proof_mixed": "Adds Linear Mixed Models to control for repeated sessions and daily sleep, fatigue, stress, and focus questionnaires.",
+            "proof_linear_ml": "Evaluates out-of-sample task recognition accuracy (% / AUC) on unseen people using transparent linear weights.",
+            "proof_nonlinear_ml": "Tests whether nonlinear RBF-SVM and Random Forest decoders boost task recognition % over a linear baseline.",
+            "paired_ab": "Compares Condition A vs Condition B within the same participants, cancelling out person-to-person baseline differences.",
+            "multi_condition": "Explores and summarizes markers across every block or condition present in the dataset.",
+            "repeated_covariates": "Accounts for repeated sessions per participant and tests covariates like sleep, fatigue, stress, and focus."
+          },
+          "funnel": {
+            "title": "Step-by-step experiment builder",
+            "subtitle": "Start from your scientific question in plain language, then choose the analytical lens and fine details — hover or tap ? on any card for an explanation.",
+            "step1": "1. What is your big-picture research goal?",
+            "step2": "2. Which analytical lens fits your claim?",
+            "step3": "3. Fine-tune conditions & controls",
+            "explainAria": "Explain this option in plain language",
+            "confounders": "Control for daily confounders (sleep, fatigue, stress)",
+            "rawClean": "Run custom raw-EEG waveform cleaning (1–45 Hz + blink & ASR)",
+            "goals": {
+              "compare_tasks": {
+                "title": "Compare brain states between tasks or instructions",
+                "sub": "e.g. Are people more attentive under instruction A than B? Task vs rest?",
+                "explain": "Best when participants experience two or more conditions (like Instruction A vs B, focus game vs rest, or group A vs B) and you want statistical or decoding proof that their brain state differs."
+              },
+              "predict_recognition": {
+                "title": "Recognize tasks or predict recognition % from markers",
+                "sub": "e.g. Can ML classifiers or Brain Foundation Models tell which task someone is doing?",
+                "explain": "Best when you want predictive accuracy (% recognition, balanced accuracy, ROC-AUC) on unseen participants or future sessions, comparing interpretable linear heads, nonlinear ML, or deep foundation models."
+              },
+              "track_change": {
+                "title": "Track changes over sessions, training, or daily life",
+                "sub": "e.g. Does practice shift brain markers after accounting for sleep or stress?",
+                "explain": "Best for longitudinal or multi-day recordings where each person has repeated sessions and daily context questionnaires."
+              },
+              "discover_states": {
+                "title": "Discover recurring mental states & neural fingerprints",
+                "sub": "e.g. Map natural state basins, dwell times, transitions, and reliability",
+                "explain": "Best for exploratory discovery of how long a person stays in distinct brain states, where they transition next, and how uniquely identifiable their neural map is across days."
+              }
+            },
+            "strategies": {
+              "rhythms_attention": {
+                "title": "Interpretable attention & arousal rhythms (p-values & effect sizes)",
+                "sub": "Tests focus waves, calm alpha, asymmetry, and background excitability",
+                "explain": "Separates true rhythmic brain waves from background 1/f neural excitability and runs person-level hypothesis tests with false-discovery correction (FDR). Ideal when reviewers want clear directional claims ('attention rose under A')."
+              },
+              "ml_recognition": {
+                "title": "Machine-learning task recognition (% accuracy & top markers)",
+                "sub": "Trains a cross-subject decoder to recognize A vs B from brain markers",
+                "explain": "Measures whether a model trained on other people can recognize Condition A vs B above chance, and ranks which markers drove the recognition."
+              },
+              "event_erp": {
+                "title": "Millisecond brain reaction after each trial event (ERP)",
+                "sub": "Time-locked wave amplitude & latency in the first 0–800 ms",
+                "explain": "Cuts short windows around each stimulus or response marker (e.g. N2/ERN conflict wave at 200–350 ms) to test fast cognitive processing rather than multi-second averages."
+              },
+              "region_sync": {
+                "title": "Cross-region timing synchrony (network coordination)",
+                "sub": "Phase locking between frontal and temporal sensors",
+                "explain": "Uses Weighted Phase Lag Index (wPLI) to test whether brain regions synchronize their oscillations during the task without false zero-lag electrical leakage."
+              },
+              "linear_interpretable": {
+                "title": "Transparent linear decoder (Logistic & LDA)",
+                "sub": "Fast, interpretable weights showing each marker's contribution",
+                "explain": "Fits regularized linear decision boundaries across participants and personalized within-person folds — the cleanest baseline before trying complex models."
+              },
+              "nonlinear_ensemble": {
+                "title": "Nonlinear ML heads (RBF-SVM & Random Forest)",
+                "sub": "Captures curved boundaries and multi-marker interactions",
+                "explain": "Sweeps nonlinear kernel SVM and tree ensembles alongside a linear baseline so you see immediately whether nonlinear marker combinations improve recognition %."
+              },
+              "foundation_heads": {
+                "title": "Brain Foundation Models (REVE, LUNA, LaBraM) vs classical waves",
+                "sub": "Benchmarks deep pretrained EEG representations against band powers",
+                "explain": "Compares self-supervised neural encoders trained on tens of thousands of hours of EEG directly against classical frequency bands under identical cross-subject folds."
+              },
+              "mixed_covariates": {
+                "title": "Longitudinal Mixed Models with daily covariates",
+                "sub": "Separates session trends from sleep, fatigue, stress, and focus",
+                "explain": "Fits per-person random intercepts and tests session progression alongside daily self-report covariates and partial correlation matrices."
+              },
+              "landscape_drift": {
+                "title": "Personal brain-map stability & growth across sessions",
+                "sub": "Tracks how a person's state map expands or stabilizes over days",
+                "explain": "Fits individualized state landscapes on earlier sessions and projects later sessions forward to measure neural drift and map stability."
+              },
+              "state_dwell": {
+                "title": "Dynamic brain states, dwell times & transition routes",
+                "sub": "Finds recurring states, mean stay (s), and Markov transition arrows",
+                "explain": "Clusters the topological state cover into predictive dynamic states, revealing how long people stay in each state and whether exits depend on prior history."
+              },
+              "retest_fingerprint": {
+                "title": "Individual neural fingerprint & split-half reliability",
+                "sub": "Measures whether each person's state occupancy is stable and unique",
+                "explain": "Quantifies split-half and cross-session reliability of state occupancy and mixing times — ideal before using a marker clinically."
+              }
+            }
           },
           "dataModes": {
             "stored_fast": "Stored features (fast)",
@@ -1372,10 +1585,105 @@
         "cohort": {
           "filtersTitle": "Cohort",
           "counts": "{recordings, plural, one {# research recording} other {# research recordings}} from {people, plural, one {# person} other {# people}}",
+          "totalHint": "({total} total on this environment)",
+          "internalHint": "Found {total} EEG recordings on {env}, but 0 have research consent yet. Include internal test recordings to run experiments on them.",
+          "includeInternal": "Include internal test recordings",
+          "studyFocus": "Tailored for study contrast: {a} vs {b}",
+          "moreFilters": "More cohort filters",
+          "fewerFilters": "Fewer filters",
           "any": "Any",
           "archiveTitle": "EEG archive preview",
           "archiveEmpty": "No research-consented recordings match.",
-          "connectDatabase": "Connect database / upload CSV",
+          "connectDatabase": "Upload CSV / connect SQL",
+          "loadedShelf": {
+            "title": "Data sources & loaded datasets",
+            "subtitle": "Pick which database or fetched public dataset feeds your pipeline — applicable steps and condition labels adapt automatically.",
+            "archiveBadge": "Native EEG archive",
+            "activeBadge": "Loaded ✓",
+            "archiveMeta": "{n} research recordings ({total} total on this environment) · raw 256 Hz + stored embeddings",
+            "datasetMeta": "{people} participants · {rows} rows · {features} features",
+            "loadButton": "Load into Studio",
+            "openPipeline": "Open on Pipeline →",
+            "activeSub": "Loaded external dataset — ready to run on the Pipeline tab",
+            "kpiCohort": "Loaded cohort size",
+            "kpiConditions": "Available conditions / labels",
+            "kpiCapabilities": "Applicable pipeline steps",
+            "tabularNote": "Provides pre-extracted feature rows & labels: supports hypothesis tests, Mixed Models, ML recognition, PCA/t-SNE, and State Landscapes.",
+            "featuresHeading": "Extracted feature columns passed into the pipeline",
+            "covTitle": "Clinical & questionnaire covariates (REDCap / CSV)",
+            "covSub": "Join sleep, PHQ-9, age, or medication sheets onto pseudonymised EEG subjects.",
+            "covOpen": "+ Merge covariates",
+            "covClose": "Close",
+            "covSourceLabel": "Covariate source",
+            "covRedcap": "REDCap REST API token",
+            "covCsv": "CSV / TSV table",
+            "covSubmit": "Merge onto EEG subjects",
+            "covMergedToast": "Clinical covariates merged onto dataset subjects."
+          },
+          "explorer": {
+            "title": "Dataset explorer & health radar",
+            "subtitle": "Click any distribution bar to filter your cohort, inspect automatic dataset quirk flags, or click a recording row below for a sensor X-ray.",
+            "blocksBar": "Tasks & blocks (click to filter)",
+            "qualityBar": "Signal quality",
+            "deviceBar": "Headband hardware",
+            "quirksTitle": "Detected dataset quirks",
+            "isolateDevice": "Keep primary only",
+            "quirks": {
+              "mixed_devices": "{n} different headband models mixed ({detail})",
+              "missing_reve": "{n} recordings ({detail}) have no precomputed REVE embeddings",
+              "low_quality_subset": "{n} recordings ({detail}) have low signal quality",
+              "short_recordings": "{n} truncated recordings ({detail})",
+              "missing_contrast_block": "{n} recordings lack one of the A/B blocks ({detail})"
+            },
+            "flagsCol": "Health flags",
+            "shortBadge": "Short (<3m)",
+            "noReveBadge": "No REVE",
+            "cleanBadge": "Complete",
+            "xrayTitle": "Recording X-ray · {id}",
+            "sensorContact": "Good contact by sensor",
+            "signalHealth": "Windows & artefacts",
+            "windowsCount": "{n} cleanable windows",
+            "artefactShare": "{pct}% artefact share",
+            "repeatedBlocks": "{n} repeated / superseded block attempts",
+            "derivativesTitle": "Stored derivatives"
+          },
+          "publicCatalog": {
+            "openButton": "Search public EEG datasets",
+            "tabPublic": "Open public EEG (No DUA)",
+            "tabCustom": "Upload CSV / Postgres",
+            "tabFreeGuide": "Free storage & GPU grants",
+            "intro": "Search credential-free open EEG benchmarks (CC0 / ODC-By / CC-BY — no DUA or DSA needed). Known dataset quirks from each study's documentation are pre-flagged so you can exclude faulty subjects in one click.",
+            "searchPlaceholder": "Search by topic: attention, resting, alpha, motor, erp, workload…",
+            "autoExcludeQuirks": "Auto-exclude flagged quirky subjects",
+            "meta": "{n} participants · {channels}",
+            "fetchButton": "Fetch into Studio",
+            "quirkBadge": "Documented quirk:",
+            "openneuroTitle": "Stream any OpenNeuro EEG study directly (Zero keys needed)",
+            "openneuroSub": "Streams BIDS .edf waveforms & participants.tsv straight from OpenNeuro's public cloud archive into your workspace.",
+            "openneuroStreamButton": "Stream from OpenNeuro",
+            "items": {
+              "openneuro_srm_resting": {
+                "title": "Resting-State Eyes Closed vs Eyes Open (SRM)",
+                "desc": "Canonical Berger alpha reactivity, theta/beta rhythms, and 1/f slope across eyes-closed vs eyes-open rest.",
+                "quirk": "Drowsiness & incomplete second block noted in BIDS participants.tsv"
+              },
+              "openneuro_mental_attention": {
+                "title": "Focused Attention & Mental Arithmetic Workload",
+                "desc": "Frontal theta, beta arousal, posterior alpha suppression, and % task recognition under focused cognitive load vs rest instruction.",
+                "quirk": "High forehead EMG artefact bursts documented during arithmetic block"
+              },
+              "physionet_eegmmidb": {
+                "title": "EEG Motor Movement & Imagery (BCI2000)",
+                "desc": "Left vs right motor imagery mu/beta desynchronization and lateralization across 64 scalp channels.",
+                "quirk": "Known 128 Hz sampling & corrupted trial-annotation subjects in PhysioNet README"
+              },
+              "erp_core_n2_ern": {
+                "title": "Canonical Go/No-Go Frontal N2 & Conflict ERPs",
+                "desc": "Time-locked frontal N2 (200–350 ms) and P3 trial amplitudes and peak latencies for inhibitory control.",
+                "quirk": "Subjects exceeding >25% blink-contaminated epochs flagged in ERP CORE QC"
+              }
+            }
+          },
           "usingDataset": "The run reads the connected dataset chosen in the header, not the archive.",
           "minutes": "{m} min",
           "filters": {
@@ -1409,6 +1717,20 @@
             "postgresUri": "Read-only Postgres connection string",
             "postgresHint": "Use a role that can only read. It is stored encrypted by the service.",
             "table": "Table or view",
+            "neonBranch": "Neon branch / snapshot tag (optional)",
+            "edfLabel": "Default condition label (when not in BIDS filename)",
+            "edfFiles": "Select one or more .edf recordings",
+            "edfHint": "Extracts 4-second window spectral band powers & 1/f slope in browser/server; BIDS sub-XX_task-YY names auto-map.",
+            "edfReady": "{n} .edf recordings encoded and ready to ingest.",
+            "redcapUrl": "Institutional REDCap API URL",
+            "redcapToken": "REDCap project API token",
+            "s3Hint": "Optional power-user connector for private lab buckets on AWS S3, DRAC Arbutus Cloud, CSC Allas, SURF, or public DANDI.",
+            "s3Bucket": "Bucket name",
+            "s3Prefix": "Folder prefix",
+            "s3Endpoint": "Custom S3 endpoint URL (Arbutus / EU clouds; blank for AWS)",
+            "s3Region": "Region",
+            "s3AccessKey": "Access key (blank for public buckets)",
+            "s3SecretKey": "Secret key (blank for public buckets)",
             "mapping": "Column mapping",
             "personCol": "Person column",
             "labelCol": "Label column",
@@ -1420,9 +1742,13 @@
             "connect": "Connect",
             "connected": "{name} connected ({rows} rows).",
             "kinds": {
-              "csv_table": "CSV upload or paste",
+              "edf_upload": "Upload my EEG files (.edf / .edf+)",
+              "csv_table": "CSV / TSV upload or paste",
+              "openneuro_s3": "OpenNeuro public S3 stream",
+              "postgres_readonly": "Neon / Read-only Postgres",
+              "redcap_api": "REDCap clinical project (API token)",
               "https_csv": "CSV at an HTTPS address",
-              "postgres_readonly": "Read-only Postgres"
+              "s3_bucket": "Advanced: Cloud S3 bucket (AWS / Arbutus / EU / DANDI)"
             },
             "visibilities": {
               "private": "Private",
@@ -1433,6 +1759,8 @@
         },
         "canvas": {
           "palette": "Steps",
+          "paletteTailored": "Tailored",
+          "paletteAll": "All",
           "recommended": "Recommended after the selected step",
           "title": "Pipeline",
           "variants": "{n, plural, one {# variant} other {# variants}}",
@@ -1449,16 +1777,52 @@
           "remove": "Remove step",
           "nextSteps": "Add next step",
           "dataNode": {
+            "eyebrow": "COHORT",
             "title": "Data source",
             "archive": "EEG Archive · {env}",
             "dataset": "Connected dataset",
             "records": "{n} recordings",
-            "editCohort": "Edit cohort & data"
+            "editCohort": "Edit cohort & data",
+            "editShort": "Edit →"
+          },
+          "ports": {
+            "signal": "Waveform",
+            "windows": "Windows",
+            "epochs": "Epochs",
+            "features": "Features",
+            "filtered": "Filtered",
+            "reduced": "Space",
+            "graph": "Landscape",
+            "measures": "Metrics"
+          },
+          "cardIo": {
+            "inLabel": "IN:",
+            "outLabel": "OUT:"
+          },
+          "sampleTrace": {
+            "title": "Cohort sample journey",
+            "liveSub": "Click a traced cohort window ({n} drawn) to see its values inside every card",
+            "designSub": "Follows {n} random windows across participants & conditions on every run",
+            "previewButton": "Preview sample flow",
+            "stopPreview": "Hide sample preview",
+            "poolAria": "Number of random samples to trace",
+            "poolN": "Trace {n} samples",
+            "shuffleSeed": "Shuffle random seed",
+            "drawAnother": "+ Another sample",
+            "archetypes": {
+              "clean_alpha": "Rest sample · Clean 10 Hz Alpha",
+              "task_theta_blink": "Task sample · Frontal Theta + Blink",
+              "noisy_jaw": "Noisy sample · Jaw EMG burst"
+            }
           },
           "questionBar": {
             "mode": "Question",
             "ab": "Compare A vs B",
             "explore": "Explore all",
+            "summaryAb": "{a} vs {b} · {source} · {unit}",
+            "summaryExplore": "Explore all · {source} · {unit}",
+            "edit": "Edit design",
+            "done": "Done",
             "labelBy": "Label by",
             "condA": "A",
             "condB": "B",
@@ -1468,15 +1832,41 @@
             "sources": {
               "block_kind": "Block kind",
               "block_label": "Block label",
-              "trial": "Trial marker"
+              "trial": "Trial marker",
+              "task_label": "Task label",
+              "context": "Context item"
             }
+          },
+          "nav": {
+            "padAria": "Canvas directional navigation",
+            "up": "Pan up",
+            "down": "Pan down",
+            "left": "Pan left",
+            "right": "Pan right",
+            "center": "Center and fit pipeline",
+            "panMode": "Pan",
+            "cardsMode": "Move cards",
+            "panHint": "Drag anywhere to pan the view (default for touch)",
+            "cardsHint": "Drag cards to rearrange their position"
           },
           "toolbar": {
             "zoomOut": "−",
             "zoomIn": "+",
+            "zoomOutAria": "Zoom out",
+            "zoomInAria": "Zoom in",
             "zoomReset": "Reset zoom",
+            "resetLayout": "Auto-layout",
+            "vertical": "↕ Vertical",
+            "horizontal": "↔ Horizontal",
+            "expandCard": "Expand / collapse data & parameter details",
+            "expandAll": "▾ Card details",
+            "collapseAll": "▴ Compact cards",
             "duplicate": "Duplicate",
-            "presets": "Cleaning preset…"
+            "presets": "Cleaning preset…",
+            "hidePalette": "Hide steps panel",
+            "showPalette": "+ Steps",
+            "hideInspector": "Hide inspector",
+            "showInspector": "Inspector"
           },
           "presets": {
             "brain_trails": "Brain Trails standard (1–45 Hz + blink + ASR)",
@@ -1487,7 +1877,8 @@
           },
           "foundation": {
             "groupTitle": "Brain foundation models",
-            "storedNote": "Reads stored embeddings — upstream live cleaning steps do not re-embed on the fly yet.",
+            "liveNote": "Live re-embedding active — encodes your upstream cleaned & cut signal.",
+            "storedNote": "Reads stored embeddings — wire an upstream Cut or Clean step to re-embed live.",
             "mismatchNote": "Bandpass differs from pretraining: {detail}.",
             "applyReve": "Match REVE preset"
           },
@@ -1499,6 +1890,8 @@
           "stepNames": {
             "preprocess": "Clean signal",
             "quality_gate": "Artefact gate",
+            "window": "Sliding windows",
+            "epoch": "Event epochs",
             "encode": "Neural encoder",
             "join": "Combine features",
             "spectral_neuro": "Spectrum & 1/f",
@@ -1521,6 +1914,7 @@
           },
           "categories": {
             "clean": "Clean",
+            "cut": "Cut",
             "describe": "Describe",
             "map": "Map",
             "dynamics": "Dynamics",
@@ -1589,6 +1983,8 @@
           "kinds": {
             "preprocess": "Filters, notch, reference, blink correction and ASR on the raw signal",
             "quality_gate": "Leaves out windows flagged for contact, gaps, eye movement, muscle or motion",
+            "window": "Cuts continuous cleaned EEG into sliding windows of configurable length and step",
+            "epoch": "Slices time-locked trials around timeline markers with baseline subtraction",
             "encode": "Windows as vectors: Petrus, band power or a model of the zoo",
             "join": "Puts two to four encodings side by side",
             "spectral_neuro": "1/f slope, alpha peak, asymmetry and band ratios",
@@ -1648,7 +2044,7 @@
           "raincloudNoTest": "Add a statistics step to test the difference.",
           "effectsTitle": "Effect sizes",
           "effectsCaption": "Stars mark corrected significance: * q < .05, ** q < .01, *** q < .001.",
-          "topoTitle": "Scalp map · {band}",
+          "topoTitle": "Sensor values (TP9, AF7, AF8, TP10) · {band}",
           "topoCaption": "Mean band power at the four Muse electrodes, on one colour scale across conditions.",
           "psdTitle": "Power spectrum",
           "psdCaption": "Welch spectrum, mean ± 1 SEM; dashed: the aperiodic 1/f fit.",
@@ -1732,6 +2128,8 @@
           }
         },
         "community": {
+          "viewManuscript": "Methods & results draft",
+          "viewGallery": "Community templates",
           "galleryTitle": "Template gallery",
           "scope": "Which templates",
           "tagFilter": "Filter by tag",
@@ -1794,6 +2192,187 @@
           "unsaved": "Unsaved changes",
           "nameLabel": "Experiment name",
           "unsavedPrompt": "This experiment has unsaved changes. Discard them? Press Cancel to go back and save."
+        },
+        "compute": {
+          "headerDefault": "Compute: Studio Cloud",
+          "headerActive": "Compute: {name}",
+          "title": "Compute & HPC runners",
+          "tabRunners": "Connected runners",
+          "tabFreeGuide": "Free GPUs & storage for scientists",
+          "subtitle": "Run fast analyses immediately on Lumentis Studio Cloud, or dispatch heavy ML / neural network jobs to Canadian DRAC clusters, Arbutus Cloud, US Neuroscience Gateway (SDSC Expanse), AWS Batch, or Europe EBRAINS EuroHPC.",
+          "inlineBadge": "Default · Instant",
+          "inlineTitle": "Lumentis Studio Cloud (Inline CPU)",
+          "inlineDesc": "Zero setup — executes hypothesis tests, Mixed Models, classical & shallow ML, and Ball Mapper directly in seconds.",
+          "selectedBadge": "Active ✓",
+          "selectButton": "Use for runs",
+          "verifyButton": "Test",
+          "removeButton": "Remove",
+          "addResourceButton": "+ Add compute resource (DRAC / Cloud / NSG / EuroHPC)",
+          "addHeading": "Connect a compute resource",
+          "cancelButton": "Cancel",
+          "kindLabel": "Platform & region",
+          "nameLabel": "Display name",
+          "saveTargetButton": "Save & select compute target",
+          "createdToast": "Compute target {name} connected.",
+          "kinds": {
+            "drac_globus_slurm": {
+              "region": "Canada · DRAC Slurm",
+              "short": "DRAC Clusters (Narval / Rorqual / Fir / Nibi / Trillium)",
+              "guide": "Policy-compliant with Alliance Canada login nodes: zero permanent background daemon. Stages via Globus Transfer (optional) and generates a 1-line Duo SSH sbatch command that runs offline on node-local $SLURM_TMPDIR."
+            },
+            "arbutus_https": {
+              "region": "Canada / US / EU Cloud VM",
+              "short": "Persistent Cloud VM (DRAC Arbutus RAS / NSF Jetstream2 / SURF)",
+              "guide": "Direct 1-click inbound HTTPS execution on an always-on academic cloud VM running 'python scripts/bt_runner.py serve' — no Duo prompt or Slurm queue wait."
+            },
+            "nsg_rest": {
+              "region": "United States · NIH / NSF",
+              "short": "Neuroscience Gateway (NSG-R on SDSC Expanse + $NEMARPATH)",
+              "guide": "Free academic supercomputer hours worldwide via nsgportal.org REST API, with all OpenNeuro EEG-BIDS datasets pre-mounted locally at $NEMARPATH."
+            },
+            "aws_batch": {
+              "region": "Commercial / NIH STRIDES",
+              "short": "Amazon AWS Batch + S3 Elastic GPU/CPU",
+              "guide": "Scales from zero on demand: stages the JobBundle to your S3 bucket, submits an AWS Batch job, and collects results automatically."
+            },
+            "ebrains_unicore": {
+              "region": "Europe · EBRAINS / EuroHPC",
+              "short": "EBRAINS Fenix & EuroHPC (UNICORE OIDC REST)",
+              "guide": "Direct inbound OIDC REST submission to JSC Jülich, CSCS Alps, CINECA Leonardo, BSC MareNostrum 5, or CSC LUMI within EU GDPR residency."
+            }
+          },
+          "fields": {
+            "cluster": "DRAC cluster",
+            "slurmAccount": "Slurm allocation",
+            "sshUser": "CCDB username",
+            "scratchDir": "$SCRATCH job folder",
+            "projectDatasetDir": "$PROJECT BIDS folder (optional)",
+            "gpus": "GPUs",
+            "cpus": "CPUs",
+            "memGb": "RAM (GB)",
+            "walltime": "Walltime",
+            "globusEndpoint": "Globus endpoint UUID (optional)",
+            "globusToken": "Globus Transfer token (optional)",
+            "endpointUrl": "HTTPS worker URL",
+            "bearerToken": "Runner bearer token",
+            "nsgUsername": "NSG username",
+            "nsgPassword": "NSG password",
+            "nsgAppkey": "NSG-R application key",
+            "nemarAccession": "$NEMARPATH OpenNeuro ID (optional)",
+            "awsRegion": "AWS region",
+            "s3Bucket": "S3 staging bucket",
+            "jobQueue": "Batch job queue",
+            "jobDefinition": "Batch job definition",
+            "awsAccessKey": "AWS access key ID",
+            "awsSecretKey": "AWS secret access key",
+            "unicoreSiteUrl": "UNICORE REST site URL",
+            "ebrainsToken": "EBRAINS OIDC bearer token"
+          },
+          "banner": {
+            "syncButton": "Sync remote status",
+            "downloadBundle": "Download Slurm + JobBundle",
+            "uploadResult": "Upload result.json",
+            "dracStepHint": "1-line Duo launch command (zero login-node daemon):",
+            "copyCommand": "Copy command",
+            "copiedToast": "DRAC sbatch command copied to clipboard.",
+            "uploadedToast": "Remote run result validated and loaded into Studio."
+          }
+        },
+        "freeGuide": {
+          "badge": "Zero-Cost Academic Infrastructure",
+          "title": "Free GPUs, Cloud VMs & Dataset Storage for Scientists",
+          "subtitle": "Filter by where your institution is based and your academic role to see free supercomputer allocations and multi-TB repositories you qualify for — plus auto-generate the technical justification paragraph for your application.",
+          "regionLabel": "Where is your institution?",
+          "roleLabel": "Your academic role",
+          "needLabel": "What do you need?",
+          "showPiSponsored": "Also show PI-submitted grants (draft the paragraph for your supervisor)",
+          "studentDirectBadge": "Students & postdocs can apply directly",
+          "piSubmitBadge": "Faculty PI submits (students join project)",
+          "howToConnectLabel": "How to connect:",
+          "applyLink": "Apply / Register ↗",
+          "connectInStudio": "Connect in Studio",
+          "draftJustification": "Draft technical justification for my pipeline",
+          "hideJustification": "Hide justification draft",
+          "justificationHint": "Tailored automatically to your current pipeline steps, models, and cohort size — paste directly into the resource application form:",
+          "copyJustification": "Copy justification paragraph",
+          "copiedJustification": "Technical justification copied to clipboard.",
+          "regions": {
+            "all": "Anywhere / Worldwide",
+            "canada": "Canada",
+            "us": "United States",
+            "europe": "Europe"
+          },
+          "roles": {
+            "student_postdoc": "PhD / Master's Student or Postdoc",
+            "faculty_pi": "Faculty PI / Lab Director"
+          },
+          "needs": {
+            "all": "Both Compute & Storage",
+            "compute": "Free GPUs, HPC & Cloud VMs",
+            "storage": "Free Multi-GB / TB Dataset Hosting"
+          },
+          "scopes": {
+            "worldwide": "Worldwide · Any Academic Email",
+            "canada": "Canada · Academic / CCDB",
+            "us": "United States · NSF / Academic",
+            "europe": "Europe · EU / Associated Countries"
+          },
+          "programs": {
+            "nsg_nemar": {
+              "title": "Neuroscience Gateway (NSG-R) & NEMAR on SDSC Expanse",
+              "speed": "1–2 days · No grant needed",
+              "what": "Free NSF supercomputer CPU & GPU hours open to researchers worldwide (Canada, US, Europe & global), with every OpenNeuro EEG-BIDS dataset pre-mounted locally at $NEMARPATH.",
+              "steps": "1. Sign up at nsgportal.org with your university email -> 2. Create an NSG-R App Key -> 3. Click 'Connect in Studio'."
+            },
+            "ebrains_global": {
+              "title": "EBRAINS Research Infrastructure (Knowledge Graph, Storage & Fenix HPC)",
+              "speed": "Instant account · Worldwide academic email",
+              "what": "Open globally ('Europe and beyond' — Canada, US, Europe & worldwide): free EBRAINS Knowledge Graph EEG access & Collaboratory bucket storage immediately, plus rolling Fenix / ICEI supercomputer test & development allocations.",
+              "steps": "1. Register at ebrains.eu/register with your university email -> 2. Copy your OIDC Bearer token (and request a Fenix test project for heavy GPUs) -> 3. Click 'Connect in Studio'."
+            },
+            "drac_slurm": {
+              "title": "Digital Research Alliance of Canada (Narval, Rorqual, Fir, Nibi, Trillium)",
+              "speed": "1–2 days · Free with PI CCRI",
+              "what": "Free access to Canada's national H100/A100 GPU clusters and TB-scale $PROJECT / $SCRATCH storage under every Canadian faculty PI's default def-* allocation.",
+              "steps": "1. Register on ccdb.alliancecan.ca using your supervisor's CCRI -> 2. Connect your cluster & def-* account in Studio (uses Globus + 1-line Duo sbatch)."
+            },
+            "drac_arbutus_ras": {
+              "title": "DRAC Arbutus Cloud — Rapid Access Service (RAS)",
+              "speed": "Rolling non-competitive (~1 week)",
+              "what": "Free persistent Linux cloud VMs (public HTTPS IP), virtual GPUs, and S3-compatible Ceph object storage in Canada without waiting for the annual RAC grant competition.",
+              "steps": "1. PI submits a 1-paragraph RAS Cloud request on CCDB -> 2. Run 'bt_runner.py serve' on the VM -> 3. Click 'Connect in Studio'."
+            },
+            "nsf_access_explore": {
+              "title": "US NSF ACCESS 'Explore' Allocation & Jetstream2 Cloud",
+              "speed": "2–3 business days · 400,000 credits",
+              "what": "Free A100/H100 GPUs, always-on Jetstream2 OpenStack VMs, and S3 object storage. US graduate students and postdocs can apply as Principal Investigator directly without a faculty co-PI.",
+              "steps": "1. Submit the 1-paragraph Explore request at allocations.access-ci.org -> 2. Launch a Jetstream2 VM with 'bt_runner.py serve' -> 3. Click 'Connect in Studio'."
+            },
+            "eurohpc_dev": {
+              "title": "EuroHPC JU Benchmark & Development Access (JUPITER, LUMI, Leonardo, MareNostrum 5)",
+              "speed": "Rolling fast-track technical review",
+              "what": "Free pre-exascale & exascale GPU allocations (NVIDIA GH200 / H100, AMD MI250X) for European academic & research-institute teams benchmarking AI and neurophysiology models.",
+              "steps": "1. Apply via access.eurohpc-ju.europa.eu with the justification draft below -> 2. Connect via UNICORE REST URL in Studio."
+            },
+            "openneuro_dandi": {
+              "title": "OpenNeuro & NIH DANDI Archive (Free Multi-TB BIDS / NWB Hosting)",
+              "speed": "Instant · Free DOI & AWS S3 hosting",
+              "what": "Unlimited free public cloud hosting for human EEG-BIDS (OpenNeuro) and NWB neurophysiology (DANDI) datasets — immediately streamable back into Lumentis Studio with zero keys.",
+              "steps": "1. Format dataset in EEG-BIDS or NWB -> 2. Upload via OpenNeuro/DANDI CLI -> 3. Stream directly by ds00xxxx ID in Studio."
+            },
+            "zenodo_cern": {
+              "title": "Zenodo at CERN (Free 50 GB / Dataset Hosting + DOI)",
+              "speed": "Instant · Open worldwide",
+              "what": "CERN-hosted repository offering up to 50 GB per dataset free of charge to researchers in any country, with permanent DOI minting for papers.",
+              "steps": "1. Sign in with ORCID at zenodo.org -> 2. Upload .edf / .csv tables -> 3. Paste the direct HTTPS file link into Studio."
+            },
+            "borealis_frdr": {
+              "title": "Borealis (Canadian Dataverse) & FRDR National Repository",
+              "speed": "Instant · Canadian university SSO",
+              "what": "Free Tri-Agency-compliant Canadian data hosting: Borealis for tabular/feature datasets and FRDR (with Globus) for large multi-hundred-GB raw EEG collections.",
+              "steps": "1. Sign in via your Canadian university institutional login -> 2. Deposit or browse via Globus / HTTPS."
+            }
+          }
         }
       },
       "studioTab": "Lumentis Studio"

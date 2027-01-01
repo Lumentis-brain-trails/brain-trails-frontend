@@ -12,7 +12,7 @@ import { IntlEn } from "@console/i18n/testing";
 import { StudioStateProvider, type StudioState } from "./StudioContext";
 import { StudioShell } from "./StudioShell";
 import { defaultExperiment } from "./lib/dag";
-import type { StudioTab } from "./lib/studio";
+import type { StudioStage, StudioTab } from "./lib/studio";
 import type {
   LabGraphExperiment,
   LabGraphResult,
@@ -24,8 +24,21 @@ import type {
 function makeClient(): OpsClient {
   return {
     get: vi.fn((path: string) => {
-      if (path.startsWith("lab/datasets"))
-        return Promise.resolve({ items: [] }) as never;
+      if (path.startsWith("lab/datasets")) return Promise.resolve([]) as never;
+      if (path.startsWith("lab/compute-targets"))
+        return Promise.resolve([]) as never;
+      if (path.startsWith("lab/openneuro/search"))
+        return Promise.resolve([
+          {
+            accession: "ds004504",
+            name: "Alzheimer's Resting EEG",
+            participants: 88,
+            modality: "EEG",
+            licence: "CC0",
+            summary: "88 subjects",
+            s3_uri: "s3://openneuro.org/ds004504/",
+          },
+        ]) as never;
       if (path.startsWith("lab/catalog"))
         return Promise.resolve({ methods: [] }) as never;
       if (path.startsWith("lab/blueprints"))
@@ -249,9 +262,11 @@ const RICH_RESULT = {
 } as unknown as LabGraphResult;
 
 function Harness({
-  initialTab = "compass",
+  initialStage,
+  initialTab,
   initialRun,
 }: {
+  initialStage?: StudioStage;
   initialTab?: StudioTab;
   initialRun?: LabRun;
 }) {
@@ -264,7 +279,10 @@ function Harness({
   const [experiment, setExperiment] = useState<LabGraphExperiment>(() =>
     defaultExperiment()
   );
-  const [tab, setTab] = useState<StudioTab>(initialTab);
+  const [stage, setStage] = useState<StudioStage>(
+    initialStage ?? (initialTab ? "workspace" : "setup")
+  );
+  const [tab, setTab] = useState<StudioTab>(initialTab ?? "canvas");
   const [client] = useState(() => makeClient());
 
   const state: StudioState = {
@@ -273,6 +291,8 @@ function Harness({
     options: MOCK_OPTIONS,
     experiment,
     setExperiment,
+    stage,
+    setStage,
     tab,
     setTab,
     runId: initialRun?.id ?? null,
@@ -318,9 +338,27 @@ afterEach(() => {
 });
 
 describe("Lumentis Studio UI & functional overhaul", () => {
-  it("renders Quick-Start research pipelines on Compass and opens one directly onto the Canvas", () => {
-    render(<Harness initialTab="compass" />);
+  it("renders full-page Setup BEFORE any tabs appear, then enters tailored Working Mode", () => {
+    render(<Harness />);
 
+    // Full-page Setup stage: Step 0 Data Source bar, rainbow Lumentis Studio title, NO "Lumentis Neural Lab" badge, NO tabs yet!
+    expect(
+      screen.getByText(/Step 0 · Data source & capabilities/i)
+    ).toBeInTheDocument();
+    expect(screen.getByText("Lumentis Studio")).toBeInTheDocument();
+    expect(screen.queryByText(/Lumentis Neural Lab/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Start an experiment" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Quick-start templates" })
+    ).toBeInTheDocument();
+
+    // Open Quick-Start templates (clean cards only — manual form stays tucked away)
+    fireEvent.click(
+      screen.getByRole("button", { name: "Quick-start templates" })
+    );
     expect(
       screen.getByText("Quick-start research pipelines")
     ).toBeInTheDocument();
@@ -328,28 +366,274 @@ describe("Lumentis Studio UI & functional overhaul", () => {
     expect(
       screen.getByText("Foundation models vs classical bands")
     ).toBeInTheDocument();
-    // Readiness badge & account sync indicator in StudioShell header
-    expect(screen.getByText(/Ready · \d+ steps/)).toBeInTheDocument();
-    expect(screen.getByText("Saved")).toBeInTheDocument();
+    expect(screen.queryByText("Pipeline compass")).not.toBeInTheDocument();
 
     const openButtons = screen.getAllByRole("button", {
       name: "Open on canvas",
     });
     fireEvent.click(openButtons[0]!);
 
-    // Switches to Pipeline Canvas with visible Data Source root node & BFM palette
+    // AFTER setup: tabs appear (5 clean workspace tabs, no Compass tab) & Readiness/Saved status
+    expect(screen.getByRole("tablist")).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: /Compass/i })).toBeNull();
+    expect(screen.getByRole("tab", { name: "Data" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("tab", { name: "Paper & share" })
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Ready · \d+ steps/)).toBeInTheDocument();
+    expect(screen.getByText("Saved")).toBeInTheDocument();
+
+    // Working Mode palette is TAILORED to Resting-state biomarkers (hides unrelated Map/Dynamics lanes until "All")
+    // Canvas defaults to Vertical orientation (shows switch to "↔ Horizontal")
     expect(screen.getByText("Data source")).toBeInTheDocument();
-    expect(screen.getByText("Brain foundation models")).toBeInTheDocument();
+    expect(screen.getByText("↔ Horizontal")).toBeInTheDocument();
+    expect(screen.queryByTestId("lane-map")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText("All"));
+    expect(screen.getByTestId("lane-map")).toBeInTheDocument();
+  }, 20_000);
+
+  it("supports progressive Goal-First Funnel with plain-language ? explainers and Open Public EEG Catalog search", () => {
+    render(<Harness />);
+
+    // Open Step-by-step builder (Goal -> Strategy -> Fine variations)
+    fireEvent.click(
+      screen.getByRole("button", { name: "Step-by-step builder" })
+    );
+    expect(
+      screen.getByText("1. What is your big-picture research goal?")
+    ).toBeInTheDocument();
+
+    // Tap '?' explainer button -> reveals plain-language explanation without requiring jargon knowledge
+    const explainBtns = screen.getAllByRole("button", {
+      name: "Explain this option in plain language",
+    });
+    fireEvent.click(explainBtns[0]!);
+    expect(
+      screen.getByText(
+        /Best when participants experience two or more conditions/i
+      )
+    ).toBeInTheDocument();
+
+    // Switch goal to recognition prediction -> offers linear, nonlinear ensemble, and foundation model strategies
+    fireEvent.click(
+      screen.getByText(/Recognize tasks or predict recognition % from markers/i)
+    );
+    expect(
+      screen.getByText(/Nonlinear ML heads \(RBF-SVM & Random Forest\)/i)
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByText(/Nonlinear ML heads \(RBF-SVM & Random Forest\)/i)
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Open on canvas" }));
+
+    // Switch to Data tab -> Loaded Datasets Shelf, Dataset Explorer & Open Public EEG Catalog (No DUA)
+    fireEvent.click(screen.getByRole("tab", { name: "Data" }));
+    expect(
+      screen.getByText("Data sources & loaded datasets")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Dataset explorer & health radar")
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Search public EEG datasets" })
+    );
+    expect(
+      screen.getByText(/Focused Attention & Mental Arithmetic Workload/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/EEG Motor Movement & Imagery/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Stream any OpenNeuro EEG study directly/i)
+    ).toBeInTheDocument();
+
+    // Switch to Upload CSV / Postgres tab -> verifies .edf upload, Neon/Postgres, REDCap & S3 options
+    fireEvent.click(screen.getByText("Upload CSV / Postgres"));
+    expect(
+      screen.getByText("Upload my EEG files (.edf / .edf+)")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("REDCap clinical project (API token)")
+    ).toBeInTheDocument();
+
+    // Open Compute & HPC Runners modal from header -> verifies DRAC Slurm, Arbutus, NSG-R, AWS & EuroHPC options
+    fireEvent.click(screen.getByTestId("compute-target-button"));
+    expect(screen.getByText("Compute & HPC runners")).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByText(
+        /\+ Add compute resource \(DRAC \/ Cloud \/ NSG \/ EuroHPC\)/i
+      )
+    );
+    expect(screen.getByText("narval.alliancecan.ca")).toBeInTheDocument();
+    expect(
+      screen.getByText(/NSG-R on SDSC Expanse \+ \$NEMARPATH/i)
+    ).toBeInTheDocument();
+    expect(screen.getByText(/EBRAINS Fenix & EuroHPC/i)).toBeInTheDocument();
+
+    // Switch to Free GPUs & storage for scientists guide -> verifies worldwide NSG + EBRAINS (even under Canada filter!) + justification generator
+    fireEvent.click(screen.getByText("Free GPUs & storage for scientists"));
+    expect(
+      screen.getByText("Free GPUs, Cloud VMs & Dataset Storage for Scientists")
+    ).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Where is your institution?"), {
+      target: { value: "canada" },
+    });
+    expect(
+      screen.getByText(/Neuroscience Gateway \(NSG-R\) & NEMAR/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/EBRAINS Research Infrastructure/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/DRAC Arbutus Cloud — Rapid Access Service/i)
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getAllByText("Draft technical justification for my pipeline")[0]!
+    );
+    expect(
+      screen.getByDisplayValue(/Technical Justification: This project runs a/i)
+    ).toBeInTheDocument();
+  }, 20_000);
+
+  it("falls back smoothly to localized Guided Co-Pilot buttons when bt-ops returns 404 on /lab/brainstorm", async () => {
+    const failingClient = makeClient();
+    failingClient.post = vi.fn((path: string) => {
+      if (path === "lab/brainstorm") {
+        return Promise.reject(new Error("404 Not Found")) as never;
+      }
+      return Promise.resolve({}) as never;
+    });
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const setStage = vi.fn();
+    const setTab = vi.fn();
+    const setExperiment = vi.fn();
+
+    render(
+      <IntlEn>
+        <QueryClientProvider client={queryClient}>
+          <StudioStateProvider
+            value={{
+              env: "dev",
+              client: failingClient,
+              options: MOCK_OPTIONS,
+              experiment: defaultExperiment(),
+              setExperiment,
+              stage: "setup",
+              setStage,
+              tab: "canvas",
+              setTab,
+              runId: null,
+              setRunId: vi.fn(),
+              run: undefined,
+              runs: [],
+              submit: vi.fn(),
+              submitting: false,
+              submitError: null,
+              savedId: null,
+              savedOnServer: false,
+              saving: false,
+              dirty: false,
+              save: vi.fn(),
+              openExperiment: vi.fn(),
+              saved: [],
+              removeSaved: vi.fn(),
+            }}
+          >
+            <StudioShell />
+          </StudioStateProvider>
+        </QueryClientProvider>
+      </IntlEn>
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Start an experiment" })
+    );
+
+    // Greeting & goal buttons appear with zero error banner!
+    expect(
+      await screen.findByText(/what do you want to understand or prove/i)
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Something went wrong/i)).not.toBeInTheDocument();
+
+    // Stage 1: Pick brain waves goal -> Stage 2 asks personalized cohort & contact quality
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Attention, calm & focus brain waves",
+      })
+    );
+    expect(
+      await screen.findByText(/which recordings should we include/i)
+    ).toBeInTheDocument();
+
+    // Stage 2: Pick cohort quality -> Stage 3 asks comparison design
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Include internal test recordings",
+      })
+    );
+    expect(
+      await screen.findByText(/what are you comparing/i)
+    ).toBeInTheDocument();
+
+    // Stage 3: Pick Paired A/B -> Stage 4 asks signal cleaning care
+    fireEvent.click(
+      screen.getByRole("button", { name: "Two conditions, same people" })
+    );
+    expect(
+      await screen.findByText(/handle eye blinks, muscle tension/i)
+    ).toBeInTheDocument();
+
+    // Stage 4: Pick gentle raw cleaning -> Stage 5 asks proof style
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Gentle raw cleaning (removes hum & eye blinks)",
+      })
+    );
+    expect(
+      await screen.findByText(/what kind of statistical or recognition proof/i)
+    ).toBeInTheDocument();
+
+    // Stage 5: Pick proof style -> proposes plain-language pipeline WITH live variation controls!
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Group & within-person p-values + effect sizes",
+      })
+    );
+    expect(
+      await screen.findByText("Your pipeline is ready")
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/scalp map/i)).not.toBeInTheDocument();
+    expect(screen.getByText("Personalize variations")).toBeInTheDocument();
+
+    // Modify variation live right inside the proposal card (switch proof to nonlinear ML recognition)
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Task recognition % with nonlinear ML (SVM & Forest)",
+      })
+    );
+    expect(screen.getByText("Decode A vs B")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Open on canvas" }));
+    expect(setStage).toHaveBeenCalledWith("workspace");
+    expect(setTab).toHaveBeenCalledWith("canvas");
   });
 
-  it("exposes visible Data Source root, Inline Question Bar, BFM mismatch advisory + REVE preset, and 3-tier Inspector", () => {
+  it("exposes visible Data Source root, collapsible Study Design Pill, BFM mismatch advisory + REVE preset, and 3-tier Inspector", () => {
     render(<Harness initialTab="canvas" />);
 
     // Visible Data Source root card on the DAG canvas
     expect(screen.getByText("Data source")).toBeInTheDocument();
     expect(screen.getByText("24 recordings")).toBeInTheDocument();
 
-    // Inline Question Bar allows switching mode or conditions without wiping steps
+    // Compact tailored study summary pill expands inline Question Bar on "Edit design"
+    expect(
+      screen.getByText(/baseline vs gonogo · Block kind · Recording block/)
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Edit design" }));
     expect(screen.getByText("Question")).toBeInTheDocument();
     expect(screen.getByDisplayValue("Compare A vs B")).toBeInTheDocument();
 
@@ -361,23 +645,80 @@ describe("Lumentis Studio UI & functional overhaul", () => {
       screen.getByRole("button", { name: /Advanced \(\d+\)/ })
     ).toBeInTheDocument();
 
-    // Apply Brain Trails 1-45 Hz cleaning preset first, then add REVE (Petrus) BFM card -> triggers bandpass advisory
+    // Apply Brain Trails 1-45 Hz cleaning preset first -> opens Cut lane recommendation ("Sliding windows")
     const presetSelect = screen.getByLabelText("Cleaning preset…");
     fireEvent.change(presetSelect, { target: { value: "brain_trails" } });
 
+    expect(screen.getByText("Cut")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("palette-window"));
+
+    // Add REVE (Petrus) BFM card -> auto-wires live to `win` & triggers bandpass + 10 s window advisory!
     const bfmCard = screen.getByRole("button", { name: /REVE \(Petrus\)/i });
     fireEvent.click(bfmCard);
 
+    expect(screen.getByText(/Live re-embedding active/i)).toBeInTheDocument();
     expect(
-      screen.getByText(/Bandpass differs from pretraining:/i)
-    ).toBeInTheDocument();
+      screen.getAllByText(/Bandpass differs from pretraining:/i).length
+    ).toBe(2);
 
-    // Clicking "Match REVE preset" updates upstream preprocess to 0.5-95 Hz and resolves the mismatch!
+    // Clicking "Match REVE preset" updates upstream preprocess to 0.5-95 Hz & window to 10 s, resolving all mismatches!
     fireEvent.click(screen.getByRole("button", { name: "Match REVE preset" }));
     expect(
       screen.queryByText(/Bandpass differs from pretraining:/i)
     ).not.toBeInTheDocument();
-  });
+
+    // Expand Canvas cards (`▾ Card details`) & preview random cohort sample journey (`Preview sample flow`)
+    expect(screen.getByText("Cohort sample journey")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Preview sample flow"));
+    expect(screen.getByTestId("sample-journey-strip")).toBeInTheDocument();
+    expect(
+      screen.getByText("Task sample · Frontal Theta + Blink")
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("IN:").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("OUT:").length).toBeGreaterThan(0);
+
+    // Directional navigation pad + zoom controls + mobile touch pan-over-card without moving the card
+    const svg = screen
+      .getByTestId("pipeline-canvas")
+      .querySelector("svg") as SVGSVGElement;
+    const initialVb = svg.getAttribute("viewBox");
+    fireEvent.click(screen.getByLabelText("Pan down"));
+    expect(svg.getAttribute("viewBox")).not.toBe(initialVb);
+    fireEvent.click(screen.getByTestId("dock-zoom-in"));
+    expect(screen.getAllByText("115%").length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByLabelText("Center and fit pipeline"));
+    expect(svg.getAttribute("viewBox")).toBe(initialVb);
+
+    const firstStepNode = screen.getByTestId("node-prep");
+    const origTransform = firstStepNode.getAttribute("transform");
+    fireEvent.pointerDown(firstStepNode, {
+      pointerId: 7,
+      pointerType: "touch",
+      clientX: 120,
+      clientY: 200,
+    });
+    fireEvent.pointerMove(svg, {
+      pointerId: 7,
+      pointerType: "touch",
+      clientX: 120,
+      clientY: 120,
+    });
+    fireEvent.pointerUp(svg, {
+      pointerId: 7,
+      pointerType: "touch",
+      clientX: 120,
+      clientY: 120,
+    });
+    // Card stays in place on touch drag while the canvas camera viewBox pans!
+    expect(firstStepNode.getAttribute("transform")).toBe(origTransform);
+    expect(svg.getAttribute("viewBox")).not.toBe(initialVb);
+
+    // Focus Mode: both Steps palette and Step Inspector collapse cleanly to maximize canvas space
+    fireEvent.click(screen.getByLabelText("Hide steps panel"));
+    fireEvent.click(screen.getByLabelText("Hide inspector"));
+    expect(screen.getByText("+ Steps")).toBeInTheDocument();
+    expect(screen.getByText("Inspector")).toBeInTheDocument();
+  }, 20_000);
 
   it("renders complete publication Visualizations (KPIs, Head Chord, ROC & Null, Feature Importance, Correlation Heatmap, Probe)", () => {
     const doneRun = {

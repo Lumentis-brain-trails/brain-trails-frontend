@@ -11,17 +11,26 @@ export type Step = LabGraphExperiment["steps"][number];
 export type StepKind = Step["kind"];
 
 /** Data type carried along a wire between two pipeline steps. */
-export type PortType = "signal" | "features" | "reduced" | "graph" | "measures";
+export type PortType =
+  | "signal"
+  | "windows"
+  | "epochs"
+  | "features"
+  | "reduced"
+  | "graph"
+  | "measures";
 
 /**
  * The lane a step sits in: the question it answers about the data, read left to right
- * (Studio redesign, Andrea 2026-12-24). Data and Cut join when their steps exist.
+ * (Studio redesign, Andrea 2026-12-24).
  */
-export type StepCategory = "clean" | "describe" | "map" | "dynamics" | "test";
+export type StepCategory =
+  "clean" | "cut" | "describe" | "map" | "dynamics" | "test";
 
 /** The lanes in reading order, as the palette lists them. */
 export const CATEGORIES: readonly StepCategory[] = [
   "clean",
+  "cut",
   "describe",
   "map",
   "dynamics",
@@ -67,11 +76,31 @@ export const STEP_META: Record<StepKind, StepMeta> = {
     sweepable: [],
     probeable: [],
   },
+  window: {
+    kind: "window",
+    category: "cut",
+    produces: "windows",
+    accepts: ["signal"],
+    multiInput: false,
+    shortPrefix: "win",
+    sweepable: ["window_s", "step_s"],
+    probeable: [],
+  },
+  epoch: {
+    kind: "epoch",
+    category: "cut",
+    produces: "epochs",
+    accepts: ["signal"],
+    multiInput: false,
+    shortPrefix: "ep",
+    sweepable: ["tmin_ms", "tmax_ms", "reject_uv"],
+    probeable: ["reject_uv"],
+  },
   encode: {
     kind: "encode",
     category: "describe",
     produces: "features",
-    accepts: [],
+    accepts: ["windows", "signal"],
     multiInput: false,
     shortPrefix: "enc",
     sweepable: ["model"],
@@ -91,7 +120,7 @@ export const STEP_META: Record<StepKind, StepMeta> = {
     kind: "spectral_neuro",
     category: "describe",
     produces: "features",
-    accepts: ["signal", "features"],
+    accepts: ["windows", "signal", "features"],
     multiInput: false,
     shortPrefix: "spec",
     sweepable: [],
@@ -101,7 +130,7 @@ export const STEP_META: Record<StepKind, StepMeta> = {
     kind: "connectivity",
     category: "describe",
     produces: "features",
-    accepts: ["signal"],
+    accepts: ["windows", "signal"],
     multiInput: false,
     shortPrefix: "conn",
     sweepable: ["metric"],
@@ -111,7 +140,7 @@ export const STEP_META: Record<StepKind, StepMeta> = {
     kind: "erp",
     category: "describe",
     produces: "measures",
-    accepts: ["signal"],
+    accepts: ["epochs", "signal"],
     multiInput: false,
     shortPrefix: "erp",
     sweepable: ["polarity"],
@@ -279,8 +308,10 @@ export const STEP_META: Record<StepKind, StepMeta> = {
 
 export const ALL_STEP_KINDS: readonly StepKind[] = [
   "preprocess",
-  "encode",
   "quality_gate",
+  "window",
+  "epoch",
+  "encode",
   "spectral_neuro",
   "connectivity",
   "erp",
@@ -312,6 +343,7 @@ export const ENCODE_MODELS = [
   "ubm-small",
   "ubm-base",
   "mind-base",
+  "petrus~random",
   "luna-base~random",
   "labram-base~random",
   "cbramod~random",
@@ -327,6 +359,7 @@ export const CLASSIFIERS = [
   "svm_rbf",
   "lda",
   "random_forest",
+  "mlp",
 ] as const;
 
 export const STATS_TESTS = [
@@ -416,6 +449,23 @@ export const PARAM_SPECS: Partial<Record<StepKind, Record<string, ParamSpec>>> =
       reject_flags: { type: "multi", options: FLAG_REASONS },
     },
     quality_gate: { reject: { type: "multi", options: FLAG_REASONS } },
+    window: {
+      window_s: num(1, 30),
+      step_s: num(0.25, 10),
+    },
+    epoch: {
+      event_type: oneOf(
+        "stimulus",
+        "outcome",
+        "response",
+        "artefact_mark",
+        "any"
+      ),
+      tmin_ms: num(-1000, 0),
+      tmax_ms: num(100, 2000),
+      baseline_correction: BOOL,
+      reject_uv: num(20, 1000),
+    },
     encode: { model: oneOf(...ENCODE_MODELS) },
     reduce: {
       scope: oneOf("run", "person", "recording"),
@@ -531,6 +581,8 @@ export const MAX_VARIANTS = 6;
 /** Visual hex color for each port data type on the DAG canvas. */
 export const PORT_COLORS: Record<PortType, string> = {
   signal: "var(--trail-a)",
+  windows: "color-mix(in srgb, var(--trail-a) 55%, var(--trail-b))",
+  epochs: "color-mix(in srgb, var(--trail-a) 40%, var(--trail-d))",
   features: "var(--trail-b)",
   reduced: "color-mix(in srgb, var(--trail-b) 45%, var(--trail-c))",
   graph: "var(--trail-c)",
@@ -539,8 +591,12 @@ export const PORT_COLORS: Record<PortType, string> = {
 
 /** Extract upstream input step IDs for any step kind. */
 export function inputsOf(step: Step): string[] {
-  if (!("input" in step) || step.input === undefined) return [];
-  return Array.isArray(step.input) ? [...step.input] : [step.input];
+  if (!("input" in step) || step.input === undefined || step.input === null) {
+    return [];
+  }
+  if (Array.isArray(step.input)) return [...step.input];
+  if (step.kind === "encode" && step.input === "") return [];
+  return [step.input];
 }
 
 /** Check whether `sourceKind` can feed into `targetKind`. */
@@ -570,7 +626,11 @@ export function recommendedNextKinds(step: Step): StepKind[] {
   const k = step.kind;
   switch (k) {
     case "preprocess":
-      return ["spectral_neuro", "connectivity", "erp"];
+      return ["window", "epoch", "spectral_neuro", "connectivity", "erp"];
+    case "window":
+      return ["encode", "spectral_neuro", "connectivity"];
+    case "epoch":
+      return ["erp"];
     case "encode":
       return ["quality_gate", "spectral_neuro", "classify", "reduce"];
     case "quality_gate":
@@ -663,8 +723,32 @@ export function createStep(
           "motion",
         ],
       };
+    case "window":
+      return {
+        id,
+        kind: "window",
+        input: chosen,
+        window_s: 4.0,
+        step_s: 1.0,
+      };
+    case "epoch":
+      return {
+        id,
+        kind: "epoch",
+        input: chosen,
+        event_type: "stimulus",
+        tmin_ms: -200,
+        tmax_ms: 800,
+        baseline_correction: true,
+        reject_uv: 120,
+      };
     case "encode":
-      return { id, kind: "encode", model: "band_power" };
+      return {
+        id,
+        kind: "encode",
+        ...(chosen ? { input: chosen } : {}),
+        model: "band_power",
+      };
     case "join":
       return {
         id,
@@ -902,18 +986,29 @@ export function disconnectStepsInDag(
     if (Array.isArray(s.input)) {
       return { ...s, input: s.input.filter((x) => x !== sourceId) } as Step;
     }
-    return s.input === sourceId ? ({ ...s, input: "" } as Step) : s;
+    if (s.input === sourceId) {
+      return {
+        ...s,
+        input: s.kind === "encode" ? null : "",
+      } as Step;
+    }
+    return s;
   });
 }
 
-/** Remove step `id` and clean multi-input arrays referencing it. */
+/** Remove step `id` and clean references pointing to it. */
 export function removeStepFromDag(steps: readonly Step[], id: string): Step[] {
   return steps
     .filter((s) => s.id !== id)
     .map((s) => {
-      if (!("input" in s) || s.input === undefined) return s;
+      if (!("input" in s) || s.input === undefined || s.input === null) {
+        return s;
+      }
       if (Array.isArray(s.input)) {
         return { ...s, input: s.input.filter((x) => x !== id) } as Step;
+      }
+      if (s.kind === "encode" && s.input === id) {
+        return { ...s, input: null } as Step;
       }
       return s;
     });
@@ -1053,6 +1148,7 @@ export function validateDag(
       });
     } else if (
       meta.accepts.length > 0 &&
+      step.kind !== "encode" &&
       step.kind !== "stats" &&
       step.kind !== "mixed_model" &&
       (inps.length === 0 || inps.some((i) => !i))
@@ -1155,41 +1251,82 @@ export interface SourceNodeLayout {
   height: number;
 }
 
+export type DagOrientation = "horizontal" | "vertical";
+
 export interface DagLayout {
   nodes: PositionedNode[];
   edges: PositionedEdge[];
   width: number;
   height: number;
+  orientation?: DagOrientation;
   sourceNode?: SourceNodeLayout;
   sourceEdges?: PositionedEdge[];
 }
 
-const NODE_W = 208;
-const NODE_H = 104;
-const COL_GAP = 64;
-const ROW_GAP = 32;
-const PAD_X = 36;
-const PAD_Y = 36;
+const NODE_W = 240;
+const NODE_H = 116;
+const COL_GAP = 88;
+const ROW_GAP = 38;
+const PAD_X = 52;
+const PAD_Y = 52;
 
-/** Compute deterministic left-to-right topological node positions and smooth cubic Bezier wires. */
+const V_NODE_W = 280;
+const V_NODE_H = 108;
+const V_EXPANDED_H = 198;
+const V_LEVEL_GAP = 56;
+const V_SIBLING_GAP = 32;
+const H_EXPANDED_H = 198;
+
+/** Compute deterministic topological node positions (horizontal or vertical, supporting expanded cards) and smooth cubic Bezier wires. */
 export function layoutDag(
   steps: readonly Step[],
-  options?: { withSource?: boolean }
+  options?: {
+    withSource?: boolean;
+    orientation?: DagOrientation;
+    expandedIds?: ReadonlySet<string>;
+  }
 ): DagLayout {
   const withSource = options?.withSource === true;
+  const orientation: DagOrientation = options?.orientation ?? "horizontal";
+  const expandedIds = options?.expandedIds;
+  const srcExp = Boolean(expandedIds?.has("__data__"));
   if (steps.length === 0) {
+    if (orientation === "vertical") {
+      const sh = srcExp ? V_EXPANDED_H : V_NODE_H;
+      return {
+        nodes: [],
+        edges: [],
+        width: 560,
+        height: Math.max(300, sh + 96),
+        orientation,
+        ...(withSource
+          ? {
+              sourceNode: {
+                x: Math.round((560 - V_NODE_W) / 2),
+                y: 36,
+                width: V_NODE_W,
+                height: sh,
+              },
+              sourceEdges: [],
+            }
+          : {}),
+      };
+    }
+    const sh = srcExp ? H_EXPANDED_H : NODE_H;
+    const hEmpty = Math.max(320, sh + 96);
     return {
       nodes: [],
       edges: [],
       width: 640,
-      height: 320,
+      height: hEmpty,
+      orientation,
       ...(withSource
         ? {
             sourceNode: {
               x: PAD_X,
-              y: Math.round((320 - NODE_H) / 2),
+              y: Math.round((hEmpty - sh) / 2),
               width: NODE_W,
-              height: NODE_H,
+              height: sh,
             },
             sourceEdges: [],
           }
@@ -1219,10 +1356,140 @@ export function layoutDag(
   );
   const colShift = withSource ? 1 : 0;
   const totalCols = maxCol + 1 + colShift;
-  const totalHeight = Math.max(
-    320,
-    PAD_Y * 2 + maxRows * NODE_H + (maxRows - 1) * ROW_GAP
-  );
+
+  if (orientation === "vertical") {
+    const vPadX = 40;
+    const vPadY = 36;
+    const totalWidth = Math.max(
+      580,
+      vPadX * 2 + maxRows * V_NODE_W + Math.max(0, maxRows - 1) * V_SIBLING_GAP
+    );
+    const nodes: PositionedNode[] = [];
+    const nodeMap = new Map<string, PositionedNode>();
+
+    const srcHeight = srcExp ? V_EXPANDED_H : V_NODE_H;
+    let curY = vPadY + (withSource ? srcHeight + V_LEVEL_GAP : 0);
+
+    for (let c = 0; c <= maxCol; c++) {
+      const levelSteps = columns.get(c) ?? [];
+      const rowWidth =
+        levelSteps.length * V_NODE_W +
+        Math.max(0, levelSteps.length - 1) * V_SIBLING_GAP;
+      const startX = Math.round((totalWidth - rowWidth) / 2);
+      let levelMaxH = V_NODE_H;
+      levelSteps.forEach((step, r) => {
+        const h = expandedIds?.has(step.id) ? V_EXPANDED_H : V_NODE_H;
+        if (h > levelMaxH) levelMaxH = h;
+        const x = startX + r * (V_NODE_W + V_SIBLING_GAP);
+        const pos: PositionedNode = {
+          step,
+          column: c + colShift,
+          row: r,
+          x,
+          y: curY,
+          width: V_NODE_W,
+          height: h,
+        };
+        nodes.push(pos);
+        nodeMap.set(step.id, pos);
+      });
+      curY += levelMaxH + V_LEVEL_GAP;
+    }
+    const totalHeight = Math.max(320, curY - V_LEVEL_GAP + vPadY);
+
+    const edges: PositionedEdge[] = [];
+    for (const s of ordered) {
+      const dst = nodeMap.get(s.id);
+      if (!dst) continue;
+      const inps = inputsOf(s);
+      inps.forEach((srcId, idx) => {
+        const src = nodeMap.get(srcId);
+        if (!src) return;
+        const x1 = src.x + src.width / 2;
+        const y1 = src.y + src.height;
+        const offset = inps.length > 1 ? (idx - (inps.length - 1) / 2) * 18 : 0;
+        const x2 = dst.x + dst.width / 2 + offset;
+        const y2 = dst.y;
+        const portType = STEP_META[src.step.kind].produces;
+        edges.push({
+          id: `${srcId}->${s.id}`,
+          fromId: srcId,
+          toId: s.id,
+          portType,
+          color: PORT_COLORS[portType],
+          pathD: wirePath(x1, y1, x2, y2, "vertical"),
+          x1,
+          y1,
+          x2,
+          y2,
+          mx: (x1 + x2) / 2,
+          my: (y1 + y2) / 2,
+        });
+      });
+    }
+
+    if (withSource) {
+      const sourceNode: SourceNodeLayout = {
+        x: Math.round((totalWidth - V_NODE_W) / 2),
+        y: vPadY,
+        width: V_NODE_W,
+        height: srcHeight,
+      };
+      const sourceEdges: PositionedEdge[] = [];
+      for (const s of ordered) {
+        if (inputsOf(s).length > 0) continue;
+        const dst = nodeMap.get(s.id);
+        if (!dst) continue;
+        const x1 = sourceNode.x + sourceNode.width / 2;
+        const y1 = sourceNode.y + sourceNode.height;
+        const x2 = dst.x + dst.width / 2;
+        const y2 = dst.y;
+        const portType: PortType =
+          s.kind === "preprocess" ? "signal" : "features";
+        sourceEdges.push({
+          id: `__data__->${s.id}`,
+          fromId: "__data__",
+          toId: s.id,
+          portType,
+          color: PORT_COLORS[portType],
+          pathD: wirePath(x1, y1, x2, y2, "vertical"),
+          x1,
+          y1,
+          x2,
+          y2,
+          mx: (x1 + x2) / 2,
+          my: (y1 + y2) / 2,
+        });
+      }
+      return {
+        nodes,
+        edges,
+        width: totalWidth,
+        height: totalHeight,
+        orientation,
+        sourceNode,
+        sourceEdges,
+      };
+    }
+    return {
+      nodes,
+      edges,
+      width: totalWidth,
+      height: totalHeight,
+      orientation,
+    };
+  }
+  const colHeights: number[] = [];
+  for (let c = 0; c <= maxCol; c++) {
+    const colSteps = columns.get(c) ?? [];
+    const hSum = colSteps.reduce(
+      (acc, st) => acc + (expandedIds?.has(st.id) ? H_EXPANDED_H : NODE_H),
+      0
+    );
+    colHeights.push(hSum + Math.max(0, colSteps.length - 1) * ROW_GAP);
+  }
+  const srcH = srcExp ? H_EXPANDED_H : NODE_H;
+  const totalHeight = Math.max(320, PAD_Y * 2 + Math.max(srcH, ...colHeights));
   const totalWidth = Math.max(
     680,
     PAD_X * 2 + totalCols * NODE_W + Math.max(0, totalCols - 1) * COL_GAP
@@ -1233,21 +1500,21 @@ export function layoutDag(
 
   for (let c = 0; c <= maxCol; c++) {
     const colSteps = columns.get(c) ?? [];
-    const colHeight =
-      colSteps.length * NODE_H + Math.max(0, colSteps.length - 1) * ROW_GAP;
-    const startY = Math.round((totalHeight - colHeight) / 2);
+    const colHeight = colHeights[c] ?? NODE_H;
+    let curY = Math.round((totalHeight - colHeight) / 2);
     const x = PAD_X + (c + colShift) * (NODE_W + COL_GAP);
     colSteps.forEach((step, r) => {
-      const y = startY + r * (NODE_H + ROW_GAP);
+      const h = expandedIds?.has(step.id) ? H_EXPANDED_H : NODE_H;
       const pos: PositionedNode = {
         step,
         column: c + colShift,
         row: r,
         x,
-        y,
+        y: curY,
         width: NODE_W,
-        height: NODE_H,
+        height: h,
       };
+      curY += h + ROW_GAP;
       nodes.push(pos);
       nodeMap.set(step.id, pos);
     });
@@ -1288,9 +1555,9 @@ export function layoutDag(
   if (withSource) {
     const sourceNode: SourceNodeLayout = {
       x: PAD_X,
-      y: Math.round((totalHeight - NODE_H) / 2),
+      y: Math.round((totalHeight - srcH) / 2),
       width: NODE_W,
-      height: NODE_H,
+      height: srcH,
     };
     const sourceEdges: PositionedEdge[] = [];
     for (const s of ordered) {
@@ -1352,6 +1619,11 @@ export function defaultExperiment(): LabGraphExperiment {
       research_consent_only: true,
       max_recordings: 50,
     },
+    trace: {
+      pool: 8,
+      seed: 0,
+      ids: [],
+    },
     steps: [
       { id: "bands", kind: "encode", model: "band_power" },
       {
@@ -1405,8 +1677,13 @@ export function wirePath(
   x1: number,
   y1: number,
   x2: number,
-  y2: number
+  y2: number,
+  orientation: DagOrientation = "horizontal"
 ): string {
+  if (orientation === "vertical") {
+    const dy = Math.max(36, Math.abs(y2 - y1) * 0.52);
+    return `M ${x1} ${y1} C ${x1} ${y1 + dy}, ${x2} ${y2 - dy}, ${x2} ${y2}`;
+  }
   const dx = Math.max(44, Math.abs(x2 - x1) * 0.52);
   return `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
 }
@@ -1451,9 +1728,13 @@ export function stepSummary(step: Step): string {
       .join(" · ");
   switch (step.kind) {
     case "encode":
-      return pick("model");
+      return r.input ? `${r.model} · live` : pick("model");
     case "preprocess":
       return `${r.low_hz}-${r.high_hz} Hz`;
+    case "window":
+      return `${r.window_s} s · step ${r.step_s} s`;
+    case "epoch":
+      return `${r.event_type} · ${r.tmin_ms}..${r.tmax_ms} ms`;
     case "reduce":
       return pick("method", "scope");
     case "graph":
@@ -1481,10 +1762,334 @@ export function stepSummary(step: Step): string {
   }
 }
 
+/**
+ * Concise, human-readable scientific badge text shown on each canvas node card
+ * (avoids raw internal parameter keys like `model petrus` or empty strings).
+ */
+export function humanStepBadge(step: Step): string {
+  const r = step as unknown as Record<string, unknown>;
+  switch (step.kind) {
+    case "preprocess": {
+      const band = `${r.low_hz ?? 1}–${r.high_hz ?? 45} Hz`;
+      return r.asr ? `${band} · ASR` : `${band} · Gentle`;
+    }
+    case "quality_gate": {
+      const flags = Array.isArray(r.reject) ? r.reject.length : 0;
+      return flags > 0 ? `${flags} artefact checks` : "Quality mask";
+    }
+    case "window":
+      return `${r.window_s ?? 4}s window · ${r.step_s ?? 2}s hop`;
+    case "epoch":
+      return `${r.event_type ?? "event"} · ${r.tmin_ms ?? -200}..${r.tmax_ms ?? 800} ms`;
+    case "encode": {
+      const rawModel = String(r.model ?? "petrus");
+      const fm = FOUNDATION_MODELS.find((m) => m.id === rawModel);
+      const label =
+        fm?.name ??
+        (rawModel === "band_power"
+          ? "5 bands × 4 ch"
+          : rawModel === "alpha"
+            ? "Alpha power"
+            : rawModel);
+      return r.input ? `${label} · live` : label;
+    }
+    case "join": {
+      const n = Array.isArray(r.input) ? r.input.length : 2;
+      return `${n} streams · z-scored`;
+    }
+    case "spectral_neuro":
+      return "1/f · iAPF · Asymmetry";
+    case "connectivity": {
+      const metric = String(r.metric ?? "wpli").toUpperCase();
+      const bands = Array.isArray(r.bands) ? r.bands.join(", ") : "θ, α, β";
+      return `${metric} · ${bands}`;
+    }
+    case "erp":
+      return `${r.win_start_ms ?? 200}–${r.win_end_ms ?? 350} ms peak`;
+    case "classical":
+      return "Band powers · rel. α";
+    case "reduce": {
+      const m = String(r.method ?? "pca").toUpperCase();
+      const scope =
+        r.scope === "person"
+          ? "per person"
+          : r.scope === "recording"
+            ? "per session"
+            : "cohort";
+      return `${m} · ${scope}`;
+    }
+    case "graph": {
+      const m = String(r.method ?? "cknn").toUpperCase();
+      return r.delta_from === "percolation"
+        ? `${m} · percolation δ`
+        : `${m} · k=${r.k ?? 12}`;
+    }
+    case "percolation":
+      return `Giant comp. ${Math.round(Number(r.share ?? 0.95) * 100)}%`;
+    case "neurometrics":
+      return r.fit === "forward" ? "Forward trajectory" : "6 walk dynamics";
+    case "navigation":
+      return `λ=${r.lam ?? 1} · ${r.target === "a" ? "target A" : "deepest well"}`;
+    case "nf_target":
+      return `Task d′ · α=${r.alpha ?? 5}`;
+    case "dynamic_states":
+      return `Lag ${r.lag ?? 4}s → ${r.horizon ?? 8}s`;
+    case "reliability":
+      return `Split-half · ${r.piece_s ?? 120}s`;
+    case "growth":
+      return String(r.k_growth ?? "per_recording").replace(/_/g, " ");
+    case "redraw":
+      return `${r.delta_rule ?? "recordings"} · ${r.encoding ?? "refit"}`;
+    case "classify": {
+      const clf = String(r.classifier ?? "logistic").toUpperCase();
+      return `${clf} · cross-subject`;
+    }
+    case "stats": {
+      const corr =
+        r.correction === "fdr_bh"
+          ? "FDR (BH)"
+          : String(r.correction ?? "FDR").toUpperCase();
+      return `${r.test === "auto" ? "Auto test" : r.test} · ${corr}`;
+    }
+    case "mixed_model": {
+      const covs = Array.isArray(r.covariates) ? r.covariates.length : 0;
+      return covs > 0 ? `LMM · ${covs} covariates` : "Random-intercept LMM";
+    }
+    default:
+      return stepSummary(step);
+  }
+}
+
+export interface StepIoContract {
+  inputPayload: string;
+  outputPayload: string;
+  paramsLine: string;
+}
+
+/**
+ * Exact input/output data-type contract and full parameter summary shown when a card
+ * on the Pipeline Canvas is expanded (`▾`).
+ */
+export function describeStepIo(step: Step): StepIoContract {
+  const r = step as unknown as Record<string, unknown>;
+  switch (step.kind) {
+    case "preprocess":
+      return {
+        inputPayload: "Raw 4-ch EEG time series (256 Hz µV) + event markers",
+        outputPayload:
+          "Cleaned 256 Hz µV time series + artefact rejection mask",
+        paramsLine: `${r.low_hz ?? 1}–${r.high_hz ?? 45} Hz · notch ${r.notch_hz ?? "both"} · blink ${r.blink_correction ? "on" : "off"} · ASR ${r.asr ? `${r.asr_cutoff ?? 12} SD` : "off"}`,
+      };
+    case "quality_gate": {
+      const flags = Array.isArray(r.reject)
+        ? r.reject.join(", ")
+        : "contact, gap";
+      return {
+        inputPayload: "Window feature matrix (N × D) + window artefact flags",
+        outputPayload:
+          "Clean-filtered windows (N_clean × D) + subject metadata",
+        paramsLine: `Rejects: ${flags}`,
+      };
+    }
+    case "window":
+      return {
+        inputPayload: "Continuous 256 Hz µV time series + block boundaries",
+        outputPayload: `${r.window_s ?? 4}s windows (${Math.round(Number(r.window_s ?? 4) * 256)} samples × 4 ch) + labels`,
+        paramsLine: `Window ${r.window_s ?? 4}s · hop ${r.step_s ?? 2}s`,
+      };
+    case "epoch":
+      return {
+        inputPayload: "Continuous 256 Hz µV time series + onset timestamps",
+        outputPayload: `Event epochs (${r.tmin_ms ?? -200}..${r.tmax_ms ?? 800} ms × 4 ch)`,
+        paramsLine: `Event: ${r.event_type ?? "stimulus"} · reject >${r.reject_uv ?? 120} µV`,
+      };
+    case "encode": {
+      const model = String(r.model ?? "petrus");
+      return {
+        inputPayload: r.input
+          ? "Cleaned EEG windows (samples × 4 ch) + metadata"
+          : "Stored cohort windows / tabular dataset rows + metadata",
+        outputPayload:
+          model === "band_power"
+            ? "Feature matrix (N × D markers) + person/block metadata"
+            : `Neural embedding matrix (N × 512 ${model}) + metadata`,
+        paramsLine: `Encoder: ${model}${r.input ? " (live re-embed)" : " (stored)"}`,
+      };
+    }
+    case "join":
+      return {
+        inputPayload: "2–4 aligned window feature matrices (N × D_i)",
+        outputPayload: "Z-scored concatenated feature matrix (N × ΣD_i)",
+        paramsLine: `Inputs: ${Array.isArray(r.input) ? r.input.join(" + ") : ""}`,
+      };
+    case "spectral_neuro":
+      return {
+        inputPayload: "256 Hz µV waveform or band-power windows + metadata",
+        outputPayload:
+          "24-D spectral vector (5 bands, 1/f slope, iAPF, asymmetry)",
+        paramsLine: "Welch PSD + log-linear 1/f fit + ln(AF8)−ln(AF7)",
+      };
+    case "connectivity":
+      return {
+        inputPayload: "Cleaned 4-ch 256 Hz µV time series",
+        outputPayload: "6 sensor-pair × frequency-band phase synchrony matrix",
+        paramsLine: `Metric: ${String(r.metric ?? "wpli").toUpperCase()} · bands: ${Array.isArray(r.bands) ? r.bands.join(", ") : "θ, α, β"}`,
+      };
+    case "erp":
+      return {
+        inputPayload: "Cleaned 256 Hz µV signal or baseline-corrected epochs",
+        outputPayload: "Trial-averaged ERP waveform + peak µV & latency (ms)",
+        paramsLine: `${r.polarity ?? "negative"} peak in ${r.win_start_ms ?? 200}–${r.win_end_ms ?? 350} ms`,
+      };
+    case "classical":
+      return {
+        inputPayload: "Band-power window matrix + block/person labels",
+        outputPayload: "Unit-aggregated band powers & relative alpha table",
+        paramsLine: "Mean log power per unit (block or person × label)",
+      };
+    case "reduce":
+      return {
+        inputPayload: "High-D feature matrix (N × D) + person/session keys",
+        outputPayload: "Low-D manifold coordinates (N × k PCs / 2-D layout)",
+        paramsLine: `${String(r.method ?? "pca").toUpperCase()} · scope: ${r.scope ?? "person"} · var ${Math.round(Number(r.variance ?? 0.9) * 100)}%`,
+      };
+    case "graph":
+      return {
+        inputPayload: "Reduced coordinates (N × k) per group",
+        outputPayload:
+          "Ball Mapper / CkNN state cover (balls, edges, assignments)",
+        paramsLine: `${String(r.method ?? "cknn").toUpperCase()} · k=${r.k ?? 12} · scale=${r.scale ?? 1}`,
+      };
+    case "classify":
+      return {
+        inputPayload: "Window/unit feature matrix + A/B labels + person IDs",
+        outputPayload:
+          "Out-of-sample recognition % / ROC-AUC + feature weights",
+        paramsLine: `Model: ${r.classifier ?? "logistic"} · folds: ${Array.isArray(r.validation) ? r.validation.join(", ") : "new_person"}`,
+      };
+    case "stats":
+      return {
+        inputPayload: "Person × condition measure table + study contrast",
+        outputPayload:
+          "Hypothesis table (t / Wilcoxon, p, FDR q, effect size d)",
+        paramsLine: `Test: ${r.test ?? "auto"} · correction: ${r.correction ?? "fdr_bh"} (α=${r.alpha ?? 0.05})`,
+      };
+    case "mixed_model":
+      return {
+        inputPayload:
+          "Repeated-session measures + person IDs + daily covariates",
+        outputPayload:
+          "Mixed-model fixed effects (β, SE, p, ICC) + partial r matrix",
+        paramsLine: `Covariates: ${Array.isArray(r.covariates) ? r.covariates.join(", ") : "session"}`,
+      };
+    default:
+      return {
+        inputPayload: "Topological state cover + temporal window sequence",
+        outputPayload: "Unit-level dynamical measures table + state diagrams",
+        paramsLine: humanStepBadge(step),
+      };
+  }
+}
+
+/**
+ * Adapt an experiment's steps and question when switching to an external tabular dataset
+ * (`LabDataset`), replacing raw-waveform-only steps with tabular feature steps.
+ */
+export function adaptExperimentForTabularDataset(
+  exp: LabGraphExperiment,
+  ds: { id: string; name: string; labels: readonly string[] }
+): LabGraphExperiment {
+  const hasTwo = ds.labels.length >= 2;
+  const question: LabGraphExperiment["question"] = hasTwo
+    ? {
+        kind: "ab",
+        label: "block_kind",
+        a: ds.labels[0],
+        b: ds.labels[1],
+        min_days: 5,
+        max_days: 30,
+      }
+    : {
+        kind: "explore",
+        label: "block_kind",
+        min_days: 5,
+        max_days: 30,
+      };
+
+  const usesRawOnly = exp.steps.some(
+    (s) =>
+      s.kind === "preprocess" ||
+      s.kind === "window" ||
+      s.kind === "epoch" ||
+      s.kind === "erp" ||
+      s.kind === "connectivity"
+  );
+
+  const steps: Step[] = usesRawOnly
+    ? hasTwo
+      ? [
+          { id: "bands", kind: "encode", model: "band_power" },
+          {
+            id: "stats",
+            kind: "stats",
+            input: ["bands"],
+            test: "auto",
+            correction: "fdr_bh",
+            alpha: 0.05,
+            permutations: 2000,
+          },
+          {
+            id: "clf",
+            kind: "classify",
+            input: "bands",
+            classifier: "logistic",
+            validation: ["new_person"],
+          },
+        ]
+      : [
+          { id: "bands", kind: "encode", model: "band_power" },
+          {
+            id: "red",
+            kind: "reduce",
+            input: "bands",
+            scope: "run",
+            variance: 0.9,
+            method: "pca",
+            perplexity: 30,
+          },
+          {
+            id: "map",
+            kind: "graph",
+            input: "red",
+            method: "cknn",
+            epsilon: null,
+            delta: null,
+            k: 10,
+            scale: 1,
+            delta_from: "nodes",
+            k_scope: "recording",
+            k_per_windows: 480,
+            density_power: 1,
+          },
+        ]
+    : exp.steps;
+
+  return {
+    ...exp,
+    title: exp.title || ds.name,
+    dataset_id: ds.id,
+    question,
+    trace: exp.trace ?? { pool: 8, seed: 0, ids: [] },
+    steps,
+  };
+}
+
 /** Primary 1-3 "Essentials" settings per step kind; remaining parameters fold under "Advanced". */
 export const ESSENTIAL_PARAMS: Partial<Record<StepKind, readonly string[]>> = {
   preprocess: ["low_hz", "high_hz", "notch_hz", "blink_correction"],
   quality_gate: ["reject"],
+  window: ["window_s", "step_s"],
+  epoch: ["event_type", "tmin_ms", "tmax_ms", "reject_uv"],
   encode: ["model"],
   connectivity: ["metric", "bands"],
   erp: ["event_type", "win_start_ms", "win_end_ms", "polarity"],
@@ -1556,10 +2161,10 @@ export const FOUNDATION_MODELS: readonly FoundationModelCard[] = [
     id: "luna-base",
     name: "LUNA Base",
     family: "Channel-Agnostic Neural Encoder",
-    licence: "Apache-2.0",
-    pretrainLowHz: 0.5,
-    pretrainHighHz: 45,
-    windowS: 4,
+    licence: "CC-BY-ND-4.0",
+    pretrainLowHz: 0.1,
+    pretrainHighHz: 75,
+    windowS: 5,
   },
   {
     id: "labram-base",
@@ -1599,25 +2204,27 @@ export const FOUNDATION_MODELS: readonly FoundationModelCard[] = [
   },
 ];
 
-/** Drop an `encode` step pre-configured to a specific Brain Foundation Model. */
+/** Drop an `encode` step pre-configured to a specific Brain Foundation Model, auto-wiring upstream Cut/Clean if present. */
 export function addFoundationModelToDag(
   steps: readonly Step[],
-  modelId: FoundationModelCard["id"]
+  modelId: FoundationModelCard["id"],
+  preferredSourceId?: string
 ): { steps: Step[]; step: Step } {
-  const base = createStep(steps, "encode");
+  const base = createStep(steps, "encode", preferredSourceId);
   const step = { ...base, model: modelId } as Step;
   return { steps: [...steps, step], step };
 }
 
 export interface FoundationWarning {
   model: FoundationModelCard;
+  live: boolean;
   mismatches: string[];
 }
 
 /**
  * Non-blocking foundation-model advisory (`STUDIO_REDESIGN_PROPOSAL.md` §1):
- * warns when stored embeddings do not receive live `preprocess` changes and lists any
- * bandpass mismatch between a `preprocess` step and the model's pretraining preset.
+ * reports whether `step` encodes live from an upstream `window`/`preprocess` node or reads
+ * stored embeddings, and checks upstream bandpass + window duration against pretraining.
  */
 export function foundationModelAdvisory(
   steps: readonly Step[],
@@ -1627,6 +2234,7 @@ export function foundationModelAdvisory(
   const rawModel = String(step.model ?? "").replace(/~random$/, "");
   const card = FOUNDATION_MODELS.find((m) => m.id === rawModel);
   if (!card) return null;
+  const live = inputsOf(step).length > 0;
   const mismatches: string[] = [];
   const prep = steps.find((s) => s.kind === "preprocess");
   if (prep && prep.kind === "preprocess") {
@@ -1642,7 +2250,14 @@ export function foundationModelAdvisory(
       );
     }
   }
-  return { model: card, mismatches };
+  const win = steps.find((s) => s.kind === "window");
+  if (win && win.kind === "window") {
+    const ws = Number(win.window_s ?? 4);
+    if (Math.abs(ws - card.windowS) > 0.25) {
+      mismatches.push(`${ws} s vs ${card.name} (${card.windowS} s)`);
+    }
+  }
+  return { model: card, live, mismatches };
 }
 
 export type CleaningPresetId =
@@ -1725,19 +2340,28 @@ export function applyCleaningPreset(
   };
   const cfg = configs[preset];
   const existing = steps.find((s) => s.kind === "preprocess");
+  let nextSteps: Step[];
+  let stepId: string;
   if (existing) {
-    return {
-      steps: updateStepInDag(
-        steps,
-        existing.id,
-        cfg as Record<string, unknown>
-      ),
-      stepId: existing.id,
-    };
+    nextSteps = updateStepInDag(
+      steps,
+      existing.id,
+      cfg as Record<string, unknown>
+    );
+    stepId = existing.id;
+  } else {
+    const id = nextStepId(steps, "preprocess");
+    const created: Step = { id, kind: "preprocess", ...cfg };
+    nextSteps = [created, ...steps];
+    stepId = id;
   }
-  const id = nextStepId(steps, "preprocess");
-  const created: Step = { id, kind: "preprocess", ...cfg };
-  return { steps: [created, ...steps], stepId: id };
+  if (preset === "reve_published") {
+    const win = nextSteps.find((s) => s.kind === "window");
+    if (win) {
+      nextSteps = updateStepInDag(nextSteps, win.id, { window_s: 10.0 });
+    }
+  }
+  return { steps: nextSteps, stepId };
 }
 
 export type StarterId =
@@ -1768,21 +2392,19 @@ export const STARTER_PIPELINES: readonly StarterTemplate[] = [
         max_days: 30,
       },
       steps: [
-        { id: "bands", kind: "encode", model: "band_power" },
         {
-          id: "gate",
-          kind: "quality_gate",
-          input: "bands",
-          reject: [
-            "contact",
-            "gap",
-            "eye_movement",
-            "muscle_jaw",
-            "muscle_forehead",
-            "motion",
-          ],
+          id: "prep",
+          kind: "preprocess",
+          low_hz: 1.0,
+          high_hz: 45.0,
+          notch_hz: "both",
+          reference: "native",
+          blink_correction: true,
+          asr: true,
+          asr_cutoff: 12.0,
+          reject_flags: ["contact", "gap"],
         },
-        { id: "spec", kind: "spectral_neuro", input: "gate" },
+        { id: "spec", kind: "spectral_neuro", input: "prep" },
         {
           id: "lmm",
           kind: "mixed_model",
@@ -1800,6 +2422,30 @@ export const STARTER_PIPELINES: readonly StarterTemplate[] = [
     build: () => ({
       ...defaultExperiment(),
       title: "Compare Two Conditions (A vs B + FDR Statistics)",
+      steps: [
+        {
+          id: "prep",
+          kind: "preprocess",
+          low_hz: 1.0,
+          high_hz: 45.0,
+          notch_hz: "both",
+          reference: "native",
+          blink_correction: true,
+          asr: true,
+          asr_cutoff: 12.0,
+          reject_flags: ["contact", "gap"],
+        },
+        { id: "spec", kind: "spectral_neuro", input: "prep" },
+        {
+          id: "stats",
+          kind: "stats",
+          input: ["spec"],
+          test: "auto",
+          correction: "fdr_bh",
+          alpha: 0.05,
+          permutations: 2000,
+        },
+      ],
     }),
   },
   {

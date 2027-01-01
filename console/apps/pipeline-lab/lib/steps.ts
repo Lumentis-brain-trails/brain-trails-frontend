@@ -132,7 +132,8 @@ export const MAX_STEPS = 24;
 
 /** The ids of a step's inputs, whatever the kind. */
 export function inputsOf(step: Step): string[] {
-  if (!("input" in step)) return [];
+  if (!("input" in step) || step.input === undefined || step.input === null)
+    return [];
   return Array.isArray(step.input) ? step.input : [step.input];
 }
 

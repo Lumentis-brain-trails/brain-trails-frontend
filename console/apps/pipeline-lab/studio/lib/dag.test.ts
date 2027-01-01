@@ -29,15 +29,17 @@ import {
 } from "./dag";
 
 describe("Research DAG engine", () => {
-  test("creates every one of the 21 step kinds cleanly and generates collision-free IDs", () => {
+  test("creates every one of the 23 step kinds cleanly and generates collision-free IDs", () => {
     let steps: Step[] = [];
     for (const kind of ALL_STEP_KINDS) {
       const s = createStep(steps, kind);
       steps = [...steps, s];
     }
-    expect(steps.length).toBe(21);
+    expect(steps.length).toBe(23);
     expect(nextStepId(steps, "encode")).toBe("enc2");
     expect(nextStepId(steps, "spectral_neuro")).toBe("spec2");
+    expect(nextStepId(steps, "window")).toBe("win2");
+    expect(nextStepId(steps, "epoch")).toBe("ep2");
   });
 
   test("validates defaultExperiment, wires/disconnects edges, renames references, and layouts nodes", () => {
@@ -118,6 +120,7 @@ describe("palette lanes", () => {
   test("puts every step kind in one of the lanes, in reading order", () => {
     expect(CATEGORIES).toEqual([
       "clean",
+      "cut",
       "describe",
       "map",
       "dynamics",
@@ -127,6 +130,8 @@ describe("palette lanes", () => {
       expect(CATEGORIES).toContain(meta.category);
     }
     expect(STEP_META.preprocess.category).toBe("clean");
+    expect(STEP_META.window.category).toBe("cut");
+    expect(STEP_META.epoch.category).toBe("cut");
     expect(STEP_META.encode.category).toBe("describe");
     expect(STEP_META.dynamic_states.category).toBe("dynamics");
     expect(STEP_META.stats.category).toBe("test");
@@ -147,12 +152,14 @@ describe("palette lanes", () => {
     expect(split.essentials.map(([k]) => k)).toContain("low_hz");
     expect(split.advanced.map(([k]) => k)).toContain("asr_cutoff");
 
-    const bfm = addFoundationModelToDag([prep], "petrus");
+    const win = createStep([prep], "window", prep.id);
+    const bfm = addFoundationModelToDag([prep, win], "petrus", win.id);
     const adv = foundationModelAdvisory(bfm.steps, bfm.step);
     expect(adv?.model.name).toContain("REVE");
-    expect(adv?.mismatches.length).toBe(1);
+    expect(adv?.live).toBe(true);
+    expect(adv?.mismatches.length).toBe(2);
 
-    // Applying REVE published preset clears the bandpass mismatch
+    // Applying REVE published preset clears BOTH bandpass and 10 s window mismatches!
     const matched = applyCleaningPreset(bfm.steps, "reve_published");
     expect(
       foundationModelAdvisory(matched.steps, bfm.step)?.mismatches
