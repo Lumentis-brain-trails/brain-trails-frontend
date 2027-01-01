@@ -445,6 +445,22 @@ describe("signing in", () => {
     expect(cookies).toContain("Max-Age=600");
   });
 
+  test("a session bt-ops opened active (SKIP_TOTP) gets the 12-hour cookie", async () => {
+    replies.push({ body: { access_token: "product-token" } });
+    replies.push({
+      body: { token: "ops-token", stage: "active", next: "none" },
+    });
+    const res = await login({ email: "a@example.com", password: "pw" });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ next: "none" });
+    const session = res.headers
+      .getSetCookie()
+      .filter((c) => c.startsWith("bto_session="));
+    expect(session).toHaveLength(1);
+    expect(session[0]).toContain("bto_session=ops-token");
+    expect(session[0]).toContain("Max-Age=43200");
+  });
+
   test("missing fields are a 422 and call nobody", async () => {
     expect((await login({ email: "a@example.com" })).status).toBe(422);
     const garbled = await sessionRoute.POST(
