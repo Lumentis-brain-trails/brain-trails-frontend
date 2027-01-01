@@ -4,40 +4,52 @@
  * sessions waiting for review, and the patient's own after-session summaries.
  *
  * The named measures are the backend's registry (QUESTIONS C1, option B); this module
- * only says how to read each one: its label comes from `therapy.metrics.<metric>` and
- * `therapy.families.<family>`, its number from `formatMeasure`.
+ * only fetches; how each one is named and written is `lib/measures.ts`.
  */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, ApiRequestError } from "@/lib/api";
 import type { components } from "@/lib/api-types";
+import { useResultsSource } from "@/lib/resultsSource";
 import { subjectQueryKey } from "@/lib/subjects";
 
 export type Timeline = components["schemas"]["TimelineOut"];
 export type TimelineSession = components["schemas"]["TimelineSessionOut"];
 export type Measure = components["schemas"]["MeasureOut"];
+/** A game played on its own, outside a session, in the timeline's window. */
+export type TimelineRound = components["schemas"]["TimelineRoundOut"];
+/** One game in the window: its level now, when last played, how many rounds and how. */
+export type TimelineGame = components["schemas"]["TimelineGameOut"];
 export type Change = components["schemas"]["ChangeOut"];
 export type ReviewItem = components["schemas"]["ReviewItemOut"];
 export type SubjectLandscape = components["schemas"]["SubjectLandscapeOut"];
 export type Summary = components["schemas"]["SummaryOut"];
 export type ShareLevel = "nothing" | "summary" | "full";
 
+/** The title the backend gives every session of a path; the pages have their own word. */
+export const PROGRAM_TITLE = "Program session";
+
 export const SHARE_LEVELS: ShareLevel[] = ["nothing", "summary", "full"];
 
 export function useTimeline(subjectId: string, enabled = true, weeks = 8) {
+  const source = useResultsSource();
   return useQuery({
-    queryKey: ["timeline", subjectId, weeks],
+    queryKey: ["timeline", source.key(subjectId), weeks],
     queryFn: () =>
-      api.get<Timeline>(`subjects/${subjectId}/timeline?weeks=${weeks}`),
+      api.get<Timeline>(`${source.path(subjectId)}/timeline?weeks=${weeks}`),
     enabled,
+    staleTime: source.staleTime,
   });
 }
 
 export function useSubjectLandscape(subjectId: string, enabled = true) {
+  const source = useResultsSource();
   return useQuery({
-    queryKey: ["subject-landscape", subjectId],
-    queryFn: () => api.get<SubjectLandscape>(`subjects/${subjectId}/landscape`),
+    queryKey: ["subject-landscape", source.key(subjectId)],
+    queryFn: () =>
+      api.get<SubjectLandscape>(`${source.path(subjectId)}/landscape`),
     enabled,
+    staleTime: source.staleTime,
     retry: false,
   });
 }
@@ -89,24 +101,4 @@ export function useMySummaries(enabled = true) {
     queryFn: () => api.get<Summary[]>("me/summaries?limit=10"),
     enabled,
   });
-}
-
-/** A measure's value for a reader: units and rounding by what it is. */
-export function formatMeasure(metric: string, value: number): string {
-  switch (metric) {
-    case "rt_median_ms":
-      return `${Math.round(value)} ms`;
-    case "rt_cv":
-    case "accuracy":
-    case "alpha_relative":
-      return `${Math.round(value * 100)}%`;
-    case "d_prime":
-      return value.toFixed(2);
-    case "good_minutes":
-      return `${value.toFixed(1)} min`;
-    case "throughput_per_min":
-      return `${value.toFixed(1)}/min`;
-    default:
-      return String(Math.round(value * 100) / 100);
-  }
 }

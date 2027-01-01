@@ -134,10 +134,8 @@ describe("the fixed recording, alpha up at TP9/TP10", () => {
 
   test("blinks do not reach the posterior electrodes; only the jaw is gated", () => {
     const gated = updates.filter((u) => u.gated !== null);
-    // the clench is both broadband and large: muscle first, then its swing
-    expect(new Set(gated.map((u) => u.gated))).toEqual(
-      new Set(["muscle", "amplitude"])
-    );
+    // once >= 45 Hz mains/HF is removed from the amplitude gate, the jaw clench is gated purely as muscle
+    expect(new Set(gated.map((u) => u.gated))).toEqual(new Set(["muscle"]));
     expect(gated).toHaveLength(19);
     expect(gated.every((u) => at(u) > 27 && at(u) < 29.6)).toBe(true);
   });
@@ -370,6 +368,46 @@ describe("windowValue gates", () => {
       "amplitude"
     );
     expect(windowValue([sine(40, 20)], "alpha", artefact).gated).toBe("muscle");
+  });
+
+  test("50/60 Hz mains hum, slow drift, and quiet ADC HF noise floor do not false-gate clean EEG", () => {
+    const defaultLimits = { max_ptp_uv: 100, max_muscle: 0.25 };
+    // 15 µV alpha riding on 180 µV peak-to-peak 60 Hz (and clock-drifted 64 Hz) mains hum
+    const humOnly = Float64Array.from(
+      { length: SFREQ },
+      (_, i) =>
+        15 * Math.sin((2 * Math.PI * 10 * i) / SFREQ) +
+        90 * Math.sin((2 * Math.PI * 60 * i) / SFREQ) +
+        40 * Math.sin((2 * Math.PI * 64 * i) / SFREQ)
+    );
+    const cleanWithHum = windowValue([humOnly], "alpha", defaultLimits);
+    expect(cleanWithHum.gated).toBeNull();
+    expect(cleanWithHum.value!).toBeCloseTo(1, 2);
+
+    // Adding a large 0.3 Hz slow drift still stays ungated (spectral value reflects 1 Hz side-lobe)
+    const humAndDrift = Float64Array.from(
+      { length: SFREQ },
+      (_, i) => humOnly[i] + 55 * Math.sin((2 * Math.PI * 0.3 * i) / SFREQ)
+    );
+    const cleanWithDrift = windowValue([humAndDrift], "alpha", defaultLimits);
+    expect(cleanWithDrift.gated).toBeNull();
+    expect(cleanWithDrift.value!).toBeGreaterThan(0.5);
+
+    // Very quiet focused signal (~2 µV 10 Hz + ~2 µV 38 Hz: >25% HF share, but < 4 µV HF RMS floor)
+    const quietFocused = Float64Array.from(
+      { length: SFREQ },
+      (_, i) =>
+        2.2 * Math.sin((2 * Math.PI * 10 * i) / SFREQ) +
+        2.0 * Math.sin((2 * Math.PI * 38 * i) / SFREQ)
+    );
+    expect(
+      windowValue([quietFocused], "alpha", defaultLimits).gated
+    ).toBeNull();
+
+    // Pure 60 Hz hum with zero EEG in 1-45 Hz is rejected as flat
+    expect(windowValue([sine(60, 80)], "alpha", defaultLimits).gated).toBe(
+      "flat"
+    );
   });
 });
 

@@ -32,6 +32,8 @@ import {
   MUSCLE_BAND,
   TOTAL_BAND,
   bandPower,
+  hannEnergy,
+  inBandStats,
   powerSpectrum,
 } from "./spectrum";
 import { Picture } from "./picture";
@@ -43,6 +45,20 @@ export const HOP_SAMPLES = 24;
 
 /** Below this standard deviation (µV) a channel is flat: no contact, or a dead input. */
 export const FLAT_STD_UV = 0.5;
+
+/**
+ * Below this 30-45 Hz RMS (µV) high-frequency power is only the ADC noise floor of a
+ * quiet signal, never muscle (mirrors `MUSCLE_FLOOR_UV` in `window_flags.py`).
+ */
+export const MUSCLE_FLOOR_UV = 4.0;
+
+/**
+ * Raw broadband peak-to-peak ceiling (µV) checked before band-limiting to 1-45 Hz, so
+ * ADC railing or Nyquist saturation is still caught as `amplitude` rather than filtered
+ * out into a flat trace.
+ */
+export const RAW_SATURATION_MIN_UV = 500;
+export const RAW_SATURATION_FACTOR = 3.5;
 
 /** A baseline is usable when at least this share of its updates were clean... */
 export const BASELINE_MIN_CLEAN = 0.5;
@@ -184,12 +200,26 @@ export function windowValue(
     const mean = sum / x.length;
     const std = Math.sqrt(Math.max(0, sq / x.length - mean * mean));
     if (std < FLAT_STD_UV) return { value: null, gated: "flat" };
-    if (hi - lo > artefact.max_ptp_uv)
+    if (
+      hi - lo >
+      Math.max(
+        RAW_SATURATION_MIN_UV,
+        artefact.max_ptp_uv * RAW_SATURATION_FACTOR
+      )
+    )
+      return { value: null, gated: "amplitude" };
+    const inBand = inBandStats(x, sfreq, TOTAL_BAND);
+    if (inBand.std < FLAT_STD_UV) return { value: null, gated: "flat" };
+    if (inBand.ptp > artefact.max_ptp_uv)
       return { value: null, gated: "amplitude" };
     const { power, binHz } = powerSpectrum(x, sfreq);
     const total = bandPower(power, binHz, TOTAL_BAND);
     if (!(total > 0)) return { value: null, gated: "flat" };
-    if (bandPower(power, binHz, MUSCLE_BAND) / total > artefact.max_muscle)
+    const muscle = bandPower(power, binHz, MUSCLE_BAND);
+    const muscleRmsUv = Math.sqrt(
+      (2 * muscle) / (x.length * hannEnergy(x.length))
+    );
+    if (muscleRmsUv >= MUSCLE_FLOOR_UV && muscle / total > artefact.max_muscle)
       return { value: null, gated: "muscle" };
     if (ratio) {
       num += bandPower(power, binHz, BANDS[ratio[0]]);
@@ -273,6 +303,7 @@ export class NeurofeedbackEngine {
   private baselineCount = 0;
   private baselineValues: number[] = [];
   private extended = false;
+  private trainingTotal: number;
   private trainingLeft: number;
   private finished = false;
   private readonly dt = HOP_SAMPLES / SFREQ;
@@ -296,7 +327,8 @@ export class NeurofeedbackEngine {
       this.carried === null
         ? Math.round((config.baseline_s * SFREQ) / HOP_SAMPLES)
         : 0;
-    this.trainingLeft = Math.round((config.duration_s * SFREQ) / HOP_SAMPLES);
+    this.trainingTotal = Math.round((config.duration_s * SFREQ) / HOP_SAMPLES);
+    this.trainingLeft = this.trainingTotal;
     this.phase = this.baselineTarget > 0 ? "baseline" : "training";
     this.picture = new Picture(config.min_level, config.ramp_s, config.effect);
   }
@@ -321,6 +353,30 @@ export class NeurofeedbackEngine {
   /** The picture at rest (the baseline's), for the first frame before any update. */
   get restingBrightness(): number {
     return this.picture.brightness;
+  }
+
+  /** Progress `[0, 1]` through the active phase (`baseline` or `training`). */
+  get phaseProgress(): number {
+    if (this.finished) return 1;
+    if (this.phase === "baseline") {
+      return this.baselineTarget > 0
+        ? Math.max(0, Math.min(1, this.baselineCount / this.baselineTarget))
+        : 1;
+    }
+    return this.trainingTotal > 0
+      ? Math.max(
+          0,
+          Math.min(
+            1,
+            (this.trainingTotal - this.trainingLeft) / this.trainingTotal
+          )
+        )
+      : 1;
+  }
+
+  /** Whether the baseline was extended once due to noisy initial windows. */
+  get isBaselineExtended(): boolean {
+    return this.extended;
   }
 
   /**

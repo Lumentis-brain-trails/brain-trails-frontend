@@ -137,6 +137,31 @@ describe("the bt-ops proxy", () => {
     expect(call(1).init.method).toBe("POST");
   });
 
+  test("reads the EEG archive with the environment and its paging, never writes it", async () => {
+    jar.set("bto_session", "ops-token");
+    replies.push({ body: [], headers: { "X-Next-Cursor": "next-page" } });
+    const res = await opsProxy.GET(
+      new NextRequest("http://c/api/ops/archive/recordings?has_reve=true", {
+        headers: { "x-ops-env": "prod" },
+      }),
+      ctx(["archive", "recordings"])
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get("x-next-cursor")).toBe("next-page");
+    expect(call(0).url).toBe(
+      "http://localhost:8100/ops/v1/archive/recordings?has_reve=true"
+    );
+    expect(call(0).init.headers["X-Ops-Env"]).toBe("prod");
+    for (const method of ["POST", "PUT", "DELETE"] as const) {
+      const refused = await opsProxy[method](
+        new NextRequest("http://c/api/ops/archive/recordings", { method }),
+        ctx(["archive", "recordings"])
+      );
+      expect(refused.status).toBe(403);
+    }
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
   test("reaches Health's log route with its query", async () => {
     jar.set("bto_session", "ops-token");
     const res = await opsProxy.GET(
@@ -420,6 +445,22 @@ describe("signing in", () => {
     expect(cookies).toContain("Max-Age=600");
   });
 
+  test("a session bt-ops opened active (SKIP_TOTP) gets the 12-hour cookie", async () => {
+    replies.push({ body: { access_token: "product-token" } });
+    replies.push({
+      body: { token: "ops-token", stage: "active", next: "none" },
+    });
+    const res = await login({ email: "a@example.com", password: "pw" });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ next: "none" });
+    const session = res.headers
+      .getSetCookie()
+      .filter((c) => c.startsWith("bto_session="));
+    expect(session).toHaveLength(1);
+    expect(session[0]).toContain("bto_session=ops-token");
+    expect(session[0]).toContain("Max-Age=43200");
+  });
+
   test("missing fields are a 422 and call nobody", async () => {
     expect((await login({ email: "a@example.com" })).status).toBe(422);
     const garbled = await sessionRoute.POST(
@@ -471,7 +512,15 @@ describe("signing in", () => {
 
 describe("the second factor", () => {
   test("enrol and verify need the pending cookie", async () => {
-    expect((await enrollRoute.POST()).status).toBe(401);
+    expect(
+      (
+        await enrollRoute.POST(
+          new Request("http://localhost/api/session/totp/enroll", {
+            method: "POST",
+          })
+        )
+      ).status
+    ).toBe(401);
     const req = new NextRequest("http://c/x", {
       method: "POST",
       body: '{"code":"123456"}',
@@ -485,7 +534,11 @@ describe("the second factor", () => {
     replies.push({
       body: { qr_svg: "<svg/>", secret: "S", otpauth_uri: "otpauth://x" },
     });
-    const res = await enrollRoute.POST();
+    const res = await enrollRoute.POST(
+      new Request("http://localhost/api/session/totp/enroll", {
+        method: "POST",
+      })
+    );
     expect(await res.json()).toMatchObject({ secret: "S" });
     expect(call(0).url).toBe(
       "http://localhost:8100/ops/v1/session/totp/enroll"

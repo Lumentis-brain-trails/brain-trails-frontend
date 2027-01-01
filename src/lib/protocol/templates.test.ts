@@ -42,6 +42,7 @@ function run(file: string, seed = 1) {
 describe("templates", () => {
   test("the official templates are present", () => {
     expect(FILES).toEqual([
+      "artefact-calibration.json",
       "attention-networks.json",
       "breath-pacing.json",
       "emotion-video.json",
@@ -84,6 +85,19 @@ describe("templates", () => {
       kind: "rest",
       label: "Free recording",
       config: { mode: "self_paced" },
+    });
+  });
+
+  test("artefact calibration: instructions then interactive 60 s / 3 s calibration board", () => {
+    const steps = run("artefact-calibration.json").steps;
+    expect(steps.map((s) => s.kind)).toEqual([
+      "instructions",
+      "artefact-check",
+    ]);
+    expect(steps[1].config).toEqual({
+      countdown_s: 3,
+      eye_span_s: 60,
+      end_tone: true,
     });
   });
 

@@ -55,12 +55,6 @@ export function PolicyUpdateGate({ consent }: { consent: ConsentData }) {
           </p>
         </div>
 
-        {agree.error && (
-          <div className="mt-4">
-            <ErrorBanner message={errorMessage(agree.error)} />
-          </div>
-        )}
-
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <Link
             href="/privacy?in=tab"
@@ -74,6 +68,16 @@ export function PolicyUpdateGate({ consent }: { consent: ConsentData }) {
           </Link>
         </div>
 
+        <p className="type-caption mt-6 text-ink-3">
+          {t("policyUpdate.decline", { email: PRIVACY_EMAIL })}
+        </p>
+
+        {agree.error && (
+          <div className="mt-4">
+            <ErrorBanner message={errorMessage(agree.error)} />
+          </div>
+        )}
+
         <div className="mt-6 flex flex-wrap gap-2">
           <Button onClick={() => agree.mutate()} disabled={agree.isPending}>
             {agree.isPending
@@ -84,10 +88,6 @@ export function PolicyUpdateGate({ consent }: { consent: ConsentData }) {
             {t("signOut")}
           </Button>
         </div>
-
-        <p className="type-caption mt-6 text-ink-3">
-          {t("policyUpdate.decline", { email: PRIVACY_EMAIL })}
-        </p>
       </Card>
     </main>
   );

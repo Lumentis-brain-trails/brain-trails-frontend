@@ -376,14 +376,26 @@ export default function RecordingDetailPage({
 
       {done && (
         <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_300px]">
-          <details className="group">
+          <details
+            open={events.some((e) => e.type.startsWith("artefact_"))}
+            className="group"
+          >
             <summary className="type-caption cursor-pointer px-1 font-medium text-ink-3 hover:text-ink">
               {t("report.details.summary")}
             </summary>
             <div className="mt-3 space-y-4">
               {rec?.duration_s ? (
                 <Card>
-                  <SignalPreview recordingId={id} durationS={rec.duration_s} />
+                  <SignalPreview
+                    recordingId={id}
+                    durationS={rec.duration_s}
+                    defaultStage={
+                      events.some((e) => e.type.startsWith("artefact_"))
+                        ? "overlay"
+                        : "clean"
+                    }
+                    events={events}
+                  />
                 </Card>
               ) : null}
               {a && (

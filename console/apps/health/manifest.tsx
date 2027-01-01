@@ -2,10 +2,10 @@ import type { AppManifest } from "@console/lib/manifest";
 import { HealthApp } from "./HealthApp";
 import { FailedJobsWidget, RestartsWidget } from "./widgets";
 
-/** Health as this build draws it; the backend's manifest is version 0.1.0 too. */
+/** Health as this build draws it; the backend's manifest is version 0.2.0 too. */
 export const manifest: AppManifest = {
   slug: "health",
-  version: "0.1.0",
+  version: "0.2.0",
   dataApi: "ops/v1",
   followsEnv: true,
   Page: HealthApp,

@@ -14,11 +14,8 @@
  * header (the block's name on the left, Stop on the right), which they used to cover.
  */
 import { useTranslations } from "next-intl";
-import { type ReactNode, useEffect } from "react";
-
-interface WakeLockSentinelLike {
-  release(): Promise<void>;
-}
+import type { ReactNode } from "react";
+import { useWakeLock } from "@/lib/wakeLock";
 
 /** Enter full screen; resolves false when the browser refuses (the run goes on). */
 export async function enterFullscreen(): Promise<boolean> {
@@ -40,33 +37,7 @@ export function exitFullscreen(): void {
 export function RunSurface({ children }: { children: ReactNode }) {
   const t = useTranslations("run.surface");
 
-  useEffect(() => {
-    const nav = navigator as Navigator & {
-      wakeLock?: { request(type: "screen"): Promise<WakeLockSentinelLike> };
-    };
-    let sentinel: WakeLockSentinelLike | null = null;
-    let active = true;
-    const acquire = async () => {
-      if (!nav.wakeLock || document.visibilityState !== "visible") return;
-      try {
-        const lock = await nav.wakeLock.request("screen");
-        if (active) sentinel = lock;
-        else void lock.release();
-      } catch {
-        // not allowed (battery saver, unsupported): the run goes on without it
-      }
-    };
-    const onVisible = () => {
-      if (document.visibilityState === "visible") void acquire();
-    };
-    void acquire();
-    document.addEventListener("visibilitychange", onVisible);
-    return () => {
-      active = false;
-      document.removeEventListener("visibilitychange", onVisible);
-      void sentinel?.release();
-    };
-  }, []);
+  useWakeLock();
 
   return (
     <div className="relative min-h-dvh">

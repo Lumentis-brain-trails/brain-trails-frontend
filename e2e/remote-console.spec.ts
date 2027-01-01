@@ -171,7 +171,7 @@ async function signIn(browser: Browser, email: string): Promise<Page> {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL(/\/(home|my)/);
+  await page.waitForURL(/\/(home|today)/);
   return page;
 }
 
@@ -191,7 +191,7 @@ test("a carer watches and steers a patient's run from elsewhere", async ({
 
   // the patient opens their Play: the carer is waiting there
   const patient = await signIn(browser, world.patientEmail);
-  await patient.goto(`/my/run/${world.assignment.id}`);
+  await patient.goto(`/today/run/${world.assignment.id}`);
   await expect(
     patient.getByText(/Your carer is in the waiting room/)
   ).toBeVisible();

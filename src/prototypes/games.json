@@ -1,0 +1,578 @@
+{
+  "altra-porta": {
+    "version": "0.1.0",
+    "manifest": {
+      "difficulty": {
+        "parameter": "level",
+        "rule": "staircase",
+        "min": 1,
+        "max": 5,
+        "start": 1,
+        "down": 1,
+        "up": 5
+      },
+      "trial_events": [
+        {
+          "type": "stimulus",
+          "payload": {
+            "trial_id": "number",
+            "round": "number",
+            "level": "number",
+            "condition": "string",
+            "value": "number"
+          }
+        },
+        {
+          "type": "response",
+          "payload": {
+            "trial_id": "number",
+            "reaction_time_ms": "number"
+          }
+        },
+        {
+          "type": "outcome",
+          "payload": {
+            "trial_id": "number",
+            "round": "number",
+            "level": "number",
+            "condition": "string",
+            "value": "number",
+            "outcome": "string",
+            "responded": "boolean",
+            "reaction_time_ms": "number"
+          }
+        },
+        {
+          "type": "round_result",
+          "payload": {
+            "round": "number",
+            "level": "number",
+            "condition": "string",
+            "rule": "string",
+            "threshold": "number",
+            "right": "number",
+            "total": "number",
+            "stars": "number",
+            "record": "number",
+            "tail": "number",
+            "step": "number",
+            "floor": "number",
+            "id": "string",
+            "game": "string",
+            "cond": "string",
+            "ms": "number",
+            "at": "string",
+            "trials": "string",
+            "oks": "string"
+          }
+        },
+        {
+          "type": "round_abandoned",
+          "payload": {
+            "round": "number"
+          }
+        },
+        {
+          "type": "practice_start",
+          "payload": {}
+        },
+        {
+          "type": "practice_end",
+          "payload": {}
+        }
+      ],
+      "round": {
+        "min_s": 60,
+        "max_s": 600,
+        "trials_min": 8,
+        "trials_max": 8
+      },
+      "frank_area": {
+        "x": 0.84,
+        "y": 0,
+        "w": 0.16,
+        "h": 0.1
+      }
+    }
+  },
+  "binario": {
+    "version": "0.1.0",
+    "manifest": {
+      "difficulty": {
+        "parameter": "level",
+        "rule": "staircase",
+        "min": 1,
+        "max": 5,
+        "start": 1,
+        "down": 1,
+        "up": 5
+      },
+      "trial_events": [
+        {
+          "type": "stimulus",
+          "payload": {
+            "trial_id": "number",
+            "round": "number",
+            "level": "number",
+            "condition": "string",
+            "value": "number"
+          }
+        },
+        {
+          "type": "response",
+          "payload": {
+            "trial_id": "number",
+            "reaction_time_ms": "number"
+          }
+        },
+        {
+          "type": "outcome",
+          "payload": {
+            "trial_id": "number",
+            "round": "number",
+            "level": "number",
+            "condition": "string",
+            "value": "number",
+            "outcome": "string",
+            "responded": "boolean",
+            "reaction_time_ms": "number"
+          }
+        },
+        {
+          "type": "round_result",
+          "payload": {
+            "round": "number",
+            "level": "number",
+            "condition": "string",
+            "rule": "string",
+            "threshold": "number",
+            "right": "number",
+            "total": "number",
+            "stars": "number",
+            "record": "number",
+            "tail": "number",
+            "step": "number",
+            "floor": "number",
+            "id": "string",
+            "game": "string",
+            "cond": "string",
+            "ms": "number",
+            "at": "string",
+            "trials": "string",
+            "oks": "string"
+          }
+        },
+        {
+          "type": "round_abandoned",
+          "payload": {
+            "round": "number"
+          }
+        },
+        {
+          "type": "practice_start",
+          "payload": {}
+        },
+        {
+          "type": "practice_end",
+          "payload": {}
+        }
+      ],
+      "round": {
+        "min_s": 60,
+        "max_s": 600,
+        "trials_min": 7,
+        "trials_max": 7
+      },
+      "frank_area": {
+        "x": 0.84,
+        "y": 0,
+        "w": 0.16,
+        "h": 0.1
+      }
+    }
+  },
+  "festa-in-piazza": {
+    "version": "0.1.0",
+    "manifest": {
+      "difficulty": {
+        "parameter": "level",
+        "rule": "staircase",
+        "min": 1,
+        "max": 5,
+        "start": 1,
+        "down": 1,
+        "up": 5
+      },
+      "trial_events": [
+        {
+          "type": "stimulus",
+          "payload": {
+            "trial_id": "number",
+            "round": "number",
+            "level": "number",
+            "condition": "string",
+            "value": "number"
+          }
+        },
+        {
+          "type": "response",
+          "payload": {
+            "trial_id": "number",
+            "reaction_time_ms": "number"
+          }
+        },
+        {
+          "type": "outcome",
+          "payload": {
+            "trial_id": "number",
+            "round": "number",
+            "level": "number",
+            "condition": "string",
+            "value": "number",
+            "outcome": "string",
+            "responded": "boolean",
+            "reaction_time_ms": "number"
+          }
+        },
+        {
+          "type": "round_result",
+          "payload": {
+            "round": "number",
+            "level": "number",
+            "condition": "string",
+            "rule": "string",
+            "threshold": "number",
+            "right": "number",
+            "total": "number",
+            "stars": "number",
+            "record": "number",
+            "tail": "number",
+            "step": "number",
+            "floor": "number",
+            "id": "string",
+            "game": "string",
+            "cond": "string",
+            "ms": "number",
+            "at": "string",
+            "trials": "string",
+            "oks": "string"
+          }
+        },
+        {
+          "type": "round_abandoned",
+          "payload": {
+            "round": "number"
+          }
+        },
+        {
+          "type": "practice_start",
+          "payload": {}
+        },
+        {
+          "type": "practice_end",
+          "payload": {}
+        }
+      ],
+      "round": {
+        "min_s": 60,
+        "max_s": 600,
+        "trials_min": 8,
+        "trials_max": 8
+      },
+      "frank_area": {
+        "x": 0.84,
+        "y": 0,
+        "w": 0.16,
+        "h": 0.1
+      }
+    }
+  },
+  "orologio": {
+    "version": "0.1.0",
+    "manifest": {
+      "difficulty": {
+        "parameter": "level",
+        "rule": "staircase",
+        "min": 1,
+        "max": 5,
+        "start": 1,
+        "down": 1,
+        "up": 5
+      },
+      "trial_events": [
+        {
+          "type": "stimulus",
+          "payload": {
+            "trial_id": "number",
+            "round": "number",
+            "level": "number",
+            "condition": "string",
+            "value": "number"
+          }
+        },
+        {
+          "type": "response",
+          "payload": {
+            "trial_id": "number",
+            "reaction_time_ms": "number"
+          }
+        },
+        {
+          "type": "outcome",
+          "payload": {
+            "trial_id": "number",
+            "round": "number",
+            "level": "number",
+            "condition": "string",
+            "value": "number",
+            "outcome": "string",
+            "responded": "boolean",
+            "reaction_time_ms": "number"
+          }
+        },
+        {
+          "type": "round_result",
+          "payload": {
+            "round": "number",
+            "level": "number",
+            "condition": "string",
+            "rule": "string",
+            "threshold": "number",
+            "right": "number",
+            "total": "number",
+            "stars": "number",
+            "record": "number",
+            "tail": "number",
+            "step": "number",
+            "floor": "number",
+            "id": "string",
+            "game": "string",
+            "cond": "string",
+            "ms": "number",
+            "at": "string",
+            "trials": "string",
+            "oks": "string"
+          }
+        },
+        {
+          "type": "round_abandoned",
+          "payload": {
+            "round": "number"
+          }
+        },
+        {
+          "type": "practice_start",
+          "payload": {}
+        },
+        {
+          "type": "practice_end",
+          "payload": {}
+        }
+      ],
+      "round": {
+        "min_s": 60,
+        "max_s": 600,
+        "trials_min": 10,
+        "trials_max": 10
+      },
+      "frank_area": {
+        "x": 0.84,
+        "y": 0,
+        "w": 0.16,
+        "h": 0.1
+      }
+    }
+  },
+  "parola-giusta": {
+    "version": "0.1.0",
+    "manifest": {
+      "difficulty": {
+        "parameter": "level",
+        "rule": "staircase",
+        "min": 1,
+        "max": 5,
+        "start": 1,
+        "down": 1,
+        "up": 5
+      },
+      "trial_events": [
+        {
+          "type": "stimulus",
+          "payload": {
+            "trial_id": "number",
+            "round": "number",
+            "level": "number",
+            "condition": "string",
+            "value": "number"
+          }
+        },
+        {
+          "type": "response",
+          "payload": {
+            "trial_id": "number",
+            "reaction_time_ms": "number"
+          }
+        },
+        {
+          "type": "outcome",
+          "payload": {
+            "trial_id": "number",
+            "round": "number",
+            "level": "number",
+            "condition": "string",
+            "value": "number",
+            "outcome": "string",
+            "responded": "boolean",
+            "reaction_time_ms": "number"
+          }
+        },
+        {
+          "type": "round_result",
+          "payload": {
+            "round": "number",
+            "level": "number",
+            "condition": "string",
+            "rule": "string",
+            "threshold": "number",
+            "right": "number",
+            "total": "number",
+            "stars": "number",
+            "record": "number",
+            "tail": "number",
+            "step": "number",
+            "floor": "number",
+            "id": "string",
+            "game": "string",
+            "cond": "string",
+            "ms": "number",
+            "at": "string",
+            "trials": "string",
+            "oks": "string"
+          }
+        },
+        {
+          "type": "round_abandoned",
+          "payload": {
+            "round": "number"
+          }
+        },
+        {
+          "type": "practice_start",
+          "payload": {}
+        },
+        {
+          "type": "practice_end",
+          "payload": {}
+        }
+      ],
+      "round": {
+        "min_s": 60,
+        "max_s": 600,
+        "trials_min": 10,
+        "trials_max": 10
+      },
+      "frank_area": {
+        "x": 0.84,
+        "y": 0,
+        "w": 0.16,
+        "h": 0.1
+      }
+    }
+  },
+  "ricordati": {
+    "version": "0.1.0",
+    "manifest": {
+      "difficulty": {
+        "parameter": "level",
+        "rule": "staircase",
+        "min": 1,
+        "max": 5,
+        "start": 1,
+        "down": 1,
+        "up": 5
+      },
+      "trial_events": [
+        {
+          "type": "stimulus",
+          "payload": {
+            "trial_id": "number",
+            "round": "number",
+            "level": "number",
+            "condition": "string",
+            "value": "number"
+          }
+        },
+        {
+          "type": "response",
+          "payload": {
+            "trial_id": "number",
+            "reaction_time_ms": "number"
+          }
+        },
+        {
+          "type": "outcome",
+          "payload": {
+            "trial_id": "number",
+            "round": "number",
+            "level": "number",
+            "condition": "string",
+            "value": "number",
+            "outcome": "string",
+            "responded": "boolean",
+            "reaction_time_ms": "number"
+          }
+        },
+        {
+          "type": "round_result",
+          "payload": {
+            "round": "number",
+            "level": "number",
+            "condition": "string",
+            "rule": "string",
+            "threshold": "number",
+            "right": "number",
+            "total": "number",
+            "stars": "number",
+            "record": "number",
+            "tail": "number",
+            "step": "number",
+            "floor": "number",
+            "id": "string",
+            "game": "string",
+            "cond": "string",
+            "ms": "number",
+            "at": "string",
+            "trials": "string",
+            "oks": "string"
+          }
+        },
+        {
+          "type": "round_abandoned",
+          "payload": {
+            "round": "number"
+          }
+        },
+        {
+          "type": "practice_start",
+          "payload": {}
+        },
+        {
+          "type": "practice_end",
+          "payload": {}
+        }
+      ],
+      "round": {
+        "min_s": 60,
+        "max_s": 600,
+        "trials_min": 6,
+        "trials_max": 6
+      },
+      "frank_area": {
+        "x": 0.84,
+        "y": 0,
+        "w": 0.16,
+        "h": 0.1
+      }
+    }
+  }
+}

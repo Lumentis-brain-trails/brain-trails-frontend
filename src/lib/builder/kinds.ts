@@ -89,6 +89,12 @@ export const KIND_IDENTITY: Record<string, KindIdentity> = {
     tone: "#49c2a8",
     family: "task",
   },
+  exercise: {
+    label: "Exercise",
+    hint: "A published exercise, pinned to its version; each person starts at their own level.",
+    tone: "#f2b134",
+    family: "task",
+  },
   heartbeat: {
     label: "Heartbeat counting",
     hint: "Count your own heartbeats between two tones, without touching your pulse.",
@@ -99,6 +105,12 @@ export const KIND_IDENTITY: Record<string, KindIdentity> = {
     label: "Neurofeedback",
     hint: "A video that brightens while the chosen brain rhythm is in its target zone.",
     tone: "#8b7cf6",
+    family: "task",
+  },
+  "artefact-check": {
+    label: "Artefact check",
+    hint: "Timed eyes-closed/open baselines and countdown-cued blinks, jaw, eye and head movements, with millisecond export.",
+    tone: "#38bdf8",
     family: "task",
   },
   baseline: {

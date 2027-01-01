@@ -128,7 +128,7 @@ test("the patient's Play joins the waiting room, then publishes the run and take
           <RunProtocol
             protocolId="p1"
             detailPath="me/assignments/a1/protocol"
-            backHref="/my"
+            backHref="/today"
             target={{ assignmentId: "a1" }}
             client
             remote

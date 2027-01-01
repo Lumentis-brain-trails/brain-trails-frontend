@@ -4,7 +4,10 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import "./globals.css";
 import { Providers } from "./providers";
-import { THEME_BOOT_SCRIPT } from "@/lib/theme";
+import { themeBootScript } from "@/lib/themeBoot";
+
+/** The console opens dark, as lumentis.ca, until someone picks light. */
+const CONSOLE_THEME_SCRIPT = themeBootScript("dark");
 
 const manrope = Manrope({
   subsets: ["latin"],
@@ -36,7 +39,7 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: CONSOLE_THEME_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col bg-canvas text-ink">
         <NextIntlClientProvider>

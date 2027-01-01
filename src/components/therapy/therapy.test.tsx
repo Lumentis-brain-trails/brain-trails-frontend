@@ -1,10 +1,4 @@
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-} from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactElement } from "react";
@@ -12,7 +6,6 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import messages from "../../../messages/en.json";
 import { AfterSession } from "./AfterSession";
 import { ClinicHome } from "./ClinicHome";
-import { PatientTimeline } from "./PatientTimeline";
 import { SessionInWords } from "./SessionInWords";
 
 const get = vi.fn();
@@ -81,24 +74,31 @@ const timeline = {
       key: "go-no-go.rt_median",
       family: "go-no-go",
       metric: "rt_median_ms",
-      higher_is: "worse",
+      unit: "ms",
+      direction: null,
       points: [
-        { session_id: "s1", at: daysAgo(14), value: 500 },
-        { session_id: "s2", at: daysAgo(2), value: 420 },
+        { session_id: "s1", at: daysAgo(14), value: 500, level: null },
+        { session_id: "s2", at: daysAgo(2), value: 420, level: null },
       ],
     },
   ],
   changes: [
     {
       key: "go-no-go.rt_median",
-      family: "go-no-go",
-      metric: "rt_median_ms",
       previous: 500,
       last: 420,
+      smallest_change: 40,
       direction: "down",
-      reading: "better",
     },
   ],
+};
+
+/** `GET /config` with what the clinic's home asks about. */
+const config = {
+  env: "test",
+  version: "x",
+  consent_version: "v",
+  features: { therapy: true, assignments: true },
 };
 
 function renderWith(ui: ReactElement) {
@@ -118,44 +118,6 @@ beforeEach(() => {
 });
 afterEach(() => cleanup());
 
-test("the patient's eight weeks: adherence, changes in words, measures, sessions, sharing", async () => {
-  get.mockImplementation((path: string) => {
-    if (path.startsWith("subjects/p1/timeline"))
-      return Promise.resolve(timeline);
-    if (path === "subjects/p1/landscape")
-      return Promise.reject(new Error("not ready"));
-    return Promise.reject(new Error(path));
-  });
-  put.mockResolvedValue({ share_results: "summary" });
-  await act(async () => {
-    renderWith(
-      <PatientTimeline subjectId="p1" share="nothing" canShare hasAccount />
-    );
-  });
-  expect(
-    await screen.findByText("2 of 4 assigned runs done (50%).")
-  ).toBeTruthy();
-  expect(screen.getByText("1 assignment late")).toBeTruthy();
-  expect(
-    screen.getByRole("img", { name: "2 sessions over 8 weeks" })
-  ).toBeTruthy();
-  // a change in words, then the numbers
-  expect(screen.getByText("(better)", { exact: false })).toBeTruthy();
-  expect(screen.getByText("500 ms → 420 ms", { exact: false })).toBeTruthy();
-  // the measure's last value, and the newest session first with its notes
-  expect(screen.getByText("420 ms")).toBeTruthy();
-  expect(screen.getByText(/usable signal · 11 min · 2 notes/)).toBeTruthy();
-  expect(screen.getByText(t.timeline.new)).toBeTruthy();
-  expect(screen.getByText(t.landscape.notReady)).toBeTruthy();
-
-  expect(screen.getByText(t.share.nothingHint)).toBeTruthy();
-  await act(async () => {
-    fireEvent.click(screen.getByRole("radio", { name: t.share.summary }));
-  });
-  expect(put).toHaveBeenCalledWith("subjects/p1/share", { level: "summary" });
-  expect(await screen.findByText(t.share.summaryHint)).toBeTruthy();
-});
-
 test("a session in plain words, against the one before", async () => {
   get.mockResolvedValue(timeline);
   await act(async () => {
@@ -167,6 +129,7 @@ test("a session in plain words, against the one before", async () => {
 
 test("the clinic home: waiting for review, due today, my patients", async () => {
   get.mockImplementation((path: string) => {
+    if (path === "config") return Promise.resolve(config);
     if (path.startsWith("workspaces/w1/subjects"))
       return Promise.resolve([
         {
@@ -177,6 +140,8 @@ test("the clinic home: waiting for review, due today, my patients", async () => 
           archived_at: null,
           carers: [{ user_id: "u", email: "", you: true }],
           last_session_at: daysAgo(2),
+          needs: "waiting",
+          waiting_since: daysAgo(3),
         },
         {
           id: "p2",
@@ -186,6 +151,7 @@ test("the clinic home: waiting for review, due today, my patients", async () => 
           archived_at: null,
           carers: [{ user_id: "v", email: "", you: false }],
           last_session_at: null,
+          needs: null,
         },
       ]);
     if (path.startsWith("workspaces/w1/assignments"))
@@ -225,17 +191,19 @@ test("the clinic home: waiting for review, due today, my patients", async () => 
   });
   const review = await screen.findByRole("region", { name: t.home.review });
   expect(review.querySelector('a[href="/recordings/r2"]')).toBeTruthy();
-  const today = screen.getByRole("region", { name: t.home.today });
+  const today = await screen.findByRole("region", { name: t.home.today });
   expect(today.textContent).toContain("Signal Navigator");
   expect(today.textContent).not.toContain("Later");
   expect(today.textContent).toContain(t.home.late);
-  const mine = screen.getByRole("region", { name: t.home.patients });
+  const mine = screen.getByRole("region", { name: messages.clinic.home.call });
   expect(mine.textContent).toContain("Maria Rossi");
-  expect(mine.textContent).not.toContain("P-2"); // not in my care
+  expect(mine.textContent).toContain(messages.clinic.roster.waiting);
+  expect(mine.textContent).not.toContain("P-2"); // nothing asks for them today
 });
 
 test("the clinic home: each list says when it could not be loaded, the others still read", async () => {
   get.mockImplementation((path: string) => {
+    if (path === "config") return Promise.resolve(config);
     if (path === "workspaces/w1/review") return Promise.resolve([]);
     return Promise.reject(new Error(path));
   });
@@ -247,21 +215,23 @@ test("the clinic home: each list says when it could not be loaded, the others st
     await screen.findByText(t.home.todayFailed, { exact: false })
   ).toBeTruthy();
   expect(today.querySelector('[role="alert"]')).toBeTruthy();
-  const mine = screen.getByRole("region", { name: t.home.patients });
-  expect(mine.textContent).toContain(t.home.patientsFailed);
-  expect(mine.textContent).not.toContain(t.home.patientsNone);
+  const mine = screen.getByRole("region", { name: messages.clinic.home.call });
+  expect(mine.textContent).toContain(messages.clinic.home.callFailed);
+  expect(mine.textContent).not.toContain(messages.clinic.home.callNone);
   const review = screen.getByRole("region", { name: t.home.review });
   expect(review.textContent).toContain(t.home.reviewNone);
   expect(review.querySelector('[role="alert"]')).toBeNull();
 });
 
 test("the clinic home shows each list loading", async () => {
-  get.mockImplementation(() => new Promise(() => {}));
+  get.mockImplementation((path: string) =>
+    path === "config" ? Promise.resolve(config) : new Promise(() => {})
+  );
   await act(async () => {
     renderWith(<ClinicHome workspace={{ id: "w1" } as never} />);
   });
-  for (const name of [t.home.review, t.home.today, t.home.patients]) {
-    const region = screen.getByRole("region", { name });
+  for (const name of [t.home.review, t.home.today, messages.clinic.home.call]) {
+    const region = await screen.findByRole("region", { name });
     expect(region.querySelector(".skeleton")).toBeTruthy();
   }
 });

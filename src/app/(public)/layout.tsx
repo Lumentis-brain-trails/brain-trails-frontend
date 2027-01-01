@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { CornerRibbons } from "@/components/CornerRibbons";
+import { Backdrop, GlassRoot } from "@/components/glass";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { Logo } from "@/components/Logo";
 import { BRAND } from "@/components/ui";
 
 /**
- * The auth flow stays in the entry screen's room: the same dark ground, the same
- * ribbons (tucked a little further into their corners so the form has the middle),
- * the name in the brand face. The subtree pins `data-theme="dark"`, so every
- * primitive inside resolves the dark tokens whatever appearance the app is in.
+ * The way in stands on the same landscape as the app it leads to (rebuilt 2026-12-23,
+ * board *Web-Accedi*): the sky and the hills, the name on the sky, the forms
+ * on a pane of glass (`AuthPanel`). The glass skin carries the tokens of `globals.css`,
+ * so every primitive inside reads as it does in the app, in each moment of the day, in
+ * the app's one face.
  */
 export default async function PublicLayout({
   children,
@@ -18,33 +19,25 @@ export default async function PublicLayout({
 }) {
   const t = await getTranslations("public.footer");
   return (
-    <div
-      data-theme="dark"
-      className="relative isolate flex min-h-[100svh] flex-col bg-[#04060b] text-ink"
-    >
-      <CornerRibbons
-        retreat={0.1}
-        className="fixed inset-0 -z-10 h-full w-full"
-      />
-      <header className="flex h-16 w-full items-center justify-between px-6 md:px-10">
-        <Link
-          href="/"
-          className="font-display flex items-center gap-2 text-[20px] font-bold tracking-[-0.02em]"
-        >
-          <Logo size={48} className="-my-2 -ml-1" />
+    <GlassRoot className="relative isolate flex min-h-[100svh] flex-col text-ink">
+      <Backdrop fixed horizon={330} sun={{ x: 0.82, y: 0.5, r: 70 }} />
+      <header className="g-on-sky flex h-20 w-full items-center justify-between px-6 md:px-10">
+        <Link href="/" className="g-heading flex items-center gap-2.5">
+          <Logo size={44} />
           {BRAND}
         </Link>
       </header>
-      <div className="flex flex-1 flex-col">{children}</div>
-      <footer className="font-display flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-4 pt-6 pb-5 text-[11px] tracking-[0.15em] text-[#56607a] uppercase">
+      {/* the forms were drawn for a desk: here their small print is the app's (17 px) */}
+      <div className="g-cards flex flex-1 flex-col">{children}</div>
+      <footer className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-4 pt-6 pb-5 font-semibold text-(--g-ink) g-small">
         <span>{t("nonClinical")}</span>
         <span aria-hidden>·</span>
-        <Link href="/privacy" className="hover:text-ink-2">
+        <Link href="/privacy" className="underline underline-offset-4">
           {t("privacy")}
         </Link>
         <span aria-hidden>·</span>
         <LanguageSwitch variant="links" />
       </footer>
-    </div>
+    </GlassRoot>
   );
 }

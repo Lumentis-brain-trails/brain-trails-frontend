@@ -78,6 +78,8 @@ export default function ParticipantRunPage({
     if (!channel) return;
     // The console's latest fit, already in this window's frame; read per marker.
     let fit: TimelineFit | null = null;
+    // Made at the first boot, and once: it hears commands from then on.
+    let commands: CommandPort | null = null;
     const unsubscribe = channel.subscribe((message) => {
       if (message.type === "detached") {
         // this window opened after the run began: only the console can end it now
@@ -87,6 +89,7 @@ export default function ParticipantRunPage({
       } else if (message.type === "boot") {
         const { boot } = message;
         fit = shiftFit(boot.fit, boot.origin, performance.timeOrigin);
+        const port = (commands ??= commandPortFrom(channel));
         setRun(
           (current) =>
             current ?? {
@@ -109,7 +112,7 @@ export default function ParticipantRunPage({
                 () => fit,
                 boot.firstSampleIndex
               ),
-              commands: commandPortFrom(channel),
+              commands: port,
               signal: eegFeedFrom(channel, boot.origin),
               motion: motionFeedFrom(channel, boot.origin),
             }

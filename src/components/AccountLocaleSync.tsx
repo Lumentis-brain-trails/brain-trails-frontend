@@ -15,6 +15,7 @@ import { useEffect } from "react";
 import { reconcileLocale, takeChosenHere } from "@/i18n/accountLocale";
 import { type AppLocale, setLocale } from "@/i18n/locales";
 import { api } from "@/lib/api";
+import { readMe } from "@/lib/me";
 import type { UserInfo } from "@/lib/types";
 
 export function AccountLocaleSync() {
@@ -23,7 +24,7 @@ export function AccountLocaleSync() {
   const queryClient = useQueryClient();
   const me = useQuery({
     queryKey: ["me"],
-    queryFn: () => api.get<UserInfo>("auth/me"),
+    queryFn: readMe,
     staleTime: 60_000,
     retry: false,
   });

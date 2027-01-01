@@ -17,6 +17,8 @@ import { useRecordingTitle } from "@/lib/protocol/official";
 import type { Recording } from "@/lib/types";
 import { TrailThumb } from "@/components/TrailThumb";
 import { UploadDialog } from "@/components/UploadDialog";
+import { PremiumRequired } from "@/components/PremiumGate";
+import { useOwnTier } from "@/lib/entitlements";
 import {
   Button,
   buttonClass,
@@ -33,9 +35,14 @@ const RECENT = 4;
  * Home: where a signed-in session starts. One way to begin a new trail (the only
  * place a ribbon appears inside the app: a trail is about to start there), the
  * week at a glance, and the latest trails drawn from their own data.
+ *
+ * It is the front door of the rail: of a clinic, a laboratory, a school, and of a personal
+ * workspace where the Free and Pro screens are off. Whoever trains has Today instead, and
+ * `/home` leads them there (`lib/surface.ts`), so nothing of theirs is drawn here.
  */
 export default function HomePage() {
   const t = useTranslations("home");
+  const tClinic = useTranslations("clinic.home");
   // A run of an official protocol is titled after it: shown in the reader's language.
   const titleOf = useRecordingTitle();
   const locale = useFormatLocale();
@@ -45,13 +52,21 @@ export default function HomePage() {
   // for its flags before choosing, so a carer never sees the personal home flash by
   const workspaceConfig = useWorkspaceConfig();
   const practice = workspace?.kind === "practice";
+  const personal = workspace?.kind === "personal";
+  // the headband's surfaces are Premium's in one's own workspace (2026-12-09)
+  const ownTier = useOwnTier();
+  const premium = !personal || ownTier === "premium";
+  // until it is known that this account has the rail, nothing is asked nor drawn: a
+  // person who trains passes by here on their way to Today
   const deciding =
-    workspace === undefined || (practice && workspaceConfig.isPending);
+    workspace === undefined ||
+    (practice && workspaceConfig.isPending) ||
+    (personal && ownTier === null);
   const clinic = practice && workspaceConfig.data?.features?.therapy === true;
   const recordings = useQuery({
     queryKey: ["recordings", workspace?.id],
     queryFn: () => api.get<Recording[]>(inWorkspace("recordings", workspace)),
-    enabled: !deciding && !clinic,
+    enabled: !deciding && !clinic && premium,
     refetchInterval: (query) =>
       query.state.data?.some(
         (r) => r.status === "uploaded" || r.status === "processing"
@@ -72,6 +87,21 @@ export default function HomePage() {
     month: "long",
   });
 
+  if (practice && (deciding || clinic))
+    return (
+      <main className="mx-auto w-full max-w-[1240px] px-4 py-6 md:px-8">
+        <h1 className="type-title">{tClinic("title")}</h1>
+        <p className="mt-1 mb-6 text-ink-2" suppressHydrationWarning>
+          {today}
+        </p>
+        {deciding ? (
+          <Skeleton className="h-64" />
+        ) : (
+          <ClinicHome workspace={workspace} />
+        )}
+      </main>
+    );
+
   return (
     <main className="mx-auto w-full max-w-6xl px-6 py-10 md:px-10 md:py-12">
       <header className="enter-up mb-10">
@@ -88,8 +118,8 @@ export default function HomePage() {
           <Skeleton className="h-[250px] lg:col-span-2" />
           <Skeleton className="h-[250px]" />
         </div>
-      ) : clinic && workspace ? (
-        <ClinicHome workspace={workspace} />
+      ) : !premium ? (
+        <PremiumRequired />
       ) : (
         <>
           <div className="stagger grid gap-5 lg:grid-cols-3">

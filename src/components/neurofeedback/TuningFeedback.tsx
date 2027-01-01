@@ -1,20 +1,20 @@
 "use client";
 
 /**
- * Tuning (V4-0010): two notes a fifth apart, the upper one out of tune while the person
- * is away from the target - the beating of a string not yet tuned - coming into tune as
- * they get there, and the sound opening up (a low-pass filter lifts, an octave joins)
- * while they stay. On screen, a tuner's needle and two rings that become one.
+ * Tuning (V4-0010): two warm harmonic voices a fifth apart, the upper one detuned while
+ * the person is away from the target - the gentle beating of an untuned string - coming
+ * into pure resonance as they enter the target zone, while a soft octave harmonic opens
+ * up above them. On screen, a luminous arc tuner needle, concentric resonance rings that
+ * merge into a single golden halo in tune, and the live calibration/signal HUD.
  *
- * Sound is the feedback here, so the eyes may close. The beating is heard, never shown:
- * a picture pulsing at the beat (a few hertz) would be a flash in the band H4 forbids;
- * the rings and the needle move only as the level does, and their light follows the
- * luminance the engine allows. Browsers start sound only after a gesture: if the run's
- * own clicks did not unlock it, a button asks for one.
+ * Sound is the feedback here, so the eyes may close. The beating is heard, never flashed
+ * visually (hazard H4 WCAG 2.3.1); visual brightness follows the engine's rate-limited
+ * luminance envelope.
  */
 
 import { useTranslations } from "next-intl";
 import { type RefObject, useEffect, useRef, useState } from "react";
+import type { StageHudText } from "./FeedbackStage";
 import { type FeedbackFrame, ease } from "./frame";
 import { useFeedbackCanvas } from "./useFeedbackCanvas";
 
@@ -33,6 +33,7 @@ export function centsFor(level: number): number {
 interface Voice {
   ctx: AudioContext;
   fifth: OscillatorNode;
+  fifthPartial: OscillatorNode;
   octave: GainNode;
   filter: BiquadFilterNode;
   master: GainNode;
@@ -52,7 +53,7 @@ function startVoice(): Voice | null {
   master.gain.setTargetAtTime(VOLUME, ctx.currentTime, 1);
   const filter = ctx.createBiquadFilter();
   filter.type = "lowpass";
-  filter.frequency.value = 600;
+  filter.frequency.value = 620;
   filter.connect(master);
   master.connect(ctx.destination);
   const note = (hz: number, type: OscillatorType, gain: number) => {
@@ -65,31 +66,34 @@ function startVoice(): Voice | null {
     osc.start();
     return { osc, g };
   };
-  // sawtooth voices: the root's third partial and the fifth's second meet near 660 Hz,
-  // where a detuned fifth beats (12 cents there: about 4.6 beats a second)
-  note(ROOT_HZ, "sawtooth", 0.35);
-  const fifth = note(ROOT_HZ * FIFTH, "sawtooth", 0.28).osc;
-  fifth.detune.value = MAX_CENTS;
+  // Warm triangle bodies plus soft 660 Hz partial pair so the fifth's acoustic beat is
+  // clear and musical without raw high-order sawtooth buzz.
+  note(ROOT_HZ, "triangle", 0.42);
+  note(ROOT_HZ * 3, "sine", 0.09);
+  const fifth = note(ROOT_HZ * FIFTH, "triangle", 0.34).osc;
+  const fifthPartial = note(ROOT_HZ * FIFTH * 2, "sine", 0.09).osc;
+  fifth.detune.value = MAX_CENTS * 0.5;
+  fifthPartial.detune.value = MAX_CENTS * 0.5;
   const octave = note(ROOT_HZ * 2, "sine", 0).g;
-  return { ctx, fifth, octave, filter, master };
+  return { ctx, fifth, fifthPartial, octave, filter, master };
 }
 
 export function TuningFeedback({
   frameRef,
+  hud,
 }: {
   frameRef: RefObject<FeedbackFrame>;
+  hud?: StageHudText;
 }) {
   const t = useTranslations("kinds.neurofeedback");
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const voice = useRef<Voice | null>(null);
   const [suspended, setSuspended] = useState(false);
-  const state = useRef({ level: 0, light: 1 });
+  const state = useRef({ level: 0.4, light: 1 });
 
   useEffect(() => {
     const v = startVoice();
     voice.current = v;
-    // a context the page's gestures did not unlock stays suspended, its resume
-    // pending: ask for a click if it is still silent a moment later
     if (v && v.ctx.state === "suspended") void v.ctx.resume();
     const check = setTimeout(
       () => setSuspended(v?.ctx.state === "suspended"),
@@ -107,61 +111,140 @@ export function TuningFeedback({
   useFeedbackCanvas(canvasRef, (ctx, w, h, dt) => {
     const f = frameRef.current;
     const s = state.current;
-    s.level = ease(s.level, f.phase === "baseline" ? 0 : f.level, dt, 0.8);
+    // Calm neutral 0.45 during baseline so the participant hears a gentle warm interval
+    // rather than maximum dissonance for 60 seconds before training begins.
+    const goal = f.phase === "baseline" ? 0.45 : f.level;
+    s.level = ease(s.level, goal, dt, 0.8);
     s.light = ease(s.light, f.brightness, dt, 0.3);
     const cents = centsFor(s.level);
     const v = voice.current;
     if (v) {
       const now = v.ctx.currentTime;
       v.fifth.detune.setTargetAtTime(cents, now, 0.25);
-      v.filter.frequency.setTargetAtTime(600 + 3400 * s.level, now, 0.4);
-      v.octave.gain.setTargetAtTime(0.3 * s.level ** 2, now, 0.4);
+      v.fifthPartial.detune.setTargetAtTime(cents, now, 0.25);
+      v.filter.frequency.setTargetAtTime(580 + 2200 * s.level, now, 0.4);
+      v.octave.gain.setTargetAtTime(0.26 * s.level ** 2, now, 0.4);
     }
 
-    ctx.fillStyle = "#000";
+    ctx.fillStyle = "#06080e";
     ctx.fillRect(0, 0, w, h);
     ctx.globalAlpha = Math.max(0, Math.min(1, s.light));
+
     const cx = w / 2;
-    const cy = h * 0.52;
-    const R = Math.min(w, h) * 0.3;
-    // the tuner's scale: ticks over 120 degrees, the centre one longer
+    const cy = h * 0.54;
+    const R = Math.min(w, h) * 0.29;
+    const harmony = Math.max(0, Math.min(1, 1 - cents / MAX_CENTS));
+
+    // Soft radial resonance halo behind the rings
+    const glow = ctx.createRadialGradient(cx, cy, R * 0.1, cx, cy, R * 1.45);
+    glow.addColorStop(
+      0,
+      `rgba(249, 186, 74, ${(0.06 + 0.18 * harmony ** 1.5).toFixed(3)})`
+    );
+    glow.addColorStop(
+      0.55,
+      `rgba(96, 216, 232, ${(0.04 + 0.1 * harmony).toFixed(3)})`
+    );
+    glow.addColorStop(1, "rgba(6, 8, 14, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, h);
+
+    // Precision tuner arc & ticks (-60 deg .. +60 deg)
+    ctx.strokeStyle = "rgba(255,255,255,0.08)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(
+      cx,
+      cy,
+      R * 1.16,
+      -Math.PI / 2 - Math.PI / 3,
+      -Math.PI / 2 + Math.PI / 3
+    );
+    ctx.stroke();
+
     for (let k = -10; k <= 10; k++) {
       const a = -Math.PI / 2 + (k / 10) * (Math.PI / 3);
-      const long = k === 0;
-      ctx.strokeStyle = long
-        ? `rgba(255,255,255,${0.35 + 0.5 * s.level})`
-        : "rgba(255,255,255,0.18)";
-      ctx.lineWidth = long ? 3 : 1.5;
+      const center = k === 0;
+      const major = k % 5 === 0;
+      ctx.strokeStyle = center
+        ? `rgba(249, 210, 110, ${(0.45 + 0.55 * harmony).toFixed(3)})`
+        : major
+          ? "rgba(255,255,255,0.28)"
+          : "rgba(255,255,255,0.14)";
+      ctx.lineWidth = center ? 3 : major ? 2 : 1.25;
+      const inner = R * (center ? 1.09 : 1.13);
+      const outer = R * (center ? 1.3 : major ? 1.23 : 1.19);
       ctx.beginPath();
-      ctx.moveTo(cx + Math.cos(a) * R * 1.12, cy + Math.sin(a) * R * 1.12);
-      ctx.lineTo(
-        cx + Math.cos(a) * R * (long ? 1.28 : 1.2),
-        cy + Math.sin(a) * R * (long ? 1.28 : 1.2)
-      );
+      ctx.moveTo(cx + Math.cos(a) * inner, cy + Math.sin(a) * inner);
+      ctx.lineTo(cx + Math.cos(a) * outer, cy + Math.sin(a) * outer);
       ctx.stroke();
     }
-    // the needle: the fifth's detuning on a scale of +-MAX_CENTS
+
+    // Needle + pivot jewel
     const needle = -Math.PI / 2 + (cents / MAX_CENTS) * (Math.PI / 3);
-    ctx.strokeStyle = "rgba(255,255,255,0.75)";
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = `rgba(255, 248, 232, ${(0.65 + 0.3 * harmony).toFixed(3)})`;
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.moveTo(cx, cy);
     ctx.lineTo(
-      cx + Math.cos(needle) * R * 1.1,
-      cy + Math.sin(needle) * R * 1.1
+      cx + Math.cos(needle) * R * 1.12,
+      cy + Math.sin(needle) * R * 1.12
     );
     ctx.stroke();
-    // the two notes, as rings: apart while out of tune, one ring in tune
-    const apart = (cents / MAX_CENTS) * R * 0.45;
-    const ring = (dx: number, rgb: string) => {
-      ctx.strokeStyle = `rgba(${rgb},0.85)`;
-      ctx.lineWidth = 4;
+    ctx.fillStyle = "rgba(249, 210, 110, 0.9)";
+    ctx.beginPath();
+    ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Two harmonic rings converging into one golden resonance circle
+    const apart = (cents / MAX_CENTS) * R * 0.44;
+    const drawRing = (dx: number, rgb: string) => {
+      ctx.strokeStyle = `rgba(${rgb}, ${(0.72 + 0.23 * harmony).toFixed(3)})`;
+      ctx.lineWidth = 3.5 + 1.5 * harmony;
       ctx.beginPath();
-      ctx.arc(cx + dx, cy, R * 0.55, 0, Math.PI * 2);
+      ctx.arc(cx + dx, cy, R * 0.56, 0, Math.PI * 2);
       ctx.stroke();
     };
-    ring(-apart, "249,186,74");
-    ring(apart, "255,156,206");
+    drawRing(-apart, "249, 186, 74");
+    drawRing(apart, "96, 216, 232");
+
+    // Status HUD pill (calibration progress & held reason)
+    const heldText = f.held ? hud?.notes?.[f.held] : undefined;
+    let statusLine: string | undefined;
+    if (f.waitingForLive) statusLine = hud?.connecting;
+    else if (heldText) statusLine = heldText;
+    else if (f.phase === "baseline")
+      statusLine = f.baselineExtended ? hud?.extended : hud?.calibrating;
+    else if (f.inTarget) statusLine = hud?.onCourse;
+
+    if (statusLine) {
+      ctx.font = "500 13px ui-sans-serif, system-ui, sans-serif";
+      const label =
+        f.phase === "baseline" && !f.waitingForLive && !heldText
+          ? `${statusLine} · ${Math.round((f.progress ?? 0) * 100)}%`
+          : statusLine;
+      const tw = ctx.measureText(label).width;
+      const pw = tw + 28;
+      const ph = 30;
+      const px = cx - pw / 2;
+      const py = Math.max(18, cy - R * 1.58);
+      ctx.fillStyle = "rgba(10, 14, 24, 0.78)";
+      ctx.strokeStyle = heldText
+        ? "rgba(251, 191, 36, 0.45)"
+        : "rgba(255, 255, 255, 0.14)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(px, py, pw, ph, 15);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = heldText
+        ? "rgba(253, 224, 71, 0.95)"
+        : "rgba(241, 245, 249, 0.9)";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, cx, py + ph / 2);
+    }
+
     ctx.globalAlpha = 1;
   });
 

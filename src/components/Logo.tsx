@@ -21,6 +21,8 @@
 const TRAIL =
   "M512 72 C512 150 560 190 640 262 C744 356 700 470 512 512 C324 554 280 668 384 762 C464 834 512 874 512 952";
 
+import { useId } from "react";
+
 export function Logo({
   size = 28,
   className,
@@ -28,6 +30,9 @@ export function Logo({
   size?: number;
   className?: string;
 }) {
+  // its own ids: a page may hold two marks, and one inside a hidden bar would otherwise
+  // answer for both and leave the other without its shapes
+  const id = `bt-mark${useId().replace(/[^\w-]/g, "")}`;
   return (
     <svg
       width={size}
@@ -38,16 +43,16 @@ export function Logo({
     >
       <defs>
         {/* the two sides of the trail, each out to the edge of the artwork */}
-        <clipPath id="bt-mark-warm-side">
+        <clipPath id={`${id}-warm-side`}>
           <path d="M512 0 L512 72 C512 150 560 190 640 262 C744 356 700 470 512 512 C324 554 280 668 384 762 C464 834 512 874 512 952 L512 1024 L0 1024 L0 0 Z" />
         </clipPath>
-        <clipPath id="bt-mark-cool-side">
+        <clipPath id={`${id}-cool-side`}>
           <path d="M512 0 L512 72 C512 150 560 190 640 262 C744 356 700 470 512 512 C324 554 280 668 384 762 C464 834 512 874 512 952 L512 1024 L1024 1024 L1024 0 Z" />
         </clipPath>
 
         {/* each ribbon's body in the middle, its cool rim towards the outside */}
         <radialGradient
-          id="bt-mark-warm"
+          id={`${id}-warm`}
           gradientUnits="userSpaceOnUse"
           cx="512"
           cy="512"
@@ -60,7 +65,7 @@ export function Logo({
           <stop offset="1" stopColor="#4fd0ee" />
         </radialGradient>
         <radialGradient
-          id="bt-mark-cool"
+          id={`${id}-cool`}
           gradientUnits="userSpaceOnUse"
           cx="512"
           cy="512"
@@ -75,7 +80,7 @@ export function Logo({
 
         {/* the disc has no rim: it only fades, over most of its radius */}
         <radialGradient
-          id="bt-mark-fade"
+          id={`${id}-fade`}
           gradientUnits="userSpaceOnUse"
           cx="512"
           cy="512"
@@ -92,14 +97,14 @@ export function Logo({
           <stop offset="1" stopColor="#fff" stopOpacity="0" />
         </radialGradient>
         <mask
-          id="bt-mark-disc"
+          id={`${id}-disc`}
           maskUnits="userSpaceOnUse"
           x="0"
           y="0"
           width="1024"
           height="1024"
         >
-          <rect width="1024" height="1024" fill="url(#bt-mark-fade)" />
+          <rect width="1024" height="1024" fill={`url(#${id}-fade)`} />
           <path
             d={TRAIL}
             fill="none"
@@ -109,21 +114,21 @@ export function Logo({
           />
         </mask>
 
-        <filter id="bt-mark-blur" x="-50%" y="-50%" width="200%" height="200%">
+        <filter id={`${id}-blur`} x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="64" />
         </filter>
       </defs>
 
-      <g mask="url(#bt-mark-disc)">
-        <g clipPath="url(#bt-mark-warm-side)">
-          <rect width="1024" height="1024" fill="url(#bt-mark-warm)" />
+      <g mask={`url(#${id}-disc)`}>
+        <g clipPath={`url(#${id}-warm-side)`}>
+          <rect width="1024" height="1024" fill={`url(#${id}-warm)`} />
           {/* the warm ribbon's head, and the yellow further down its body */}
           <circle
             cx="500"
             cy="352"
             r="120"
             fill="#ffd27a"
-            filter="url(#bt-mark-blur)"
+            filter={`url(#${id}-blur)`}
           />
           <circle
             cx="330"
@@ -131,17 +136,17 @@ export function Logo({
             r="90"
             fill="#f4de80"
             opacity=".8"
-            filter="url(#bt-mark-blur)"
+            filter={`url(#${id}-blur)`}
           />
         </g>
-        <g clipPath="url(#bt-mark-cool-side)">
-          <rect width="1024" height="1024" fill="url(#bt-mark-cool)" />
+        <g clipPath={`url(#${id}-cool-side)`}>
+          <rect width="1024" height="1024" fill={`url(#${id}-cool)`} />
           <circle
             cx="524"
             cy="672"
             r="120"
             fill="#ffb4da"
-            filter="url(#bt-mark-blur)"
+            filter={`url(#${id}-blur)`}
           />
           <circle
             cx="694"
@@ -149,7 +154,7 @@ export function Logo({
             r="90"
             fill="#e28ee2"
             opacity=".8"
-            filter="url(#bt-mark-blur)"
+            filter={`url(#${id}-blur)`}
           />
         </g>
       </g>

@@ -165,7 +165,7 @@ export function ContextSettingsCard() {
         {mine.map((item) => (
           <ListRow key={item.key} className="justify-between">
             <span>
-              {item.emoji ? `${item.emoji} ` : ""}
+              {item.custom && item.emoji ? `${item.emoji} ` : ""}
               {item.label}
               <span className="type-caption ml-2 text-ink-3">
                 {t(`kinds.${item.kind as NewKind}`)}
@@ -221,7 +221,7 @@ function OwnOptions({
               key={o.key}
               className="inline-flex h-8 items-center gap-1.5 rounded-full border border-hairline pr-1 pl-3 text-[14px]"
             >
-              {o.emoji} {o.label}
+              {[o.emoji, o.label].filter(Boolean).join(" ")}
               <button
                 type="button"
                 className="pressable rounded-full px-2 text-ink-3 hover:text-danger"

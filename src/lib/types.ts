@@ -76,17 +76,25 @@ export interface UserInfo {
   locale?: string | null;
   /**
    * Where the account lands (backend V4-0006, T3): `client` for someone's patient or
-   * participant with no seat anywhere - `/my` and nothing else - `app` for everyone else.
+   * participant with no seat anywhere, who has the training pages and nothing else;
+   * `app` for everyone else.
    */
   shell?: "app" | "client";
-  /** Whether the account is somebody's subject at all, so `/my` is offered beside the app. */
+  /** Whether the account is somebody's subject at all. */
   is_client?: boolean;
+  /** Who accompanies the person (plan V6): one of the five, Frank until they choose. */
+  companion?: string;
   /**
    * Why a school student's account waits (backend V4-0012): for the teacher, after a
    * refusal, or for their own consent at 18. Null for every other account.
    */
   hold?:
     "awaiting_teacher" | "enrolment_refused" | "own_consent_required" | null;
+  /**
+   * The second factor (plan V6): `required` when the account can open other people's
+   * data and can do nothing else until it is on (`src/lib/mfa.ts`).
+   */
+  mfa?: "off" | "on" | "required" | null;
 }
 
 export const TASK_LABELS = [

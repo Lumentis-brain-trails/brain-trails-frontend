@@ -2,16 +2,20 @@
  * Console sign-in and sign-out (see `@console/lib/session`).
  *
  * POST `{email, password}`: product login, then the exchange at bt-ops; answers
- * `{next: "enroll" | "verify"}` and sets the two httpOnly cookies.
+ * `{next: "enroll" | "verify" | "none"}` and sets the two httpOnly cookies. `none` is a
+ * session bt-ops opened active (its `SKIP_TOTP`, on until the console's official role): the cookie
+ * then lives as long as one after the second factor.
  * DELETE: revokes the console session at bt-ops and clears both cookies.
  */
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
+import { isCrossOriginWrite } from "@/lib/proxyGuard";
 import {
   clearCookies,
   opsCall,
   productLogin,
   relay,
+  setActiveCookie,
   setPendingCookies,
 } from "@console/lib/session";
 import {
@@ -22,6 +26,17 @@ import {
 } from "@console/lib/server";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
+  if (isCrossOriginWrite(request)) {
+    return NextResponse.json(
+      {
+        error: {
+          code: "cross_origin",
+          message: "writes must come from this site",
+        },
+      },
+      { status: 403 }
+    );
+  }
   const env = serverEnv();
   if (!env.configured) {
     return NextResponse.json(
@@ -66,6 +81,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   const session = opened.body as { token: string; next: string };
   const response = NextResponse.json({ next: session.next });
   setPendingCookies(response, env, session.token, productToken);
+  if (session.next === "none") setActiveCookie(response, env, session.token);
   return response;
 }
 

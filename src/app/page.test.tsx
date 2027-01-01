@@ -19,8 +19,11 @@ vi.mock("next-intl/server", async () => {
 
 test("entry screen shows the name and both ways in", async () => {
   render(await Home());
+  expect(screen.getByText("Braintrails")).toBeInTheDocument();
   expect(
-    screen.getByRole("heading", { name: "Braintrails" })
+    screen.getByRole("heading", {
+      name: "The group is waiting for you on the trail.",
+    })
   ).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute(
     "href",
@@ -29,6 +32,9 @@ test("entry screen shows the name and both ways in", async () => {
   expect(
     screen.getByRole("link", { name: "Create an account" })
   ).toHaveAttribute("href", "/register");
+  expect(
+    screen.getByRole("link", { name: "Get the Android app" })
+  ).toHaveAttribute("href", "/download");
   expect(screen.getByRole("link", { name: "privacy" })).toHaveAttribute(
     "href",
     "/privacy"

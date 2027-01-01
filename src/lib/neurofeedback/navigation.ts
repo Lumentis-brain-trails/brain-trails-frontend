@@ -77,6 +77,8 @@ export interface Navigation {
   phi: Float64Array;
   /** The basins the targets sit in. */
   targetBasins: number[];
+  /** The targets themselves, `[[x, y], ...]` in map units. */
+  points: number[][];
   lambda: number;
   /** The softening, a share of the map's wider side; 0 = the cheapest path alone. */
   temperature: number;
@@ -470,6 +472,7 @@ export function navigationField(
     depth,
     phi,
     targetBasins,
+    points: points.map((p) => [p[0], p[1]]),
     lambda: lam,
     temperature: temp,
   };
@@ -533,6 +536,98 @@ export function navigationCos(
   const norm = Math.hypot(g[0], g[1]) * Math.hypot(sx, sy);
   if (!(norm > 0)) return null;
   return Math.max(-1, Math.min(1, (g[0] * sx + g[1] * sy) / norm));
+}
+
+/** What `flowDistance` measured from one place. */
+export interface FlowDistance {
+  /** The travel time to the nearest target, in map units (a cost of 1 = a unit's length). */
+  distance: number;
+  /**
+   * True when it was measured along the flow line to a target; false when the line
+   * stopped short (a ridge, the grid's edge) and `distance` is `Phi` there instead.
+   */
+  along: boolean;
+}
+
+/**
+ * How far `(x, y)` is from the targets along the flow (Andrea, 2026-12-23): the time
+ * to follow the flow line of `-grad Phi` down to a target, moving at speed `1 / cost`,
+ * so a step through a hollow not the target's takes `1 + lambda * depth` times as
+ * long as one on open ground. With the cheapest way alone (temperature 0) this is
+ * `Phi` itself, the eikonal's travel time; with the softened potential it is the
+ * time along the softened lines the map draws, which `Phi` only approximates.
+ *
+ * The line is traced as `flowLines` traces it (half a cell a step, midpoint rule) and
+ * ends within `SOURCE_CELLS` cells of a target, the rest counted straight. A line
+ * that stops short - a ridge where the field turns back, the grid's edge, flat ground
+ * - falls back to `Phi` at the start (`along: false`). Null off the grid.
+ */
+export function flowDistance(
+  nav: Navigation,
+  x: number,
+  y: number
+): FlowDistance | null {
+  const start = phiAt(nav, x, y);
+  if (start === null) return null;
+  const fallback = { distance: start, along: false };
+  const [x0, x1, y0, y1] = nav.bounds;
+  const hx = (x1 - x0) / (nav.nx - 1);
+  const hy = (y1 - y0) / (nav.ny - 1);
+  const step = Math.min(hx, hy) / 2;
+  const reach = SOURCE_FINISH_CELLS * Math.min(hx, hy);
+  const maxSteps = Math.ceil((2 * (x1 - x0 + (y1 - y0))) / step);
+  const unit = (px: number, py: number): [number, number] | null => {
+    const g = descent(nav, px, py);
+    if (!g) return null;
+    const n = Math.hypot(g[0], g[1]);
+    return [g[0] / n, g[1] / n];
+  };
+  let px = x;
+  let py = y;
+  let total = 0;
+  let prev: [number, number] | null = null;
+  for (let k = 0; k < maxSteps; k += 1) {
+    let near = Infinity;
+    for (const [tx, ty] of nav.points)
+      near = Math.min(near, Math.hypot(tx - px, ty - py));
+    if (near <= reach)
+      return { distance: total + near * costAt(nav, px, py), along: true };
+    const u = unit(px, py);
+    if (!u) return fallback;
+    const mx = px + (u[0] * step) / 2;
+    const my = py + (u[1] * step) / 2;
+    const w = unit(mx, my);
+    if (!w) return fallback;
+    if (prev && prev[0] * w[0] + prev[1] * w[1] < 0) return fallback;
+    total += costAt(nav, mx, my) * step;
+    px += w[0] * step;
+    py += w[1] * step;
+    prev = w;
+  }
+  return fallback;
+}
+
+/** Cells from a target within which `flowDistance` counts the rest straight. */
+const SOURCE_FINISH_CELLS = 2;
+
+/** The travel cost `1 + lambda * depth` at `(x, y)`, bilinear; 1 off the grid. */
+function costAt(nav: Navigation, x: number, y: number): number {
+  const [x0, x1, y0, y1] = nav.bounds;
+  const fx = ((x - x0) / (x1 - x0)) * (nav.nx - 1);
+  const fy = ((y - y0) / (y1 - y0)) * (nav.ny - 1);
+  if (!(fx >= 0 && fy >= 0 && fx <= nav.nx - 1 && fy <= nav.ny - 1)) return 1;
+  const i = Math.min(nav.nx - 2, Math.floor(fx));
+  const j = Math.min(nav.ny - 2, Math.floor(fy));
+  const u = fx - i;
+  const v = fy - j;
+  const d = nav.depth;
+  const at = (a: number, b: number) => d[b * nav.nx + a];
+  const depth =
+    (1 - u) * (1 - v) * at(i, j) +
+    u * (1 - v) * at(i + 1, j) +
+    (1 - u) * v * at(i, j + 1) +
+    u * v * at(i + 1, j + 1);
+  return 1 + nav.lambda * depth;
 }
 
 /**

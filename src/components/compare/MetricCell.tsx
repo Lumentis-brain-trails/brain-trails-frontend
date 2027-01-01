@@ -45,6 +45,7 @@ export function MetricCell({
   block,
   other,
   series,
+  norms = true,
   narrowed = false,
   pending = false,
   t,
@@ -56,6 +57,8 @@ export function MetricCell({
   other: BlockMetrics | null;
   /** A band row's values across the session, for the line under the number. */
   series?: BandSeries | null;
+  /** Whether the average person may be shown at all. */
+  norms?: boolean;
   /** The column shows part of its block: the whole-block average does not apply. */
   narrowed?: boolean;
   /** The column's numbers are being recomputed for a new focus. */
@@ -68,8 +71,9 @@ export function MetricCell({
   const name = tr(`rows.${spec.id}.name`);
   const value = spec.value(block);
   const otherValue = other ? spec.value(other) : null;
-  const norm = block.norm && spec.norm ? spec.norm(block.norm) : null;
-  const otherNorm = other?.norm && spec.norm ? spec.norm(other.norm) : null;
+  const norm = norms && block.norm && spec.norm ? spec.norm(block.norm) : null;
+  const otherNorm =
+    norms && other?.norm && spec.norm ? spec.norm(other.norm) : null;
   const domain = sharedDomain(spec, [value, otherValue, norm, otherNorm]);
   const way = direction(spec.format, value, otherValue);
   const unit =
@@ -152,7 +156,7 @@ export function MetricCell({
         </>
       )}
 
-      {spec.group === "task" && value !== null && (
+      {norms && spec.group === "task" && value !== null && (
         <p className="type-caption text-ink-3">
           {narrowed
             ? tr("averageWholeOnly")

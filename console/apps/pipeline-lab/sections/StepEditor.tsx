@@ -182,14 +182,15 @@ function StepCard({
             </div>
           </fieldset>
         ) : (
+          step.kind !== "encode" &&
           "input" in step && (
             <Field label={t("reads")}>
               <Select
-                value={step.input}
+                value={step.input ?? ""}
                 onChange={(e) => onChange({ input: e.target.value })}
               >
                 {!options.some((o) => o.id === step.input) && (
-                  <option value={step.input}>
+                  <option value={step.input ?? ""}>
                     {step.input || t("chooseInput")}
                   </option>
                 )}

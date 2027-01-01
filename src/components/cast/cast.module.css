@@ -1,0 +1,122 @@
+/*
+ * How the cast moves: slow loops, transform only. They stop under the system's reduced
+ * motion, under `data-motion="off"` on any ancestor (the person's own choice, the
+ * gallery), and for a figure asked to be `still`.
+ */
+@keyframes wave {
+  0%,
+  55%,
+  100% {
+    transform: rotate(0);
+  }
+  10%,
+  30% {
+    transform: rotate(20deg);
+  }
+  20%,
+  40% {
+    transform: rotate(-12deg);
+  }
+}
+@keyframes nod {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes jump {
+  0%,
+  45%,
+  100% {
+    transform: none;
+  }
+  55% {
+    transform: translateY(3px) scale(1.03, 0.96);
+  }
+  72% {
+    transform: translateY(-15px);
+  }
+}
+@keyframes breath {
+  50% {
+    transform: translateY(-3px) scale(1.018);
+  }
+}
+@keyframes walk {
+  50% {
+    transform: translateY(-4px) rotate(1.5deg);
+  }
+}
+@keyframes blink {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  96.5% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes curl {
+  50% {
+    transform: rotate(14deg);
+  }
+}
+@keyframes swing {
+  50% {
+    transform: rotate(-7deg);
+  }
+}
+
+.wave {
+  animation: wave 3.2s ease-in-out infinite;
+}
+.nod {
+  animation: nod 4.2s ease-in-out infinite;
+}
+.bob {
+  animation: bob 3s ease-in-out infinite;
+}
+.jump {
+  animation: jump 2.8s ease-in-out infinite;
+}
+.breath {
+  animation: breath 6s ease-in-out infinite;
+}
+.walk {
+  animation: walk 1.5s ease-in-out infinite;
+}
+.curl {
+  animation: curl 2.6s ease-in-out infinite;
+}
+.swing {
+  animation: swing 1.5s ease-in-out infinite;
+}
+.eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 4.6s infinite;
+}
+
+.figure {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+.still *,
+:global([data-motion="off"]) .figure * {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .figure * {
+    animation: none;
+  }
+}
