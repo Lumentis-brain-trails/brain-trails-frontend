@@ -58,7 +58,7 @@
     "@types/react-plotly.js": "^2.6.4",
     "@types/three": "^0.188.0",
     "@types/web-bluetooth": "^0.0.21",
-    "@vitejs/plugin-react": "^6.1.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
