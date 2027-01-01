@@ -34,7 +34,14 @@ import {
   unitLabels,
 } from "./lib/studio";
 import { extractPairwiseRows, fmtNum, fmtP, sigStars } from "./lib/tables";
-import type { LabPin, LabProbe, LabProbeResult, LabRun } from "./lib/types";
+import type {
+  LabPin,
+  LabProbe,
+  LabProbeResult,
+  LabRun,
+  LabSample,
+} from "./lib/types";
+import { SampleJourneyPanel, type ArchetypeId } from "./SampleJourneyPanel";
 import {
   CorrelationMatrixChart,
   CoverGraphChart,
@@ -327,10 +334,14 @@ export function VisualizationsTab() {
   const [percIndex, setPercIndex] = useState(0);
   const [graphIndex, setGraphIndex] = useState(0);
   const [stateIndex, setStateIndex] = useState(0);
+  const [activeSampleId, setActiveSampleId] = useState<string | null>(null);
+  const [archetype, setArchetype] = useState<ArchetypeId>("clean_alpha");
 
   if (!result || result.variants.length === 0) return <NoResult />;
   const variant =
     result.variants[Math.min(variantIndex, result.variants.length - 1)];
+  const variantSamples: LabSample[] =
+    (variant.samples as LabSample[] | undefined) ?? [];
   const columns = measureColumns(variant);
   const column = columns.includes(measure) ? measure : (columns[0] ?? "");
   const groups = measureByLabel(variant, column);
@@ -440,6 +451,18 @@ export function VisualizationsTab() {
           </div>
         </div>
       </div>
+
+      {/* Traced Cohort EEG Sample Journey across every pipeline stage */}
+      <SampleJourneyPanel
+        steps={experiment.steps}
+        experiment={experiment}
+        realSamples={variantSamples}
+        activeSampleId={activeSampleId}
+        onSelectRealSample={setActiveSampleId}
+        simulateOpen={true}
+        archetype={archetype}
+        onSelectArchetype={setArchetype}
+      />
 
       {/* Variant & Primary Measure Selector */}
       <Panel>

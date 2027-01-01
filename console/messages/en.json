@@ -1808,7 +1808,12 @@
             "poolAria": "Number of random samples to trace",
             "poolN": "Trace {n} samples",
             "shuffleSeed": "Shuffle random seed",
-            "drawAnother": "+ Another sample"
+            "drawAnother": "+ Another sample",
+            "archetypes": {
+              "clean_alpha": "Rest sample · Clean 10 Hz Alpha",
+              "task_theta_blink": "Task sample · Frontal Theta + Blink",
+              "noisy_jaw": "Noisy sample · Jaw EMG burst"
+            }
           },
           "questionBar": {
             "mode": "Question",

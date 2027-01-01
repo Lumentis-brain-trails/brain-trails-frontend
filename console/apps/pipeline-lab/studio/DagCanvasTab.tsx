@@ -35,7 +35,6 @@ import {
   compatibleSources,
   connectStepsInDag,
   countVariants,
-  describeStepIo,
   disconnectStepsInDag,
   dropSource,
   duplicateStepInDag,
@@ -63,6 +62,12 @@ import {
   type CanvasActiveSample,
 } from "./PipelineCanvas";
 import { graphResultOf, parseTags, runIsActive } from "./lib/studio";
+import {
+  SAMPLE_PALETTE,
+  SampleJourneyPanel,
+  buildSimulatedSample,
+  type ArchetypeId,
+} from "./SampleJourneyPanel";
 import { Modal, Panel } from "./shared";
 import { useStudio } from "./StudioContext";
 
@@ -89,21 +94,6 @@ interface MethodGuide {
   cons: string[];
   citation_key: string;
 }
-
-const SAMPLE_PALETTE = [
-  "#38bdf8",
-  "#34d399",
-  "#f472b6",
-  "#fbbf24",
-  "#a78bfa",
-  "#fb7185",
-  "#2dd4bf",
-  "#60a5fa",
-  "#f97316",
-  "#818cf8",
-  "#4ade80",
-  "#e879f9",
-];
 
 const RESERVED = new Set(["id", "kind", "input", "sweep"]);
 type InspectorSection = "essentials" | "advanced" | "guide";
@@ -239,8 +229,8 @@ export function DagCanvasTab() {
   const [orientation, setOrientation] = useState<DagOrientation>("vertical");
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
   const [activeSampleId, setActiveSampleId] = useState<string | null>(null);
-  const [shownSampleCount, setShownSampleCount] = useState(3);
   const [simulateSample, setSimulateSample] = useState(false);
+  const [archetype, setArchetype] = useState<ArchetypeId>("clean_alpha");
   const [paletteMode, setPaletteMode] = useState<"tailored" | "all">(
     steps.length > 0 ? "tailored" : "all"
   );
@@ -264,15 +254,11 @@ export function DagCanvasTab() {
   const realSamples: LabSample[] =
     (runResult?.variants?.[0]?.samples as LabSample[] | undefined) ?? [];
 
-  const simulatedSample: CanvasActiveSample = {
-    id: "W-SIM01",
-    colorHex: "#38bdf8",
-    person: "p01",
-    label: experiment.question?.a ?? "baseline",
-    steps: Object.fromEntries(
-      steps.map((s) => [s.id, { payload: describeStepIo(s).outputPayload }])
-    ),
-  };
+  const simulatedSample: CanvasActiveSample = buildSimulatedSample(
+    steps,
+    experiment,
+    archetype
+  );
 
   const pickedReal =
     realSamples.find((s) => s.id === activeSampleId) ?? realSamples[0] ?? null;
@@ -860,6 +846,31 @@ export function DagCanvasTab() {
           )}
         </div>
 
+        {/* Prominent Visual EEG Sample Journey Strip (right ABOVE the canvas so it is immediately visible!) */}
+        <SampleJourneyPanel
+          steps={steps}
+          experiment={experiment}
+          setExperiment={setExperiment}
+          realSamples={realSamples}
+          activeSampleId={activeSampleId}
+          onSelectRealSample={(id) => {
+            setActiveSampleId(id);
+            if (!allExpanded) {
+              setExpandedIds(new Set(steps.map((st) => st.id)));
+            }
+          }}
+          simulateOpen={simulateSample}
+          onToggleSimulate={() => {
+            const next = !simulateSample;
+            setSimulateSample(next);
+            if (next && !allExpanded) {
+              setExpandedIds(new Set(steps.map((s) => s.id)));
+            }
+          }}
+          archetype={archetype}
+          onSelectArchetype={setArchetype}
+        />
+
         <PipelineCanvas
           steps={steps}
           layout={layout}
@@ -900,127 +911,6 @@ export function DagCanvasTab() {
             setDraggingKind(null);
           }}
         />
-
-        {/* Random Cohort Sample Journey Tracer (live post-run samples + design-time flow simulator) */}
-        <div className="mt-3 rounded-xl border border-hairline bg-surface/80 p-3 text-[12px]">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="font-semibold text-ink">
-                {t("sampleTrace.title")}
-              </span>
-              <span className="text-ink-3">
-                {realSamples.length > 0
-                  ? t("sampleTrace.liveSub", { n: realSamples.length })
-                  : t("sampleTrace.designSub", {
-                      n: experiment.trace?.pool ?? 8,
-                    })}
-              </span>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {realSamples.length === 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    const next = !simulateSample;
-                    setSimulateSample(next);
-                    if (next && !allExpanded) {
-                      setExpandedIds(new Set(steps.map((s) => s.id)));
-                    }
-                  }}
-                  className={cn(
-                    "rounded-full border px-3 py-1 text-[11.5px] font-medium transition-colors",
-                    simulateSample
-                      ? "border-[var(--trail-b)] bg-[var(--trail-b)]/15 text-ink"
-                      : "border-hairline bg-surface-2 text-ink-2 hover:text-ink"
-                  )}
-                >
-                  {simulateSample
-                    ? t("sampleTrace.stopPreview")
-                    : t("sampleTrace.previewButton")}
-                </button>
-              )}
-              <Select
-                aria-label={t("sampleTrace.poolAria")}
-                className="h-7 w-32 text-[11.5px]"
-                value={String(experiment.trace?.pool ?? 8)}
-                onChange={(e) =>
-                  setExperiment({
-                    ...experiment,
-                    trace: {
-                      pool: Number(e.target.value) || 8,
-                      seed: experiment.trace?.seed ?? 0,
-                      ids: experiment.trace?.ids ?? [],
-                    },
-                  })
-                }
-              >
-                <option value="8">{t("sampleTrace.poolN", { n: 8 })}</option>
-                <option value="16">{t("sampleTrace.poolN", { n: 16 })}</option>
-                <option value="24">{t("sampleTrace.poolN", { n: 24 })}</option>
-              </Select>
-              <button
-                type="button"
-                onClick={() =>
-                  setExperiment({
-                    ...experiment,
-                    trace: {
-                      pool: experiment.trace?.pool ?? 8,
-                      seed: ((experiment.trace?.seed ?? 0) + 137) % 100000,
-                      ids: [],
-                    },
-                  })
-                }
-                className="rounded-full border border-hairline bg-surface-2 px-2.5 py-1 text-[11.5px] text-ink-2 hover:text-ink"
-              >
-                {t("sampleTrace.shuffleSeed")}
-              </button>
-            </div>
-          </div>
-
-          {realSamples.length > 0 && (
-            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-              {realSamples.slice(0, shownSampleCount).map((s) => {
-                const col =
-                  SAMPLE_PALETTE[s.colour % SAMPLE_PALETTE.length] ?? "#38bdf8";
-                const isSel = pickedReal?.id === s.id;
-                return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => {
-                      setActiveSampleId(s.id);
-                      if (!allExpanded) {
-                        setExpandedIds(new Set(steps.map((st) => st.id)));
-                      }
-                    }}
-                    className={cn(
-                      "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11.5px] transition-all",
-                      isSel
-                        ? "border-ink/60 bg-surface-3 text-ink shadow-xs"
-                        : "border-hairline bg-surface text-ink-2 hover:text-ink"
-                    )}
-                  >
-                    <span
-                      aria-hidden
-                      className="h-2.5 w-2.5 rounded-full"
-                      style={{ background: col }}
-                    />
-                    <span>{`${s.id} · ${s.person.slice(0, 6)} · ${s.label ?? "—"}`}</span>
-                  </button>
-                );
-              })}
-              {shownSampleCount < realSamples.length && (
-                <button
-                  type="button"
-                  onClick={() => setShownSampleCount((c) => c + 1)}
-                  className="rounded-full border border-hairline bg-surface-2 px-2.5 py-1 text-[11.5px] text-ink-2 hover:text-ink"
-                >
-                  {t("sampleTrace.drawAnother")}
-                </button>
-              )}
-            </div>
-          )}
-        </div>
         <p className="mt-2.5 text-[11.5px] text-ink-3">{t("canvasHint")}</p>
 
         {issues.length > 0 && (

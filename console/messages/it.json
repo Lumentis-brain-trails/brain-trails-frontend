@@ -1808,7 +1808,12 @@
             "poolAria": "Numero di campioni casuali da seguire",
             "poolN": "Segui {n} campioni",
             "shuffleSeed": "Cambia seme casuale",
-            "drawAnother": "+ Altro campione"
+            "drawAnother": "+ Altro campione",
+            "archetypes": {
+              "clean_alpha": "Campione riposo · Alfa 10 Hz pulito",
+              "task_theta_blink": "Campione compito · Theta frontale + Battito",
+              "noisy_jaw": "Campione rumoroso · Artefatto EMG mandibola"
+            }
           },
           "questionBar": {
             "mode": "Domanda",

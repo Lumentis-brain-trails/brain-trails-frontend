@@ -670,6 +670,10 @@ describe("Lumentis Studio UI & functional overhaul", () => {
     // Expand Canvas cards (`▾ Card details`) & preview random cohort sample journey (`Preview sample flow`)
     expect(screen.getByText("Cohort sample journey")).toBeInTheDocument();
     fireEvent.click(screen.getByText("Preview sample flow"));
+    expect(screen.getByTestId("sample-journey-strip")).toBeInTheDocument();
+    expect(
+      screen.getByText("Task sample · Frontal Theta + Blink")
+    ).toBeInTheDocument();
     expect(screen.getAllByText("IN:").length).toBeGreaterThan(0);
     expect(screen.getAllByText("OUT:").length).toBeGreaterThan(0);
 
