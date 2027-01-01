@@ -31,6 +31,7 @@ import type {
   Schemas,
 } from "./lib/types";
 import { parseTags } from "./lib/studio";
+import { FreeResourcesGuide } from "./FreeResourcesGuide";
 import { Modal, Panel } from "./shared";
 import { useStudio } from "./StudioContext";
 
@@ -67,7 +68,7 @@ export function DatasetModal({
   initialMode = "public",
   onClose,
 }: {
-  initialMode?: "public" | "custom";
+  initialMode?: "public" | "custom" | "free_guide";
   onClose: () => void;
 }) {
   const t = useTranslations("console.pipelineLab.studio.cohort.dataset");
@@ -76,7 +77,9 @@ export function DatasetModal({
   const toast = useToast();
   const queryClient = useQueryClient();
   const { client, env, experiment, setExperiment } = useStudio();
-  const [mode, setMode] = useState<"public" | "custom">(initialMode);
+  const [mode, setMode] = useState<"public" | "custom" | "free_guide">(
+    initialMode
+  );
   const [searchText, setSearchText] = useState("");
   const [excludeQuirks, setExcludeQuirks] = useState(true);
   const [kind, setKind] = useState<DatasetKind>("csv_table");
@@ -277,9 +280,23 @@ export function DatasetModal({
         >
           {tp("tabCustom")}
         </button>
+        <button
+          type="button"
+          onClick={() => setMode("free_guide")}
+          className={cn(
+            "rounded-full px-3.5 py-1 font-medium transition-colors",
+            mode === "free_guide"
+              ? "bg-surface text-ink shadow-xs"
+              : "text-ink-2 hover:text-ink"
+          )}
+        >
+          {tp("tabFreeGuide")}
+        </button>
       </div>
 
-      {mode === "public" ? (
+      {mode === "free_guide" ? (
+        <FreeResourcesGuide defaultKind="storage" />
+      ) : mode === "public" ? (
         <div className="space-y-3.5">
           <p className="text-[12.5px] leading-relaxed text-ink-2">
             {tp("intro")}
@@ -666,7 +683,9 @@ export function CohortTab() {
   const errorText = useErrorText();
   const { client, env, options, experiment, setExperiment, setTab } =
     useStudio();
-  const [modalMode, setModalMode] = useState<"public" | "custom" | null>(null);
+  const [modalMode, setModalMode] = useState<
+    "public" | "custom" | "free_guide" | null
+  >(null);
   const [inspectedKey, setInspectedKey] = useState<string | null>(null);
   const [covOpen, setCovOpen] = useState(false);
   const [covSource, setCovSource] = useState<"csv" | "redcap">("redcap");
@@ -907,6 +926,13 @@ export function CohortTab() {
                 onClick={() => setModalMode("custom")}
               >
                 {t("connectDatabase")}
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setModalMode("free_guide")}
+              >
+                {t("publicCatalog.tabFreeGuide")}
               </Button>
             </div>
           }

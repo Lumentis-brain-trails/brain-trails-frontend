@@ -469,6 +469,31 @@ describe("Lumentis Studio UI & functional overhaul", () => {
       screen.getByText(/NSG-R on SDSC Expanse \+ \$NEMARPATH/i)
     ).toBeInTheDocument();
     expect(screen.getByText(/EBRAINS Fenix & EuroHPC/i)).toBeInTheDocument();
+
+    // Switch to Free GPUs & storage for scientists guide -> verifies worldwide NSG + EBRAINS (even under Canada filter!) + justification generator
+    fireEvent.click(screen.getByText("Free GPUs & storage for scientists"));
+    expect(
+      screen.getByText("Free GPUs, Cloud VMs & Dataset Storage for Scientists")
+    ).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Where is your institution?"), {
+      target: { value: "canada" },
+    });
+    expect(
+      screen.getByText(/Neuroscience Gateway \(NSG-R\) & NEMAR/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/EBRAINS Research Infrastructure/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/DRAC Arbutus Cloud — Rapid Access Service/i)
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getAllByText("Draft technical justification for my pipeline")[0]!
+    );
+    expect(
+      screen.getByDisplayValue(/Technical Justification: This project runs a/i)
+    ).toBeInTheDocument();
   }, 20_000);
 
   it("falls back smoothly to localized Guided Co-Pilot buttons when bt-ops returns 404 on /lab/brainstorm", async () => {

@@ -1651,6 +1651,7 @@
             "openButton": "Search public EEG datasets",
             "tabPublic": "Open public EEG (No DUA)",
             "tabCustom": "Upload CSV / Postgres",
+            "tabFreeGuide": "Free storage & GPU grants",
             "intro": "Search credential-free open EEG benchmarks (CC0 / ODC-By / CC-BY — no DUA or DSA needed). Known dataset quirks from each study's documentation are pre-flagged so you can exclude faulty subjects in one click.",
             "searchPlaceholder": "Search by topic: attention, resting, alpha, motor, erp, workload…",
             "autoExcludeQuirks": "Auto-exclude flagged quirky subjects",
@@ -2191,6 +2192,8 @@
           "headerDefault": "Compute: Studio Cloud",
           "headerActive": "Compute: {name}",
           "title": "Compute & HPC runners",
+          "tabRunners": "Connected runners",
+          "tabFreeGuide": "Free GPUs & storage for scientists",
           "subtitle": "Run fast analyses immediately on Lumentis Studio Cloud, or dispatch heavy ML / neural network jobs to Canadian DRAC clusters, Arbutus Cloud, US Neuroscience Gateway (SDSC Expanse), AWS Batch, or Europe EBRAINS EuroHPC.",
           "inlineBadge": "Default · Instant",
           "inlineTitle": "Lumentis Studio Cloud (Inline CPU)",
@@ -2268,6 +2271,102 @@
             "copyCommand": "Copy command",
             "copiedToast": "DRAC sbatch command copied to clipboard.",
             "uploadedToast": "Remote run result validated and loaded into Studio."
+          }
+        },
+        "freeGuide": {
+          "badge": "Zero-Cost Academic Infrastructure",
+          "title": "Free GPUs, Cloud VMs & Dataset Storage for Scientists",
+          "subtitle": "Filter by where your institution is based and your academic role to see free supercomputer allocations and multi-TB repositories you qualify for — plus auto-generate the technical justification paragraph for your application.",
+          "regionLabel": "Where is your institution?",
+          "roleLabel": "Your academic role",
+          "needLabel": "What do you need?",
+          "showPiSponsored": "Also show PI-submitted grants (draft the paragraph for your supervisor)",
+          "studentDirectBadge": "Students & postdocs can apply directly",
+          "piSubmitBadge": "Faculty PI submits (students join project)",
+          "howToConnectLabel": "How to connect:",
+          "applyLink": "Apply / Register ↗",
+          "connectInStudio": "Connect in Studio",
+          "draftJustification": "Draft technical justification for my pipeline",
+          "hideJustification": "Hide justification draft",
+          "justificationHint": "Tailored automatically to your current pipeline steps, models, and cohort size — paste directly into the resource application form:",
+          "copyJustification": "Copy justification paragraph",
+          "copiedJustification": "Technical justification copied to clipboard.",
+          "regions": {
+            "all": "Anywhere / Worldwide",
+            "canada": "Canada",
+            "us": "United States",
+            "europe": "Europe"
+          },
+          "roles": {
+            "student_postdoc": "PhD / Master's Student or Postdoc",
+            "faculty_pi": "Faculty PI / Lab Director"
+          },
+          "needs": {
+            "all": "Both Compute & Storage",
+            "compute": "Free GPUs, HPC & Cloud VMs",
+            "storage": "Free Multi-GB / TB Dataset Hosting"
+          },
+          "scopes": {
+            "worldwide": "Worldwide · Any Academic Email",
+            "canada": "Canada · Academic / CCDB",
+            "us": "United States · NSF / Academic",
+            "europe": "Europe · EU / Associated Countries"
+          },
+          "programs": {
+            "nsg_nemar": {
+              "title": "Neuroscience Gateway (NSG-R) & NEMAR on SDSC Expanse",
+              "speed": "1–2 days · No grant needed",
+              "what": "Free NSF supercomputer CPU & GPU hours open to researchers worldwide (Canada, US, Europe & global), with every OpenNeuro EEG-BIDS dataset pre-mounted locally at $NEMARPATH.",
+              "steps": "1. Sign up at nsgportal.org with your university email -> 2. Create an NSG-R App Key -> 3. Click 'Connect in Studio'."
+            },
+            "ebrains_global": {
+              "title": "EBRAINS Research Infrastructure (Knowledge Graph, Storage & Fenix HPC)",
+              "speed": "Instant account · Worldwide academic email",
+              "what": "Open globally ('Europe and beyond' — Canada, US, Europe & worldwide): free EBRAINS Knowledge Graph EEG access & Collaboratory bucket storage immediately, plus rolling Fenix / ICEI supercomputer test & development allocations.",
+              "steps": "1. Register at ebrains.eu/register with your university email -> 2. Copy your OIDC Bearer token (and request a Fenix test project for heavy GPUs) -> 3. Click 'Connect in Studio'."
+            },
+            "drac_slurm": {
+              "title": "Digital Research Alliance of Canada (Narval, Rorqual, Fir, Nibi, Trillium)",
+              "speed": "1–2 days · Free with PI CCRI",
+              "what": "Free access to Canada's national H100/A100 GPU clusters and TB-scale $PROJECT / $SCRATCH storage under every Canadian faculty PI's default def-* allocation.",
+              "steps": "1. Register on ccdb.alliancecan.ca using your supervisor's CCRI -> 2. Connect your cluster & def-* account in Studio (uses Globus + 1-line Duo sbatch)."
+            },
+            "drac_arbutus_ras": {
+              "title": "DRAC Arbutus Cloud — Rapid Access Service (RAS)",
+              "speed": "Rolling non-competitive (~1 week)",
+              "what": "Free persistent Linux cloud VMs (public HTTPS IP), virtual GPUs, and S3-compatible Ceph object storage in Canada without waiting for the annual RAC grant competition.",
+              "steps": "1. PI submits a 1-paragraph RAS Cloud request on CCDB -> 2. Run 'bt_runner.py serve' on the VM -> 3. Click 'Connect in Studio'."
+            },
+            "nsf_access_explore": {
+              "title": "US NSF ACCESS 'Explore' Allocation & Jetstream2 Cloud",
+              "speed": "2–3 business days · 400,000 credits",
+              "what": "Free A100/H100 GPUs, always-on Jetstream2 OpenStack VMs, and S3 object storage. US graduate students and postdocs can apply as Principal Investigator directly without a faculty co-PI.",
+              "steps": "1. Submit the 1-paragraph Explore request at allocations.access-ci.org -> 2. Launch a Jetstream2 VM with 'bt_runner.py serve' -> 3. Click 'Connect in Studio'."
+            },
+            "eurohpc_dev": {
+              "title": "EuroHPC JU Benchmark & Development Access (JUPITER, LUMI, Leonardo, MareNostrum 5)",
+              "speed": "Rolling fast-track technical review",
+              "what": "Free pre-exascale & exascale GPU allocations (NVIDIA GH200 / H100, AMD MI250X) for European academic & research-institute teams benchmarking AI and neurophysiology models.",
+              "steps": "1. Apply via access.eurohpc-ju.europa.eu with the justification draft below -> 2. Connect via UNICORE REST URL in Studio."
+            },
+            "openneuro_dandi": {
+              "title": "OpenNeuro & NIH DANDI Archive (Free Multi-TB BIDS / NWB Hosting)",
+              "speed": "Instant · Free DOI & AWS S3 hosting",
+              "what": "Unlimited free public cloud hosting for human EEG-BIDS (OpenNeuro) and NWB neurophysiology (DANDI) datasets — immediately streamable back into Lumentis Studio with zero keys.",
+              "steps": "1. Format dataset in EEG-BIDS or NWB -> 2. Upload via OpenNeuro/DANDI CLI -> 3. Stream directly by ds00xxxx ID in Studio."
+            },
+            "zenodo_cern": {
+              "title": "Zenodo at CERN (Free 50 GB / Dataset Hosting + DOI)",
+              "speed": "Instant · Open worldwide",
+              "what": "CERN-hosted repository offering up to 50 GB per dataset free of charge to researchers in any country, with permanent DOI minting for papers.",
+              "steps": "1. Sign in with ORCID at zenodo.org -> 2. Upload .edf / .csv tables -> 3. Paste the direct HTTPS file link into Studio."
+            },
+            "borealis_frdr": {
+              "title": "Borealis (Canadian Dataverse) & FRDR National Repository",
+              "speed": "Instant · Canadian university SSO",
+              "what": "Free Tri-Agency-compliant Canadian data hosting: Borealis for tabular/feature datasets and FRDR (with Globus) for large multi-hundred-GB raw EEG collections.",
+              "steps": "1. Sign in via your Canadian university institutional login -> 2. Deposit or browse via Globus / HTTPS."
+            }
           }
         }
       },
