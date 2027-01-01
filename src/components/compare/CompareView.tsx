@@ -26,6 +26,7 @@
  * recomputation for that focus (`useSelection`); the average person stays whole-block.
  */
 import { useTranslations } from "next-intl";
+import { useEdition } from "@/lib/workspace";
 import { useState } from "react";
 import { AddRowMenu } from "@/components/compare/AddRowMenu";
 import { FocusControls } from "@/components/compare/FocusControls";
@@ -138,6 +139,8 @@ export function CompareView({
   videoAt: (t: number) => FrameVideo | null;
 }) {
   const tr = useTranslations("compare");
+  // a clinic never puts its patient beside other people (gap L23)
+  const norms = useEdition() !== "therapy";
   const [pair, setPair] = useState(() => defaultPair(blocks, steps));
   const [moments, setMoments] = useState<Record<string, number>>({});
   const [rows, setRows] = useState<RowId[]>(() => readRows());
@@ -324,6 +327,7 @@ export function CompareView({
                     block={block}
                     other={other}
                     series={bands?.[id] ?? null}
+                    norms={norms}
                     narrowed={isNarrowed(row, focus[side])}
                     pending={selection.isFetching}
                     t={t}
@@ -341,7 +345,7 @@ export function CompareView({
         onAdd={(id) => updateRows([...rows, id])}
       />
 
-      <BarKey />
+      <BarKey norms={norms} />
       <p className="type-caption text-center text-ink-3">{tr("disclaimer")}</p>
     </div>
   );
@@ -390,7 +394,7 @@ function BlockPicker({
 }
 
 /** How to read a row's bar, said once for every row. */
-function BarKey() {
+function BarKey({ norms }: { norms: boolean }) {
   const tr = useTranslations("compare");
   return (
     <ul className="type-caption flex flex-wrap justify-center gap-x-4 gap-y-1 text-ink-3">
@@ -402,10 +406,12 @@ function BarKey() {
         <span aria-hidden className="h-3 w-0.5 rounded-full bg-ink-3" />
         {tr("key.other")}
       </li>
-      <li className="flex items-center gap-1.5">
-        <NormMark />
-        {tr("key.average")}
-      </li>
+      {norms && (
+        <li className="flex items-center gap-1.5">
+          <NormMark />
+          {tr("key.average")}
+        </li>
+      )}
       <li className="flex items-center gap-1.5">
         <span
           aria-hidden

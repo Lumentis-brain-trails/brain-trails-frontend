@@ -2,10 +2,10 @@ import type { AppManifest } from "@console/lib/manifest";
 import { StatisticsApp } from "./StatisticsApp";
 import { ActiveWeekWidget, SessionsWeekWidget, SignupsWidget } from "./widgets";
 
-/** Statistics as this build draws it; the backend's manifest is version 1.0.0 too. */
+/** Statistics as this build draws it; the backend's manifest is version 1.1.0 too. */
 export const manifest: AppManifest = {
   slug: "statistics",
-  version: "1.0.0",
+  version: "1.1.0",
   dataApi: "ops/v1",
   followsEnv: true,
   Page: StatisticsApp,

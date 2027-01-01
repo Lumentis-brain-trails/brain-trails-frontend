@@ -8,3 +8,64 @@
 
 @source "../../../src/components/ui.tsx";
 @source "../../../src/components/InfoTip.tsx";
+
+@keyframes studio-orb-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(5%, 4%, 0) scale(1.08);
+  }
+}
+
+@keyframes studio-orb-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-6%, -4%, 0) scale(1.1);
+  }
+}
+
+@keyframes studio-orb-c {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(4%, -5%, 0) scale(1.06);
+  }
+}
+
+@keyframes studio-wire-flow {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+.studio-orb-a {
+  animation: studio-orb-a 24s ease-in-out infinite;
+}
+
+.studio-orb-b {
+  animation: studio-orb-b 30s ease-in-out infinite;
+}
+
+.studio-orb-c {
+  animation: studio-orb-c 27s ease-in-out infinite;
+}
+
+.studio-wire-flow {
+  animation: studio-wire-flow 1.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-orb-a,
+  .studio-orb-b,
+  .studio-orb-c,
+  .studio-wire-flow {
+    animation: none;
+  }
+}

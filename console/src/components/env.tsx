@@ -137,10 +137,13 @@ const TONE_BADGE = {
 export function EnvBand({
   env,
   home,
+  flush = false,
   children,
 }: {
   env: EnvId;
   home: EnvId;
+  /** Square and without the gap below, as the top bar of a full-window app. */
+  flush?: boolean;
   children: React.ReactNode;
 }) {
   const t = useTranslations("console.env");
@@ -149,7 +152,8 @@ export function EnvBand({
     <div
       data-env={env}
       className={cn(
-        "mb-6 rounded-[var(--radius-card)] border-l-4 px-4 py-3",
+        "border-l-4 px-4 py-3",
+        flush ? "py-2" : "mb-6 rounded-[var(--radius-card)]",
         TONE_HEADER[tone]
       )}
     >

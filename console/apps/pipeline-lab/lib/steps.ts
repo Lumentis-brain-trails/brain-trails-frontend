@@ -7,8 +7,21 @@ import type { LabGraphExperiment } from "@console/lib/client";
  * sending (bt-ops checks again), and the starter templates. Pure.
  */
 
-export type Step = LabGraphExperiment["steps"][number];
-export type StepKind = Step["kind"];
+export type ConsoleStepKind =
+  | "encode"
+  | "join"
+  | "reduce"
+  | "graph"
+  | "neurometrics"
+  | "classical"
+  | "classify"
+  | "nf_target"
+  | "navigation";
+export type Step = Extract<
+  LabGraphExperiment["steps"][number],
+  { kind: ConsoleStepKind }
+>;
+export type StepKind = ConsoleStepKind;
 /** What travels along an edge. */
 export type Carries = "features" | "reduced" | "graph" | "measures";
 
@@ -119,7 +132,8 @@ export const MAX_STEPS = 24;
 
 /** The ids of a step's inputs, whatever the kind. */
 export function inputsOf(step: Step): string[] {
-  if (!("input" in step)) return [];
+  if (!("input" in step) || step.input === undefined || step.input === null)
+    return [];
   return Array.isArray(step.input) ? step.input : [step.input];
 }
 
@@ -419,8 +433,12 @@ export function graphStep(
     delta: null,
     k: 10,
     scale: 1,
+    delta_from: "nodes",
+    k_scope: "recording",
+    k_per_windows: 480,
+    density_power: 1,
     ...extra,
-  };
+  } as Step;
 }
 
 /**

@@ -54,6 +54,7 @@ const SELF_PACED = new Set([
   "text",
   "questionnaire",
   "quiz",
+  "artefact-check",
 ]);
 
 function num(value: unknown, fallback: number): number {
@@ -145,6 +146,9 @@ export function clipSeconds(
       15;
   else if (TRIAL_KINDS.has(node.kind))
     seconds = trialBlockSeconds(node.kind, config);
+  else if (node.kind === "artefact-check")
+    seconds =
+      2 * num(config.eye_span_s, 60) + 6 * (num(config.countdown_s, 3) + 4);
   else if (SELF_PACED.has(node.kind)) seconds = 20;
   return (
     seconds +
@@ -411,7 +415,7 @@ export interface PaletteItem {
   group: "element" | "task";
   config: Record<string, unknown>;
   /** Offered only where this flag is on (`GET /config`): a kind still behind one. */
-  flag?: "neurofeedback";
+  flag?: "neurofeedback" | "exercises";
   /**
    * Its video is chosen in the inspector after the block is placed: until then the block
    * is incomplete, and validation says so.
@@ -584,6 +588,15 @@ export const ELEMENTS: PaletteItem[] = [
     config: { duration_s: 90, pairs: 9 },
   },
   {
+    id: "exercise",
+    kind: "exercise",
+    group: "task",
+    label: "Exercise",
+    hint: "A published exercise, pinned to its version; each person starts at their own level.",
+    config: { exercise: "garden-gate@1.0.0", round_s: 180 },
+    flag: "exercises",
+  },
+  {
     id: "heartbeat",
     kind: "heartbeat",
     group: "task",
@@ -599,6 +612,13 @@ export const ELEMENTS: PaletteItem[] = [
     config: { signal: "alpha", duration_s: 300, baseline_s: 60 },
     flag: "neurofeedback",
     picksVideo: true,
+  },
+  {
+    id: "artefact-check",
+    kind: "artefact-check",
+    group: "task",
+    label: "Artefact check",
+    config: { countdown_s: 3, eye_span_s: 60, end_tone: true },
   },
 ];
 

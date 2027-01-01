@@ -29,7 +29,7 @@ export default function GlobalError({
       )}
       <div className="mt-8 flex gap-2">
         <Button onClick={reset}>{t("retry")}</Button>
-        <Link href="/home" className={buttonClass("ghost")}>
+        <Link href="/today" className={buttonClass("ghost")}>
           {t("home")}
         </Link>
       </div>

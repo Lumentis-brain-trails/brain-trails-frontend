@@ -9,7 +9,7 @@
  * field null). The pages show what the row holds and never ask for more.
  *
  * Assignments pin a protocol version to a subject; the subject's own account sees them
- * in `/my` and nothing else of the application.
+ * in Today and nothing else of the application.
  */
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
@@ -120,14 +120,23 @@ export function useSubjects(
     q?: string;
     archived?: boolean;
     enabled?: boolean;
+    /** `needs`: who stopped, waits for an answer or is behind comes first. */
+    sort?: "newest" | "needs";
   } = {}
 ) {
-  const { view = "all", q = "", archived = false, enabled = true } = options;
+  const {
+    view = "all",
+    q = "",
+    archived = false,
+    enabled = true,
+    sort = "newest",
+  } = options;
   const params = new URLSearchParams({ view, limit: "200" }); // the API caps at 200
   if (q.trim()) params.set("q", q.trim());
   if (archived) params.set("archived", "true");
+  if (sort !== "newest") params.set("sort", sort);
   return useQuery({
-    queryKey: [SUBJECTS_QUERY_KEY, workspaceId, view, q.trim(), archived],
+    queryKey: [SUBJECTS_QUERY_KEY, workspaceId, view, q.trim(), archived, sort],
     queryFn: () =>
       api.get<Subject[]>(
         `workspaces/${workspaceId}/subjects?${params.toString()}`

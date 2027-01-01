@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { ApiRequestError } from "@/lib/api";
 import { IntlEn } from "@/i18n/testing";
 import AdminDashboardPage from "./page";
 
@@ -24,8 +25,13 @@ function renderPage() {
 }
 
 beforeEach(() => {
-  get.mockImplementation((path: string) =>
-    Promise.resolve(
+  get.mockImplementation((path: string) => {
+    // an older backend: the figures under the numbers stand all the same
+    if (path.startsWith("admin/numbers"))
+      return Promise.reject(
+        new ApiRequestError(404, { code: "not_found", message: "x" })
+      );
+    return Promise.resolve(
       path === "admin/stats"
         ? {
             users_by_status: { active: 7, pending: 2, rejected: 3 },
@@ -58,8 +64,8 @@ beforeEach(() => {
               last_activity: null,
             },
           ]
-    )
-  );
+    );
+  });
 });
 
 afterEach(() => {
@@ -69,7 +75,7 @@ afterEach(() => {
 
 test("the figures carry their hints, counted in whole sentences", async () => {
   renderPage();
-  expect(await screen.findByText("Active participants")).toBeTruthy();
+  expect(await screen.findByText("Open accounts")).toBeTruthy();
   expect(screen.getByText("3 rejected")).toBeTruthy();
   expect(screen.getByText("1 live session")).toBeTruthy();
   expect(screen.getByText("2 failed jobs")).toBeTruthy();
@@ -87,4 +93,10 @@ test("an account status gets its word, an unknown one stays as stored", async ()
   expect(await screen.findByText("ada@example.com")).toBeTruthy();
   expect(screen.getByText("Active")).toBeTruthy();
   expect(screen.getByText("suspended")).toBeTruthy();
+});
+
+test("with a backend that has no numbers yet it says so, and it is no error", async () => {
+  renderPage();
+  expect(await screen.findByText(/The numbers are not here yet/)).toBeTruthy();
+  expect(screen.queryByRole("alert")).toBeNull();
 });

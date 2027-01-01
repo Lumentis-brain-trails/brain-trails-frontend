@@ -26,7 +26,9 @@ function mount(kind: string, config: unknown) {
         stepId="s1"
         phase="s1"
         seed={1}
-        emit={(draft, at) => emitted.push({ draft, at })}
+        emit={(draft, at) => {
+          emitted.push({ draft, at });
+        }}
         onComplete={(r) => results.push(r)}
         reducedMotion={false}
       />
@@ -449,7 +451,9 @@ describe("breathing", () => {
           stepId="s1"
           phase="s1"
           seed={1}
-          emit={(draft) => labels.push(draft.label)}
+          emit={(draft) => {
+            labels.push(draft.label);
+          }}
           onComplete={(r) => results.push(r)}
           reducedMotion={false}
         />

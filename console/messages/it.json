@@ -49,7 +49,18 @@
       "token_not_allowed": "Un token di accesso non può creare token. Entra nella console per crearne uno.",
       "lab_unavailable": "Il laboratorio non può ancora leggere questo ambiente: manca la chiave del bucket o il sale.",
       "lab_busy": "Troppe esecuzioni in attesa. Riprova quando una è finita.",
-      "no_run": "Quell'esecuzione non esiste."
+      "no_run": "Quell'esecuzione non esiste.",
+      "archive_unavailable": "L'archivio non può leggere questo ambiente: manca il sale delle chiavi.",
+      "no_recording": "Nessuna registrazione archiviata ha questa chiave qui (le chiavi cambiano per ambiente).",
+      "no_person": "Nessuno nell'archivio di questo ambiente ha questa chiave.",
+      "invalid_cursor": "Quella pagina dell'elenco non esiste più. Riparti dalla prima.",
+      "no_signal": "Questa registrazione non ha un segnale elaborato.",
+      "no_embeddings": "Questa registrazione non ha embedding salvati.",
+      "signals_unavailable": "Questa console non può ancora leggere il bucket di questo ambiente.",
+      "object_too_large": "Questo oggetto è più grande di quanto l'archivio legga.",
+      "unreadable": "L'oggetto salvato non si è potuto leggere.",
+      "out_of_range": "Quel tratto comincia dopo la fine della registrazione.",
+      "too_many_recordings": "Troppe registrazioni per un solo CSV: restringi i filtri."
     },
     "age": {
       "now": "adesso",
@@ -92,6 +103,7 @@
       "version": "v{semver}"
     },
     "app": {
+      "backToConsole": "← Console",
       "unknownTitle": "App inesistente",
       "unknownText": "Questa console non ha un'app a questo indirizzo.",
       "noVersionTitle": "Versione inesistente",
@@ -318,7 +330,8 @@
           "oldest": "Il più vecchio in coda: da quanto aspetta un worker il job più vecchio ancora in coda. Qualche minuto dopo un upload è normale; ore vuol dire che nessun worker prende lavoro.",
           "stale": "Claim scaduto: un job in corso con il lock più vecchio di {minutes} minuti. Il suo worker è morto; il prossimo giro lo rimette in coda, o lo fa fallire se ha finito i tentativi.",
           "loop": "Loop di retry: un job preso due o più volte e ancora in coda o in corso - un worker ucciso a metà, più e più volte (memoria esaurita). Dopo {attempts} tentativi il job fallisce.",
-          "failed": "Falliti (24 h): i job finiti in errore nelle ultime 24 ore. Ultimi fallimenti mostra i 20 più recenti con l'errore del worker."
+          "failed": "Falliti (24 h): i job finiti in errore nelle ultime 24 ore. Ultimi fallimenti mostra i 20 più recenti con l'errore del worker.",
+          "alarms": "Allarmi: guardati a ogni aggiornamento del pannello. Il worker è fermo quando un job aspetta da più di un'ora e nessuno è in corso; la coda è in ritardo quando uno è in corso; i messaggi non partono quando il provider ne ha rifiutati nelle ultime 24 ore o sono in ritardo di un'ora."
         }
       },
       "pods": {
@@ -363,7 +376,27 @@
         "failedJobs": "{loops} in loop di retry · {stale} scaduti",
         "restarts": "{oom} per memoria · {pods} pod"
       },
-      "homeCluster": "Pod e log leggono il cluster dell'ambiente di casa ({home}), non {env}."
+      "homeCluster": "Pod e log leggono il cluster dell'ambiente di casa ({home}), non {env}.",
+      "alarms": {
+        "quiet": "Niente da fare: il worker prende i job, la coda è in orario, i messaggi partono.",
+        "unknown": "Questa istantanea è di prima degli allarmi: aggiorna per guardare.",
+        "other": "Allarme nuovo: {key}. Questa pagina non ha ancora le parole per dirlo.",
+        "worker_stopped": {
+          "title": "Il worker è fermo",
+          "what": "Il job più vecchio aspetta da {minutes, plural, one {# minuto} other {# minuti}} (limite {limit}) e nessuno è in corso.",
+          "do": "Guarda qui sotto il pod del worker: lo stato, l'ultimo arresto, il log. Poi riavvialo."
+        },
+        "queue_late": {
+          "title": "La coda è in ritardo",
+          "what": "Il worker lavora, e il job più vecchio aspetta da {minutes, plural, one {# minuto} other {# minuti}} (limite {limit}).",
+          "do": "Se la coda sta calando, aspetta. Se non cala, cerca un loop di retry nell'elenco qui sotto."
+        },
+        "messages_not_leaving": {
+          "title": "I messaggi non partono",
+          "what": "{n, plural, one {# messaggio rifiutato} other {# messaggi rifiutati}} nelle ultime 24 ore, o in ritardo di più di un'ora.",
+          "do": "Guarda prima i log di Resend, poi Redis per le notifiche push."
+        }
+      }
     },
     "betaTesters": {
       "intro": "Chi entra nella beta e chi c'è già. Spostato qui dalle pagine Admin dell'app: ogni decisione è del prodotto, presa con il tuo account del prodotto e registrata nel suo audit log.",
@@ -470,6 +503,12 @@
         "active": "Attiva in una settimana o in un mese: ha finito almeno una sessione in quel periodo.",
         "retained": "Tornata alla settimana N: attiva nella N-esima settimana dopo quella della prima sessione finita (la settimana 0 è quella). La tabella mostra le settimane da 0 a {last}; un trattino è una settimana non ancora arrivata.",
         "weeks": "Le settimane iniziano il lunedì, ora di Roma. Un periodo di N settimane finisce con la settimana in corso, che non è ancora finita.",
+        "tier": "Livello: quello scritto sull'evento d'uso dell'atto quando è avvenuto, mai il livello che la persona ha oggi (non è salvato, e un cambio non deve riscrivere la storia). Una sessione ha il livello di chi l'ha condotta quando l'ha iniziata; un messaggio quello del destinatario quando è stato programmato (email) o inviato (push). Sconosciuto: atti senza livello registrato, di prima dei livelli o con le entitlements spente.",
+        "sessionsPerWeek": "Sessioni per persona a settimana: le sessioni finite di una persona attiva nel periodo, divise per le settimane del periodo in cui aveva un account (conta anche la settimana in corso); il valore del livello è la media delle sue persone. Una persona sta nel livello della sua ultima sessione finita nel periodo.",
+        "weeksActive": "Settimane attive: le settimane del periodo in cui una persona ha finito almeno una sessione; il valore del livello è la media.",
+        "retainedDays": "Tornata al giorno N ({days}): delle persone la cui prima sessione finita in assoluto cade nel periodo ed è di almeno N giorni fa, la quota che ha finito un'altra sessione N o più giorni dopo, per livello di quella prima sessione. Un trattino: nessuno è ancora arrivato a quel giorno.",
+        "message": "Un messaggio è uno di Frank che è partito: un push inviato, o un'email presa in carico dal fornitore, previsto nel periodo e almeno {hours} ore fa, così ognuno ha avuto tutta la sua finestra.",
+        "followed": "Seguito da una sessione: la persona ha iniziato una sessione (con qualunque esito, conducendola o venendo registrata) entro {hours} ore da quando il messaggio era previsto. Lo calcola il report, non viene salvato. Cliccato: il link del messaggio è stato aperto; non c'è nessun pixel di apertura.",
         "verified": "Email verificata: la persona ha confermato il suo indirizzo. Il link parte con l'accettazione, quindi questo passo viene dopo. Gli ambienti che non chiedono la verifica lo lasciano vuoto, e lì il passo vale 0.",
         "accepted": "Accettati: la candidatura alla beta è stata decisa 'accettata'.",
         "sessionsSteps": "L'imbuto conta le persone registrate nel periodo; i passi delle sessioni contano la loro prima e seconda sessione finita, in qualunque momento.",
@@ -481,6 +520,36 @@
         "lastWeek": "settimana del {week}",
         "sessions": "Sessioni finite per settimana",
         "active": "Persone attive per settimana"
+      },
+      "byTier": {
+        "title": "Per livello",
+        "refresh": "Questa istantanea è stata presa prima che si contassero i livelli: aggiornala.",
+        "noSessions": "Nessuno ha finito una sessione in questo periodo.",
+        "tier": "Livello",
+        "people": "Persone",
+        "sessionsPerWeek": "Sessioni per persona a settimana",
+        "weeksActive": "Settimane attive",
+        "retention": "Ritorno al giorno N, per livello della prima sessione",
+        "noFirst": "Nessuno ha finito una prima sessione in questo periodo.",
+        "firstSessions": "Prime sessioni",
+        "dayN": "Giorno {n}",
+        "messages": "Messaggi di Frank seguiti da una sessione, per livello e canale",
+        "noMessages": "Nessun messaggio è partito in questo periodo.",
+        "channel": "Canale",
+        "sent": "Messaggi",
+        "followed": "Seguiti da una sessione",
+        "clicked": "Cliccati"
+      },
+      "tiers": {
+        "all": "Tutti",
+        "free": "Free",
+        "pro": "Pro",
+        "premium": "Premium",
+        "unknown": "Sconosciuto"
+      },
+      "channels": {
+        "email": "Email",
+        "push": "Push"
       }
     },
     "env": {
@@ -950,7 +1019,7 @@
         "label": "Etichetta",
         "rowsShown": "{shown} righe su {total}.",
         "covers": "Coperture a confronto",
-        "withK": " \u00b7 k={k}",
+        "withK": " · k={k}",
         "coversHint": "La copertura di ogni passo grafo. Betti-1 conta i cicli indipendenti; la dispersione dei raggi dice quanto variano le palle (1 = tutte uguali).",
         "cover": "Passo",
         "method": "Copertura",
@@ -1160,6 +1229,1310 @@
           "a": "dove si raccoglie A",
           "deepest": "la buca più profonda"
         }
+      },
+      "studio": {
+        "eyebrow": "Lumentis Studio",
+        "newSetup": "Nuovo setup",
+        "resumeWorkspace": "Torna allo spazio di lavoro",
+        "untitled": "Esperimento senza titolo",
+        "dataset": "Dati",
+        "datasetArchive": "Archivio EEG di Brain Trails",
+        "historyButton": "Cronologia",
+        "run": "Esegui",
+        "runShortcut": "Esegui l'esperimento (Ctrl/Cmd + Invio)",
+        "tabsLabel": "Sezioni dello studio",
+        "runFailed": "L'esecuzione non è riuscita: {error}",
+        "readyBadge": "Pronta · {steps, plural, one {# passo} other {# passi}}",
+        "issuesBadge": "{n, plural, one {# problema} other {# problemi}}",
+        "runActiveBanner": "Esecuzione della pipeline su {env} — aggiornamento automatico fino al completamento…",
+        "runFinishedBanner": "Esecuzione completata — figure, tabelle statistiche e bozza dell'articolo sono pronte.",
+        "viewFigures": "Vedi figure",
+        "viewTables": "Vedi tabelle",
+        "viewPaper": "Bozza articolo",
+        "variant": "Variante",
+        "copied": "Copiato",
+        "close": "Chiudi",
+        "tabs": {
+          "cohort": "Dati",
+          "canvas": "Pipeline",
+          "figures": "Figure",
+          "tables": "Tabelle",
+          "community": "Articolo e condivisione"
+        },
+        "status": {
+          "queued": "In coda",
+          "running": "In esecuzione",
+          "done": "Completata",
+          "failed": "Non riuscita"
+        },
+        "history": {
+          "title": "Cronologia delle esecuzioni",
+          "close": "Chiudi",
+          "empty": "Ancora nessuna esecuzione in questo ambiente.",
+          "meta": "{when} · {who}"
+        },
+        "noResult": {
+          "title": "Ancora nessun risultato",
+          "text": "Esegui l'esperimento, o scegli un'esecuzione completata dalla cronologia.",
+          "running": "L'esecuzione è in corso; i risultati compaiono qui quando finisce."
+        },
+        "compass": {
+          "title": "Bussola delle pipeline",
+          "intro": "Tre domande portano a una pipeline che puoi eseguire così com'è, con il motivo di ogni passo.",
+          "dataSetup": {
+            "eyebrow": "Passo 0 · Origine e caratteristiche dei dati",
+            "archiveName": "Archivio EEG Brain Trails ({env})",
+            "rawCapTag": "EEG grezzo 4 canali 256 Hz + finestre + metadati",
+            "archiveCounts": "{consented} con consenso · {total} registrazioni totali",
+            "unlockInternal": "Includi registrazioni interne di test",
+            "tabularTag": "Tabella misure · {people} persone · {rows} righe · {features} marcatori",
+            "conditionsTag": "Condizioni: {list}",
+            "switchAria": "Origine dati attiva",
+            "fetchPublic": "Carica dataset EEG pubblico"
+          },
+          "hero": {
+            "title": "Progetta la tua prossima scoperta EEG",
+            "subtitle": "Parti da un obiettivo di ricerca in parole semplici, esplora le peculiarità del dataset oppure lasciati guidare passo dopo passo dal co-pilota.",
+            "start": "Inizia un esperimento",
+            "guidedFunnel": "Percorso guidato",
+            "exploreDataset": "Esplora il dataset",
+            "browseStarters": "Modelli rapidi",
+            "blankCanvas": "Apri tela vuota",
+            "backToStart": "Ricomincia",
+            "copilotTitle": "Co-Pilota Esperimenti",
+            "copilotBadge": "Guidato · {provider}",
+            "thinking": "Elaborazione…",
+            "customPlaceholder": "Oppure scrivi una domanda, condizione o vincolo personalizzato…",
+            "send": "Invia",
+            "readyTitle": "La tua pipeline è pronta",
+            "openCanvas": "Apri nella tela",
+            "runNow": "Esegui esperimento ora"
+          },
+          "copilotFlow": {
+            "progress": "Personalizzazione esperimento · Passo {step} di {total}",
+            "welcome": "Ciao! Prendiamoci un momento per cucire l'esperimento EEG esattamente sulla tua idea. Per iniziare, cosa vorresti capire o dimostrare?",
+            "askCohort": "Perfetto. Quali registrazioni vuoi includere e quanto vuoi essere selettivo sulla qualità del contatto della fascia?",
+            "askDesign": "Come sono strutturati i compiti o le sessioni, e cosa vuoi mettere a confronto?",
+            "askCleaning": "Come preferisci gestire battiti di ciglia, tensione muscolare e rumore elettrico nel segnale?",
+            "askProof": "Ultimo passo — quale tipo di prova statistica o di riconoscimento vuoi ottenere alla fine?",
+            "readyReply": "Ecco il tuo esperimento personalizzato descritto in parole semplici. Puoi modificare qualsiasi variante qui sotto prima di aprirlo o eseguirlo.",
+            "refineRaw": "Passa alla pulizia rigorosa del segnale grezzo",
+            "refineStored": "Passa ai riassunti pre-puliti (veloce)",
+            "refineCovariates": "Controlla anche per sonno, fatica e stress",
+            "refinePaired": "Confronta {a} contro {b} negli stessi partecipanti",
+            "cohorts": {
+              "usable": "Tutte le registrazioni valide (contatto buono + usabile)",
+              "good_only": "Solo registrazioni con contatto ottimo",
+              "include_internal": "Includi registrazioni interne di test"
+            },
+            "cleanings": {
+              "stored_fast": "Riassunti già puliti (il più veloce, pochi secondi)",
+              "raw_gentle": "Pulizia grezza delicata (toglie ronzio di rete e battiti)",
+              "raw_strict": "Pulizia rigorosa (rimuove anche mascella e movimenti)"
+            },
+            "proofs": {
+              "hypothesis_stats": "P-value ed effect size tra condizioni/persone",
+              "mixed_covariates": "Statistiche corrette per sonno, fatica e stress",
+              "linear_ml": "% riconoscimento compito su nuove persone (ML lineare)",
+              "nonlinear_ml": "% riconoscimento compito con ML non lineare (SVM e Forest)"
+            }
+          },
+          "customizer": {
+            "readySub": "Progetto personalizzato pronto — modifica qualsiasi variante qui sotto",
+            "intro": "Ogni passo è spiegato in modo semplice. Usa i selettori sotto per cambiare varianti in tempo reale.",
+            "heading": "Personalizza le varianti",
+            "nameLabel": "Nome dell'esperimento",
+            "namePlaceholder": "es. Studio attenzione Istruzione A vs B",
+            "cohortLabel": "Partecipanti e qualità del contatto",
+            "cleaningLabel": "Cura nella pulizia del segnale",
+            "markersLabel": "Cosa estrarre dall'EEG",
+            "markers": {
+              "waves": "Onde per sensore (focus, calma e bilanciamento)",
+              "reve": "Modello neurale di base REVE",
+              "both": "Confronta REVE contro onde classiche"
+            },
+            "proofLabel": "Come verificare o dimostrare la tua ipotesi"
+          },
+          "plainSteps": {
+            "preprocess": "Elimina ronzio elettrico, derive lente e battiti di ciglia sui 4 sensori della fascia (TP9, AF7, AF8, TP10).",
+            "quality_gate": "Scarta le finestre di 4 secondi in cui il contatto è caduto o ci sono forti artefatti muscolari/movimento.",
+            "window": "Suddivide il segnale continuo in finestre temporali regolari pronte per l'analisi.",
+            "epoch": "Ritaglia brevi segmenti al millisecondo attorno a ogni stimolo o risposta del partecipante.",
+            "encode": "Estrae misure numeriche da ogni finestra (bande di frequenza classiche o un Modello Neurale di Base).",
+            "join": "Unisce più famiglie di misure fianco a fianco sulla stessa scala standardizzata.",
+            "spectral_neuro": "Misura onde alfa di calma, ritmi frontali di focus, bilanciamento frontale sinistro-destro ed eccitabilità su ciascun sensore.",
+            "connectivity": "Misura la sincronizzazione temporale tra sensori frontali e temporali ignorando il rumore elettrico comune.",
+            "erp": "Calcola la risposta cerebrale media legata all'evento per misurarne ampiezza e rapidità in millisecondi.",
+            "classical": "Riassume la potenza classica nelle bande delta, theta, alfa, beta e gamma per ciascun sensore.",
+            "reduce": "Comprime le misure nelle direzioni principali di variazione della persona o dell'intera coorte.",
+            "graph": "Raggruppa stati cerebrali simili in una mappa collegata di stati mentali ricorrenti.",
+            "percolation": "Trova la soglia naturale in cui gli stati si uniscono in un paesaggio continuo.",
+            "neurometrics": "Misura quanto ampiamente e con quale varietà una persona esplora i propri stati mentali.",
+            "navigation": "Calcola i percorsi più fluidi verso uno stato mentale obiettivo sulla mappa personale.",
+            "nf_target": "Impara quali zone della mappa cerebrale corrispondono a prestazioni migliori nei compiti.",
+            "dynamic_states": "Individua gli stati dinamici ricorrenti, la durata media di permanenza e le transizioni.",
+            "reliability": "Verifica se il profilo degli stati di una persona rimane stabile tra metà sessione e giorni diversi.",
+            "growth": "Segue come la mappa degli stati di una persona cresce o si stabilizza lungo le sessioni.",
+            "redraw": "Misura quanto la mappa personale resta coerente man mano che si aggiungono nuove sessioni.",
+            "classify": "Addestra un modello per misurare in che % riconosce correttamente il compito su nuovi partecipanti.",
+            "stats": "Esegue test statistici per persona (p-value, intervalli di confidenza ed effect size) corretti per falsi positivi.",
+            "mixed_model": "Applica Modelli Misti longitudinali per separare l'effetto del compito da sonno, fatica e stress giornalieri."
+          },
+          "starters": {
+            "title": "Pipeline di ricerca pronte all'uso",
+            "subtitle": "Scegli un flusso validato per aprirlo sulla tela o eseguirlo subito — ogni blocco resta modificabile.",
+            "open": "Apri nella pipeline",
+            "runNow": "Carica ed esegui",
+            "manualToggle": "Costruttore manuale in 3 passi e modello AI personale",
+            "hideManual": "Nascondi costruttore manuale",
+            "items": {
+              "resting_biomarkers": {
+                "title": "Biomarcatori a riposo",
+                "desc": "Pendenza aperiodica 1/f, picco alfa individuale (iAPF), asimmetria alfa frontale e covariate nei modelli misti."
+              },
+              "ab_condition_test": {
+                "title": "Confronta due condizioni (A contro B)",
+                "desc": "Filtro artefatti, marcatori spettrali, test di ipotesi aggregati per persona con FDR e modelli misti."
+              },
+              "erp_frontal_n2": {
+                "title": "Potenziali evento-correlati (N2 / ERN)",
+                "desc": "Pulizia delicata 0,5–40 Hz a orecchie collegate, epoche corrette per linea di base e statistiche su picco e latenza."
+              },
+              "landscape_dynamics": {
+                "title": "Paesaggio cerebrale e stati dinamici",
+                "desc": "Embedding REVE, PCA per persona, copertura CkNN con percolazione, stati dinamici predittivi e NeuroMetrics."
+              },
+              "foundation_benchmark": {
+                "title": "Modelli di base contro bande classiche",
+                "desc": "Confronta REVE, LUNA, LaBraM e potenza di banda classica nella decodifica tra partecipanti."
+              }
+            }
+          },
+          "q1": "1. Cosa vuoi misurare?",
+          "q2": "2. Quali dati?",
+          "q3": "3. Quale disegno?",
+          "conditionA": "Condizione A",
+          "conditionB": "Condizione B",
+          "conditionDefault": "Predefinita",
+          "caveats": "Avvertenze",
+          "useOnCanvas": "Apri nella pipeline",
+          "goals": {
+            "oscillations": "Onde cerebrali di attenzione, calma e concentrazione",
+            "connectivity": "Coordinazione tra regioni cerebrali",
+            "erp": "Potenziali evento-correlati",
+            "foundation_decode": "Riconoscimento e decodifica con modelli di base",
+            "topology": "Stati mentali ricorrenti e traiettorie",
+            "longitudinal_lmm": "Cambiamento tra sessioni e abitudini quotidiane"
+          },
+          "explainers": {
+            "oscillations": "Misura i ritmi cerebrali lenti e veloci (come le onde alfa di rilassamento, theta/beta frontali di concentrazione e l'eccitabilità neurale di fondo) per verificare se lo stato mentale cambia tra le condizioni.",
+            "connectivity": "Verifica se i sensori di aree diverse sincronizzano il ritmo delle loro onde durante un compito, filtrando il rumore elettrico condiviso.",
+            "erp": "Ingrandisce i primi 0–800 millisecondi subito dopo ogni stimolo, clic o errore per misurare ampiezza e velocità della risposta cerebrale.",
+            "foundation_decode": "Usa grandi modelli neurali pre-addestrati (REVE, LUNA, LaBraM) e classificatori ML per misurare con quanta precisione (% / AUC) l'attività cerebrale riconosce il compito su nuove persone.",
+            "topology": "Mappa dove il cervello trascorre il tempo in un paesaggio continuo di stati mentali, misurando tempi di permanenza e transizioni.",
+            "longitudinal_lmm": "Segue le stesse persone attraverso più sessioni con Modelli Lineari Misti per separare sonno, fatica o stress dal cambiamento reale.",
+            "stored_fast": "Usa i riassunti puliti già calcolati nell'archivio — analizza l'intera coorte in pochi secondi.",
+            "raw_signal": "Carica le forme d'onda grezze in microvolt per controllare filtri passa-banda, notch di rete, battiti di ciglia e pulizia ASR.",
+            "raw_gentle": "Pulisce delicatamente le onde grezze (filtro di rete + rimozione battiti di ciglia) senza tagli aggressivi.",
+            "raw_strict": "Applica la pulizia completa del segnale grezzo includendo ASR e scarto di artefatti muscolari e di movimento.",
+            "cohort_usable": "Include registrazioni con qualità 'buona' o 'usabile' per massimizzare il campione escludendo contatti falliti.",
+            "cohort_good": "Limita l'analisi alle sole registrazioni con contatto ottimale su tutti i 4 sensori della fascia.",
+            "cohort_internal": "Include anche registrazioni interne di test senza consenso pubblico — utile in dev o beta.",
+            "proof_stats": "Calcola p-value classici, dimensione dell'effetto e correzione FDR tra i partecipanti.",
+            "proof_mixed": "Aggiunge Modelli Lineari Misti per tenere conto di sessioni ripetute e questionari su sonno, fatica e stress.",
+            "proof_linear_ml": "Misura la % di riconoscimento del compito su persone nuove usando pesi lineari facilmente interpretabili.",
+            "proof_nonlinear_ml": "Verifica se modelli non lineari (RBF-SVM e Random Forest) aumentano la % di riconoscimento rispetto a un modello lineare.",
+            "paired_ab": "Confronta Condizione A contro Condizione B nelle stesse persone, eliminando le differenze individuali di partenza.",
+            "multi_condition": "Esplora e confronta i marcatori attraverso tutti i blocchi o le condizioni presenti nel dataset.",
+            "repeated_covariates": "Tiene conto delle sessioni ripetute per partecipante e valuta covariate come sonno, fatica, stress e concentrazione."
+          },
+          "funnel": {
+            "title": "Costruttore guidato dell'esperimento",
+            "subtitle": "Parti dalla tua domanda scientifica in parole semplici, poi scegli la lente analitica e i dettagli — passa il mouse o tocca ? su qualsiasi scheda per una spiegazione.",
+            "step1": "1. Qual è il tuo obiettivo principale?",
+            "step2": "2. Quale approccio analitico risponde meglio?",
+            "step3": "3. Affina condizioni e controlli",
+            "explainAria": "Spiega questa opzione in parole semplici",
+            "confounders": "Controlla per fattori quotidiani (sonno, fatica, stress)",
+            "rawClean": "Esegui pulizia su misura del segnale EEG grezzo (1–45 Hz + battiti e ASR)",
+            "goals": {
+              "compare_tasks": {
+                "title": "Confronta lo stato cerebrale tra compiti o istruzioni",
+                "sub": "es. Le persone sono più attente con l'istruzione A rispetto a B? Compito vs riposo?",
+                "explain": "Ideale quando i partecipanti svolgono due o più condizioni (Istruzione A vs B, gioco di attenzione vs riposo) e vuoi dimostrare che l'attività cerebrale differisce in modo affidabile."
+              },
+              "predict_recognition": {
+                "title": "Riconosci il compito o predici la % di riconoscimento dai marcatori",
+                "sub": "es. Classificatori ML o Modelli di Base riconoscono quale compito sta svolgendo una persona?",
+                "explain": "Ideale quando cerchi l'accuratezza predittiva (% di riconoscimento, accuratezza bilanciata, ROC-AUC) su nuovi partecipanti, confrontando modelli lineari, ML non lineare o foundation model."
+              },
+              "track_change": {
+                "title": "Segui i cambiamenti nel tempo, nell'allenamento o nello stile di vita",
+                "sub": "es. La pratica modifica i marcatori cerebrali tenendo conto di sonno o stress?",
+                "explain": "Ideale per studi longitudinali su più giorni in cui ogni persona ha sessioni ripetute e questionari giornalieri."
+              },
+              "discover_states": {
+                "title": "Scopri stati mentali ricorrenti e impronte neurali personali",
+                "sub": "es. Mappa bacini di stato naturali, tempi di permanenza, transizioni e stabilità",
+                "explain": "Ideale per esplorare quanto a lungo una persona resta in ciascuno stato cerebrale, verso quali stati transita e quanto la sua mappa resta riconoscibile tra giorni diversi."
+              }
+            },
+            "strategies": {
+              "rhythms_attention": {
+                "title": "Ritmi interpretabili di attenzione e attivazione (p-value ed effect size)",
+                "sub": "Testa onde di concentrazione, alfa di calma, asimmetria ed eccitabilità di fondo",
+                "explain": "Separa i ritmi cerebrali dall'eccitabilità di fondo (1/f) ed esegue test statistici per persona con correzione FDR. Ideale per affermazioni direzionali chiare ('l'attenzione aumenta in A')."
+              },
+              "ml_recognition": {
+                "title": "Riconoscimento ML del compito (% accuratezza e marcatori chiave)",
+                "sub": "Addestra un decodificatore tra persone per distinguere A da B",
+                "explain": "Misura se un modello addestrato su altri partecipanti riconosce la Condizione A rispetto a B sopra il caso e ordina i marcatori più informativi."
+              },
+              "event_erp": {
+                "title": "Reazione cerebrale al millisecondo dopo ogni evento (ERP)",
+                "sub": "Ampiezza e latenza dell'onda nei primi 0–800 ms dallo stimolo",
+                "explain": "Ritaglia finestre brevi attorno a ogni stimolo o risposta (es. onda N2/ERN tra 200–350 ms) per misurare l'elaborazione cognitiva rapida."
+              },
+              "region_sync": {
+                "title": "Sincronia temporale tra regioni cerebrali (coordinazione di rete)",
+                "sub": "Allineamento di fase tra sensori frontali e temporali",
+                "explain": "Usa l'indice wPLI per verificare se aree diverse sincronizzano le oscillazioni durante il compito senza falsi accoppiamenti elettrici."
+              },
+              "linear_interpretable": {
+                "title": "Decodificatore lineare trasparente (Logistica e LDA)",
+                "sub": "Pesi chiari e veloci che mostrano il contributo di ogni marcatore",
+                "explain": "Stima confini lineari regolarizzati tra partecipanti e sessioni personali — il riferimento più pulito prima di usare modelli complessi."
+              },
+              "nonlinear_ensemble": {
+                "title": "Classificatori ML non lineari (RBF-SVM e Random Forest)",
+                "sub": "Cattura confini curvi e interazioni tra più marcatori",
+                "explain": "Confronta kernel SVM e foreste casuali con la baseline lineare per verificare subito se combinazioni non lineari aumentano la % di riconoscimento."
+              },
+              "foundation_heads": {
+                "title": "Modelli Neurali di Base (REVE, LUNA, LaBraM) contro bande classiche",
+                "sub": "Confronta rappresentazioni deep pre-addestrate con i ritmi classici",
+                "explain": "Mette a confronto encoder auto-supervisionati addestrati su decine di migliaia di ore EEG con le bande di frequenza classiche sulle stesse pieghe cross-soggetto."
+              },
+              "mixed_covariates": {
+                "title": "Modelli Misti longitudinali con covariate quotidiane",
+                "sub": "Separa l'andamento delle sessioni da sonno, fatica, stress e focus",
+                "explain": "Stima intercette casuali per persona e valuta la progressione tra sessioni insieme alle covariate giornaliere e alle correlazioni parziali."
+              },
+              "landscape_drift": {
+                "title": "Stabilità e crescita della mappa cerebrale personale",
+                "sub": "Misura come il paesaggio di stati si espande o stabilizza nei giorni",
+                "explain": "Costruisce mappe individuali sulle prime sessioni e proietta quelle successive per misurare deriva neurale e stabilità."
+              },
+              "state_dwell": {
+                "title": "Stati cerebrali dinamici, permanenza e rotte di transizione",
+                "sub": "Trova gli stati ricorrenti, la durata media (s) e le frecce di passaggio",
+                "explain": "Raggruppa la mappa topologica in stati dinamici predittivi, mostrando quanto si resta in ogni stato e dove porta l'uscita."
+              },
+              "retest_fingerprint": {
+                "title": "Impronta neurale individuale e affidabilità test-retest",
+                "sub": "Verifica se l'occupazione degli stati di ogni persona è stabile e unica",
+                "explain": "Quantifica la riproducibilità split-half e tra sessioni dei tempi di permanenza e mescolamento — fondamentale per validare un biomarcatore."
+              }
+            }
+          },
+          "dataModes": {
+            "stored_fast": "Caratteristiche salvate (veloce)",
+            "raw_signal": "Segnale grezzo (più lento, controllo completo)"
+          },
+          "designs": {
+            "paired_ab": "Due condizioni, stesse persone",
+            "multi_condition": "Più condizioni",
+            "repeated_covariates": "Sessioni ripetute con covariate"
+          },
+          "architect": {
+            "title": "Architetto AI delle pipeline",
+            "ownModel": "Impostazioni del tuo modello",
+            "placeholder": "Descrivi il tuo studio, per esempio: il theta frontale aumenta durante il go/no-go rispetto al riposo?",
+            "examplesLabel": "Prova un esempio:",
+            "examples": {
+              "e1": "Confronta pendenza 1/f e asimmetria alfa frontale tra riposo e go/no-go controllando per il sonno",
+              "e2": "Confronta REVE contro LaBraM e random forest nella decodifica tra partecipanti",
+              "e3": "Misura la sincronia di fase wPLI in theta e alfa tra gli elettrodi con correzione FDR"
+            },
+            "instant": "Proponi una pipeline",
+            "askOwn": "Chiedi a {model}",
+            "subscriptionTitle": "Usa il tuo abbonamento a una chat",
+            "subscriptionIntro": "Copia il prompt, incollalo in Claude, ChatGPT o Gemini, poi incolla qui la risposta JSON.",
+            "copyPrompt": "Copia il prompt",
+            "pastePlaceholder": "Incolla qui la risposta JSON del modello",
+            "readPasted": "Leggi la risposta"
+          },
+          "blueprints": {
+            "title": "Modelli ufficiali",
+            "use": "Usa"
+          },
+          "llm": {
+            "title": "Il tuo modello",
+            "privacy": "Queste impostazioni restano in questo browser. Brain Trails non riceve mai la tua chiave; le richieste vanno direttamente dal browser al modello.",
+            "provider": "Fornitore",
+            "baseUrl": "Indirizzo del server",
+            "model": "Modello",
+            "apiKey": "Chiave API",
+            "apiKeyHint": "Lascia vuoto per un server locale che non la richiede.",
+            "save": "Salva",
+            "providers": {
+              "openai_compat": "Compatibile OpenAI (Jev, vLLM, Ollama, OpenRouter)",
+              "anthropic": "Anthropic",
+              "gemini": "Google Gemini"
+            }
+          }
+        },
+        "cohort": {
+          "filtersTitle": "Coorte",
+          "counts": "{recordings, plural, one {# registrazione di ricerca} other {# registrazioni di ricerca}} da {people, plural, one {# persona} other {# persone}}",
+          "totalHint": "({total} totali in questo ambiente)",
+          "internalHint": "Trovate {total} registrazioni EEG su {env}, ma 0 hanno ancora il consenso alla ricerca. Includi le registrazioni interne di test per eseguire esperimenti.",
+          "includeInternal": "Includi registrazioni di test interne",
+          "studyFocus": "Adattato al confronto dello studio: {a} contro {b}",
+          "moreFilters": "Altri filtri coorte",
+          "fewerFilters": "Meno filtri",
+          "any": "Qualsiasi",
+          "archiveTitle": "Anteprima dell'archivio EEG",
+          "archiveEmpty": "Nessuna registrazione con consenso alla ricerca corrisponde.",
+          "connectDatabase": "Carica CSV / collega SQL",
+          "loadedShelf": {
+            "title": "Origini dati e dataset caricati",
+            "subtitle": "Scegli quale archivio o dataset pubblico alimenta la pipeline — passi applicabili ed etichette si adattano automaticamente.",
+            "archiveBadge": "Archivio EEG nativo",
+            "activeBadge": "Caricato ✓",
+            "archiveMeta": "{n} registrazioni di ricerca ({total} totali in questo ambiente) · grezzo 256 Hz + embedding salvati",
+            "datasetMeta": "{people} partecipanti · {rows} righe · {features} misure",
+            "loadButton": "Carica nello Studio",
+            "openPipeline": "Apri nella Pipeline →",
+            "activeSub": "Dataset esterno caricato — pronto per l'esecuzione nella scheda Pipeline",
+            "kpiCohort": "Dimensione coorte caricata",
+            "kpiConditions": "Condizioni / etichette disponibili",
+            "kpiCapabilities": "Passi di pipeline applicabili",
+            "tabularNote": "Fornisce righe di misure ed etichette: supporta test di ipotesi, Modelli Misti, riconoscimento ML, PCA/t-SNE e Mappe di Stato.",
+            "featuresHeading": "Colonne di misure passate alla pipeline",
+            "covTitle": "Covariate cliniche e questionari (REDCap / CSV)",
+            "covSub": "Unisci sonno, PHQ-9, età o farmaci ai soggetti EEG pseudonimizzati.",
+            "covOpen": "+ Unisci covariate",
+            "covClose": "Chiudi",
+            "covSourceLabel": "Origine covariate",
+            "covRedcap": "Token API REST REDCap",
+            "covCsv": "Tabella CSV / TSV",
+            "covSubmit": "Unisci ai soggetti EEG",
+            "covMergedToast": "Covariate cliniche unite ai soggetti del dataset."
+          },
+          "explorer": {
+            "title": "Esploratore del dataset e radar anomalie",
+            "subtitle": "Tocca qualsiasi barra di distribuzione per filtrare la coorte, controlla i flag automatici sulle anomalie del dataset o tocca una riga sotto per la radiografia dei sensori.",
+            "blocksBar": "Compiti e blocchi (tocca per filtrare)",
+            "qualityBar": "Qualità del segnale",
+            "deviceBar": "Modello di fascia",
+            "quirksTitle": "Peculiarità e anomalie rilevate",
+            "isolateDevice": "Tieni solo il principale",
+            "quirks": {
+              "mixed_devices": "{n} modelli di fascia mescolati ({detail})",
+              "missing_reve": "{n} registrazioni ({detail}) senza embedding REVE precalcolati",
+              "low_quality_subset": "{n} registrazioni ({detail}) con bassa qualità del segnale",
+              "short_recordings": "{n} registrazioni brevi o interrotte ({detail})",
+              "missing_contrast_block": "{n} registrazioni prive di uno dei blocchi A/B ({detail})"
+            },
+            "flagsCol": "Stato dati",
+            "shortBadge": "Breve (<3m)",
+            "noReveBadge": "Senza REVE",
+            "cleanBadge": "Completa",
+            "xrayTitle": "Radiografia registrazione · {id}",
+            "sensorContact": "Buon contatto per sensore",
+            "signalHealth": "Finestre e artefatti",
+            "windowsCount": "{n} finestre analizzabili",
+            "artefactShare": "{pct}% quota artefatti",
+            "repeatedBlocks": "{n} tentativi di blocco ripetuti / sostituiti",
+            "derivativesTitle": "Derivati salvati"
+          },
+          "publicCatalog": {
+            "openButton": "Cerca dataset EEG pubblici",
+            "tabPublic": "EEG pubblici aperti (Senza DUA)",
+            "tabCustom": "Carica CSV / Postgres",
+            "tabFreeGuide": "Bandi gratuiti GPU e storage",
+            "intro": "Cerca benchmark EEG pubblici ad accesso immediato (CC0 / ODC-By / CC-BY — nessun accordo DUA o DSA richiesto). Le anomalie note nella documentazione di ogni studio sono già segnalate come flag per escludere i soggetti difettosi in un clic.",
+            "searchPlaceholder": "Cerca per tema: attenzione, riposo, alfa, motorio, erp, carico…",
+            "autoExcludeQuirks": "Escludi automaticamente i soggetti con anomalie note",
+            "meta": "{n} partecipanti · {channels}",
+            "fetchButton": "Importa nello Studio",
+            "quirkBadge": "Anomalia documentata:",
+            "openneuroTitle": "Trasmetti qualsiasi studio EEG OpenNeuro (Nessuna chiave richiesta)",
+            "openneuroSub": "Legge file .edf BIDS e participants.tsv direttamente dall'archivio pubblico OpenNeuro nel tuo spazio di lavoro.",
+            "openneuroStreamButton": "Importa da OpenNeuro",
+            "items": {
+              "openneuro_srm_resting": {
+                "title": "Riposo Occhi Chiusi contro Occhi Aperti (SRM)",
+                "desc": "Reattività alfa di Berger, ritmi theta/beta e pendenza 1/f tra riposo a occhi chiusi e aperti.",
+                "quirk": "Sonnolenza e secondo blocco incompleto annotati in participants.tsv BIDS"
+              },
+              "openneuro_mental_attention": {
+                "title": "Attenzione Focalizzata e Carico Cognitivo Aritmetico",
+                "desc": "Theta frontale, attivazione beta, soppressione alfa posteriore e % di riconoscimento durante carico cognitivo rispetto al riposo.",
+                "quirk": "Picchi EMG frontali elevati documentati durante il blocco di calcolo"
+              },
+              "physionet_eegmmidb": {
+                "title": "Movimento e Immaginazione Motoria EEG (BCI2000)",
+                "desc": "Desincronizzazione mu/beta e lateralizzazione motoria sinistra vs destra su 64 canali.",
+                "quirk": "Soggetti noti nel README PhysioNet con campionamento a 128 Hz e annotazioni alterate"
+              },
+              "erp_core_n2_ern": {
+                "title": "ERP Frontali N2 e Conflitto Go/No-Go (ERP CORE)",
+                "desc": "Ampiezze e latenze di picco N2 frontale (200–350 ms) e P3 per il controllo inibitorio.",
+                "quirk": "Soggetti con >25% di epoche contaminate da battiti segnalati nel QC ERP CORE"
+              }
+            }
+          },
+          "usingDataset": "L'esecuzione legge il dataset collegato scelto in alto, non l'archivio.",
+          "minutes": "{m} min",
+          "filters": {
+            "protocol_id": "Protocollo",
+            "block_kind": "Tipo di blocco",
+            "device": "Dispositivo",
+            "age_band": "Fascia d'età",
+            "sex": "Sesso",
+            "min_quality": "Qualità minima",
+            "max_recordings": "Numero massimo di registrazioni",
+            "research_consent_only": "Solo registrazioni con consenso alla ricerca"
+          },
+          "cols": {
+            "person": "Persona",
+            "month": "Mese",
+            "protocol": "Protocollo",
+            "blocks": "Blocchi",
+            "device": "Dispositivo",
+            "quality": "Qualità",
+            "duration": "Durata"
+          },
+          "dataset": {
+            "title": "Collega un dataset",
+            "kind": "Origine",
+            "name": "Nome",
+            "description": "Descrizione",
+            "file": "File CSV",
+            "paste": "Oppure incolla il CSV",
+            "pasteHint": "Una riga per unità, prima la riga di intestazione.",
+            "url": "Indirizzo HTTPS del CSV",
+            "postgresUri": "Stringa di connessione Postgres in sola lettura",
+            "postgresHint": "Usa un ruolo che può solo leggere. Il servizio la conserva cifrata.",
+            "table": "Tabella o vista",
+            "neonBranch": "Branch / snapshot Neon (facoltativo)",
+            "edfLabel": "Etichetta condizione predefinita (se assente nel nome BIDS)",
+            "edfFiles": "Seleziona una o più registrazioni .edf",
+            "edfHint": "Estrae potenze spettrali su finestre di 4 s e pendenza 1/f; i nomi BIDS sub-XX_task-YY vengono riconosciuti.",
+            "edfReady": "{n} registrazioni .edf pronte per l'importazione.",
+            "redcapUrl": "URL API REDCap istituzionale",
+            "redcapToken": "Token API progetto REDCap",
+            "s3Hint": "Connettore avanzato facoltativo per bucket privati su AWS S3, DRAC Arbutus Cloud, CSC Allas, SURF o DANDI pubblico.",
+            "s3Bucket": "Nome del bucket",
+            "s3Prefix": "Prefisso cartella",
+            "s3Endpoint": "URL endpoint S3 personalizzato (Arbutus / cloud UE; vuoto per AWS)",
+            "s3Region": "Regione",
+            "s3AccessKey": "Chiave di accesso (vuoto per bucket pubblici)",
+            "s3SecretKey": "Chiave segreta (vuoto per bucket pubblici)",
+            "mapping": "Mappatura delle colonne",
+            "personCol": "Colonna della persona",
+            "labelCol": "Colonna dell'etichetta",
+            "sessionCol": "Colonna della sessione",
+            "featureCols": "Colonne delle caratteristiche",
+            "featureColsHint": "Separate da virgole; vuoto prende ogni colonna numerica.",
+            "visibility": "Visibilità",
+            "shareWith": "Condividi con (email)",
+            "connect": "Collega",
+            "connected": "{name} collegato ({rows} righe).",
+            "kinds": {
+              "edf_upload": "Carica i miei file EEG (.edf / .edf+)",
+              "csv_table": "Carica o incolla CSV / TSV",
+              "openneuro_s3": "Flusso pubblico S3 OpenNeuro",
+              "postgres_readonly": "Neon / Postgres in sola lettura",
+              "redcap_api": "Progetto clinico REDCap (token API)",
+              "https_csv": "CSV a un indirizzo HTTPS",
+              "s3_bucket": "Avanzato: Bucket cloud S3 (AWS / Arbutus / UE / DANDI)"
+            },
+            "visibilities": {
+              "private": "Privato",
+              "shared": "Condiviso con persone",
+              "public": "Pubblico"
+            }
+          }
+        },
+        "canvas": {
+          "palette": "Passi",
+          "paletteTailored": "Su misura",
+          "paletteAll": "Tutti",
+          "recommended": "Consigliato dopo il passo selezionato",
+          "title": "Pipeline",
+          "variants": "{n, plural, one {# variante} other {# varianti}}",
+          "saveTemplate": "Salva / condividi modello",
+          "experimentTitle": "Titolo dell'esperimento",
+          "graphLabel": "I passi della pipeline e i loro collegamenti",
+          "produces": "→ {port}",
+          "inspector": "Passo {id}",
+          "inspectorEmpty": "Seleziona un passo",
+          "showGuide": "Guida per principianti",
+          "hideGuide": "Nascondi la guida",
+          "inputs": "Ingressi",
+          "noSources": "Nessun passo precedente può alimentare questo.",
+          "remove": "Rimuovi il passo",
+          "nextSteps": "Aggiungi passo successivo",
+          "dataNode": {
+            "eyebrow": "COORTE",
+            "title": "Origine dati",
+            "archive": "Archivio EEG · {env}",
+            "dataset": "Dataset collegato",
+            "records": "{n} registrazioni",
+            "editCohort": "Modifica coorte e dati",
+            "editShort": "Modifica →"
+          },
+          "ports": {
+            "signal": "Segnale",
+            "windows": "Finestre",
+            "epochs": "Epoche",
+            "features": "Codifiche",
+            "filtered": "Filtrate",
+            "reduced": "Spazio",
+            "graph": "Mappa",
+            "measures": "Metriche"
+          },
+          "cardIo": {
+            "inLabel": "IN:",
+            "outLabel": "OUT:"
+          },
+          "sampleTrace": {
+            "title": "Viaggio di un campione della coorte",
+            "liveSub": "Tocca una finestra tracciata ({n} estratte) per vederne i valori dentro ogni scheda",
+            "designSub": "Segue {n} finestre casuali tra partecipanti e condizioni a ogni esecuzione",
+            "previewButton": "Simula flusso campione",
+            "stopPreview": "Chiudi simulazione",
+            "poolAria": "Numero di campioni casuali da seguire",
+            "poolN": "Segui {n} campioni",
+            "shuffleSeed": "Cambia seme casuale",
+            "drawAnother": "+ Altro campione",
+            "archetypes": {
+              "clean_alpha": "Campione riposo · Alfa 10 Hz pulito",
+              "task_theta_blink": "Campione compito · Theta frontale + Battito",
+              "noisy_jaw": "Campione rumoroso · Artefatto EMG mandibola"
+            }
+          },
+          "questionBar": {
+            "mode": "Domanda",
+            "ab": "Confronta A contro B",
+            "explore": "Esplora tutto",
+            "summaryAb": "{a} contro {b} · {source} · {unit}",
+            "summaryExplore": "Esplora tutto · {source} · {unit}",
+            "edit": "Modifica disegno",
+            "done": "Fatto",
+            "labelBy": "Etichetta per",
+            "condA": "A",
+            "condB": "B",
+            "unit": "Unità",
+            "unitBlock": "Blocco di registrazione",
+            "unitPerson": "Persona × etichetta",
+            "sources": {
+              "block_kind": "Tipo di blocco",
+              "block_label": "Etichetta del blocco",
+              "trial": "Marcatore di prova",
+              "task_label": "Etichetta del compito",
+              "context": "Voce di contesto"
+            }
+          },
+          "nav": {
+            "padAria": "Navigazione direzionale della tela",
+            "up": "Sposta vista in alto",
+            "down": "Sposta vista in basso",
+            "left": "Sposta vista a sinistra",
+            "right": "Sposta vista a destra",
+            "center": "Centra e adatta pipeline",
+            "panMode": "Scorri",
+            "cardsMode": "Sposta schede",
+            "panHint": "Trascina ovunque per scorrere la vista (predefinito su touch)",
+            "cardsHint": "Trascina le schede per riposizionarle"
+          },
+          "toolbar": {
+            "zoomOut": "−",
+            "zoomIn": "+",
+            "zoomOutAria": "Riduci zoom",
+            "zoomInAria": "Aumenta zoom",
+            "zoomReset": "Reimposta zoom",
+            "resetLayout": "Auto-disposizione",
+            "vertical": "↕ Verticale",
+            "horizontal": "↔ Orizzontale",
+            "expandCard": "Espandi / comprimi dettagli dati e parametri",
+            "expandAll": "▾ Dettagli schede",
+            "collapseAll": "▴ Schede compatte",
+            "duplicate": "Duplica",
+            "presets": "Preset di pulizia…",
+            "hidePalette": "Nascondi pannello passi",
+            "showPalette": "+ Passi",
+            "hideInspector": "Nascondi ispettore",
+            "showInspector": "Ispettore"
+          },
+          "presets": {
+            "brain_trails": "Standard Brain Trails (1–45 Hz + battiti + ASR)",
+            "reve_published": "REVE pubblicato (0,5–95 Hz, rif. medio)",
+            "erp_gentle": "ERP delicato (0,5–40 Hz, orecchie collegate, no ASR)",
+            "minimal": "Minimale (solo 1–45 Hz + notch 50/60 Hz)",
+            "strict_asr": "Pulizia artefatti rigorosa (ASR 8 DS + tutti i flag)"
+          },
+          "foundation": {
+            "groupTitle": "Modelli neurali di base",
+            "liveNote": "Ricalcolo dal vivo attivo — codifica il segnale pulito e segmentato dai passi sopra.",
+            "storedNote": "Legge embedding precalcolati — collega un passo Taglio o Pulizia sopra per ricalcolare dal vivo.",
+            "mismatchNote": "Banda diversa dal pre-addestramento: {detail}.",
+            "applyReve": "Usa preset REVE"
+          },
+          "inspectorTabs": {
+            "essentials": "Essenziali",
+            "advanced": "Avanzate ({n})",
+            "guide": "Guida"
+          },
+          "stepNames": {
+            "preprocess": "Pulizia segnale",
+            "quality_gate": "Filtro artefatti",
+            "window": "Finestre mobili",
+            "epoch": "Epoche su eventi",
+            "encode": "Codificatore neurale",
+            "join": "Unisci codifiche",
+            "spectral_neuro": "Spettro e 1/f",
+            "connectivity": "Sincronia di fase",
+            "erp": "ERP per prova",
+            "classical": "Potenza di banda",
+            "reduce": "Riduci spazio",
+            "graph": "Mappa di stato",
+            "percolation": "Percolazione δ",
+            "neurometrics": "NeuroMetrics",
+            "navigation": "Campo di navigazione",
+            "nf_target": "Obiettivo NF",
+            "dynamic_states": "Stati dinamici",
+            "reliability": "Affidabilità",
+            "growth": "Crescita mappa",
+            "redraw": "Ridisegno mappa",
+            "classify": "Decodifica A vs B",
+            "stats": "Test di ipotesi",
+            "mixed_model": "Modello misto"
+          },
+          "categories": {
+            "clean": "Pulizia",
+            "cut": "Taglio",
+            "describe": "Descrizione",
+            "map": "Mappa",
+            "dynamics": "Dinamica",
+            "test": "Verifica"
+          },
+          "guide": {
+            "none": "Ancora nessuna guida per questo passo.",
+            "measures": "Cosa misura:",
+            "when": "Quando usarlo:",
+            "how": "Come impostarlo:",
+            "pros": "Pro",
+            "cons": "Contro",
+            "citation": "Cita: {key}"
+          },
+          "sweep": {
+            "title": "Variazione dei parametri",
+            "param": "Parametro",
+            "values": "Valori, separati da virgole",
+            "add": "Aggiungi",
+            "remove": "Rimuovi"
+          },
+          "issues": {
+            "empty": "Aggiungi almeno un passo.",
+            "too_many_steps": "Troppi passi per un'esecuzione.",
+            "duplicate_id": "Due passi si chiamano {step}.",
+            "missing_input": "{step} non ha un ingresso.",
+            "incompatible_port": "{step} è collegato a un passo di cui non può leggere l'uscita.",
+            "join_needs_two": "{step} ha bisogno di almeno due ingressi.",
+            "too_many_variants": "Le variazioni producono troppe varianti.",
+            "classify_needs_ab": "{step} richiede una domanda A contro B.",
+            "out_of_range": "Un'impostazione di {step} è fuori dai limiti che il laboratorio accetta.",
+            "cover_conflict": "{step}: epsilon è per la copertura fissa, delta per quelle variabili e CkNN, e il delta dalla percolazione richiede CkNN."
+          },
+          "save": {
+            "title": "Salva come modello",
+            "name": "Titolo",
+            "description": "Descrizione",
+            "tags": "Etichette",
+            "tagsHint": "Separate da virgole, per esempio alfa, riposo",
+            "visibility": "Visibilità",
+            "private": "Privato",
+            "shared": "Condiviso con persone",
+            "public": "Pubblico",
+            "shareWith": "Condividi con (email)",
+            "permission": "Permesso",
+            "view": "Può vedere",
+            "edit": "Può modificare",
+            "submit": "Salva il modello",
+            "saved": "Modello {title} salvato."
+          },
+          "paletteHint": "Trascina un passo sulla tela, oppure cliccalo per aggiungerlo dopo il passo selezionato.",
+          "canvasHint": "Rilascia un passo su un nodo per fargli leggere quel nodo. Trascina dal pallino colorato di uscita di un nodo a un altro nodo per collegarli. Clicca un collegamento per toglierlo; Canc toglie il passo o il collegamento selezionato.",
+          "dropEmpty": "Trascina qui un passo da sinistra per iniziare una pipeline.",
+          "dropHere": "Rilascia per aggiungere {kind}",
+          "dropOnNode": "Rilascia per aggiungere {kind} che legge {id}",
+          "wireTitle": "{from} alimenta {to}. Clicca per selezionarlo.",
+          "wireRemove": "Togli questo collegamento",
+          "inPort": "Legge: {ports}",
+          "outPort": "Dà {port}. Trascina su un altro passo per collegarlo.",
+          "param": {
+            "range": "Da {min} a {max}",
+            "rangeOpen": "Sopra {min}, fino a {max}",
+            "rangeAuto": "{range}; vuoto: lo sceglie il laboratorio",
+            "auto": "auto"
+          },
+          "kinds": {
+            "preprocess": "Filtri, notch, riferimento, correzione dei battiti di ciglia e ASR sul segnale grezzo",
+            "quality_gate": "Esclude le finestre segnate per contatto, buchi, movimenti degli occhi, muscoli o movimento",
+            "window": "Taglia il segnale continuo pulito in finestre mobili di durata e passo configurabili",
+            "epoch": "Estrae epoche sincronizzate ai marcatori con sottrazione della linea di base",
+            "encode": "Le finestre come vettori: Petrus, potenza di banda o un modello dello zoo",
+            "join": "Mette fianco a fianco da due a quattro codifiche",
+            "spectral_neuro": "Pendenza 1/f, picco alfa, asimmetria e rapporti tra bande",
+            "connectivity": "wPLI, PLV o coerenza tra i quattro canali",
+            "erp": "Medie attorno ai marcatori e il picco in una finestra",
+            "classical": "Potenza di banda per blocco",
+            "reduce": "PCA o t-SNE, per esecuzione, persona o registrazione",
+            "graph": "Copertura Ball Mapper: palle fisse, variabili o CkNN",
+            "percolation": "Il delta a cui il grafo CkNN diventa un pezzo solo",
+            "neurometrics": "Entropia, ricorrenza, diametro e altro sulla mappa",
+            "navigation": "Il potenziale di navigazione e la sua ricompensa",
+            "nf_target": "Un obiettivo di neurofeedback appreso dai punteggi",
+            "dynamic_states": "Stati distinti da ciò che succede dopo",
+            "reliability": "Se una misura regge su brevi pezzi di una registrazione",
+            "growth": "Come cresce la mappa di una persona sessione dopo sessione",
+            "redraw": "Una mappa ridisegnata da zero a confronto con quella cresciuta",
+            "classify": "Distingue A da B, persona nuova o personalizzato",
+            "stats": "Test di gruppo con correzioni per i confronti multipli",
+            "mixed_model": "Modelli misti con sessioni e contesto come covariate"
+          }
+        },
+        "figures": {
+          "exportSvg": "Esporta SVG",
+          "exportPng": "Esporta PNG 3×",
+          "journalTheme": "Sfondo bianco",
+          "darkTheme": "Sfondo scuro",
+          "kpi": {
+            "people": "Partecipanti",
+            "recordings": "{n, plural, one {# registrazione} other {# registrazioni}}",
+            "windows": "Finestre analizzate",
+            "topFinding": "Contrasto più forte",
+            "bestAuc": "Miglior AUC di decodifica",
+            "none": "—"
+          },
+          "chordTitle": "Rete di sincronia tra sensori · {metric} · {band} · {label}",
+          "rocTitle": "Curve ROC in validazione incrociata e controlli nulli",
+          "rocCaption": "Curve continue: ROC fuori campione; diagonale tratteggiata: caso 0,50. Le barre nulle verificano l'assenza di perdite temporali.",
+          "fpr": "Tasso di falsi positivi",
+          "tpr": "Tasso di veri positivi",
+          "impTitle": "Caratteristiche principali nella decodifica · {step} ({classifier})",
+          "impCaption": "Contributo normalizzato delle caratteristiche nelle pieghe fuori campione.",
+          "corrTitle": "Mappa di correlazione ({method})",
+          "corrCaption": "Scala divergente da −1 a +1; gli asterischi indicano FDR q < .05 (*), < .01 (**), < .001 (***).",
+          "probe": {
+            "title": "Sonda interattiva dei parametri",
+            "intro": "Varia un parametro su più valori riutilizzando i calcoli a monte, poi scorri il cursore e fissa il valore scelto.",
+            "target": "Parametro",
+            "stops": "Valori della sonda (separati da virgole)",
+            "run": "Avvia sonda",
+            "pin": "Fissa {value} nella pipeline",
+            "stopLabel": "Punto {index}: {param} = {value}"
+          },
+          "measure": "Misura",
+          "units": "{n} unità · {columns} misure",
+          "raincloudTitle": "{measure} per condizione",
+          "raincloudCaption": "{test}: p = {p}; {effect} = {size}. Le linee uniscono la media di ogni persona tra le due condizioni.",
+          "raincloudNoTest": "Aggiungi un passo di statistica per verificare la differenza.",
+          "effectsTitle": "Dimensioni dell'effetto",
+          "effectsCaption": "Gli asterischi indicano la significatività corretta: * q < .05, ** q < .01, *** q < .001.",
+          "topoTitle": "Valori per sensore (TP9, AF7, AF8, TP10) · {band}",
+          "topoCaption": "Potenza media di banda nei quattro elettrodi Muse, con un'unica scala di colori tra le condizioni.",
+          "psdTitle": "Spettro di potenza",
+          "psdCaption": "Spettro di Welch, media ± 1 SEM; tratteggiato: l'adattamento aperiodico 1/f.",
+          "hz": "Frequenza (Hz)",
+          "logPower": "log₁₀ potenza",
+          "connTitle": "{metric} · {band} · {label}",
+          "connCaption": "Media su {n} finestre.",
+          "erpTitle": "ERP medio · {channel}",
+          "erpCaption": "Media ± 1 SEM, negativo in alto; grigio: linea di base, ambra: la finestra della componente.",
+          "ms": "Tempo (ms)",
+          "uv": "Ampiezza (µV)",
+          "travelTitle": "Quanto si sposta il cammino in un dato tempo",
+          "travelCaption": "Da ogni passo dynamic_states: la distanza mediana percorsa in 1 s, nel lag (cerchiato: il raggio delle palle della partenza travel), in 16 s e in 64 s, in media sui gruppi stimati.",
+          "travelLag": "lag: raggio delle palle",
+          "seconds": "Secondi (log)",
+          "distance": "Distanza nello spazio ridotto (log)",
+          "percTitle": "Percolazione: {step}, {group}",
+          "percCaption": "Quota di finestre nel pezzo più grande del grafo CkNN (k = {k}) al crescere di delta. Le linee tratteggiate sono le letture che il laboratorio nomina.",
+          "delta": "delta (log)",
+          "largestPiece": "Pezzo più grande",
+          "allLinks": "tutti i collegamenti",
+          "apartLinks": "senza le finestre sovrapposte",
+          "coverTitle": "Copertura: {step}, {group}",
+          "coverCaption": "{balls} palle e {links} collegamenti, grandi quanto le loro finestre e colorate con l'etichetta che porta la maggior parte di esse. Disegnata per i gruppi che contengono finestre seguite.",
+          "statesTitle": "Stati e dove portano: {step}, {group}",
+          "statesCaption": "{states} stati e {edges} percorsi, letti a {lag} s di distanza. L'area di un cerchio è la sua quota di finestre, l'etichetta lo stato e la sua permanenza media; lo spessore di una freccia è la probabilità di andare lì quando si esce. Un anello giallo segna uno stato le cui uscite dipendono dallo stato precedente (tratteggiato: dai due precedenti).",
+          "statesCut": "{states} stati più piccoli e {edges} percorsi non sono mostrati.",
+          "stateDwell": "{id} · {s} s",
+          "stateNeverLeft": "{id} · mai lasciato"
+        },
+        "tables": {
+          "copyLatex": "Copia LaTeX",
+          "copyApa": "Copia Markdown APA",
+          "downloadCsv": "Scarica CSV",
+          "searchPlaceholder": "Filtra misure…",
+          "sigOnly": "Solo significativi (q < .05)",
+          "corrTitle": "Matrice di correlazione e correlazione parziale",
+          "corrEmpty": "Questa esecuzione non ha una matrice di correlazione da modello misto.",
+          "hypothesisTitle": "Test di ipotesi",
+          "hypothesisEmpty": "Questa esecuzione non ha un passo di statistica.",
+          "lmmTitle": "Modelli lineari misti",
+          "lmmEmpty": "Questa esecuzione non ha un passo di modello misto.",
+          "decodingTitle": "Confronto di decodifica",
+          "decodingEmpty": "Questa esecuzione non ha un passo di classificazione.",
+          "unitsTitle": "Dati per unità",
+          "unitsText": "{rows} unità × {columns} misure, pseudonimizzate.",
+          "cols": {
+            "measure": "Misura",
+            "test": "Test",
+            "contrast": "Contrasto",
+            "n": "n",
+            "difference": "Differenza",
+            "ci": "IC 95%",
+            "statistic": "Statistica (gl)",
+            "p": "p",
+            "q": "q (FDR)",
+            "effect": "Effetto",
+            "term": "Termine",
+            "estimate": "Stima",
+            "se": "ES",
+            "t": "t",
+            "df": "gl",
+            "icc": "ICC",
+            "r2m": "R² marginale",
+            "r2c": "R² condizionale",
+            "variant": "Variante",
+            "scheme": "Schema",
+            "classifier": "Classificatore",
+            "auc": "AUC",
+            "bacc": "Accuratezza bilanciata",
+            "f1": "F1",
+            "shuffled": "Nullo rimescolato",
+            "timeOnly": "Nullo solo tempo",
+            "varA": "Variabile A",
+            "varB": "Variabile B",
+            "r": "r",
+            "person": "Persona",
+            "session": "Sessione",
+            "block": "Blocco",
+            "label": "Etichetta"
+          }
+        },
+        "community": {
+          "viewManuscript": "Bozza metodi e risultati",
+          "viewGallery": "Modelli della comunità",
+          "galleryTitle": "Galleria dei modelli",
+          "scope": "Quali modelli",
+          "tagFilter": "Filtra per etichetta",
+          "empty": "Ancora nessun modello qui.",
+          "meta": "{owner} · {visibility} · {forks, plural, one {# copia} other {# copie}}",
+          "star": "★ {n}",
+          "fork": "Copia nella pipeline",
+          "forked": "{title} copiato nei tuoi modelli e aperto.",
+          "shareEmail": "Condividi con (email)",
+          "view": "Può vedere",
+          "edit": "Può modificare",
+          "share": "Condividi",
+          "sharedWith": "Condiviso con {email}.",
+          "scopes": {
+            "all": "Tutti",
+            "mine": "Miei",
+            "shared": "Condivisi con me",
+            "public": "Pubblici"
+          }
+        },
+        "manuscript": {
+          "title": "Metodi e risultati",
+          "needsRun": "Scegli un'esecuzione completata per scriverne metodi e risultati.",
+          "copyLatex": "Copia LaTeX",
+          "downloadTex": "Scarica .tex",
+          "downloadBib": "Scarica .bib",
+          "downloadMd": "Scarica .md",
+          "polishTitle": "Rifinisci il testo",
+          "polishIntro": "Passa la bozza al tuo abbonamento a una chat o al tuo modello, poi incolla qui sotto il testo rifinito: ogni numero viene confrontato con l'esecuzione.",
+          "copyPrompt": "Copia prompt e bozza",
+          "polishOwn": "Rifinisci con il mio modello",
+          "pastePolished": "Metodi e risultati rifiniti",
+          "guardOk": "Tutti i {n} numeri corrispondono all'esecuzione.",
+          "guardMissing": "{missing} numeri su {total} dell'esecuzione mancano o sono cambiati ({pct}% verificati).",
+          "guardItem": "{label}: atteso {value}",
+          "styles": {
+            "neuroimage": "NeuroImage",
+            "jneurosci": "Journal of Neuroscience",
+            "nature": "Nature Human Behaviour",
+            "apa": "APA 7ª edizione"
+          }
+        },
+        "experiments": {
+          "button": "Esperimenti",
+          "title": "I tuoi esperimenti",
+          "new": "Nuovo esperimento",
+          "close": "Chiudi",
+          "where": "Sincronizzati con il tuo account Brain Trails (con copia locale nel browser).",
+          "saving": "Salvataggio…",
+          "cloudBadge": "Sincronizzato",
+          "localBadge": "Locale",
+          "empty": "Ancora niente di salvato. Premi Salva (Ctrl+S) per tenere quello che stai costruendo.",
+          "untitled": "Esperimento senza nome",
+          "meta": "{when} · {steps, plural, one {# passo} other {# passi}}",
+          "delete": "Elimina",
+          "deletePrompt": "Eliminare questo esperimento salvato?",
+          "save": "Salva",
+          "saveShortcut": "Salva (Ctrl+S)",
+          "saved": "Salvato",
+          "unsaved": "Modifiche non salvate",
+          "nameLabel": "Nome dell'esperimento",
+          "unsavedPrompt": "Questo esperimento ha modifiche non salvate. Scartarle? Premi Annulla per tornare indietro e salvare."
+        },
+        "compute": {
+          "headerDefault": "Calcolo: Studio Cloud",
+          "headerActive": "Calcolo: {name}",
+          "title": "Risorse di calcolo e runner HPC",
+          "tabRunners": "Runner collegati",
+          "tabFreeGuide": "GPU e storage gratuiti per ricercatori",
+          "subtitle": "Esegui analisi rapide su Lumentis Studio Cloud, oppure invia addestramenti ML e reti neurali ai cluster canadesi DRAC, Arbutus Cloud, US Neuroscience Gateway (SDSC Expanse), AWS Batch o EBRAINS EuroHPC.",
+          "inlineBadge": "Predefinito · Istantaneo",
+          "inlineTitle": "Lumentis Studio Cloud (CPU integrata)",
+          "inlineDesc": "Zero configurazione — esegue test di ipotesi, Modelli Misti, ML classico e reti neurali leggere in pochi secondi.",
+          "selectedBadge": "Attivo ✓",
+          "selectButton": "Usa per esecuzioni",
+          "verifyButton": "Verifica",
+          "removeButton": "Rimuovi",
+          "addResourceButton": "+ Aggiungi risorsa di calcolo (DRAC / Cloud / NSG / EuroHPC)",
+          "addHeading": "Collega una risorsa di calcolo",
+          "cancelButton": "Annulla",
+          "kindLabel": "Piattaforma e regione",
+          "nameLabel": "Nome visualizzato",
+          "saveTargetButton": "Salva e seleziona risorsa",
+          "createdToast": "Risorsa di calcolo {name} collegata.",
+          "kinds": {
+            "drac_globus_slurm": {
+              "region": "Canada · DRAC Slurm",
+              "short": "Cluster DRAC (Narval / Rorqual / Fir / Nibi / Trillium)",
+              "guide": "Conforme alle regole dei nodi di login Alliance Canada: nessun demone permanente in background. Prepara i file tramite Globus Transfer (facoltativo) e genera un comando SSH Duo sbatch di 1 riga che gira offline su $SLURM_TMPDIR."
+            },
+            "arbutus_https": {
+              "region": "VM Cloud Canada / USA / UE",
+              "short": "VM Cloud persistente (DRAC Arbutus RAS / NSF Jetstream2 / SURF)",
+              "guide": "Esecuzione diretta HTTPS in 1 clic su una VM cloud accademica sempre attiva con 'python scripts/bt_runner.py serve' — nessuna attesa Duo o coda Slurm."
+            },
+            "nsg_rest": {
+              "region": "Stati Uniti · NIH / NSF",
+              "short": "Neuroscience Gateway (NSG-R su SDSC Expanse + $NEMARPATH)",
+              "guide": "Ore di supercalcolo gratuite per ricercatori accademici tramite API REST nsgportal.org, con tutti i dataset EEG-BIDS OpenNeuro già montati in $NEMARPATH."
+            },
+            "aws_batch": {
+              "region": "Commerciale / NIH STRIDES",
+              "short": "Amazon AWS Batch + S3 GPU/CPU elastico",
+              "guide": "Scala da zero su richiesta: carica il JobBundle sul tuo bucket S3, avvia un job AWS Batch e raccoglie i risultati automaticamente."
+            },
+            "ebrains_unicore": {
+              "region": "Europa · EBRAINS / EuroHPC",
+              "short": "EBRAINS Fenix ed EuroHPC (UNICORE OIDC REST)",
+              "guide": "Invio diretto OIDC REST verso JSC Jülich, CSCS Alps, CINECA Leonardo, BSC MareNostrum 5 o CSC LUMI con piena residenza dati GDPR UE."
+            }
+          },
+          "fields": {
+            "cluster": "Cluster DRAC",
+            "slurmAccount": "Allocazione Slurm",
+            "sshUser": "Utente CCDB",
+            "scratchDir": "Cartella job $SCRATCH",
+            "projectDatasetDir": "Cartella BIDS $PROJECT (facoltativa)",
+            "gpus": "GPU",
+            "cpus": "CPU",
+            "memGb": "RAM (GB)",
+            "walltime": "Tempo massimo",
+            "globusEndpoint": "UUID endpoint Globus (facoltativo)",
+            "globusToken": "Token Globus Transfer (facoltativo)",
+            "endpointUrl": "URL HTTPS del worker",
+            "bearerToken": "Token segreto del runner",
+            "nsgUsername": "Utente NSG",
+            "nsgPassword": "Password NSG",
+            "nsgAppkey": "Chiave applicazione NSG-R",
+            "nemarAccession": "ID OpenNeuro $NEMARPATH (facoltativo)",
+            "awsRegion": "Regione AWS",
+            "s3Bucket": "Bucket S3 di appoggio",
+            "jobQueue": "Coda job Batch",
+            "jobDefinition": "Definizione job Batch",
+            "awsAccessKey": "Access Key ID AWS",
+            "awsSecretKey": "Secret Access Key AWS",
+            "unicoreSiteUrl": "URL sito REST UNICORE",
+            "ebrainsToken": "Token OIDC EBRAINS"
+          },
+          "banner": {
+            "syncButton": "Sincronizza stato remoto",
+            "downloadBundle": "Scarica Slurm + JobBundle",
+            "uploadResult": "Carica result.json",
+            "dracStepHint": "Comando rapido Duo di 1 riga (nessun demone sul login node):",
+            "copyCommand": "Copia comando",
+            "copiedToast": "Comando sbatch DRAC copiato negli appunti.",
+            "uploadedToast": "Risultato remoto validato e caricato nello Studio."
+          }
+        },
+        "freeGuide": {
+          "badge": "Infrastrutture Accademiche Gratuite",
+          "title": "GPU, VM Cloud e Storage Gratuiti per Ricercatori",
+          "subtitle": "Filtra per paese del tuo istituto e ruolo accademico per scoprire le allocazioni gratuite di supercalcolo e gli archivi multi-TB a cui hai diritto — e genera in un clic il paragrafo di giustificazione tecnica per la domanda.",
+          "regionLabel": "Dove si trova il tuo istituto?",
+          "roleLabel": "Il tuo ruolo accademico",
+          "needLabel": "Di cosa hai bisogno?",
+          "showPiSponsored": "Mostra anche bandi inviati dal PI (prepara il testo per il tuo supervisore)",
+          "studentDirectBadge": "Dottorandi e postdoc possono fare domanda direttamente",
+          "piSubmitBadge": "Inviato dal docente PI (gli studenti si uniscono al progetto)",
+          "howToConnectLabel": "Come collegarlo:",
+          "applyLink": "Fai domanda / Registrati ↗",
+          "connectInStudio": "Collega nello Studio",
+          "draftJustification": "Genera giustificazione tecnica per la mia pipeline",
+          "hideJustification": "Nascondi bozza giustificazione",
+          "justificationHint": "Calibrata automaticamente sui passi, modelli e dimensione coorte della tua pipeline attuale — pronta da incollare nel modulo di richiesta:",
+          "copyJustification": "Copia paragrafo di giustificazione",
+          "copiedJustification": "Giustificazione tecnica copiata negli appunti.",
+          "regions": {
+            "all": "Ovunque / Globale",
+            "canada": "Canada",
+            "us": "Stati Uniti",
+            "europe": "Europa"
+          },
+          "roles": {
+            "student_postdoc": "Studente Magistrale / Dottorando o Postdoc",
+            "faculty_pi": "Docente PI / Responsabile Laboratorio"
+          },
+          "needs": {
+            "all": "Sia Calcolo che Storage",
+            "compute": "GPU, HPC e VM Cloud Gratuite",
+            "storage": "Archiviazione Dataset Multi-GB / TB Gratuita"
+          },
+          "scopes": {
+            "worldwide": "Globale · Qualsiasi Email Universitaria",
+            "canada": "Canada · Università / CCDB",
+            "us": "Stati Uniti · NSF / Università",
+            "europe": "Europa · UE e Paesi Associati"
+          },
+          "programs": {
+            "nsg_nemar": {
+              "title": "Neuroscience Gateway (NSG-R) e NEMAR su SDSC Expanse",
+              "speed": "1–2 giorni · Nessun bando richiesto",
+              "what": "Ore CPU e GPU gratuite su supercomputer NSF aperte a ricercatori di tutto il mondo (Canada, USA, Europa), con tutti i dataset EEG-BIDS OpenNeuro già montati in locale su $NEMARPATH.",
+              "steps": "1. Registrati su nsgportal.org con email universitaria -> 2. Crea una App Key NSG-R -> 3. Premi 'Collega nello Studio'."
+            },
+            "ebrains_global": {
+              "title": "Infrastruttura EBRAINS (Knowledge Graph, Storage e Fenix HPC)",
+              "speed": "Account immediato · Email accademica globale",
+              "what": "Aperto a ricercatori di tutto il mondo ('Europe and beyond' — inclusi Canada, USA ed Europa): accesso gratuito immediato a EBRAINS Knowledge Graph e bucket storage Collaboratory, più allocazioni di test su supercomputer Fenix / ICEI.",
+              "steps": "1. Registrati su ebrains.eu/register con email universitaria -> 2. Copia il token OIDC (e richiedi un progetto test Fenix per GPU pesanti) -> 3. Premi 'Collega nello Studio'."
+            },
+            "drac_slurm": {
+              "title": "Digital Research Alliance of Canada (Narval, Rorqual, Fir, Nibi, Trillium)",
+              "speed": "1–2 giorni · Gratuito con CCRI del PI",
+              "what": "Accesso gratuito ai cluster GPU nazionali canadesi (H100/A100) e storage $PROJECT / $SCRATCH tramite l'allocazione predefinita def-* di ogni docente canadese.",
+              "steps": "1. Registrati su ccdb.alliancecan.ca con il codice CCRI del supervisore -> 2. Collega cluster e account def-* nello Studio (Globus + sbatch Duo di 1 riga)."
+            },
+            "drac_arbutus_ras": {
+              "title": "DRAC Arbutus Cloud — Rapid Access Service (RAS)",
+              "speed": "Approvazione continua non competitiva (~1 settimana)",
+              "what": "VM cloud Linux sempre attive (IP HTTPS pubblico), vGPU e storage S3 Ceph gratuiti in Canada senza attendere il bando annuale RAC.",
+              "steps": "1. Il PI invia 1 paragrafo di richiesta RAS Cloud su CCDB -> 2. Avvia 'bt_runner.py serve' sulla VM -> 3. Premi 'Collega nello Studio'."
+            },
+            "nsf_access_explore": {
+              "title": "Allocazione USA NSF ACCESS 'Explore' e Jetstream2 Cloud",
+              "speed": "2–3 giorni lavorativi · 400.000 crediti",
+              "what": "GPU A100/H100, VM cloud Jetstream2 sempre attive e storage S3 gratuiti. Negli USA dottorandi e postdoc possono fare domanda direttamente come PI senza un docente co-PI.",
+              "steps": "1. Invia la richiesta Explore di 1 paragrafo su allocations.access-ci.org -> 2. Avvia una VM Jetstream2 con 'bt_runner.py serve' -> 3. Premi 'Collega nello Studio'."
+            },
+            "eurohpc_dev": {
+              "title": "EuroHPC JU Benchmark & Development Access (JUPITER, LUMI, Leonardo, MareNostrum 5)",
+              "speed": "Revisione tecnica rapida continua",
+              "what": "Allocazioni GPU pre-exascale ed exascale gratuite (NVIDIA GH200 / H100, AMD MI250X) per gruppi accademici europei.",
+              "steps": "1. Fai domanda su access.eurohpc-ju.europa.eu usando la bozza sotto -> 2. Collega l'URL REST UNICORE nello Studio."
+            },
+            "openneuro_dandi": {
+              "title": "OpenNeuro e NIH DANDI Archive (Hosting BIDS / NWB Multi-TB Gratuito)",
+              "speed": "Immediato · DOI e hosting AWS S3 gratuiti",
+              "what": "Spazio cloud pubblico illimitato e gratuito per dataset EEG-BIDS (OpenNeuro) e neurofisiologia NWB (DANDI), leggibili direttamente in Lumentis Studio senza chiavi.",
+              "steps": "1. Organizza i dati in EEG-BIDS o NWB -> 2. Carica con la CLI OpenNeuro/DANDI -> 3. Importa con codice ds00xxxx nello Studio."
+            },
+            "zenodo_cern": {
+              "title": "Zenodo al CERN (Hosting Gratuito 50 GB / Dataset + DOI)",
+              "speed": "Immediato · Aperto in tutto il mondo",
+              "what": "Archivio gestito dal CERN con fino a 50 GB gratuiti per dataset per ricercatori di qualsiasi paese e assegnazione DOI permanente.",
+              "steps": "1. Accedi con ORCID su zenodo.org -> 2. Carica file .edf / .csv -> 3. Incolla il link diretto HTTPS nello Studio."
+            },
+            "borealis_frdr": {
+              "title": "Borealis (Canadian Dataverse) e Archivio Nazionale FRDR",
+              "speed": "Immediato · Login universitario canadese",
+              "what": "Archiviazione gratuita conforme alle linee guida Tri-Agency canadesi: Borealis per tabelle e FRDR (con Globus) per grandi raccolte EEG grezze.",
+              "steps": "1. Accedi con le credenziali della tua università canadese -> 2. Deposita o consulta tramite Globus / HTTPS."
+            }
+          }
+        }
+      },
+      "studioTab": "Lumentis Studio"
+    },
+    "eegArchive": {
+      "intro": "Ogni registrazione con consenso alla ricerca dell'ambiente letto, sotto chiavi pseudonimizzate: nessun id, email, nome o data. Apri una registrazione per vederne il segnale grezzo e pulito, i marker, i blocchi e la traccia REVE, o una persona per vederne le registrazioni nel tempo. Sola lettura; aprire una pagina viene registrato.",
+      "filters": {
+        "protocol": "Protocollo",
+        "device": "Fascia",
+        "quality": "Qualità",
+        "reve": "Embedding REVE",
+        "any": "Qualsiasi",
+        "withReve": "Con embedding",
+        "withoutReve": "Senza embedding",
+        "option": "{label} ({recordings})"
+      },
+      "list": {
+        "overview": "{env}: {recordings, plural, one {# registrazione} other {# registrazioni}} di {people, plural, one {# persona} other {# persone}} con consenso alla ricerca.",
+        "noSignals": "Segnali e tracce non si possono ancora leggere qui: manca la chiave del bucket di questo ambiente.",
+        "emptyTitle": "Nessuna registrazione",
+        "emptyText": "Nessuna registrazione con consenso alla ricerca corrisponde a questi filtri.",
+        "more": "Altre registrazioni",
+        "privateProtocol": "Protocollo privato",
+        "noProtocol": "Nessun protocollo",
+        "column": {
+          "key": "Registrazione",
+          "person": "Persona",
+          "month": "Mese",
+          "protocol": "Protocollo",
+          "blocks": "Blocchi",
+          "quality": "Qualità",
+          "derivatives": "Salvati"
+        }
+      },
+      "quality": {
+        "good": "Buona",
+        "usable": "Usabile",
+        "poor": "Scarsa"
+      },
+      "derivative": {
+        "raw": "Segnale grezzo",
+        "clean": "Segnale pulito",
+        "reve": "Embedding REVE",
+        "features": "Potenza per banda",
+        "yes": "salvato",
+        "no": "mancante",
+        "short": {
+          "raw": "grezzo",
+          "clean": "pulito",
+          "reve": "REVE",
+          "features": "feat"
+        }
+      },
+      "recording": {
+        "back": "Tutte le registrazioni",
+        "title": "Registrazione {key}",
+        "person": "Persona",
+        "month": "Mese",
+        "who": "Età · sesso alla nascita",
+        "device": "Fascia",
+        "protocol": "Protocollo",
+        "duration": "Durata",
+        "status": "Stato",
+        "derivatives": "Salvati",
+        "cleaner": "Pulizia",
+        "windows": "Finestre",
+        "windowsValue": "{n} da {window} s ogni {step} s",
+        "superseded": "{n, plural, one {# tentativo} other {# tentativi}} non contati",
+        "quality": "Qualità",
+        "verdict": "Giudizio",
+        "contact": "Buon contatto",
+        "contactOf": "Buon contatto, {channel}",
+        "artefact": "Carico di artefatti",
+        "gaps": "Buchi",
+        "gapsValue": "{n, plural, =0 {nessuno} one {# buco} other {# buchi}}, {seconds} s ({share})",
+        "noSignals": "Questa console non può ancora leggere il bucket di questo ambiente: segnale e traccia non sono mostrati."
+      },
+      "signal": {
+        "title": "Segnale",
+        "raw": "Grezzo (standardizzato)",
+        "clean": "Pulito",
+        "noClean": "Per questa registrazione non è salvato un segnale pulito.",
+        "earlier": "Prima",
+        "later": "Dopo",
+        "span": "{from} – {to} di {total}",
+        "length": "Durata del tratto",
+        "seconds": "{n} s",
+        "jump": "Vai a un blocco",
+        "downsampled": "Sottocampionato: ogni coppia di punti è il campione più basso e il più alto del suo tratto",
+        "samples": "Ogni campione",
+        "markers": "{n, plural, =0 {nessun marker} one {# marker} other {# marker}}",
+        "markersTruncated": "altri marker non disegnati",
+        "aria": "Segnale {title}, una corsia per canale"
+      },
+      "trail": {
+        "title": "Traccia REVE",
+        "colourBy": "Colora per",
+        "byBlock": "Blocco",
+        "byTrial": "Prova",
+        "noLabel": "Senza etichetta",
+        "windows": "Finestre",
+        "thinned": "{drawn} disegnate su {n}",
+        "embedder": "Embedder",
+        "explained": "Varianza dei due assi",
+        "aria": "Le finestre della registrazione sulle prime due componenti principali dei loro embedding"
+      },
+      "person": {
+        "back": "Tutte le registrazioni",
+        "title": "Persona {key}",
+        "ageBand": "Età",
+        "sex": "Sesso alla nascita",
+        "devices": "Fasce",
+        "months": "Mesi",
+        "recordings": "Registrazioni",
+        "day": "Giorno {day}"
+      },
+      "facts": {
+        "title": "Scheda dei dati",
+        "intro": {
+          "recording": "Ogni numero di questa registrazione con unità e significato: per blocco potenza delle bande, comportamento, dinamica e cuore, la sua qualità e cosa è salvato. L'apertura viene registrata.",
+          "person": "Le registrazioni di questa persona nel tempo e come si è mossa ogni misura da una sessione all'altra, blocco per blocco. L'apertura viene registrata."
+        },
+        "show": "Mostra la scheda",
+        "hide": "Nascondi",
+        "copy": "Copia Markdown",
+        "copied": "Copiato",
+        "copyFailed": "Il browser non ha permesso di copiare: scarica il Markdown.",
+        "markdown": "Scarica Markdown",
+        "json": "Scarica JSON",
+        "session": "Sessione {session}, giorno {day} dalla prima registrazione di questa persona.",
+        "sessionUnknown": "Sessione non nota.",
+        "superseded": "{n, plural, one {# tentativo ripetuto escluso} other {# tentativi ripetuti esclusi}}.",
+        "noBlocks": "Nessun blocco analizzato: la scheda contiene solo i metadati della registrazione.",
+        "block": "{index}. {label}",
+        "measure": "Misura",
+        "value": "Valore",
+        "unit": "Unità",
+        "group": {
+          "block": "Blocco",
+          "power": "Potenza delle bande",
+          "reve": "REVE",
+          "behaviour": "Comportamento",
+          "dynamics": "Dinamica (solo questa registrazione)",
+          "heart": "Cuore"
+        },
+        "glossary": "Cosa significano le misure (in inglese)",
+        "notes": "Come leggerla",
+        "span": "{n, plural, one {# registrazione} other {# registrazioni}} in {days, plural, one {# giorno} other {# giorni}}.",
+        "noTrend": "Nessuna misura è stata registrata in due sessioni: ancora nessun andamento.",
+        "sessions": "Sessioni",
+        "first": "Prima",
+        "last": "Ultima",
+        "change": "Variazione",
+        "perWeek": "A settimana"
+      },
+      "csv": {
+        "download": "Scarica CSV",
+        "preparing": "Preparazione…",
+        "dictionary": "Dizionario dei dati",
+        "hint": "Una riga per registrazione e blocco delle registrazioni scelte da questi filtri; lo scaricamento viene registrato."
       }
     }
   },

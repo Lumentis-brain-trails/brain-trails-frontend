@@ -1,0 +1,676 @@
+{
+  "companion": "frank",
+  "locale": "it",
+  "home": "frank",
+  "writesTo": "marta",
+  "words": {
+    "opening": "Abito in alto perché mi piace, nella casa dove sono {hero:arrivato|arrivata} a cinque anni. Dalla finestra vedo tutta la valle, e la sera quattro luci: {paolo}, {rosa}, {laura}, {maria}. Una notte d’inverno la bufera ha portato via la passerella, i segni sulle pietre e la linea del telefono, e sui sentieri è cresciuta l’erba. Io sono {hero:rimasto|rimasta} con i miei quaderni: scrivo la mia vita per mia nipote Marta, e certe pagine le sanno meglio loro. Ho voglia di rivedere i miei amici, e un sentiero si fa camminando: lo apriamo insieme?",
+    "brambles": "Che bello rivederti. Il sentiero ci ha aspettato. Sul primo tratto è cresciuta qualche fratta: la sposto con il bastone e passiamo. Succede a tutti i sentieri, ed è presto fatto.",
+    "tomorrow": "Per oggi il quaderno è a posto: una pagina al giorno, come una passeggiata al giorno. Giochiamo volentieri ancora, e la pagina di domani ci aspetta.",
+    "nextWeek": "Questa settimana abbiamo camminato tanto. Lascio riposare la matita fino a lunedì: anche il riposo fa parte del cammino. I giochi restano aperti, quando vuoi.",
+    "continues": "Le prossime pagine le sto ancora scrivendo. Intanto camminiamo sui sentieri che abbiamo aperto: è così che restano sentieri.",
+    "allWalked": "I sentieri della valle li abbiamo riaperti tutti noi, una sessione alla volta. La passerella c’è, la luce c’è, il telefono squilla. E sulla mappa il sentiero va avanti, oltre il bordo: continuiamo a camminarci, così resta aperto."
+  },
+  "tasks": {
+    "attraversamento": "Per attraversare ci vuole un colpo d’occhio, sui sassi del guado come sulla strada delle mucche: guardo una volta e vedo tutto, il via libera e quello che si muove di lato.",
+    "banco-del-mercato": "Al banco, in piazza, la merce si guarda in un attimo: tra tanti frutti uguali, trovo quello diverso.",
+    "cucina": "In cucina poso le mie cose, mi chiamano, torno: e mi accorgo di che cosa c’è in più sul piano.",
+    "rotonda-amici": "Tra tanti che girano, tengo d’occhio gli amici e non li perdo.",
+    "pranzo": "A tavola ognuno ha i suoi gusti: guardo il biglietto, guardo il piatto, e dico se va bene.",
+    "montaggio": "Prima di montare si guarda il disegno: giro il pezzo con la mente e vedo se è quello giusto."
+  },
+  "notebooks": [
+    {
+      "id": "frank-1",
+      "number": 1,
+      "title": "In valle",
+      "years": "1955–1962",
+      "trail": "trail-frank-paolo",
+      "reversed": false,
+      "to": "paolo",
+      "reaches": "paolo",
+      "outline": [
+        "Il cammino: da casa giù per il prato, dentro il bosco, oltre il rio al guado e lungo la riva fino alla segheria. È il sentiero più vicino, e il primo: suo papà lo faceva ogni mattina per andare al lavoro.",
+        "La vita: un’infanzia in montagna, dai cinque ai dodici anni. Il treno della sera, il mercato in piazza, la scuola, la bicicletta, le mucche che scendono dall’alpe, l’officina, lo zio Pietro che parte, il fiume.",
+        "Perché {paolo}: è il figlio del meccanico del paese, e il primo amico che {child} ha avuto in valle. Faceva il tifo allora e lo fa adesso."
+      ],
+      "pages": [
+        {
+          "id": "frank-1-01",
+          "number": 1,
+          "place": "La stazione",
+          "year": 1955,
+          "hint": "Oggi si parte: dalla porta di casa alla fontana. C’entra un orologio.",
+          "stretch": {
+            "id": "trail-frank-paolo-1",
+            "from": "La porta di casa",
+            "to": "La fontana",
+            "description": "Dalla porta alla fontana in fondo al prato. L’erba è alta: il sentiero ancora non c’è."
+          },
+          "bridge": "Prima di uscire guardo l’ora sull’orologio da tasca, come ogni mattina. Le lancette mi riportano a un orologio molto più grande.",
+          "tasks": [
+            {
+              "slug": "cucina",
+              "reason": "Preparo lo zaino sul tavolo della cucina. Passo davanti al telefono, muto da quella notte, e lo spolvero lo stesso: non si sa mai. Quando torno, guardo che cosa c’è in più sul tavolo."
+            },
+            {
+              "slug": "banco-del-mercato",
+              "reason": "Dalla cassetta sul davanzale prendo la frutta per il cammino: tra tante uguali, trovo quella diversa."
+            },
+            {
+              "slug": "attraversamento",
+              "reason": "Fuori dal cancello l’erba è alta e mi fermo un momento: un’occhiata sola, per vedere il via libera e quello che si muove di lato."
+            }
+          ],
+          "memory": "Avevo cinque anni. {hero:Siamo saliti|Siamo salite} in valle con il treno della sera: io, la mamma e una valigia legata con lo spago. Papà ci aspettava alla stazione, sotto il grande orologio. Mi ha {hero:preso|presa} in braccio e ha detto: “Da oggi abitiamo quassù.” Le montagne erano già blu, e l’orologio faceva luce come una luna. Quando penso a casa, vedo ancora quella luce.",
+          "question": "Ti ricordi il tuo primo giorno in una casa nuova?",
+          "walkers": ["frank"],
+          "drawing": {
+            "pencil": "frank/notebook-1/rich/page-01.pencil.svg",
+            "colour": "frank/notebook-1/rich/page-01.colour.svg",
+            "parts": ["part-1", "part-2", "part-3"]
+          }
+        },
+        {
+          "id": "frank-1-02",
+          "number": 2,
+          "place": "Il mercato",
+          "year": 1956,
+          "hint": "Oggi arriviamo al larice grande. Una volta alla settimana lì arriva una cassa che sembra un mercato.",
+          "stretch": {
+            "id": "trail-frank-paolo-2",
+            "from": "La fontana",
+            "to": "Il larice grande",
+            "description": "Giù per il prato fino al larice grande, dove arriva la teleferica: un filo d’acciaio che porta su il pane, la frutta e la posta."
+          },
+          "bridge": "La cassa sale dondolando sul filo. La apro ed è un banco di mercato: la frutta in fila. Io guardo le pere, come allora.",
+          "tasks": [
+            {
+              "slug": "banco-del-mercato",
+              "reason": "La cassa riscende presto: guardo la frutta una volta sola e trovo quella diversa dalle altre."
+            },
+            {
+              "slug": "attraversamento",
+              "reason": "Per arrivare alla cassa attraverso la vecchia pista del bosco: un’occhiata, e vedo se si passa e che cosa arriva di lato."
+            },
+            {
+              "slug": "cucina",
+              "reason": "Poso la spesa sul muretto. Nella cassa c’è anche una lettera di Marta, e la leggo subito. Quando mi giro, guardo che cosa c’è in più."
+            }
+          ],
+          "memory": "Il sabato c’era il mercato in piazza. Al banco della signora Rosa{who:rosa=, che si chiamava come me,|*=} la frutta era messa in fila come in un quadro. Io guardavo sempre le pere, e lei se n’era accorta. Un giorno me ne ha data una, quella un po’ storta. “Le storte sono le più dolci”, mi ha detto. Aveva ragione. Ancora oggi, se posso scegliere, prendo la pera più storta.",
+          "question": "Al mercato, da chi andavi tu?",
+          "walkers": ["frank"],
+          "drawing": {
+            "pencil": "frank/notebook-1/rich/page-02.pencil.svg",
+            "colour": "frank/notebook-1/rich/page-02.colour.svg",
+            "parts": ["part-1", "part-2", "part-3"]
+          }
+        },
+        {
+          "id": "frank-1-03",
+          "number": 3,
+          "place": "La cucina della nonna",
+          "year": 1956,
+          "hint": "Oggi ci fermiamo al fienile. Dentro c’è una vecchia cucina, e un mestolo lungo.",
+          "stretch": {
+            "id": "trail-frank-paolo-3",
+            "from": "Il larice grande",
+            "to": "Il fienile",
+            "description": "Dal larice al fienile di mezzo, di traverso nel prato ripido. Dentro c’è ancora la stufa."
+          },
+          "bridge": "Nel fienile è rimasta una cucina com’era: la stufa, una pentola, un mestolo lungo appeso al chiodo. Lo prendo in mano e ho di nuovo sei anni.",
+          "tasks": [
+            {
+              "slug": "cucina",
+              "reason": "Mi scaldo il caffè sulla stufa e poso le mie cose sul tavolo. Una capra bussa alla porta con le corna, e vado ad aprire. Quando torno, trovo l’oggetto in più."
+            },
+            {
+              "slug": "banco-del-mercato",
+              "reason": "Sulla mensola i barattoli sono in fila, tutti uguali tranne uno: lo trovo con un’occhiata."
+            },
+            {
+              "slug": "attraversamento",
+              "reason": "Nel prato ripido passano le mie capre: guardo una volta, vedo dove si passa e che cosa si muove di lato."
+            }
+          ],
+          "memory": "La domenica, con la neve alla finestra, la nonna mi metteva in piedi sullo sgabello e mi dava il mestolo lungo. “Gira piano, sempre dallo stesso verso”, diceva, e intanto contava i piatti. Il sugo andava avanti tutta la mattina e scaldava la casa quanto la stufa. Non mi ha mai detto la ricetta: me l’ha fatta girare finché le mani l’hanno imparata.",
+          "question": "Che profumo aveva la cucina di casa tua, la domenica?",
+          "walkers": ["frank"],
+          "drawing": {
+            "pencil": "frank/notebook-1/rich/page-03.pencil.svg",
+            "colour": "frank/notebook-1/rich/page-03.colour.svg",
+            "parts": ["part-1", "part-2", "part-3"]
+          }
+        },
+        {
+          "id": "frank-1-04",
+          "number": 4,
+          "place": "La scuola",
+          "year": 1957,
+          "hint": "Oggi arriviamo al cancello del bosco e ci lasciamo il primo cartello. C’entra una erre.",
+          "stretch": {
+            "id": "trail-frank-paolo-4",
+            "from": "Il fienile",
+            "to": "Il cancello del bosco",
+            "description": "Dal fienile al cancello di legno dove comincia il bosco. I vecchi segni non ci sono più: qui pianto il primo cartello nuovo."
+          },
+          "bridge": "Sul cartello scrivo SEGHERIA, con il pennello. Alla erre mi fermo un momento: da {hero:bambino|bambina} la scrivevo girata.",
+          "tasks": [
+            {
+              "slug": "attraversamento",
+              "reason": "Davanti al cancello le tracce dei caprioli si incrociano: scelgo dove passare con un’occhiata, e noto che cosa si muove di lato."
+            },
+            {
+              "slug": "cucina",
+              "reason": "Poso sul muretto pennello, barattolo e chiodi. Una ghiandaia mi distrae. Quando mi giro, guardo che cosa c’è in più."
+            },
+            {
+              "slug": "banco-del-mercato",
+              "reason": "Nel barattolo i chiodi sono tutti uguali, tranne uno: lo trovo al volo, prima di piantare il cartello."
+            }
+          ],
+          "memory": "La scuola della valle aveva una classe sola, piccoli e grandi insieme. Il primo giorno la maestra mi ha {hero:chiamato|chiamata} alla lavagna, e io ho scritto TRENO, con la erre girata dall’altra parte. I compagni hanno riso. Lei no: ha preso il gesso e accanto ha disegnato un treno. “La erre guarda indietro”, ha detto, “perché saluta chi resta.” Da allora la scrivo dritta, ma un po’ mi dispiace.",
+          "question": "Ti ricordi il nome della tua maestra, o del tuo maestro?",
+          "walkers": ["frank"],
+          "drawing": {
+            "pencil": "frank/notebook-1/rich/page-04.pencil.svg",
+            "colour": "frank/notebook-1/rich/page-04.colour.svg",
+            "parts": ["part-1", "part-2", "part-3"]
+          }
+        },
+        {
+          "id": "frank-1-05",
+          "number": 5,
+          "place": "La rotonda",
+          "year": 1958,
+          "hint": "Oggi coloriamo la rotonda. C’entra una bicicletta.",
+          "stretch": {
+            "id": "trail-frank-paolo-5",
+            "from": "Il cancello del bosco",
+            "to": "La radura rotonda",
+            "description": "Dentro il bosco fino alla radura rotonda, con la sorgente nel mezzo."
+          },
+          "bridge": "Intorno alla sorgente si rincorrono gli scoiattoli. Girano in tondo, come giravo io intorno a una fontana.",
+          "tasks": [
+            {
+              "slug": "rotonda-amici",
+              "reason": "Due di quegli scoiattoli li conosco: vengono fino alla mia finestra. Li tengo d’occhio mentre si mescolano agli altri, finché si fermano."
+            },
+            {
+              "slug": "banco-del-mercato",
+              "reason": "Sul bordo della radura ci sono le fragole di bosco: tante uguali e una diversa. La trovo con un’occhiata."
+            },
+            {
+              "slug": "cucina",
+              "reason": "Faccio merenda e poso tutto sul ceppo. Cade una pigna, e mi giro a guardare chi l’ha tirata. Quando torno, guardo che cosa c’è in più."
+            }
+          ],
+          "memory": "Avevo otto anni. In paese la piazza è tonda, e tutti la chiamano la rotonda. Papà ha posato la giacca sulla panchina e ha corso con me intorno alla fontana, tenendo il sellino. “Ti tengo, ti tengo”, diceva. A un certo punto mi sono {hero:girato|girata}: lui era fermo in fondo, con le mani in tasca, e rideva. Andavo da {hero:solo|sola}. Ho insegnato così anche a mia figlia, e poi a Marta.",
+          "question": "Chi ti ha insegnato ad andare in bicicletta?",
+          "walkers": ["frank"],
+          "drawing": {
+            "pencil": "frank/notebook-1/rich/page-05.pencil.svg",
+            "colour": "frank/notebook-1/rich/page-05.colour.svg",
+            "parts": ["part-1", "part-2", "part-3"]
+          }
+        },
+        {
+          "id": "frank-1-06",
+          "number": 6,
+          "place": "La strada delle mucche",
+          "year": 1958,
+          "hint": "Oggi ti porto al guado. Una volta, per farmi attraversare, si è fermata una mandria intera.",
+          "stretch": {
+            "id": "trail-frank-paolo-6",
+            "from": "La radura rotonda",
+            "to": "Il guado",
+            "description": "Dalla radura giù fino al rio, che si attraversa sui sassi."
+          },
+          "bridge": "Al guado non c’è nessuno che alza la mano per farmi passare. Una volta, sulla strada del paese, c’era.",
+          "tasks": [
+            {
+              "slug": "attraversamento",
+              "reason": "Sui sassi del guado si passa un passo alla volta: guardo una volta sola, vedo dove mettere il piede e che cosa porta l’acqua di lato."
+            },
+            {
+              "slug": "rotonda-amici",
+              "reason": "Nell’acqua ferma girano le trote. Due le ho viste per prime: provo a non perderle mentre si mescolano alle altre."
+            },
+            {
+              "slug": "banco-del-mercato",
+              "reason": "Sulla riva i sassi sono tutti grigi, tranne uno: lo trovo con un’occhiata e lo metto in tasca per {paolo}."
+            }
+          ],
+          "memory": "In paese la mamma mi mandava a prendere il latte dall’altra parte della strada. Un giorno di settembre scendevano le mucche dall’alpe, con i fiori in testa e i campanacci. Berto, il pastore, mi ha {hero:visto|vista} con la bottiglia in mano e ha alzato il braccio: si sono fermate tutte, una dietro l’altra. Ho attraversato piano, come {hero:un signore|una signora}. Non ho mai più fermato tanto traffico in vita mia.",
+          "question": "Qual è stata la prima commissione tutta tua?",
+          "walkers": ["frank"],
+          "drawing": {
+            "pencil": "frank/notebook-1/rich/page-06.pencil.svg",
+            "colour": "frank/notebook-1/rich/page-06.colour.svg",
+            "parts": ["part-1", "part-2", "part-3"]
+          }
+        },
+        {
+          "id": "frank-1-07",
+          "number": 7,
+          "place": "Il forno",
+          "year": 1959,
+          "hint": "Oggi saliamo alla frazione vecchia. C’è ancora il forno del pane, e a me viene fame.",
+          "stretch": {
+            "id": "trail-frank-paolo-7",
+            "from": "Il guado",
+            "to": "Il forno della frazione",
+            "description": "Dall’altra parte del rio, lungo la riva, fino alle case della frazione vecchia e al suo forno."
+          },
+          "bridge": "Il forno della frazione è spento da tanto, ma la bocca è ancora nera di fumo. Era il nostro: mi basta guardarlo per sentire il profumo del pane.",
+          "tasks": [
+            {
+              "slug": "cucina",
+              "reason": "Appoggio il pranzo sulla pietra del forno. Un cuculo mi chiama, e io gli rispondo. Quando torno, guardo che cosa c’è in più."
+            },
+            {
+              "slug": "attraversamento",
+              "reason": "Tra le case i vicoli si incrociano: a ogni angolo un’occhiata sola, per vedere se si passa e che cosa si muove di lato."
+            },
+            {
+              "slug": "rotonda-amici",
+              "reason": "Sopra i tetti girano le rondini: ne scelgo due e le seguo con gli occhi mentre si mescolano alle altre."
+            }
+          ],
+          "memory": "La domenica toccava a me andare al forno, prima dell’alba, con la neve che scricchiolava. Il fornaio mi dava il filone ancora caldo, lungo quasi quanto me, e io lo portavo a casa in braccio, come un boscaiolo con il suo tronco. Arrivava sempre senza una punta. La mamma guardava il pane, poi me, e diceva: “In questa casa abbiamo un topo molto educato.”",
+          "question": "Che cosa assaggiavi sempre, prima di arrivare a casa?",
+          "walkers": ["frank"],
+          "drawing": {
+            "pencil": "frank/notebook-1/rich/page-07.pencil.svg",
+            "colour": "frank/notebook-1/rich/page-07.colour.svg",
+            "parts": ["part-1", "part-2", "part-3"]
+          }
+        },
+        {
+          "id": "frank-1-08",
+          "number": 8,
+          "place": "Il pranzo di Natale",
+          "year": 1959,
+          "hint": "Oggi mangiamo al tavolo di pietra. Ci stavano in dodici: oggi {hero:ci sto largo|sto comoda}.",
+          "stretch": {
+            "id": "trail-frank-paolo-8",
+            "from": "Il forno della frazione",
+            "to": "Il tavolo di pietra",
+            "description": "Dal forno al grande tavolo di pietra sotto il noce, dove la frazione mangiava nei giorni di festa."
+          },
+          "bridge": "Il tavolo di pietra è lungo come una porta. Mi siedo in fondo, e mi viene in mente un altro tavolo allungato.",
+          "tasks": [
+            {
+              "slug": "pranzo",
+              "reason": "Apparecchio con la mente per tutti quelli che verranno: ognuno ha i suoi gusti, e per ogni piatto dico se va bene oppure no."
+            },
+            {
+              "slug": "banco-del-mercato",
+              "reason": "Sotto il noce le noci sono cadute a decine: tutte uguali tranne una. La trovo con un’occhiata."
+            },
+            {
+              "slug": "rotonda-amici",
+              "reason": "Fin qui arrivano le galline di {paolo}. Due le riconosco: le seguo con gli occhi mentre si mescolano alle altre."
+            }
+          ],
+          "memory": "A Natale, quando dal paese saliva la campana di mezzogiorno, eravamo in dodici attorno a un tavolo da sei. Il nonno aveva aggiunto la porta della cantina su due cavalletti, e la nonna l’aveva coperta con il lenzuolo buono. A me toccava il posto in fondo, dove il tavolo era più alto: vedevo soltanto i bicchieri. Ma sentivo ridere tutti, e mi bastava.",
+          "question": "In quanti eravate a tavola, a casa tua, nei giorni di festa?",
+          "walkers": ["frank"],
+          "drawing": {
+            "pencil": "frank/notebook-1/rich/page-08.pencil.svg",
+            "colour": "frank/notebook-1/rich/page-08.colour.svg",
+            "parts": ["part-1", "part-2", "part-3"]
+          }
+        },
+        {
+          "id": "frank-1-09",
+          "number": 9,
+          "place": "L’officina",
+          "year": 1960,
+          "hint": "Oggi arriviamo alla catasta. {paolo} ha lasciato una panca da montare, con il disegno.",
+          "stretch": {
+            "id": "trail-frank-paolo-9",
+            "from": "Il tavolo di pietra",
+            "to": "La catasta",
+            "description": "Dal tavolo di pietra alla prima catasta di legna: qui comincia il bosco di {paolo}."
+          },
+          "bridge": "Accanto alla catasta ci sono i pezzi di una panca e un disegno inchiodato a un tronco. Prima di stringere si guarda il disegno: me l’hanno insegnato in un’officina.",
+          "tasks": [
+            {
+              "slug": "montaggio",
+              "reason": "Monto la panca per chi passerà di qui: guardo il disegno, giro ogni pezzo con la mente e vedo se è quello giusto o il suo specchio."
+            },
+            {
+              "slug": "cucina",
+              "reason": "Metto in fila gli attrezzi sul ceppo. Passa un picchio e mi distrae. Quando torno, guardo che cosa c’è in più."
+            },
+            {
+              "slug": "attraversamento",
+              "reason": "Tra le cataste i passaggi si incrociano: guardo una volta, vedo il via libera e che cosa si muove di lato."
+            }
+          ],
+          "memory": "Il sabato andavo in paese, nell’officina del signor Aldo, il papà di {paolo}. Lì si aggiustava tutto: i trattori, la corriera, perfino gli orologi. Per arrivare al banco salivo su tre copertoni. Mi ha insegnato che ogni bullone ha il suo posto, e che prima di stringere si guarda il disegno. {paolo}, il più giovane di noi, teneva ferma la ruota e faceva il tifo. Lo fa ancora: è il suo mestiere migliore.",
+          "question": "Chi ti ha insegnato ad aggiustare una cosa con le tue mani?",
+          "walkers": ["frank"],
+          "drawing": {
+            "pencil": "frank/notebook-1/rich/page-09.pencil.svg",
+            "colour": "frank/notebook-1/rich/page-09.colour.svg",
+            "parts": ["part-1", "part-2", "part-3"]
+          }
+        },
+        {
+          "id": "frank-1-10",
+          "number": 10,
+          "place": "Il binario",
+          "year": 1960,
+          "hint": "Oggi seguiamo due vecchi binari nel bosco. C’entra l’orologio che porto in tasca.",
+          "stretch": {
+            "id": "trail-frank-paolo-10",
+            "from": "La catasta",
+            "to": "I binari del carrello",
+            "description": "Lungo i vecchi binari del carrello che portava i tronchi alla segheria."
+          },
+          "bridge": "Cammino tra due binari stretti. Tiro fuori l’orologio per guardare l’ora, e mi ricordo su quale binario me l’hanno dato.",
+          "tasks": [
+            {
+              "slug": "attraversamento",
+              "reason": "Dove i binari tagliano il sentiero mi fermo come a un passaggio a livello: un’occhiata sola, e vedo se si passa e che cosa arriva di lato."
+            },
+            {
+              "slug": "montaggio",
+              "reason": "Una traversina è fuori posto: guardo come stanno le altre, la giro con la mente e la rimetto nel verso giusto."
+            },
+            {
+              "slug": "pranzo",
+              "reason": "Penso a che cosa portare in tavola da {paolo}: ognuno ha i suoi gusti, e per ogni piatto mi chiedo se va bene oppure no."
+            }
+          ],
+          "memory": "La nostra stazione aveva un binario solo, e si chiamava quattro: gli altri tre, diceva il capostazione, dovevano ancora arrivare. Di lì lo zio Pietro è partito per il Canada, con il cappello buono. Prima di salire mi ha messo in mano il suo orologio: “Tienilo carico tu. Così, quando torno, è giusto.” La mamma sventolava il fazzoletto. Io guardavo le lancette. L’ho caricato ogni sera, e va ancora.",
+          "question": "C’è un oggetto che qualcuno ti ha affidato, e che hai ancora?",
+          "walkers": ["frank"],
+          "drawing": {
+            "pencil": "frank/notebook-1/rich/page-10.pencil.svg",
+            "colour": "frank/notebook-1/rich/page-10.colour.svg",
+            "parts": ["part-1", "part-2", "part-3"]
+          }
+        },
+        {
+          "id": "frank-1-11",
+          "number": 11,
+          "place": "La festa in piazza",
+          "year": 1961,
+          "hint": "Oggi si sente già la radio di {paolo}. Suona un valzer, e io so chi lo ballava a modo suo.",
+          "stretch": {
+            "id": "trail-frank-paolo-11",
+            "from": "I binari del carrello",
+            "to": "Il piazzale della segheria",
+            "description": "Dai binari al piazzale della segheria, dove {paolo} ha teso un filo di lampadine tra due larici."
+          },
+          "bridge": "Dal piazzale arriva un valzer, dalla radio di {paolo}, e tra due larici c’è un filo di lampadine. Mi sembra una piazza che conosco.",
+          "tasks": [
+            {
+              "slug": "rotonda-amici",
+              "reason": "Le mie capre mi hanno {hero:seguito|seguita}, e sul piazzale girano insieme a quelle di {paolo}. Due le tengo d’occhio mentre si mescolano alle altre, così torno a casa con le mie."
+            },
+            {
+              "slug": "pranzo",
+              "reason": "Domani si mangia da {paolo}, e un giorno ci saremo tutti: ripasso chi non mangia che cosa, e per ogni piatto dico se va bene oppure no."
+            },
+            {
+              "slug": "banco-del-mercato",
+              "reason": "Le lampadine sono tutte uguali tranne una: la trovo con un’occhiata, prima che {paolo} le accenda."
+            }
+          ],
+          "memory": "La sera della festa hanno acceso le lampadine da un tetto all’altro, e la piazza del paese sembrava avere un soffitto. La banda ha attaccato un valzer. Papà, che non ballava mai, ha preso la mamma per mano e l’ha portata in mezzo. Ballava a modo suo, e rideva. Io tenevo il tempo con il piede, per aiutarlo. Credo di averlo aiutato.",
+          "question": "Qual è la canzone che ti fa venire voglia di ballare?",
+          "walkers": ["frank"],
+          "drawing": {
+            "pencil": "frank/notebook-1/rich/page-11.pencil.svg",
+            "colour": "frank/notebook-1/rich/page-11.colour.svg",
+            "parts": ["part-1", "part-2", "part-3"]
+          }
+        },
+        {
+          "id": "frank-1-12",
+          "number": 12,
+          "place": "Il fiume",
+          "year": 1962,
+          "hint": "Oggi arriviamo da {paolo}. Ha apparecchiato per dodici: dice che non si sa mai.",
+          "stretch": {
+            "id": "trail-frank-paolo-12",
+            "from": "Il piazzale della segheria",
+            "to": "La porta di {paolo}",
+            "description": "Dal piazzale, sulla passerella sopra il rio, fino alla porta di {paolo}. Il sentiero del bosco è fatto."
+          },
+          "bridge": "Sotto la passerella il rio fa il rumore di un fiume piccolo. Sulla riva c’è un sasso largo come un tavolo, e io so che cosa si scrive sui sassi così.",
+          "tasks": [
+            {
+              "slug": "pranzo",
+              "reason": "{paolo} ha apparecchiato per dodici, perché non si sa mai chi arriva. Lo aiuto a preparare: guardo che cosa non mangia ognuno, e dico se il piatto va bene."
+            },
+            {
+              "slug": "montaggio",
+              "reason": "Alla passerella di {paolo} la bufera ha portato via un’asse. Guardo il disegno, giro l’asse nuova con la mente e la metto nel verso giusto. È la prima che rimettiamo a posto."
+            },
+            {
+              "slug": "cucina",
+              "reason": "Nella cucina di {paolo} poso lo zaino e il quaderno. Lui mi chiama a vedere la segheria. Quando torno, guardo che cosa c’è in più sul tavolo."
+            }
+          ],
+          "memory": "L’estate dei miei dodici anni eravamo sempre in quattro: Gino, Sandro, Teresa e io. Sotto il vecchio ponte, dove il fiume lascia la valle, c’era un sasso grande come un tavolo. Ci abbiamo scritto i nostri nomi con un chiodo, a turno, tenendoci fermi l’un l’altro. “Così il fiume sa chi siamo”, ha detto Teresa. Ci sono {hero:tornato|tornata} da grande: il fiume lo sa ancora.",
+          "question": "Chi c’era con te, nelle estati dei tuoi dodici anni?",
+          "walkers": ["frank"],
+          "meets": "paolo",
+          "drawing": {
+            "pencil": "frank/notebook-1/rich/page-12.pencil.svg",
+            "colour": "frank/notebook-1/rich/page-12.colour.svg",
+            "parts": ["part-1", "part-2", "part-3"]
+          }
+        }
+      ],
+      "ending": {
+        "thanks": "Grazie, {name}. Senza di te queste pagine sarebbero rimaste a matita, e il sentiero del bosco sarebbe ancora erba. Domani il quaderno scende con la teleferica, e poi va da Marta, in Canada.",
+        "letter": {
+          "from": "marta",
+          "text": "{hero:Nonno|Nonna}, ho letto tutto il quaderno. Sabato sono andata a cercare la via dove abitava lo zio Pietro, qui a Toronto. La casa c’è ancora, con un acero davanti. Ti mando la foto. Il tuo telefono tace, e allora ti scrivo a mano: mi piace. Ringrazia chi cammina con te. Voi aprite i sentieri fino alla corriera, e io arrivo: tu mi porti alla rotonda.",
+          "signature": "Marta"
+        }
+      }
+    },
+    {
+      "id": "frank-2",
+      "number": 2,
+      "title": "All’alpeggio",
+      "years": "1963–1968",
+      "trail": "trail-paolo-maria",
+      "reversed": false,
+      "to": "maria",
+      "reaches": "maria",
+      "outline": [
+        "Il cammino: dalla segheria giù lungo il rio, fuori dal bosco e per i prati bassi fino al lago. {paolo} fa con {hero} i primi tratti.",
+        "La vita: le estati dai tredici ai diciotto anni, aiutante di Berto all’alpe. Le mucche da contare la sera, il fieno, il burro, il primo formaggio tutto suo, i tuffi nel lago la domenica.",
+        "Perché {maria}: il burro dell’alpe {child} lo portava alla locanda di sua mamma, sul lago, ed è {maria:lui|lei} che {hero:gli|le} ha insegnato a stare a galla. Oggi tiene il caffè pronto sul pontile, per chi arriva."
+      ]
+    },
+    {
+      "id": "frank-3",
+      "number": 3,
+      "title": "{hero:Lucia|Lucio}",
+      "years": "1969–1974",
+      "trail": "trail-frank-rosa",
+      "reversed": false,
+      "to": "rosa",
+      "reaches": "rosa",
+      "outline": [
+        "Il cammino: da casa verso est per i prati alti, sull’asse sopra il rio giovane, fino alla scuola in mezzo alla valle.",
+        "La vita: {hero:Lucia, salita|Lucio, salito} con la corriera nel 1969 a fare {hero:la maestra|il maestro} dei piccoli. Le sere d’estate su questo sentiero, il matrimonio con la neve, la prima casa: due stanze sopra la scuola.",
+        "Perché {rosa}: insegnava ai grandi nell’aula accanto ed era {rosa:l’amico|l’amica} di {hero:Lucia|Lucio}. Tiene il diario della scuola e sa la data di ogni cosa: con {rosa:lui|lei} il quaderno diventa preciso."
+      ]
+    },
+    {
+      "id": "frank-4",
+      "number": 4,
+      "title": "Il lavoro",
+      "years": "1970–1985",
+      "trail": "trail-rosa-laura",
+      "reversed": false,
+      "to": "laura",
+      "reaches": "laura",
+      "outline": [
+        "Il cammino: dalla scuola verso est, sulla passerella lunga sopra il torrente, e su per i terrazzi al sole. {rosa} accompagna {hero} fino al torrente.",
+        "La vita: quindici anni {hero:da meccanico|come meccanica} della valle, nell’officina in piazza. La corriera da far ripartire, lo spazzaneve, la teleferica, l’inverno della valanga, le domeniche al telefono del bar con lo zio Pietro.",
+        "Perché {laura}: è {laura:stato il postino|stata la postina} della valle e ha fatto questi sentieri con la borsa a tracolla, in ogni stagione. Nell’inverno della valanga la posta e i pezzi di ricambio li portava {laura:lui|lei}, e sa dove passavano ogni sentiero e ogni palo del telefono."
+      ]
+    },
+    {
+      "id": "frank-5",
+      "number": 5,
+      "title": "Elena",
+      "years": "1976–1990",
+      "trail": "trail-maria-village",
+      "reversed": false,
+      "to": "village",
+      "reaches": null,
+      "outline": [
+        "Il cammino: dal pontile di {maria} lungo la riva e i prati del fiume, fino alla piazza del paese. {maria} e {paolo} fanno un pezzo di strada.",
+        "La vita: Elena, la figlia. Le prime bracciate nel lago, la bicicletta imparata alla rotonda come {hero:l’aveva imparata lui|sua mamma}, la corriera per la scuola, la mattina che è partita con il treno per vedere il mondo dello zio Pietro.",
+        "Perché il paese: è dove Elena scendeva ogni mattina e dove arrivano le notizie. In piazza la corriera è ferma da un pezzo, lucida come nuova: le manca soltanto chi parte. Con questo sentiero la piazza torna a un passo dalle case."
+      ]
+    },
+    {
+      "id": "frank-6",
+      "number": 6,
+      "title": "L’estate di Pietro",
+      "years": "1985",
+      "trail": "trail-laura-pass",
+      "reversed": false,
+      "to": "pass",
+      "reaches": null,
+      "outline": [
+        "Il cammino: dai terrazzi di {laura} su per il versante, sopra gli ultimi alberi, fino al valico. {laura} fa strada: lo conosce.",
+        "La vita: l’estate del 1985, quando lo zio Pietro è tornato da Toronto e ha trovato l’orologio che segnava l’ora giusta. In valigia aveva una tuta della sua officina, con scritto {who:frank=Frank|maria=Mary: solo lui la chiamava così|paolo=Paul: solo lui lo chiamava così|rosa=Rose: solo lui la chiamava così|laura=Laura, che si scrive uguale anche laggiù}. Insieme hanno rimesso il tetto al rifugio del valico.",
+        "Perché il valico: di lì si partiva a piedi, prima della ferrovia, e di lì si vede che cosa c’è dopo. Da lassù si vede anche tutta la valle, con i sentieri aperti fin qui."
+      ]
+    },
+    {
+      "id": "frank-7",
+      "number": 7,
+      "title": "Chi ci manca",
+      "years": "",
+      "trail": "trail-village-rosa",
+      "reversed": false,
+      "to": "rosa",
+      "reaches": null,
+      "outline": [
+        "Il cammino: la via dei bambini, dalla piazza su fino alla scuola, oltre il rio, davanti alla cappella e agli alberi piantati uno per ogni nome. Ognuno dei quattro amici fa un tratto.",
+        "La vita: le persone che mancano, raccontate per quello che hanno insegnato e per come ridevano. {hero:Lucia|Lucio} e le sue rose, lo zio Pietro, la mamma, il papà, la nonna, e chi è sceso in pianura lasciando la chiave al vicino.",
+        "Perché questo sentiero: unisce il paese alla scuola, dove i sentieri si incontravano tutti. È il quaderno che {hero} scrive in compagnia, e alla fine sono in cinque a guardare la mulattiera: manca solo quella."
+      ]
+    },
+    {
+      "id": "frank-8",
+      "number": 8,
+      "title": "Di nuovo nel mondo",
+      "years": "2026",
+      "trail": "trail-village-frank",
+      "reversed": false,
+      "to": "frank",
+      "reaches": null,
+      "outline": [
+        "Il cammino: la mulattiera, dalla piazza su per il versante a ovest fino alla porta di casa. È la strada che {child} aveva fatto nel 1955, con la mamma e la valigia legata con lo spago.",
+        "La vita: oggi. I sentieri li abbiamo riaperti noi, una sessione alla volta, e adesso gli amici arrivano fin quassù. Insieme rimettono a posto quello che unisce una casa al mondo: i segni, la passerella, la linea, la luce.",
+        "Perché Marta: i quaderni sono per lei. Quando il telefono riprende voce {hero} la chiama, e lei è già in viaggio. In valigia ha una scatola: le lettere dello zio Pietro."
+      ],
+      "plan": [
+        {
+          "number": 1,
+          "place": "L’orologio",
+          "line": "In piazza, nell’officina che fu del signor Aldo, riparte il grande orologio della stazione, fermo dalla notte della bufera: l’ora giusta la dà l’orologio dello zio Pietro.",
+          "bringsBack": [1, 9, 10]
+        },
+        {
+          "number": 2,
+          "place": "La corriera",
+          "line": "È giorno di mercato e la corriera, ferma da un pezzo in piazza, riparte: con i sentieri aperti c’è di nuovo chi viaggia. Il primo passeggero è l’orologio, che torna alla stazione.",
+          "bringsBack": [2]
+        },
+        {
+          "number": 3,
+          "place": "I segni",
+          "line": "{rosa} ridipinge i segni sulle pietre, e {hero} un cartello con {who:paolo=scritto “Da Paolo è aperto”|*=il suo nome} e la erre girata: questa volta saluta chi arriva.",
+          "bringsBack": [4]
+        },
+        {
+          "number": 4,
+          "place": "La panchina",
+          "line": "Alla prima curva {paolo} mette una panchina che guarda la piazza: così a casa di {hero} si sale con calma, a ogni età.",
+          "bringsBack": [5]
+        },
+        {
+          "number": 5,
+          "place": "La mandria",
+          "line": "Tutti insieme spostano le pietre della frana, e la mandria torna a salire all’alpe. Il nipote di Berto alza il braccio per far passare {hero}, e {hero} fa passare le mucche.",
+          "bringsBack": [6]
+        },
+        {
+          "number": 6,
+          "place": "La passerella",
+          "line": "Sul fosso scavato dalla bufera torna la passerella. {paolo} prepara le assi, {hero} posa l’ultima, e ognuno ci scrive il suo nome con un chiodo.",
+          "bringsBack": [12]
+        },
+        {
+          "number": 7,
+          "place": "La campana",
+          "line": "{maria} tira la corda in paese, e a mezzogiorno la campana si sente fin quassù. Dalle case alte qualcuno risponde: da oggi ci si chiama di nuovo a tavola.",
+          "bringsBack": [8]
+        },
+        {
+          "number": 8,
+          "place": "La linea",
+          "line": "I tecnici del telefono salgono con la corriera e poi a piedi, perché adesso il sentiero c’è. {laura} mostra dove stavano i pali, e in casa di {hero} il telefono fa uno squillo di prova.",
+          "bringsBack": [1]
+        },
+        {
+          "number": 9,
+          "place": "La luce",
+          "line": "Un filo di lampadine sale con la mulattiera, da un palo all’altro. Dalla finestra {hero} vedeva quattro luci: stasera dalle altre case si vede bene la quinta, la sua.",
+          "bringsBack": [11]
+        },
+        {
+          "number": 10,
+          "place": "Il segnale",
+          "line": "Al muretto dove comincia il prato si sveglia il telefonino che Marta {hero:gli|le} aveva regalato: c’è segnale, e arrivano tutti insieme i saluti che lei aveva continuato a mandare.",
+          "bringsBack": [2]
+        },
+        {
+          "number": 11,
+          "place": "La telefonata",
+          "line": "{hero} chiama Marta, e lei risponde al primo squillo: “{hero:Nonno|Nonna}, indovina che ore sono. Sono sotto il grande orologio.” È alla stazione, e la corriera sta partendo.",
+          "bringsBack": [1]
+        },
+        {
+          "number": 12,
+          "place": "La porta di casa",
+          "line": "Marta sale per il sentiero riaperto, con la valigia legata con lo spago e un filone senza una punta. Il sugo è pronto e si mangia in dodici. Sulla mappa il sentiero va avanti, oltre il bordo: adesso {hero} può andare dappertutto.",
+          "bringsBack": [1, 3, 7, 8]
+        }
+      ]
+    },
+    {
+      "id": "frank-9",
+      "number": 9,
+      "title": "Le lettere di Pietro",
+      "years": "",
+      "trail": null,
+      "reversed": false,
+      "to": null,
+      "reaches": null,
+      "outline": [
+        "Il cammino: nessun sentiero nuovo. Si cammina su quelli aperti, per tenerli aperti, e qualche volta oltre il bordo della mappa.",
+        "La vita: quella dello zio Pietro, nelle lettere che Marta ha trovato a Toronto: un uomo di montagna che racconta una città ai suoi. Si leggono insieme, una per volta.",
+        "Perché dopo: gli otto quaderni di {hero} sono scritti. Questo lo ha cominciato un altro, e la storia continua."
+      ]
+    }
+  ]
+}

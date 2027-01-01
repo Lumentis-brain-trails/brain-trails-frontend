@@ -11,6 +11,8 @@ import type { components } from "@/lib/api-types";
 import { wellsOf } from "@/lib/landscape";
 
 export type BrainLandscape = components["schemas"]["BrainLandscapeOut"];
+/** A neurofeedback preset on the map: `presets.focus`, `presets.performance` (V4-0010). */
+export type LandscapePreset = components["schemas"]["BrainLandscapeTargetsOut"];
 export type LandscapeCategory =
   components["schemas"]["BrainLandscapeCategoryOut"];
 

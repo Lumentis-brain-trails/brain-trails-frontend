@@ -32,6 +32,7 @@ import {
   managesMembers,
   useCurrentWorkspace,
 } from "@/lib/workspace";
+import { Roster } from "@/components/clinic/Roster";
 import { Sheet } from "@/components/Sheet";
 import {
   Button,
@@ -60,6 +61,8 @@ export default function SubjectsPage() {
     multi && workspace !== undefined && workspace.kind !== "personal";
   const manager = managesMembers(workspace);
   const words = subjectWords(editionOf(workspace?.kind));
+  // a clinic reads its patients in a table, whoever needs somebody first
+  const clinic = workspace?.kind === "practice";
   const [view, setView] = useState<"mine" | "all">("all");
   const [q, setQ] = useState("");
   const [archived, setArchived] = useState(false);
@@ -69,6 +72,7 @@ export default function SubjectsPage() {
     q,
     archived,
     enabled: organisation,
+    sort: clinic ? "needs" : "newest",
   });
 
   if (!workspace) {
@@ -91,8 +95,14 @@ export default function SubjectsPage() {
 
   const rows = list.data ?? [];
   return (
-    <main className="mx-auto max-w-3xl px-6 py-10">
-      <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
+    <main
+      className={
+        clinic
+          ? "mx-auto max-w-[1240px] px-4 py-6 md:px-8"
+          : "mx-auto max-w-3xl px-6 py-10"
+      }
+    >
+      <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="type-title">{t(`${words}.title`)}</h1>
           <p className="mt-2 max-w-xl text-ink-2">{t(`${words}.intro`)}</p>
@@ -134,18 +144,22 @@ export default function SubjectsPage() {
       </div>
 
       {list.isError && <ErrorBanner message={errorMessage(list.error)} />}
-      <Card inset>
-        {list.isLoading && <Skeleton className="m-5 h-16" />}
-        {list.isSuccess && rows.length === 0 && (
-          <EmptyState
-            title={t(`${words}.empty`)}
-            text={t(`${words}.emptyText`)}
-          />
-        )}
-        {rows.map((s) => (
-          <SubjectRow key={s.id} subject={s} />
-        ))}
-      </Card>
+      {clinic && rows.length > 0 ? (
+        <Roster rows={rows} />
+      ) : (
+        <Card inset>
+          {list.isLoading && <Skeleton className="m-5 h-16" />}
+          {list.isSuccess && rows.length === 0 && (
+            <EmptyState
+              title={t(`${words}.empty`)}
+              text={t(`${words}.emptyText`)}
+            />
+          )}
+          {rows.map((s) => (
+            <SubjectRow key={s.id} subject={s} />
+          ))}
+        </Card>
+      )}
 
       {creating && (
         <NewSubject
@@ -201,7 +215,7 @@ function SubjectRow({ subject: s }: { subject: Subject }) {
       {badges.map((b) => (
         <span
           key={b}
-          className="rounded-full bg-surface-2 px-2.5 py-1 text-[12px] whitespace-nowrap text-ink-2"
+          className="rounded-full bg-surface-2 px-2.5 py-1 text-[13px] whitespace-nowrap text-ink-2"
         >
           {b}
         </span>

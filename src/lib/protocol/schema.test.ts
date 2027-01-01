@@ -15,11 +15,13 @@ import { parseProtocol, safeParseProtocol } from "./schema";
 describe("registry", () => {
   test("registers the built-in kinds", () => {
     expect(knownKinds()).toEqual([
+      "artefact-check",
       "audio",
       "baseline",
       "breathing",
       "coding",
       "countdown",
+      "exercise",
       "fixation",
       "flanker",
       "go-no-go",
@@ -129,7 +131,7 @@ describe("parseProtocol", () => {
     if (!result.ok) {
       expect(result.error).toMatch(/unknown kind "teleport"/);
       expect(result.error).toMatch(
-        /breathing, coding, countdown, fixation, flanker, go-no-go, heartbeat/
+        /breathing, coding, countdown, exercise, fixation, flanker, go-no-go, heartbeat/
       );
     }
   });

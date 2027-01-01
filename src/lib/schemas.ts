@@ -99,6 +99,10 @@ export const accountSchema = z.object({
     .max(PASSWORD_MAX_LENGTH, key("passwordTooLong")),
 });
 
+/** A password forgotten: the address first, then the new password on its own. */
+export const emailSchema = accountSchema.pick({ email: true });
+export const passwordSchema = accountSchema.pick({ password: true });
+
 /**
  * The four answers registration does ask for.
  *
@@ -133,6 +137,8 @@ export const basicsSchema = z
 export type ProfileForm = z.output<typeof profileSchema>;
 export type ProfileFormInput = z.input<typeof profileSchema>;
 export type AccountForm = z.output<typeof accountSchema>;
+export type EmailForm = z.output<typeof emailSchema>;
+export type PasswordForm = z.output<typeof passwordSchema>;
 export type BasicsForm = z.output<typeof basicsSchema>;
 
 /** An empty string means "not answered", which the API spells `null`. */

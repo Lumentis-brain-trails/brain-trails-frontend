@@ -86,7 +86,22 @@ function BandRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
   const pictureRef = useRef<HTMLElement | null>(null);
   // what an animation reads on every frame; the video is written to directly
   const frameRef = useRef<FeedbackFrame>(
-    restingFrame(engine.restingBrightness)
+    restingFrame(engine.restingBrightness, engine.currentPhase, false)
+  );
+  const hud = useMemo(
+    () => ({
+      calibrating: t("neurofeedback.status.calibrating"),
+      extended: t("neurofeedback.status.extended"),
+      onCourse: t("neurofeedback.status.onCourse"),
+      notes: {
+        amplitude: t("neurofeedback.held.amplitude"),
+        muscle: t("neurofeedback.held.muscle"),
+        flat: t("neurofeedback.held.flat"),
+        gap: t("neurofeedback.held.gap"),
+        no_map: t("neurofeedback.held.no_map"),
+      },
+    }),
+    [t]
   );
   const [notice, setNotice] = useState<Notice>(signal ? null : "unavailable");
   const game = useGameRound({
@@ -173,6 +188,10 @@ function BandRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
             blurPx: u.blurPx,
             inTarget: u.inTarget,
             phase: u.phase,
+            progress: engine.phaseProgress,
+            baselineExtended: engine.isBaselineExtended,
+            waitingForLive: false,
+            held: u.gated,
           };
           const el = pictureRef.current;
           if (el)
@@ -358,6 +377,7 @@ function BandRenderer(ctx: TaskContext<NeurofeedbackConfig>) {
         pictureRef.current = el;
       }}
       videoStyle={style}
+      hud={hud}
       game={game}
       minLevel={config.min_level}
       reducedMotion={ctx.reducedMotion}

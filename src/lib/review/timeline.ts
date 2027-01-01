@@ -221,6 +221,9 @@ export const TICK_TYPES = new Set([
   "quality_recover",
   "pause",
   "resume",
+  "artefact_span_start",
+  "artefact_span_end",
+  "artefact_mark",
 ]);
 
 export function ticks(events: WireEvent[]): { t: number; type: string }[] {

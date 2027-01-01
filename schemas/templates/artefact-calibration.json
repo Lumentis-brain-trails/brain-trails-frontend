@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "manifest": {
+    "content_warning": null,
+    "requires_consent": false,
+    "consent_text": null,
+    "min_quality": 0.4
+  },
+  "root": {
+    "type": "sequence",
+    "id": "root",
+    "order": "fixed",
+    "children": [
+      {
+        "type": "block",
+        "id": "intro",
+        "kind": "instructions",
+        "label": "How it works",
+        "config": {
+          "lines": [
+            {
+              "text": "Trigger controlled baselines and movements to verify EEG preprocessing.",
+              "holdMs": 2500
+            },
+            {
+              "text": "Eyes closed and Eyes open run for one minute, stamp start and stop markers, and end with a tone.",
+              "holdMs": 3000
+            },
+            {
+              "text": "For countdown actions, perform the movement right when the countdown reaches NOW.\nYou can download the exact millisecond sequence as CSV or JSON at any time.",
+              "holdMs": 3000
+            }
+          ],
+          "advance": { "mode": "key", "label": "Open board" }
+        }
+      },
+      {
+        "type": "block",
+        "id": "calibration",
+        "kind": "artefact-check",
+        "label": "Artefact check",
+        "condition": "artefact_calibration",
+        "main": true,
+        "config": {
+          "countdown_s": 3,
+          "eye_span_s": 60,
+          "end_tone": true
+        }
+      }
+    ]
+  }
+}

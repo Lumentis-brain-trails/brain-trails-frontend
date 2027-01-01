@@ -31,17 +31,12 @@ import {
   setLocale,
 } from "@/i18n/locales";
 
-export function LanguageSwitch({
-  variant = "segmented",
-  account = false,
-  className,
-}: {
-  variant?: "segmented" | "links";
-  account?: boolean;
-  className?: string;
-}) {
-  const t = useTranslations("language");
-  const current = useLocale();
+/** The language the reader has, and choosing another at once (see above for `account`). */
+export function useLanguage(account: boolean): {
+  current: AppLocale;
+  choose: (locale: AppLocale) => void;
+} {
+  const current = useLocale() as AppLocale;
   const router = useRouter();
   const queryClient = useQueryClient();
   const [, startTransition] = useTransition();
@@ -63,6 +58,20 @@ export function LanguageSwitch({
     }
     startTransition(() => router.refresh());
   }
+  return { current, choose };
+}
+
+export function LanguageSwitch({
+  variant = "segmented",
+  account = false,
+  className,
+}: {
+  variant?: "segmented" | "links";
+  account?: boolean;
+  className?: string;
+}) {
+  const t = useTranslations("language");
+  const { current, choose } = useLanguage(account);
 
   if (variant === "links") {
     return (

@@ -140,6 +140,12 @@ const BY_KIND: Record<string, Record<string, FieldDoc>> = {
     isiMs: { advanced: true },
     gapMs: { advanced: true },
   },
+  exercise: {
+    exercise: {},
+    round_s: {},
+    // a study that fixes the step for everyone; otherwise the person's own level
+    level: { advanced: true },
+  },
   coding: {
     duration_s: {},
     practice: {},
@@ -189,6 +195,11 @@ const BY_KIND: Record<string, Record<string, FieldDoc>> = {
     shuffle: {},
     confidence: {},
     ready_s: { advanced: true },
+  },
+  "artefact-check": {
+    countdown_s: {},
+    eye_span_s: {},
+    end_tone: {},
   },
   breathing: {
     cycles: {},

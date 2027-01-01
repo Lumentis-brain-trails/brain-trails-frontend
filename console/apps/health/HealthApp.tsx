@@ -19,6 +19,7 @@ import { useSnapshot } from "@console/components/data";
 import { EnvProvider, useOps, useOpsEnv } from "@console/components/env";
 import { type Schemas, query } from "@console/lib/client";
 import type { AppPageProps } from "@console/lib/manifest";
+import { Alarms } from "./Alarms";
 import {
   type Container,
   type JobsPayload,
@@ -92,6 +93,7 @@ function JobsBody({ p, age }: { p: JobsPayload; age: number }) {
   const kinds = Object.keys(p.queue);
   return (
     <>
+      <Alarms alarms={p.alarms} />
       <div className="grid grid-cols-2 gap-4 px-5 py-4 sm:grid-cols-5">
         <Figure label={t("queued")} value={p.queued} />
         <Figure
@@ -180,6 +182,7 @@ function JobsBody({ p, age }: { p: JobsPayload; age: number }) {
           t("def.stale", { minutes: p.stale_minutes }),
           t("def.loop", { attempts: p.max_attempts }),
           t("def.failed"),
+          t("def.alarms"),
         ]}
       />
     </>

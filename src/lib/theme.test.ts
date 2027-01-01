@@ -3,7 +3,10 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
   CHART_THEMES,
   THEME_BOOT_SCRIPT,
+  themeBootScript,
   THEME_STORAGE_KEY,
+  forgetTheme,
+  pinTheme,
   readTheme,
   setTheme,
   trailColorscale,
@@ -36,6 +39,7 @@ const settle = () => act(() => Promise.resolve());
 beforeEach(() => {
   window.localStorage.clear();
   delete document.documentElement.dataset.theme;
+  delete document.documentElement.dataset.themeDefault;
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -52,6 +56,25 @@ describe("boot script", () => {
     new Function(THEME_BOOT_SCRIPT)();
     expect(document.documentElement.dataset.theme).toBe("dark");
   });
+
+  test("the console opens dark on a light system, and keeps a stored light", () => {
+    stubMatchMedia(false);
+    new Function(themeBootScript("dark"))();
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(document.documentElement.dataset.themeDefault).toBe("dark");
+    window.localStorage.setItem(THEME_STORAGE_KEY, "light");
+    new Function(themeBootScript("dark"))();
+    expect(document.documentElement.dataset.theme).toBe("light");
+  });
+});
+
+test("a site with an appearance of its own goes back to it, not to the system's", () => {
+  stubMatchMedia(false);
+  new Function(themeBootScript("dark"))();
+  pinTheme("light");
+  expect(document.documentElement.dataset.theme).toBe("light");
+  pinTheme(null);
+  expect(document.documentElement.dataset.theme).toBe("dark");
 });
 
 describe("useTheme", () => {
@@ -84,6 +107,36 @@ describe("useTheme", () => {
 
     unmount();
     expect(media.listeners.size).toBe(0);
+  });
+});
+
+describe("holding and forgetting", () => {
+  test("forgetting the choice follows the system again", () => {
+    stubMatchMedia(true);
+    setTheme("light");
+    expect(readTheme()).toBe("light");
+    forgetTheme();
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
+    expect(readTheme()).toBe("dark");
+  });
+
+  test("a room holds the document at its appearance, and gives the choice back", async () => {
+    const media = stubMatchMedia(false);
+    const { result, unmount } = renderHook(() => useTheme());
+    setTheme("light");
+    act(() => pinTheme("dark"));
+    await settle();
+    expect(result.current).toBe("dark");
+    // held: neither the system nor forgetting the choice moves it
+    act(() => forgetTheme());
+    act(() => media.flip(false));
+    await settle();
+    expect(result.current).toBe("dark");
+    // the stored choice was never touched by the hold itself
+    act(() => pinTheme(null));
+    await settle();
+    expect(result.current).toBe("light");
+    unmount();
   });
 });
 

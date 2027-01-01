@@ -16,7 +16,7 @@ import type { EegPacket } from "@/lib/neurofeedback/engine";
 import type { LandscapePoint } from "@/lib/neurofeedback/landscape";
 import type { RunCarry } from "@/lib/neurofeedback/rounds";
 import type { MotionSample } from "@/lib/neurofeedback/stillness";
-import type { MarkerDraft, MarkerMeta } from "./marker";
+import type { Marker, MarkerDraft, MarkerMeta } from "./marker";
 import type { TrialRecord } from "./metrics";
 
 /**
@@ -66,9 +66,10 @@ export interface AdjustmentPort {
  *
  * `atHostMs` lets a task offer the timestamp it actually observed - a rAF frame time or
  * an input event's `timeStamp` - rather than the moment the handler happened to run. The
- * runner converts it; a task never reads a clock itself (decision V2-0002).
+ * runner converts it and returns the stamped `Marker` (unit tests may pass a mock that
+ * returns void); a task never reads a clock itself (decision V2-0002).
  */
-export type Emit = (draft: MarkerDraft, atHostMs?: number) => void;
+export type Emit = (draft: MarkerDraft, atHostMs?: number) => Marker | void;
 
 export interface TaskResult {
   stepId: string;
@@ -90,8 +91,45 @@ export interface TaskContext<C = unknown> {
   /** True when the participant asked for less motion, or the OS did. */
   reducedMotion: boolean;
   /**
+   * The ground a drawn task uses. Absent in a protocol run: the black stage, as every
+   * EEG task. The training app passes the person's own appearance (V5 ux.md, UQ2).
+   */
+  appearance?: "light" | "dark";
+  /**
+   * True where the person plays on their own and may pause the task and leave it (the
+   * training app). Absent in a protocol run, which the runner or an operator holds. Only
+   * `exercise` reads it: it shows a pause control and pauses when the page is hidden.
+   */
+  pausable?: boolean;
+  /**
+   * What the pause's way out is called, when leaving the task ends more than the task
+   * (a session of several exercises: "Stop for today"). The exercise's own words
+   * ("Leave the game") when absent.
+   */
+  leaveLabel?: string;
+  /**
+   * What an exercise's button after a round says when the host opens something next
+   * (today's next game on the trail: "Avanti: Il pranzo per dodici"). Only `exercise`
+   * reads it; the exercise's own way back when absent.
+   */
+  nextLabel?: string;
+  /**
+   * A measurement round (backend L6): the step ends with its first finished round, so
+   * the exercise's own "another round" is never reached. Only `exercise` reads it.
+   */
+  singleRound?: boolean;
+  /**
+   * A program's training game: though the server set its level, it is handed the
+   * person's rounds, so that it starts near where they last got to and not from the
+   * easiest value, and its rounds are kept for the next time. Not set for a
+   * measurement round (it starts from scratch, to compare with itself over time) nor
+   * for a carer's own protocol (V5-0003). Only `exercise` reads it.
+   */
+  warm?: boolean;
+  /**
    * The live EEG; absent when no headband streams. Only `neurofeedback` reads it: no
-   * other kind may show anything derived from the signal during a run (V3-0007).
+   * other kind may show anything derived from the signal during a run (V3-0007), save
+   * `artefact-check`, the calibration block that draws the raw traces for the operator.
    */
   signal?: EegFeed;
   /**
@@ -101,7 +139,7 @@ export interface TaskContext<C = unknown> {
   position?: PositionFeed;
   /** The operator's adjustments of this step; absent without a console. */
   adjustments?: AdjustmentPort;
-  /** The head's movement (V4-0013); absent without motion packets. `neurofeedback` only. */
+  /** The head's movement (V4-0013); absent without motion packets (`neurofeedback`, `artefact-check`). */
   motion?: MotionFeed;
   /**
    * What the run's earlier neurofeedback blocks leave the next one: a carried threshold,

@@ -55,6 +55,58 @@ function AppHeader({
 }
 
 /**
+ * A full-window app (`fullWindow`): it covers the console, under a thin bar with a way
+ * back to the console, the app's name, and whatever the bar carries (the environment
+ * switch). The bar stays the environment's colour, so prod is never mistaken for dev.
+ */
+function FullWindow({
+  bar,
+  children,
+}: {
+  bar: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="fixed inset-0 z-30 flex flex-col bg-surface">
+      {bar}
+      <div className="flex min-h-0 flex-1 flex-col overflow-auto">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** The thin bar of a full-window app: back to the console, its name, `children`. */
+function FullWindowBar({
+  slug,
+  name,
+  semver,
+  children,
+}: {
+  slug: string;
+  name: string;
+  semver: string;
+  children?: React.ReactNode;
+}) {
+  const t = useTranslations("console.app");
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <Link href="/" className="text-[13px] text-ink-2 hover:text-ink">
+        {t("backToConsole")}
+      </Link>
+      <h1 className="font-display text-[15px] font-semibold">{name}</h1>
+      {children}
+      <Link
+        href={`${appPath(slug)}/about`}
+        className="ml-auto text-[13px] text-ink-2 hover:text-ink"
+      >
+        {t("versionAbout", { semver })}
+      </Link>
+    </div>
+  );
+}
+
+/**
  * An app that reads product data (backend OPS-0005): the environment switch in its
  * header, the environment's colour on the header, and every read inside naming the
  * environment. The page remounts on a switch, so nothing read on one environment stays
@@ -66,15 +118,34 @@ function EnvApp({
   name,
   semver,
   Page,
+  fullWindow = false,
 }: {
   slug: string;
   name: string;
   semver: string;
   Page: React.ComponentType<AppPageProps>;
+  fullWindow?: boolean;
 }) {
   const envs = useEnvs(true);
   const { env, choose } = useAppEnv(slug, envs.data);
   if (envs.isPending) return <Skeleton className="h-64" />;
+  if (fullWindow && envs.data && env) {
+    return (
+      <FullWindow
+        bar={
+          <EnvBand env={env} home={envs.data.home} flush>
+            <FullWindowBar slug={slug} name={name} semver={semver}>
+              <EnvSwitch envs={envs.data} value={env} onChange={choose} />
+            </FullWindowBar>
+          </EnvBand>
+        }
+      >
+        <EnvProvider env={env} home={envs.data.home}>
+          <Page key={env} semver={semver} />
+        </EnvProvider>
+      </FullWindow>
+    );
+  }
   if (!envs.data || !env) {
     return (
       <div>
@@ -168,6 +239,7 @@ export default function AppPage() {
           name={app.data.name}
           semver={current}
           Page={Page}
+          fullWindow={manifest.fullWindow}
         />
       </Suspense>
     );

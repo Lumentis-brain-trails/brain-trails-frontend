@@ -1,11 +1,11 @@
 /**
  * The map picture of a landscape neurofeedback block (Andrea, 2026-12-12): the person's
- * landscape from above, the targets, the navigation field faintly, and a point that
- * glides from window to window leaving a trail.
+ * landscape from above, the targets, the navigation field, and a point that glides from
+ * window to window leaving a tapered glowing trail.
  *
  * Pure geometry and colour, so the canvas component only paints: the map's frame in a
- * box (`fitMap`), the wells as RGBA pixels (`wellPixels`), the point's glide (`glide`)
- * and the trail it leaves (`TrailBuffer`).
+ * box (`fitMap`), the topographic relief-shaded wells as RGBA pixels (`wellPixels`), the
+ * point's glide (`glide`) and the trail it leaves (`TrailBuffer`).
  */
 
 import { wellsOf } from "@/lib/landscape";
@@ -88,7 +88,7 @@ export function fitMap(
   bounds: readonly number[],
   width: number,
   height: number,
-  pad = 16
+  pad = 24
 ): MapFrame {
   const [x0, x1, y0, y1] = bounds;
   const size = Math.max(1, Math.min(width, height) - 2 * pad);
@@ -110,12 +110,16 @@ export function fitMap(
   };
 }
 
-/** Deep to shallow: the wells' colours, night blue at the bottom to pale teal at the rim. */
+/**
+ * Perceptual bathymetric ramp: deep midnight-indigo well floor -> sapphire -> luminous
+ * teal -> warm seafoam rim (`z = 0` deepest well, `z = 1` shallow shore).
+ */
 const STOPS: readonly [number, [number, number, number]][] = [
-  [0, [26, 34, 86]],
-  [0.35, [36, 92, 150]],
-  [0.7, [52, 160, 170]],
-  [1, [150, 214, 200]],
+  [0, [18, 28, 74]],
+  [0.25, [28, 72, 134]],
+  [0.55, [40, 136, 164]],
+  [0.82, [82, 186, 184]],
+  [1, [166, 224, 206]],
 ];
 
 function ramp(t: number): [number, number, number] {
@@ -138,14 +142,8 @@ function ramp(t: number): [number, number, number] {
 /**
  * The wells as RGBA pixels, `scale` times the grid's resolution, row 0 at the top (the
  * grid's last row): explored ground coloured by its height on the wells' scale
- * (`wellsOf`: deep is dark), the plateau never reached transparent, so the black stage
- * shows through.
- *
- * Drawn at the grid's own 160 x 160 and stretched over a screen, the map came out soft
- * all over (Andrea, 2026-12-15: "the whole image is blurred"). So the heights and the
- * explored mask are interpolated bilinearly here, at `scale` times the grid, and the
- * edge of the explored ground is cut where the interpolated mask crosses one half, with
- * a one-pixel ramp: smooth slopes, crisp shores.
+ * (`wellsOf`: deep is dark), shaded with NW directional relief and subtle iso-energy
+ * contour lines when upsampled (`scale >= 2`), and the unexplored plateau left clear.
  */
 export function wellPixels(
   ground: MapGround,
@@ -163,6 +161,7 @@ export function wellPixels(
   const data = new Uint8ClampedArray(new ArrayBuffer(width * height * 4));
   const known = (j: number, i: number) => (wells.explored[j]?.[i] ? 1 : 0);
   const zAt = (j: number, i: number) => wells.z[j]?.[i] ?? 1;
+
   for (let py = 0; py < height; py += 1) {
     const gy = py / k;
     const j0 = Math.min(ny - 2, Math.floor(gy));
@@ -171,36 +170,74 @@ export function wellPixels(
       const gx = px / k;
       const i0 = Math.min(nx - 2, Math.floor(gx));
       const fx = gx - i0;
+      const k00 = known(j0, i0);
+      const k10 = known(j0, i0 + 1);
+      const k01 = known(j0 + 1, i0);
+      const k11 = known(j0 + 1, i0 + 1);
       const w00 = (1 - fx) * (1 - fy);
       const w10 = fx * (1 - fy);
       const w01 = (1 - fx) * fy;
       const w11 = fx * fy;
-      const m =
-        w00 * known(j0, i0) +
-        w10 * known(j0, i0 + 1) +
-        w01 * known(j0 + 1, i0) +
-        w11 * known(j0 + 1, i0 + 1);
+      const m = w00 * k00 + w10 * k10 + w01 * k01 + w11 * k11;
       if (m < 0.35) continue;
-      // the height of the explored corners only: the plateau's 1 would pale the shore
+
+      const z00 = zAt(j0, i0);
+      const z10 = zAt(j0, i0 + 1);
+      const z01 = zAt(j0 + 1, i0);
+      const z11 = zAt(j0 + 1, i0 + 1);
+
+      // Height of the explored corners only: the plateau's 1 would pale the shore
       const wz =
-        w00 * known(j0, i0) * zAt(j0, i0) +
-        w10 * known(j0, i0 + 1) * zAt(j0, i0 + 1) +
-        w01 * known(j0 + 1, i0) * zAt(j0 + 1, i0) +
-        w11 * known(j0 + 1, i0 + 1) * zAt(j0 + 1, i0 + 1);
-      const [r, g, b] = ramp(wz / m);
-      // the row of grid row gy, counted from the top
+        w00 * k00 * z00 + w10 * k10 * z10 + w01 * k01 * z01 + w11 * k11 * z11;
+      const zVal = wz / m;
+      let [r, g, b] = ramp(zVal);
+
+      if (k >= 2) {
+        // Bilinear slope for subtle NW Lambertian hillshading (gives wells 3D depth)
+        const dzdx = (1 - fy) * (z10 - z00) + fy * (z11 - z01);
+        const dzdy = (1 - fx) * (z01 - z00) + fx * (z11 - z10);
+        const shade = Math.max(0.84, Math.min(1.16, 1 + (-dzdx + dzdy) * 2.4));
+        r = Math.min(255, Math.round(r * shade));
+        g = Math.min(255, Math.round(g * shade));
+        b = Math.min(255, Math.round(b * shade));
+
+        // Crisp iso-energy topographic contour lines every dz = 0.14
+        const step = 0.14;
+        const gradMag = Math.max(1e-4, Math.hypot(dzdx, dzdy) / k);
+        const distToIso =
+          Math.abs(zVal / step - Math.round(zVal / step)) * step;
+        const pxDist = distToIso / gradMag;
+        if (pxDist < 0.95 && zVal > 0.03 && zVal < 0.96) {
+          const cMix = (1 - pxDist / 0.95) * 0.24;
+          r = Math.round(r * (1 - cMix) + 225 * cMix);
+          g = Math.round(g * (1 - cMix) + 248 * cMix);
+          b = Math.round(b * (1 - cMix) + 255 * cMix);
+        }
+
+        // Luminous shoreline rim where explored terrain meets the dark outer stage
+        if (m < 0.62) {
+          const rim = 1 - Math.abs(m - 0.48) / 0.14;
+          if (rim > 0) {
+            const sMix = rim * 0.28;
+            r = Math.round(r * (1 - sMix) + 170 * sMix);
+            g = Math.round(g * (1 - sMix) + 236 * sMix);
+            b = Math.round(b * (1 - sMix) + 232 * sMix);
+          }
+        }
+      }
+
       const o = ((height - 1 - py) * width + px) * 4;
       data[o] = r;
       data[o + 1] = g;
       data[o + 2] = b;
-      data[o + 3] = Math.round(255 * Math.min(1, (m - 0.35) / 0.3));
+      data[o + 3] = Math.round(255 * Math.min(1, (m - 0.35) / 0.26));
     }
   }
   return { width, height, data };
 }
 
 /** Seconds for the drawn point to cover most of the way to a new position. */
-export const GLIDE_TAU_S = 0.7;
+export const GLIDE_TAU_S = 0.65;
 
 /**
  * One frame of the point's glide toward `to` over `dtS`: an exponential ease, so a

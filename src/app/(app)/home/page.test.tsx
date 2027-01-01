@@ -8,7 +8,9 @@ import HomePage from "./page";
 const get = vi.fn();
 vi.mock("@/lib/api", async (orig) => ({
   ...(await orig<typeof import("@/lib/api")>()),
-  api: { get: (p: string) => get(p) },
+  api: {
+    get: (p: string) => get(p),
+  },
 }));
 
 const state: {
@@ -50,7 +52,8 @@ test("a practice waits for its flags: no personal home, no recordings call", asy
   await act(() => new Promise((r) => setTimeout(r, 0)));
   expect(screen.queryByText(messages.home.start.title)).toBeNull();
   expect(screen.queryByText("clinic home")).toBeNull();
-  expect(get).not.toHaveBeenCalled();
+  // the app's flags are asked (`config`), the workspace's recordings are not
+  expect(get).not.toHaveBeenCalledWith("recordings?workspace=w1");
 
   state.config = { isPending: false, data: { features: { therapy: true } } };
   view.rerender(
@@ -63,7 +66,8 @@ test("a practice waits for its flags: no personal home, no recordings call", asy
   expect(await screen.findByText("clinic home")).toBeTruthy();
   expect(screen.queryByText(messages.home.start.title)).toBeNull();
   await act(() => new Promise((r) => setTimeout(r, 0)));
-  expect(get).not.toHaveBeenCalled();
+  // the app's flags are asked (`config`), the workspace's recordings are not
+  expect(get).not.toHaveBeenCalledWith("recordings?workspace=w1");
 });
 
 test("a personal workspace opens on its own home without waiting for flags", async () => {
@@ -73,4 +77,18 @@ test("a personal workspace opens on its own home without waiting for flags", asy
   expect(await screen.findByText(messages.home.start.title)).toBeTruthy();
   await act(() => new Promise((r) => setTimeout(r, 0)));
   expect(get).toHaveBeenCalledWith("recordings?workspace=w0");
+});
+
+test("with the entitlements flag off the home is as before, and asks no tier", async () => {
+  state.workspace = { id: "w0", kind: "personal" };
+  state.config = { isPending: false, data: { features: {} } };
+  get.mockImplementation(async (path: string) =>
+    path === "config" ? { features: { exercises: true, programs: true } } : []
+  );
+  renderHome();
+  expect(await screen.findByText(messages.home.start.title)).toBeTruthy();
+  await act(() => new Promise((r) => setTimeout(r, 0)));
+  expect(get).toHaveBeenCalledWith("recordings?workspace=w0");
+  expect(get).not.toHaveBeenCalledWith("me/entitlements");
+  expect(get).not.toHaveBeenCalledWith("me/program");
 });
