@@ -359,6 +359,7 @@ export const CLASSIFIERS = [
   "svm_rbf",
   "lda",
   "random_forest",
+  "mlp",
 ] as const;
 
 export const STATS_TESTS = [

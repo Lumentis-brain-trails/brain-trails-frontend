@@ -1609,7 +1609,16 @@
             "kpiConditions": "Condizioni / etichette disponibili",
             "kpiCapabilities": "Passi di pipeline applicabili",
             "tabularNote": "Fornisce righe di misure ed etichette: supporta test di ipotesi, Modelli Misti, riconoscimento ML, PCA/t-SNE e Mappe di Stato.",
-            "featuresHeading": "Colonne di misure passate alla pipeline"
+            "featuresHeading": "Colonne di misure passate alla pipeline",
+            "covTitle": "Covariate cliniche e questionari (REDCap / CSV)",
+            "covSub": "Unisci sonno, PHQ-9, età o farmaci ai soggetti EEG pseudonimizzati.",
+            "covOpen": "+ Unisci covariate",
+            "covClose": "Chiudi",
+            "covSourceLabel": "Origine covariate",
+            "covRedcap": "Token API REST REDCap",
+            "covCsv": "Tabella CSV / TSV",
+            "covSubmit": "Unisci ai soggetti EEG",
+            "covMergedToast": "Covariate cliniche unite ai soggetti del dataset."
           },
           "explorer": {
             "title": "Esploratore del dataset e radar anomalie",
@@ -1648,6 +1657,9 @@
             "meta": "{n} partecipanti · {channels}",
             "fetchButton": "Importa nello Studio",
             "quirkBadge": "Anomalia documentata:",
+            "openneuroTitle": "Trasmetti qualsiasi studio EEG OpenNeuro (Nessuna chiave richiesta)",
+            "openneuroSub": "Legge file .edf BIDS e participants.tsv direttamente dall'archivio pubblico OpenNeuro nel tuo spazio di lavoro.",
+            "openneuroStreamButton": "Importa da OpenNeuro",
             "items": {
               "openneuro_srm_resting": {
                 "title": "Riposo Occhi Chiusi contro Occhi Aperti (SRM)",
@@ -1704,6 +1716,20 @@
             "postgresUri": "Stringa di connessione Postgres in sola lettura",
             "postgresHint": "Usa un ruolo che può solo leggere. Il servizio la conserva cifrata.",
             "table": "Tabella o vista",
+            "neonBranch": "Branch / snapshot Neon (facoltativo)",
+            "edfLabel": "Etichetta condizione predefinita (se assente nel nome BIDS)",
+            "edfFiles": "Seleziona una o più registrazioni .edf",
+            "edfHint": "Estrae potenze spettrali su finestre di 4 s e pendenza 1/f; i nomi BIDS sub-XX_task-YY vengono riconosciuti.",
+            "edfReady": "{n} registrazioni .edf pronte per l'importazione.",
+            "redcapUrl": "URL API REDCap istituzionale",
+            "redcapToken": "Token API progetto REDCap",
+            "s3Hint": "Connettore avanzato facoltativo per bucket privati su AWS S3, DRAC Arbutus Cloud, CSC Allas, SURF o DANDI pubblico.",
+            "s3Bucket": "Nome del bucket",
+            "s3Prefix": "Prefisso cartella",
+            "s3Endpoint": "URL endpoint S3 personalizzato (Arbutus / cloud UE; vuoto per AWS)",
+            "s3Region": "Regione",
+            "s3AccessKey": "Chiave di accesso (vuoto per bucket pubblici)",
+            "s3SecretKey": "Chiave segreta (vuoto per bucket pubblici)",
             "mapping": "Mappatura delle colonne",
             "personCol": "Colonna della persona",
             "labelCol": "Colonna dell'etichetta",
@@ -1715,9 +1741,13 @@
             "connect": "Collega",
             "connected": "{name} collegato ({rows} righe).",
             "kinds": {
-              "csv_table": "CSV caricato o incollato",
+              "edf_upload": "Carica i miei file EEG (.edf / .edf+)",
+              "csv_table": "Carica o incolla CSV / TSV",
+              "openneuro_s3": "Flusso pubblico S3 OpenNeuro",
+              "postgres_readonly": "Neon / Postgres in sola lettura",
+              "redcap_api": "Progetto clinico REDCap (token API)",
               "https_csv": "CSV a un indirizzo HTTPS",
-              "postgres_readonly": "Postgres in sola lettura"
+              "s3_bucket": "Avanzato: Bucket cloud S3 (AWS / Arbutus / UE / DANDI)"
             },
             "visibilities": {
               "private": "Privato",
@@ -2156,6 +2186,89 @@
           "unsaved": "Modifiche non salvate",
           "nameLabel": "Nome dell'esperimento",
           "unsavedPrompt": "Questo esperimento ha modifiche non salvate. Scartarle? Premi Annulla per tornare indietro e salvare."
+        },
+        "compute": {
+          "headerDefault": "Calcolo: Studio Cloud",
+          "headerActive": "Calcolo: {name}",
+          "title": "Risorse di calcolo e runner HPC",
+          "subtitle": "Esegui analisi rapide su Lumentis Studio Cloud, oppure invia addestramenti ML e reti neurali ai cluster canadesi DRAC, Arbutus Cloud, US Neuroscience Gateway (SDSC Expanse), AWS Batch o EBRAINS EuroHPC.",
+          "inlineBadge": "Predefinito · Istantaneo",
+          "inlineTitle": "Lumentis Studio Cloud (CPU integrata)",
+          "inlineDesc": "Zero configurazione — esegue test di ipotesi, Modelli Misti, ML classico e reti neurali leggere in pochi secondi.",
+          "selectedBadge": "Attivo ✓",
+          "selectButton": "Usa per esecuzioni",
+          "verifyButton": "Verifica",
+          "removeButton": "Rimuovi",
+          "addResourceButton": "+ Aggiungi risorsa di calcolo (DRAC / Cloud / NSG / EuroHPC)",
+          "addHeading": "Collega una risorsa di calcolo",
+          "cancelButton": "Annulla",
+          "kindLabel": "Piattaforma e regione",
+          "nameLabel": "Nome visualizzato",
+          "saveTargetButton": "Salva e seleziona risorsa",
+          "createdToast": "Risorsa di calcolo {name} collegata.",
+          "kinds": {
+            "drac_globus_slurm": {
+              "region": "Canada · DRAC Slurm",
+              "short": "Cluster DRAC (Narval / Rorqual / Fir / Nibi / Trillium)",
+              "guide": "Conforme alle regole dei nodi di login Alliance Canada: nessun demone permanente in background. Prepara i file tramite Globus Transfer (facoltativo) e genera un comando SSH Duo sbatch di 1 riga che gira offline su $SLURM_TMPDIR."
+            },
+            "arbutus_https": {
+              "region": "VM Cloud Canada / USA / UE",
+              "short": "VM Cloud persistente (DRAC Arbutus RAS / NSF Jetstream2 / SURF)",
+              "guide": "Esecuzione diretta HTTPS in 1 clic su una VM cloud accademica sempre attiva con 'python scripts/bt_runner.py serve' — nessuna attesa Duo o coda Slurm."
+            },
+            "nsg_rest": {
+              "region": "Stati Uniti · NIH / NSF",
+              "short": "Neuroscience Gateway (NSG-R su SDSC Expanse + $NEMARPATH)",
+              "guide": "Ore di supercalcolo gratuite per ricercatori accademici tramite API REST nsgportal.org, con tutti i dataset EEG-BIDS OpenNeuro già montati in $NEMARPATH."
+            },
+            "aws_batch": {
+              "region": "Commerciale / NIH STRIDES",
+              "short": "Amazon AWS Batch + S3 GPU/CPU elastico",
+              "guide": "Scala da zero su richiesta: carica il JobBundle sul tuo bucket S3, avvia un job AWS Batch e raccoglie i risultati automaticamente."
+            },
+            "ebrains_unicore": {
+              "region": "Europa · EBRAINS / EuroHPC",
+              "short": "EBRAINS Fenix ed EuroHPC (UNICORE OIDC REST)",
+              "guide": "Invio diretto OIDC REST verso JSC Jülich, CSCS Alps, CINECA Leonardo, BSC MareNostrum 5 o CSC LUMI con piena residenza dati GDPR UE."
+            }
+          },
+          "fields": {
+            "cluster": "Cluster DRAC",
+            "slurmAccount": "Allocazione Slurm",
+            "sshUser": "Utente CCDB",
+            "scratchDir": "Cartella job $SCRATCH",
+            "projectDatasetDir": "Cartella BIDS $PROJECT (facoltativa)",
+            "gpus": "GPU",
+            "cpus": "CPU",
+            "memGb": "RAM (GB)",
+            "walltime": "Tempo massimo",
+            "globusEndpoint": "UUID endpoint Globus (facoltativo)",
+            "globusToken": "Token Globus Transfer (facoltativo)",
+            "endpointUrl": "URL HTTPS del worker",
+            "bearerToken": "Token segreto del runner",
+            "nsgUsername": "Utente NSG",
+            "nsgPassword": "Password NSG",
+            "nsgAppkey": "Chiave applicazione NSG-R",
+            "nemarAccession": "ID OpenNeuro $NEMARPATH (facoltativo)",
+            "awsRegion": "Regione AWS",
+            "s3Bucket": "Bucket S3 di appoggio",
+            "jobQueue": "Coda job Batch",
+            "jobDefinition": "Definizione job Batch",
+            "awsAccessKey": "Access Key ID AWS",
+            "awsSecretKey": "Secret Access Key AWS",
+            "unicoreSiteUrl": "URL sito REST UNICORE",
+            "ebrainsToken": "Token OIDC EBRAINS"
+          },
+          "banner": {
+            "syncButton": "Sincronizza stato remoto",
+            "downloadBundle": "Scarica Slurm + JobBundle",
+            "uploadResult": "Carica result.json",
+            "dracStepHint": "Comando rapido Duo di 1 riga (nessun demone sul login node):",
+            "copyCommand": "Copia comando",
+            "copiedToast": "Comando sbatch DRAC copiato negli appunti.",
+            "uploadedToast": "Risultato remoto validato e caricato nello Studio."
+          }
         }
       },
       "studioTab": "Lumentis Studio"

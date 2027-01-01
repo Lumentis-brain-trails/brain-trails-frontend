@@ -1609,7 +1609,16 @@
             "kpiConditions": "Available conditions / labels",
             "kpiCapabilities": "Applicable pipeline steps",
             "tabularNote": "Provides pre-extracted feature rows & labels: supports hypothesis tests, Mixed Models, ML recognition, PCA/t-SNE, and State Landscapes.",
-            "featuresHeading": "Extracted feature columns passed into the pipeline"
+            "featuresHeading": "Extracted feature columns passed into the pipeline",
+            "covTitle": "Clinical & questionnaire covariates (REDCap / CSV)",
+            "covSub": "Join sleep, PHQ-9, age, or medication sheets onto pseudonymised EEG subjects.",
+            "covOpen": "+ Merge covariates",
+            "covClose": "Close",
+            "covSourceLabel": "Covariate source",
+            "covRedcap": "REDCap REST API token",
+            "covCsv": "CSV / TSV table",
+            "covSubmit": "Merge onto EEG subjects",
+            "covMergedToast": "Clinical covariates merged onto dataset subjects."
           },
           "explorer": {
             "title": "Dataset explorer & health radar",
@@ -1648,6 +1657,9 @@
             "meta": "{n} participants · {channels}",
             "fetchButton": "Fetch into Studio",
             "quirkBadge": "Documented quirk:",
+            "openneuroTitle": "Stream any OpenNeuro EEG study directly (Zero keys needed)",
+            "openneuroSub": "Streams BIDS .edf waveforms & participants.tsv straight from OpenNeuro's public cloud archive into your workspace.",
+            "openneuroStreamButton": "Stream from OpenNeuro",
             "items": {
               "openneuro_srm_resting": {
                 "title": "Resting-State Eyes Closed vs Eyes Open (SRM)",
@@ -1704,6 +1716,20 @@
             "postgresUri": "Read-only Postgres connection string",
             "postgresHint": "Use a role that can only read. It is stored encrypted by the service.",
             "table": "Table or view",
+            "neonBranch": "Neon branch / snapshot tag (optional)",
+            "edfLabel": "Default condition label (when not in BIDS filename)",
+            "edfFiles": "Select one or more .edf recordings",
+            "edfHint": "Extracts 4-second window spectral band powers & 1/f slope in browser/server; BIDS sub-XX_task-YY names auto-map.",
+            "edfReady": "{n} .edf recordings encoded and ready to ingest.",
+            "redcapUrl": "Institutional REDCap API URL",
+            "redcapToken": "REDCap project API token",
+            "s3Hint": "Optional power-user connector for private lab buckets on AWS S3, DRAC Arbutus Cloud, CSC Allas, SURF, or public DANDI.",
+            "s3Bucket": "Bucket name",
+            "s3Prefix": "Folder prefix",
+            "s3Endpoint": "Custom S3 endpoint URL (Arbutus / EU clouds; blank for AWS)",
+            "s3Region": "Region",
+            "s3AccessKey": "Access key (blank for public buckets)",
+            "s3SecretKey": "Secret key (blank for public buckets)",
             "mapping": "Column mapping",
             "personCol": "Person column",
             "labelCol": "Label column",
@@ -1715,9 +1741,13 @@
             "connect": "Connect",
             "connected": "{name} connected ({rows} rows).",
             "kinds": {
-              "csv_table": "CSV upload or paste",
+              "edf_upload": "Upload my EEG files (.edf / .edf+)",
+              "csv_table": "CSV / TSV upload or paste",
+              "openneuro_s3": "OpenNeuro public S3 stream",
+              "postgres_readonly": "Neon / Read-only Postgres",
+              "redcap_api": "REDCap clinical project (API token)",
               "https_csv": "CSV at an HTTPS address",
-              "postgres_readonly": "Read-only Postgres"
+              "s3_bucket": "Advanced: Cloud S3 bucket (AWS / Arbutus / EU / DANDI)"
             },
             "visibilities": {
               "private": "Private",
@@ -2156,6 +2186,89 @@
           "unsaved": "Unsaved changes",
           "nameLabel": "Experiment name",
           "unsavedPrompt": "This experiment has unsaved changes. Discard them? Press Cancel to go back and save."
+        },
+        "compute": {
+          "headerDefault": "Compute: Studio Cloud",
+          "headerActive": "Compute: {name}",
+          "title": "Compute & HPC runners",
+          "subtitle": "Run fast analyses immediately on Lumentis Studio Cloud, or dispatch heavy ML / neural network jobs to Canadian DRAC clusters, Arbutus Cloud, US Neuroscience Gateway (SDSC Expanse), AWS Batch, or Europe EBRAINS EuroHPC.",
+          "inlineBadge": "Default · Instant",
+          "inlineTitle": "Lumentis Studio Cloud (Inline CPU)",
+          "inlineDesc": "Zero setup — executes hypothesis tests, Mixed Models, classical & shallow ML, and Ball Mapper directly in seconds.",
+          "selectedBadge": "Active ✓",
+          "selectButton": "Use for runs",
+          "verifyButton": "Test",
+          "removeButton": "Remove",
+          "addResourceButton": "+ Add compute resource (DRAC / Cloud / NSG / EuroHPC)",
+          "addHeading": "Connect a compute resource",
+          "cancelButton": "Cancel",
+          "kindLabel": "Platform & region",
+          "nameLabel": "Display name",
+          "saveTargetButton": "Save & select compute target",
+          "createdToast": "Compute target {name} connected.",
+          "kinds": {
+            "drac_globus_slurm": {
+              "region": "Canada · DRAC Slurm",
+              "short": "DRAC Clusters (Narval / Rorqual / Fir / Nibi / Trillium)",
+              "guide": "Policy-compliant with Alliance Canada login nodes: zero permanent background daemon. Stages via Globus Transfer (optional) and generates a 1-line Duo SSH sbatch command that runs offline on node-local $SLURM_TMPDIR."
+            },
+            "arbutus_https": {
+              "region": "Canada / US / EU Cloud VM",
+              "short": "Persistent Cloud VM (DRAC Arbutus RAS / NSF Jetstream2 / SURF)",
+              "guide": "Direct 1-click inbound HTTPS execution on an always-on academic cloud VM running 'python scripts/bt_runner.py serve' — no Duo prompt or Slurm queue wait."
+            },
+            "nsg_rest": {
+              "region": "United States · NIH / NSF",
+              "short": "Neuroscience Gateway (NSG-R on SDSC Expanse + $NEMARPATH)",
+              "guide": "Free academic supercomputer hours worldwide via nsgportal.org REST API, with all OpenNeuro EEG-BIDS datasets pre-mounted locally at $NEMARPATH."
+            },
+            "aws_batch": {
+              "region": "Commercial / NIH STRIDES",
+              "short": "Amazon AWS Batch + S3 Elastic GPU/CPU",
+              "guide": "Scales from zero on demand: stages the JobBundle to your S3 bucket, submits an AWS Batch job, and collects results automatically."
+            },
+            "ebrains_unicore": {
+              "region": "Europe · EBRAINS / EuroHPC",
+              "short": "EBRAINS Fenix & EuroHPC (UNICORE OIDC REST)",
+              "guide": "Direct inbound OIDC REST submission to JSC Jülich, CSCS Alps, CINECA Leonardo, BSC MareNostrum 5, or CSC LUMI within EU GDPR residency."
+            }
+          },
+          "fields": {
+            "cluster": "DRAC cluster",
+            "slurmAccount": "Slurm allocation",
+            "sshUser": "CCDB username",
+            "scratchDir": "$SCRATCH job folder",
+            "projectDatasetDir": "$PROJECT BIDS folder (optional)",
+            "gpus": "GPUs",
+            "cpus": "CPUs",
+            "memGb": "RAM (GB)",
+            "walltime": "Walltime",
+            "globusEndpoint": "Globus endpoint UUID (optional)",
+            "globusToken": "Globus Transfer token (optional)",
+            "endpointUrl": "HTTPS worker URL",
+            "bearerToken": "Runner bearer token",
+            "nsgUsername": "NSG username",
+            "nsgPassword": "NSG password",
+            "nsgAppkey": "NSG-R application key",
+            "nemarAccession": "$NEMARPATH OpenNeuro ID (optional)",
+            "awsRegion": "AWS region",
+            "s3Bucket": "S3 staging bucket",
+            "jobQueue": "Batch job queue",
+            "jobDefinition": "Batch job definition",
+            "awsAccessKey": "AWS access key ID",
+            "awsSecretKey": "AWS secret access key",
+            "unicoreSiteUrl": "UNICORE REST site URL",
+            "ebrainsToken": "EBRAINS OIDC bearer token"
+          },
+          "banner": {
+            "syncButton": "Sync remote status",
+            "downloadBundle": "Download Slurm + JobBundle",
+            "uploadResult": "Upload result.json",
+            "dracStepHint": "1-line Duo launch command (zero login-node daemon):",
+            "copyCommand": "Copy command",
+            "copiedToast": "DRAC sbatch command copied to clipboard.",
+            "uploadedToast": "Remote run result validated and loaded into Studio."
+          }
         }
       },
       "studioTab": "Lumentis Studio"

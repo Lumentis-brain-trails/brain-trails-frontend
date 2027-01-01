@@ -614,6 +614,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ops/v1/lab/compute-targets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Compute Targets
+         * @description List connected compute targets (DRAC Slurm, Arbutus Cloud, AWS, NSG, EBRAINS).
+         */
+        get: operations["get_compute_targets_ops_v1_lab_compute_targets_get"];
+        put?: never;
+        /**
+         * Post Compute Target
+         * @description Register a pluggable compute runner target with Fernet-encrypted credentials.
+         */
+        post: operations["post_compute_target_ops_v1_lab_compute_targets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/v1/lab/compute-targets/{target_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Compute Target
+         * @description Delete one of the caller's configured compute targets.
+         */
+        delete: operations["remove_compute_target_ops_v1_lab_compute_targets__target_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/v1/lab/compute-targets/{target_id}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Verify Compute Target
+         * @description Probe connectivity and authentication for a configured compute target.
+         */
+        post: operations["post_verify_compute_target_ops_v1_lab_compute_targets__target_id__verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ops/v1/lab/datasets": {
         parameters: {
             query?: never;
@@ -653,6 +717,26 @@ export interface paths {
          * @description Delete a dataset owned by the caller.
          */
         delete: operations["remove_dataset_ops_v1_lab_datasets__dataset_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/v1/lab/datasets/{dataset_id}/covariates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Dataset Covariates
+         * @description Merge clinical or questionnaire covariates (REDCap API or CSV) onto an EEG dataset.
+         */
+        post: operations["post_dataset_covariates_ops_v1_lab_datasets__dataset_id__covariates_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -721,6 +805,26 @@ export interface paths {
          * @description Delete one of the caller's saved experiments.
          */
         delete: operations["remove_saved_experiment_ops_v1_lab_experiments__experiment_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/v1/lab/openneuro/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search Openneuro
+         * @description Search OpenNeuro public EEG-BIDS studies (`s3://openneuro.org`, zero keys needed).
+         */
+        get: operations["search_openneuro_ops_v1_lab_openneuro_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -855,6 +959,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ops/v1/lab/runs/{run_id}/bundle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Run Bundle
+         * @description Export a portable `JobBundle` (`job_bundle.json`, `run_drac.slurm`, `bt_job_runner.py`).
+         */
+        get: operations["get_run_bundle_ops_v1_lab_runs__run_id__bundle_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/v1/lab/runs/{run_id}/complete-bundle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Complete Run Bundle
+         * @description Complete a remote/offline DRAC or hospital Slurm run by uploading its `result.json`.
+         */
+        post: operations["post_complete_run_bundle_ops_v1_lab_runs__run_id__complete_bundle_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ops/v1/lab/runs/{run_id}/manuscript": {
         parameters: {
             query?: never;
@@ -953,6 +1097,26 @@ export interface paths {
          *             `lab_unavailable`; 429 `lab_busy`.
          */
         post: operations["rerun_ops_v1_lab_runs__run_id__rerun_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/v1/lab/runs/{run_id}/sync-remote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Sync Remote Run
+         * @description Query the remote compute target once and finalize the run if `result.json` is ready.
+         */
+        post: operations["post_sync_remote_run_ops_v1_lab_runs__run_id__sync_remote_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1929,6 +2093,16 @@ export interface components {
             reply: string;
         };
         /**
+         * BundleCompleteIn
+         * @description Pseudonymised `ResultOut` JSON uploaded from an offline DRAC or hospital Slurm run.
+         */
+        BundleCompleteIn: {
+            /** Result */
+            result: {
+                [key: string]: unknown;
+            };
+        };
+        /**
          * CapsOut
          * @description What one run may read and draw.
          */
@@ -2033,6 +2207,175 @@ export interface components {
             profile: string | null;
         };
         /**
+         * ComputeTargetConfigIn
+         * @description Non-secret configuration for a connected compute target.
+         */
+        ComputeTargetConfigIn: {
+            /**
+             * Aws Region
+             * @default ca-central-1
+             */
+            aws_region: string;
+            /**
+             * Cluster
+             * @default narval
+             */
+            cluster: string;
+            /**
+             * Cpus
+             * @default 8
+             */
+            cpus: number;
+            /** Endpoint Url */
+            endpoint_url?: string | null;
+            /** Globus Endpoint Id */
+            globus_endpoint_id?: string | null;
+            /**
+             * Gpus
+             * @default 1
+             */
+            gpus: number;
+            /** Job Definition */
+            job_definition?: string | null;
+            /** Job Queue */
+            job_queue?: string | null;
+            /**
+             * Mem Gb
+             * @default 32
+             */
+            mem_gb: number;
+            /** Nemar Accession */
+            nemar_accession?: string | null;
+            /**
+             * Nsg Tool
+             * @default PY_EXPANSE
+             */
+            nsg_tool: string;
+            /**
+             * Nsg Url
+             * @default https://nsgr.sdsc.edu:8443/cipresrest/v1
+             */
+            nsg_url: string;
+            /** Project Dataset Dir */
+            project_dataset_dir?: string | null;
+            /** S3 Bucket */
+            s3_bucket?: string | null;
+            /**
+             * Scratch Dir
+             * @default /scratch/researcher/lumentis
+             */
+            scratch_dir: string;
+            /**
+             * Slurm Account
+             * @default def-pi
+             */
+            slurm_account: string;
+            /**
+             * Ssh User
+             * @default researcher
+             */
+            ssh_user: string;
+            /** Unicore Site Url */
+            unicore_site_url?: string | null;
+            /**
+             * Walltime
+             * @default 01:00:00
+             */
+            walltime: string;
+        };
+        /**
+         * ComputeTargetCreateIn
+         * @description Register a pluggable compute runner target on the caller's Studio account.
+         */
+        ComputeTargetCreateIn: {
+            config?: components["schemas"]["ComputeTargetConfigIn"];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "arbutus_https" | "aws_batch" | "nsg_rest" | "ebrains_unicore" | "drac_globus_slurm";
+            /** Name */
+            name: string;
+            secrets?: components["schemas"]["ComputeTargetSecretsIn"];
+        };
+        /**
+         * ComputeTargetOut
+         * @description Serialized compute target summary (zero secrets exposed).
+         */
+        ComputeTargetOut: {
+            /** Config */
+            config: {
+                [key: string]: unknown;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Has Credentials */
+            has_credentials: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "arbutus_https" | "aws_batch" | "nsg_rest" | "ebrains_unicore" | "drac_globus_slurm";
+            /** Last Checked At */
+            last_checked_at: string | null;
+            /** Name */
+            name: string;
+            /** Status */
+            status: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * ComputeTargetSecretsIn
+         * @description Credentials encrypted at rest with Fernet and never returned in API responses.
+         */
+        ComputeTargetSecretsIn: {
+            /** Aws Access Key Id */
+            aws_access_key_id?: string | null;
+            /** Aws Secret Access Key */
+            aws_secret_access_key?: string | null;
+            /** Bearer Token */
+            bearer_token?: string | null;
+            /** Ebrains Oidc Token */
+            ebrains_oidc_token?: string | null;
+            /** Globus Transfer Token */
+            globus_transfer_token?: string | null;
+            /** Nsg Appkey */
+            nsg_appkey?: string | null;
+            /** Nsg Password */
+            nsg_password?: string | null;
+            /** Nsg Username */
+            nsg_username?: string | null;
+        };
+        /**
+         * ComputeTargetVerifyOut
+         * @description Connectivity & policy check outcome for a configured compute target.
+         */
+        ComputeTargetVerifyOut: {
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+            /** Detail */
+            detail: string;
+            /** Ok */
+            ok: boolean;
+            /** Status */
+            status: string;
+        };
+        /**
          * ContextItemOut
          * @description One questionnaire item and its most frequent answers.
          */
@@ -2043,8 +2386,32 @@ export interface components {
             values: components["schemas"]["OptionOut"][];
         };
         /**
+         * CovariateMergeIn
+         * @description Merge clinical/questionnaire covariates (CSV or REDCap API) onto a `LabDataset`.
+         */
+        CovariateMergeIn: {
+            /** Covariate Cols */
+            covariate_cols?: string[];
+            /** Csv Text */
+            csv_text?: string | null;
+            /**
+             * Person Col
+             * @default participant_id
+             */
+            person_col: string;
+            /** Redcap Token */
+            redcap_token?: string | null;
+            /** Redcap Url */
+            redcap_url?: string | null;
+            /**
+             * Source
+             * @default csv
+             */
+            source: string;
+        };
+        /**
          * DatasetCreateIn
-         * @description Register an uploaded CSV dataset or external HTTPS / read-only Postgres source.
+         * @description Register an uploaded CSV/EDF dataset or external S3, OpenNeuro, REDCap, or SQL source.
          */
         DatasetCreateIn: {
             /** Csv Text */
@@ -2054,16 +2421,44 @@ export interface components {
              * @default
              */
             description: string;
+            /** Edf Files */
+            edf_files?: components["schemas"]["EdfFileIn"][];
             /**
              * Kind
              * @default csv_table
              * @enum {string}
              */
-            kind: "csv_table" | "https_csv" | "postgres_readonly";
+            kind: "csv_table" | "https_csv" | "postgres_readonly" | "edf_upload" | "openneuro_s3" | "s3_bucket" | "redcap_api";
+            /**
+             * Max Subjects
+             * @default 16
+             */
+            max_subjects: number;
             /** Name */
             name: string;
+            /** Openneuro Accession */
+            openneuro_accession?: string | null;
             /** Postgres Uri */
             postgres_uri?: string | null;
+            /** Redcap Token */
+            redcap_token?: string | null;
+            /** Redcap Url */
+            redcap_url?: string | null;
+            /** S3 Access Key */
+            s3_access_key?: string | null;
+            /** S3 Bucket */
+            s3_bucket?: string | null;
+            /** S3 Endpoint Url */
+            s3_endpoint_url?: string | null;
+            /**
+             * S3 Prefix
+             * @default
+             */
+            s3_prefix: string;
+            /** S3 Region */
+            s3_region?: string | null;
+            /** S3 Secret Key */
+            s3_secret_key?: string | null;
             schema_map?: components["schemas"]["DatasetSchemaMapIn"];
             /** Source Url */
             source_url?: string | null;
@@ -2102,7 +2497,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "csv_table" | "https_csv" | "postgres_readonly";
+            kind: "csv_table" | "https_csv" | "postgres_readonly" | "edf_upload" | "openneuro_s3" | "s3_bucket" | "redcap_api";
             /** Labels */
             labels: string[];
             /** N People */
@@ -2148,6 +2543,8 @@ export interface components {
              * @default label
              */
             label_col: string;
+            /** Neon Branch */
+            neon_branch?: string | null;
             /**
              * Person Col
              * @default person
@@ -2278,6 +2675,31 @@ export interface components {
             updated_at: string;
             /** Updated By */
             updated_by: string | null;
+        };
+        /**
+         * EdfFileIn
+         * @description One browser-selected `.edf` recording uploaded as base64 with study metadata.
+         */
+        EdfFileIn: {
+            /** Content B64 */
+            content_b64: string;
+            /** Filename */
+            filename: string;
+            /**
+             * Label
+             * @default rest
+             */
+            label: string;
+            /**
+             * Person
+             * @default
+             */
+            person: string;
+            /**
+             * Session
+             * @default 1
+             */
+            session: number;
         };
         /**
          * EegBlockOut
@@ -3288,6 +3710,31 @@ export interface components {
             revision: number;
         };
         /**
+         * JobBundleOut
+         * @description Portable execution bundle (`job_bundle.json` + `run_drac.slurm` + `bt_job_runner.py`).
+         */
+        JobBundleOut: {
+            /** Bundle */
+            bundle: {
+                [key: string]: unknown;
+            };
+            /** Driver */
+            driver: string;
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Runner Script */
+            runner_script: string;
+            /** Slurm Command */
+            slurm_command?: string | null;
+            /** Slurm Script */
+            slurm_script: string;
+            /** Title */
+            title: string;
+        };
+        /**
          * LabClassicalStep
          * @description Classical markers per unit, from a band-power `encode`.
          *
@@ -3322,7 +3769,7 @@ export interface components {
              * Classifier
              * @enum {string}
              */
-            classifier?: "logistic" | "svm_linear" | "svm_rbf" | "lda" | "random_forest";
+            classifier?: "logistic" | "svm_linear" | "svm_rbf" | "lda" | "random_forest" | "mlp";
             /** Id */
             id: string;
             /** Input */
@@ -3655,6 +4102,8 @@ export interface components {
          *     its step's default (`steps.DEFAULT_ROUTES`).
          */
         LabGraphExperimentIn: {
+            /** Compute Target Id */
+            compute_target_id?: string | null;
             /** Dataset Id */
             dataset_id?: string | null;
             /** Expectations */
@@ -4697,6 +5146,8 @@ export interface components {
          * @description A run with its result once `done`.
          */
         LabRunOut: {
+            /** Compute Target Id */
+            compute_target_id?: string | null;
             /** Config */
             config: components["schemas"]["ExperimentIn"] | components["schemas"]["LabGraphExperimentIn"] | components["schemas"]["LabProbeIn"];
             /** Config Hash */
@@ -4728,6 +5179,10 @@ export interface components {
             parent_id: string | null;
             /** Project */
             project: string | null;
+            /** Remote Job */
+            remote_job?: {
+                [key: string]: unknown;
+            } | null;
             /** Rerun Of */
             rerun_of: string | null;
             /** Result */
@@ -4743,6 +5198,8 @@ export interface components {
          * @description A run in a list: everything but its result.
          */
         LabRunSummaryOut: {
+            /** Compute Target Id */
+            compute_target_id?: string | null;
             /** Config */
             config: components["schemas"]["ExperimentIn"] | components["schemas"]["LabGraphExperimentIn"] | components["schemas"]["LabProbeIn"];
             /** Config Hash */
@@ -4774,6 +5231,10 @@ export interface components {
             parent_id: string | null;
             /** Project */
             project: string | null;
+            /** Remote Job */
+            remote_job?: {
+                [key: string]: unknown;
+            } | null;
             /** Rerun Of */
             rerun_of: string | null;
             /** Started At */
@@ -5371,6 +5832,35 @@ export interface components {
             semver?: string | null;
         };
         /**
+         * OpenNeuroDatasetHit
+         * @description One OpenNeuro EEG-BIDS dataset returned by search.
+         */
+        OpenNeuroDatasetHit: {
+            /** Accession */
+            accession: string;
+            /**
+             * Licence
+             * @default CC0
+             */
+            licence: string;
+            /**
+             * Modality
+             * @default EEG
+             */
+            modality: string;
+            /** Name */
+            name: string;
+            /** Participants */
+            participants: number;
+            /** S3 Uri */
+            s3_uri: string;
+            /**
+             * Summary
+             * @default
+             */
+            summary: string;
+        };
+        /**
          * OptionOut
          * @description One value a filter or a label can take, and how many recordings have it.
          *
@@ -5535,6 +6025,22 @@ export interface components {
             params?: {
                 [key: string]: unknown;
             };
+        };
+        /**
+         * RemoteRunSyncOut
+         * @description Latest status after querying a remote compute target or Globus `$SCRATCH`.
+         */
+        RemoteRunSyncOut: {
+            /** Remote Job */
+            remote_job: {
+                [key: string]: unknown;
+            };
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            status: components["schemas"]["RunStatus"];
         };
         /**
          * RetestMeasureOut
@@ -7295,6 +7801,140 @@ export interface operations {
             };
         };
     };
+    get_compute_targets_ops_v1_lab_compute_targets_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComputeTargetOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_compute_target_ops_v1_lab_compute_targets_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComputeTargetCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComputeTargetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_compute_target_ops_v1_lab_compute_targets__target_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                target_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_verify_compute_target_ops_v1_lab_compute_targets__target_id__verify_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                target_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComputeTargetVerifyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_datasets_ops_v1_lab_datasets_get: {
         parameters: {
             query?: never;
@@ -7383,6 +8023,44 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_dataset_covariates_ops_v1_lab_datasets__dataset_id__covariates_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CovariateMergeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatasetOut"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -7559,6 +8237,40 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_openneuro_ops_v1_lab_openneuro_search_get: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenNeuroDatasetHit"][];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -7783,6 +8495,80 @@ export interface operations {
             };
         };
     };
+    get_run_bundle_ops_v1_lab_runs__run_id__bundle_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+                "x-ops-env"?: string | null;
+            };
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobBundleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_complete_run_bundle_ops_v1_lab_runs__run_id__complete_bundle_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+                "x-ops-env"?: string | null;
+            };
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BundleCompleteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_run_manuscript_ops_v1_lab_runs__run_id__manuscript_get: {
         parameters: {
             query?: {
@@ -7920,6 +8706,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LabRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_sync_remote_run_ops_v1_lab_runs__run_id__sync_remote_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-ops-key"?: string | null;
+                authorization?: string | null;
+                "x-ops-env"?: string | null;
+            };
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemoteRunSyncOut"];
                 };
             };
             /** @description Validation Error */

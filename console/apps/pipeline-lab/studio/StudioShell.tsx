@@ -1,10 +1,13 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { Button, ErrorBanner, Spinner, cn } from "@/components/ui";
 import { useErrorText } from "@console/components/useErrorText";
+import { ComputeRunnersModal, RemoteRunBanner } from "./ComputeRunnersModal";
 import { validateDag } from "./lib/dag";
+import type { ComputeTargetOut } from "./lib/types";
 import {
   STUDIO_TABS,
   graphResultOf,
@@ -194,6 +197,7 @@ export function StudioShell() {
   const t = useTranslations("console.pipelineLab.studio");
   const errorText = useErrorText();
   const {
+    client,
     env,
     experiment,
     setExperiment,
@@ -212,6 +216,16 @@ export function StudioShell() {
   } = useStudio();
   const [historyOpen, setHistoryOpen] = useState(false);
   const [experimentsOpen, setExperimentsOpen] = useState(false);
+  const [computeOpen, setComputeOpen] = useState(false);
+
+  const computeTargets = useQuery({
+    queryKey: ["studio-compute-targets", env],
+    queryFn: () => client.get<ComputeTargetOut[]>("lab/compute-targets"),
+    enabled: env !== null,
+  });
+  const activeTarget = Array.isArray(computeTargets.data)
+    ? computeTargets.data.find((ct) => ct.id === experiment.compute_target_id)
+    : undefined;
 
   const issues = useMemo(
     () => validateDag(experiment.steps, experiment.question?.kind ?? "explore"),
@@ -402,6 +416,23 @@ export function StudioShell() {
               >
                 {t("historyButton")}
               </Button>
+              <button
+                type="button"
+                data-testid="compute-target-button"
+                onClick={() => setComputeOpen(true)}
+                className={cn(
+                  "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[12px] font-medium transition-colors",
+                  activeTarget
+                    ? "border-[var(--trail-b)]/50 bg-[var(--trail-b)]/15 text-ink hover:bg-[var(--trail-b)]/22"
+                    : "border-hairline-strong bg-surface-2/70 text-ink-2 hover:bg-surface-2 hover:text-ink"
+                )}
+              >
+                <span>
+                  {activeTarget
+                    ? t("compute.headerActive", { name: activeTarget.name })
+                    : t("compute.headerDefault")}
+                </span>
+              </button>
               {run && <RunStatusPill status={run.status} />}
               <Button
                 size="sm"
@@ -463,6 +494,8 @@ export function StudioShell() {
               </nav>
             </div>
           </header>
+
+          {run && <RemoteRunBanner run={run} />}
 
           {active && (
             <div className="flex items-center justify-between gap-3 border-b border-sky-500/20 bg-sky-500/10 px-4 py-2 text-[13px] text-sky-200 md:px-6">
@@ -526,6 +559,9 @@ export function StudioShell() {
       {historyOpen && <HistoryDrawer onClose={() => setHistoryOpen(false)} />}
       {experimentsOpen && (
         <ExperimentsDrawer onClose={() => setExperimentsOpen(false)} />
+      )}
+      {computeOpen && (
+        <ComputeRunnersModal onClose={() => setComputeOpen(false)} />
       )}
     </div>
   );

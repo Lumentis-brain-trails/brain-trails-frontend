@@ -25,6 +25,20 @@ function makeClient(): OpsClient {
   return {
     get: vi.fn((path: string) => {
       if (path.startsWith("lab/datasets")) return Promise.resolve([]) as never;
+      if (path.startsWith("lab/compute-targets"))
+        return Promise.resolve([]) as never;
+      if (path.startsWith("lab/openneuro/search"))
+        return Promise.resolve([
+          {
+            accession: "ds004504",
+            name: "Alzheimer's Resting EEG",
+            participants: 88,
+            modality: "EEG",
+            licence: "CC0",
+            summary: "88 subjects",
+            s3_uri: "s3://openneuro.org/ds004504/",
+          },
+        ]) as never;
       if (path.startsWith("lab/catalog"))
         return Promise.resolve({ methods: [] }) as never;
       if (path.startsWith("lab/blueprints"))
@@ -429,7 +443,33 @@ describe("Lumentis Studio UI & functional overhaul", () => {
     expect(
       screen.getByText(/EEG Motor Movement & Imagery/i)
     ).toBeInTheDocument();
-  });
+    expect(
+      screen.getByText(/Stream any OpenNeuro EEG study directly/i)
+    ).toBeInTheDocument();
+
+    // Switch to Upload CSV / Postgres tab -> verifies .edf upload, Neon/Postgres, REDCap & S3 options
+    fireEvent.click(screen.getByText("Upload CSV / Postgres"));
+    expect(
+      screen.getByText("Upload my EEG files (.edf / .edf+)")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("REDCap clinical project (API token)")
+    ).toBeInTheDocument();
+
+    // Open Compute & HPC Runners modal from header -> verifies DRAC Slurm, Arbutus, NSG-R, AWS & EuroHPC options
+    fireEvent.click(screen.getByTestId("compute-target-button"));
+    expect(screen.getByText("Compute & HPC runners")).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByText(
+        /\+ Add compute resource \(DRAC \/ Cloud \/ NSG \/ EuroHPC\)/i
+      )
+    );
+    expect(screen.getByText("narval.alliancecan.ca")).toBeInTheDocument();
+    expect(
+      screen.getByText(/NSG-R on SDSC Expanse \+ \$NEMARPATH/i)
+    ).toBeInTheDocument();
+    expect(screen.getByText(/EBRAINS Fenix & EuroHPC/i)).toBeInTheDocument();
+  }, 20_000);
 
   it("falls back smoothly to localized Guided Co-Pilot buttons when bt-ops returns 404 on /lab/brainstorm", async () => {
     const failingClient = makeClient();

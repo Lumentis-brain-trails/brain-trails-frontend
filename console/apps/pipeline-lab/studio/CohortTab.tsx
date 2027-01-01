@@ -22,7 +22,14 @@ import {
   type OpenPublicDataset,
 } from "./lib/publicCatalog";
 import { adaptExperimentForTabularDataset } from "./lib/dag";
-import type { DatasetCreateIn, DatasetOut, Schemas } from "./lib/types";
+import type {
+  CovariateMergeIn,
+  DatasetCreateIn,
+  DatasetOut,
+  EdfFileIn,
+  OpenNeuroDatasetHit,
+  Schemas,
+} from "./lib/types";
 import { parseTags } from "./lib/studio";
 import { Modal, Panel } from "./shared";
 import { useStudio } from "./StudioContext";
@@ -35,8 +42,25 @@ type DatasetKind = DatasetCreateIn extends { kind?: infer K }
   : never;
 type Visibility = "private" | "shared" | "public";
 
-const KINDS: DatasetKind[] = ["csv_table", "https_csv", "postgres_readonly"];
+const KINDS: DatasetKind[] = [
+  "edf_upload",
+  "csv_table",
+  "postgres_readonly",
+  "redcap_api",
+  "https_csv",
+  "s3_bucket",
+];
 const VISIBILITIES: Visibility[] = ["private", "shared", "public"];
+
+function arrayBufferToBase64(buf: ArrayBuffer): string {
+  const bytes = new Uint8Array(buf);
+  let binary = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
 
 /** Connect an external table OR search & fetch an Open Public EEG benchmark (No DUA required). */
 export function DatasetModal({
@@ -61,13 +85,67 @@ export function DatasetModal({
   const [csvText, setCsvText] = useState("");
   const [sourceUrl, setSourceUrl] = useState("");
   const [postgresUri, setPostgresUri] = useState("");
+  const [neonBranch, setNeonBranch] = useState("");
   const [tableName, setTableName] = useState("");
+  const [edfFiles, setEdfFiles] = useState<EdfFileIn[]>([]);
+  const [edfDefaultLabel, setEdfDefaultLabel] = useState("rest");
+  const [redcapUrl, setRedcapUrl] = useState("");
+  const [redcapToken, setRedcapToken] = useState("");
+  const [s3Bucket, setS3Bucket] = useState("");
+  const [s3Prefix, setS3Prefix] = useState("");
+  const [s3EndpointUrl, setS3EndpointUrl] = useState("");
+  const [s3Region, setS3Region] = useState("us-east-1");
+  const [s3AccessKey, setS3AccessKey] = useState("");
+  const [s3SecretKey, setS3SecretKey] = useState("");
+  const [openneuroAcc, setOpenneuroAcc] = useState("ds004504");
   const [personCol, setPersonCol] = useState("person");
   const [labelCol, setLabelCol] = useState("label");
   const [sessionCol, setSessionCol] = useState("");
   const [featureCols, setFeatureCols] = useState("");
   const [visibility, setVisibility] = useState<Visibility>("private");
   const [shareEmail, setShareEmail] = useState("");
+
+  const openneuroSearch = useQuery({
+    queryKey: ["studio-openneuro-search", env, searchText],
+    queryFn: () =>
+      client.get<OpenNeuroDatasetHit[]>(
+        `lab/openneuro/search${query({ q: searchText.trim() || undefined })}`
+      ),
+    enabled: env !== null && mode === "public",
+  });
+  const openneuroHits = Array.isArray(openneuroSearch.data)
+    ? openneuroSearch.data
+    : [];
+
+  const streamOpenNeuro = useMutation({
+    mutationFn: (acc: string) =>
+      client.post<DatasetOut>("lab/datasets", {
+        name: acc.trim(),
+        description: `OpenNeuro S3 BIDS stream (${acc.trim()})`,
+        kind: "openneuro_s3",
+        visibility: "private",
+        openneuro_accession: acc.trim(),
+        max_subjects: 12,
+        s3_prefix: "",
+      } satisfies DatasetCreateIn),
+    onSuccess: (created) => {
+      void queryClient.invalidateQueries({
+        queryKey: ["studio-datasets", env],
+      });
+      setExperiment(
+        adaptExperimentForTabularDataset(experiment, {
+          id: created.id,
+          name: created.name,
+          labels: created.labels,
+        })
+      );
+      toast(
+        "success",
+        t("connected", { name: created.name, rows: created.n_rows })
+      );
+      onClose();
+    },
+  });
 
   const fetchPublic = useMutation({
     mutationFn: async (ds: OpenPublicDataset) => {
@@ -78,6 +156,8 @@ export function DatasetModal({
         kind: "csv_table",
         visibility: "private",
         csv_text: csv,
+        max_subjects: 16,
+        s3_prefix: "",
         schema_map: {
           person_col: "person",
           label_col: "label",
@@ -128,12 +208,25 @@ export function DatasetModal({
         csv_text: kind === "csv_table" ? csvText : null,
         source_url: kind === "https_csv" ? sourceUrl : null,
         postgres_uri: kind === "postgres_readonly" ? postgresUri : null,
+        edf_files: kind === "edf_upload" ? edfFiles : [],
+        redcap_url: kind === "redcap_api" ? redcapUrl : null,
+        redcap_token: kind === "redcap_api" ? redcapToken : null,
+        s3_bucket: kind === "s3_bucket" ? s3Bucket : null,
+        s3_prefix: kind === "s3_bucket" ? s3Prefix : "",
+        s3_endpoint_url:
+          kind === "s3_bucket" ? s3EndpointUrl.trim() || null : null,
+        s3_region: kind === "s3_bucket" ? s3Region.trim() || null : null,
+        s3_access_key: kind === "s3_bucket" ? s3AccessKey.trim() || null : null,
+        s3_secret_key: kind === "s3_bucket" ? s3SecretKey.trim() || null : null,
+        max_subjects: 16,
         schema_map: {
           person_col: personCol || "person",
           label_col: labelCol || "label",
           session_col: sessionCol || null,
           feature_cols: parseTags(featureCols),
           table_name: kind === "postgres_readonly" ? tableName || null : null,
+          neon_branch:
+            kind === "postgres_readonly" ? neonBranch.trim() || null : null,
         },
       } satisfies DatasetCreateIn);
       if (shareEmail.trim()) {
@@ -258,6 +351,48 @@ export function DatasetModal({
               </li>
             ))}
           </ul>
+
+          {/* Direct Zero-Key OpenNeuro Public Cloud Streamer */}
+          <div className="rounded-xl border border-[var(--trail-b)]/30 bg-[var(--trail-b)]/8 p-3.5">
+            <div className="text-[12.5px] font-semibold text-ink">
+              {tp("openneuroTitle")}
+            </div>
+            <p className="mt-0.5 text-[11.5px] text-ink-2">
+              {tp("openneuroSub")}
+            </p>
+            <div className="mt-2.5 flex flex-wrap items-center gap-2">
+              <Input
+                value={openneuroAcc}
+                onChange={(e) => setOpenneuroAcc(e.target.value)}
+                placeholder="ds004504"
+                className="w-36 font-mono text-[12px]"
+              />
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={streamOpenNeuro.isPending || !openneuroAcc.trim()}
+                onClick={() => streamOpenNeuro.mutate(openneuroAcc)}
+              >
+                {streamOpenNeuro.isPending && <Spinner />}
+                {tp("openneuroStreamButton")}
+              </Button>
+              {openneuroHits.slice(0, 3).map((hit) => (
+                <button
+                  key={hit.accession}
+                  type="button"
+                  onClick={() => setOpenneuroAcc(hit.accession)}
+                  className="rounded-full border border-hairline bg-surface px-2.5 py-1 font-mono text-[11px] text-ink-2 hover:border-[var(--trail-b)] hover:text-ink"
+                >
+                  {hit.accession}
+                </button>
+              ))}
+            </div>
+            {streamOpenNeuro.error && (
+              <div className="mt-2">
+                <ErrorBanner message={errorText(streamOpenNeuro.error)} />
+              </div>
+            )}
+          </div>
         </div>
       ) : (
         <div className="space-y-3">
@@ -286,6 +421,50 @@ export function DatasetModal({
               onChange={(e) => setDescription(e.target.value)}
             />
           </Field>
+          {kind === "edf_upload" && (
+            <>
+              <Field label={t("edfLabel")}>
+                <Input
+                  value={edfDefaultLabel}
+                  onChange={(e) => setEdfDefaultLabel(e.target.value)}
+                  placeholder="rest"
+                />
+              </Field>
+              <Field label={t("edfFiles")} hint={t("edfHint")}>
+                <Input
+                  type="file"
+                  accept=".edf"
+                  multiple
+                  onChange={async (e) => {
+                    const picked = Array.from(e.target.files ?? []);
+                    const encoded: EdfFileIn[] = [];
+                    for (const f of picked.slice(0, 24)) {
+                      const buf = await f.arrayBuffer();
+                      const stem = f.name.replace(/\.edf$/i, "");
+                      const taskMatch = /task-([A-Za-z0-9]+)/i.exec(stem);
+                      const subMatch = /(sub-[A-Za-z0-9]+)/i.exec(stem);
+                      encoded.push({
+                        filename: f.name,
+                        person: subMatch?.[1] ?? "",
+                        label: taskMatch?.[1] ?? (edfDefaultLabel || "rest"),
+                        session: 1,
+                        content_b64: arrayBufferToBase64(buf),
+                      });
+                    }
+                    setEdfFiles(encoded);
+                    if (!name.trim() && picked[0]) {
+                      setName(picked[0].name.replace(/\.edf$/i, ""));
+                    }
+                  }}
+                />
+              </Field>
+              {edfFiles.length > 0 && (
+                <p className="text-[11.5px] text-emerald-300">
+                  {t("edfReady", { n: edfFiles.length })}
+                </p>
+              )}
+            </>
+          )}
           {kind === "csv_table" && (
             <>
               <Field label={t("file")}>
@@ -328,13 +507,91 @@ export function DatasetModal({
                   onChange={(e) => setPostgresUri(e.target.value)}
                 />
               </Field>
-              <Field label={t("table")}>
+              <div className="grid grid-cols-2 gap-3">
+                <Field label={t("table")}>
+                  <Input
+                    value={tableName}
+                    onChange={(e) => setTableName(e.target.value)}
+                  />
+                </Field>
+                <Field label={t("neonBranch")}>
+                  <Input
+                    value={neonBranch}
+                    onChange={(e) => setNeonBranch(e.target.value)}
+                    placeholder="main"
+                  />
+                </Field>
+              </div>
+            </>
+          )}
+          {kind === "redcap_api" && (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Field label={t("redcapUrl")}>
                 <Input
-                  value={tableName}
-                  onChange={(e) => setTableName(e.target.value)}
+                  type="url"
+                  placeholder="https://redcap.institution.ca/api/"
+                  value={redcapUrl}
+                  onChange={(e) => setRedcapUrl(e.target.value)}
                 />
               </Field>
-            </>
+              <Field label={t("redcapToken")}>
+                <Input
+                  type="password"
+                  autoComplete="off"
+                  value={redcapToken}
+                  onChange={(e) => setRedcapToken(e.target.value)}
+                />
+              </Field>
+            </div>
+          )}
+          {kind === "s3_bucket" && (
+            <div className="space-y-3 rounded-xl border border-hairline bg-surface-2/50 p-3">
+              <p className="text-[11.5px] text-ink-2">{t("s3Hint")}</p>
+              <div className="grid grid-cols-2 gap-3">
+                <Field label={t("s3Bucket")}>
+                  <Input
+                    value={s3Bucket}
+                    onChange={(e) => setS3Bucket(e.target.value)}
+                    placeholder="openneuro.org"
+                  />
+                </Field>
+                <Field label={t("s3Prefix")}>
+                  <Input
+                    value={s3Prefix}
+                    onChange={(e) => setS3Prefix(e.target.value)}
+                    placeholder="ds004504/"
+                  />
+                </Field>
+                <Field label={t("s3Endpoint")}>
+                  <Input
+                    type="url"
+                    value={s3EndpointUrl}
+                    onChange={(e) => setS3EndpointUrl(e.target.value)}
+                    placeholder="https://s3.arbutus.cloud.computecanada.ca"
+                  />
+                </Field>
+                <Field label={t("s3Region")}>
+                  <Input
+                    value={s3Region}
+                    onChange={(e) => setS3Region(e.target.value)}
+                  />
+                </Field>
+                <Field label={t("s3AccessKey")}>
+                  <Input
+                    value={s3AccessKey}
+                    onChange={(e) => setS3AccessKey(e.target.value)}
+                  />
+                </Field>
+                <Field label={t("s3SecretKey")}>
+                  <Input
+                    type="password"
+                    autoComplete="off"
+                    value={s3SecretKey}
+                    onChange={(e) => setS3SecretKey(e.target.value)}
+                  />
+                </Field>
+              </div>
+            </div>
           )}
           <div className="text-[13px] font-semibold">{t("mapping")}</div>
           <div className="grid grid-cols-2 gap-3">
@@ -411,6 +668,14 @@ export function CohortTab() {
     useStudio();
   const [modalMode, setModalMode] = useState<"public" | "custom" | null>(null);
   const [inspectedKey, setInspectedKey] = useState<string | null>(null);
+  const [covOpen, setCovOpen] = useState(false);
+  const [covSource, setCovSource] = useState<"csv" | "redcap">("redcap");
+  const [covPersonCol, setCovPersonCol] = useState("participant_id");
+  const [covCsvText, setCovCsvText] = useState("");
+  const [covRedcapUrl, setCovRedcapUrl] = useState("");
+  const [covRedcapToken, setCovRedcapToken] = useState("");
+  const toast = useToast();
+  const queryClient = useQueryClient();
   const filters: Filters = experiment.filters ?? {
     max_recordings: 50,
     research_consent_only: true,
@@ -434,6 +699,29 @@ export function CohortTab() {
   const datasetsList = Array.isArray(datasets.data) ? datasets.data : [];
   const activeDataset =
     datasetsList.find((d) => d.id === experiment.dataset_id) ?? null;
+
+  const mergeCovs = useMutation({
+    mutationFn: () => {
+      if (!activeDataset) throw new Error("No active dataset");
+      return client.post<DatasetOut>(
+        `lab/datasets/${activeDataset.id}/covariates`,
+        {
+          source: covSource,
+          person_col: covPersonCol.trim() || "participant_id",
+          csv_text: covSource === "csv" ? covCsvText : null,
+          redcap_url: covSource === "redcap" ? covRedcapUrl : null,
+          redcap_token: covSource === "redcap" ? covRedcapToken : null,
+        } satisfies CovariateMergeIn
+      );
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: ["studio-datasets", env],
+      });
+      toast("success", t("loadedShelf.covMergedToast"));
+      setCovOpen(false);
+    },
+  });
 
   const archive = useQuery({
     queryKey: ["archive-recordings", env, filters.device, filters.min_quality],
@@ -794,6 +1082,94 @@ export function CohortTab() {
                   </span>
                 ))}
               </div>
+            </div>
+
+            {/* 1-Click Clinical & Questionnaire Covariate Merger (REDCap API or CSV) */}
+            <div className="mt-3.5 rounded-xl border border-hairline bg-surface p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="text-[12px] font-semibold text-ink">
+                    {t("loadedShelf.covTitle")}
+                  </div>
+                  <p className="text-[11.5px] text-ink-2">
+                    {t("loadedShelf.covSub")}
+                  </p>
+                </div>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => setCovOpen((v) => !v)}
+                >
+                  {covOpen
+                    ? t("loadedShelf.covClose")
+                    : t("loadedShelf.covOpen")}
+                </Button>
+              </div>
+              {covOpen && (
+                <div className="mt-3 space-y-3 border-t border-hairline pt-3">
+                  <div className="grid grid-cols-2 gap-3">
+                    <Field label={t("loadedShelf.covSourceLabel")}>
+                      <Select
+                        value={covSource}
+                        onChange={(e) =>
+                          setCovSource(e.target.value as "csv" | "redcap")
+                        }
+                      >
+                        <option value="redcap">
+                          {t("loadedShelf.covRedcap")}
+                        </option>
+                        <option value="csv">{t("loadedShelf.covCsv")}</option>
+                      </Select>
+                    </Field>
+                    <Field label={t("dataset.personCol")}>
+                      <Input
+                        value={covPersonCol}
+                        onChange={(e) => setCovPersonCol(e.target.value)}
+                      />
+                    </Field>
+                  </div>
+                  {covSource === "redcap" ? (
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <Field label={t("dataset.redcapUrl")}>
+                        <Input
+                          type="url"
+                          placeholder="https://redcap.institution.ca/api/"
+                          value={covRedcapUrl}
+                          onChange={(e) => setCovRedcapUrl(e.target.value)}
+                        />
+                      </Field>
+                      <Field label={t("dataset.redcapToken")}>
+                        <Input
+                          type="password"
+                          autoComplete="off"
+                          value={covRedcapToken}
+                          onChange={(e) => setCovRedcapToken(e.target.value)}
+                        />
+                      </Field>
+                    </div>
+                  ) : (
+                    <Field label={t("dataset.paste")}>
+                      <Textarea
+                        rows={4}
+                        className="font-mono text-[12px]"
+                        value={covCsvText}
+                        onChange={(e) => setCovCsvText(e.target.value)}
+                      />
+                    </Field>
+                  )}
+                  {mergeCovs.error && (
+                    <ErrorBanner message={errorText(mergeCovs.error)} />
+                  )}
+                  <Button
+                    size="sm"
+                    disabled={mergeCovs.isPending}
+                    onClick={() => mergeCovs.mutate()}
+                  >
+                    {mergeCovs.isPending && <Spinner />}
+                    {t("loadedShelf.covSubmit")}
+                  </Button>
+                </div>
+              )}
             </div>
           </Panel>
         )}
